@@ -1,5 +1,6 @@
 import { LoginForm } from "@/components/login-form";
 import { Logo } from "@/components/site-header";
+import { enabledProviders } from "@/lib/auth";
 
 export default async function LoginPage({
   searchParams,
@@ -15,7 +16,11 @@ export default async function LoginPage({
         <Logo />
       </div>
       <div className="mx-auto flex w-full max-w-sm flex-1 items-center pb-20">
-        <LoginForm next={safe} initialMode={mode === "signup" ? "signup" : "signin"} />
+        <LoginForm
+          next={safe}
+          initialMode={mode === "signup" ? "signup" : "signin"}
+          providers={enabledProviders}
+        />
       </div>
     </main>
   );

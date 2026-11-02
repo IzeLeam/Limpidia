@@ -2,8 +2,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import type { SocialProvider } from "@/lib/auth";
 
-export function LoginForm({ next, initialMode = "signin" }: { next: string; initialMode?: "signin" | "signup" }) {
+const providerLabels: Record<SocialProvider, string> = { google: "Google", github: "GitHub" };
+
+export function LoginForm({
+  next,
+  initialMode = "signin",
+  providers,
+}: {
+  next: string;
+  initialMode?: "signin" | "signup";
+  providers: SocialProvider[];
+}) {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [error, setError] = useState("");
@@ -30,8 +41,16 @@ export function LoginForm({ next, initialMode = "signin" }: { next: string; init
     router.refresh();
   }
 
-  const social = (provider: "google" | "github") =>
-    authClient.signIn.social({ provider, callbackURL: next });
+  async function social(provider: SocialProvider) {
+    setError("");
+    setPending(true);
+    const { error } = await authClient.signIn.social({ provider, callbackURL: next });
+    // on success the browser is already navigating to the provider
+    if (error) {
+      setPending(false);
+      setError(error.message ?? "Something went wrong");
+    }
+  }
 
   return (
     <div className="w-full space-y-6">
@@ -44,16 +63,23 @@ export function LoginForm({ next, initialMode = "signin" }: { next: string; init
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn" onClick={() => social("google")}>Google</button>
-        <button type="button" className="btn" onClick={() => social("github")}>GitHub</button>
-      </div>
+      {providers.length > 0 && (
+        <>
+          <div className={`grid gap-3 ${providers.length > 1 ? "grid-cols-2" : ""}`}>
+            {providers.map((p) => (
+              <button key={p} type="button" className="btn" disabled={pending} onClick={() => social(p)}>
+                {providerLabels[p]}
+              </button>
+            ))}
+          </div>
 
-      <div className="flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
+          <div className="flex items-center gap-3 text-xs text-muted">
+            <span className="h-px flex-1 bg-line" />
+            or
+            <span className="h-px flex-1 bg-line" />
+          </div>
+        </>
+      )}
 
       <form onSubmit={onSubmit} className="space-y-3">
         {mode === "signup" && (
@@ -78,7 +104,7 @@ export function LoginForm({ next, initialMode = "signin" }: { next: string; init
             className="input"
           />
         </div>
-        {error && <p role="alert" className="text-sm text-foreground">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <button disabled={pending} className="btn btn-primary w-full">
           {mode === "signin" ? "Sign in" : "Create account"}
         </button>

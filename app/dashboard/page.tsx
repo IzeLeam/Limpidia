@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { hasActiveSubscription } from "@/lib/subscription";
+import { stripeEnabled } from "@/lib/auth";
 import { AccountActions } from "@/components/account-actions";
 import { SiteHeader } from "@/components/site-header";
 
@@ -39,7 +40,7 @@ export default async function Dashboard() {
               </p>
             </div>
             <div className="flex flex-col gap-2">
-              <AccountActions subscribed={subscribed} />
+              <AccountActions subscribed={subscribed} billingEnabled={stripeEnabled} />
               {subscribed && (
                 <Link href="/pro" className="btn">Open Pro</Link>
               )}

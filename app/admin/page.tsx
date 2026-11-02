@@ -1,20 +1,32 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { requireSession } from "@/lib/session";
 import { auth } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
 import { AdminUserActions } from "@/components/admin-user-actions";
 
-export default async function Admin() {
+const PAGE_SIZE = 50;
+
+export default async function Admin({ searchParams }: PageProps<"/admin">) {
   const { user } = await requireSession("admin");
-  const { users } = await auth.api.listUsers({
+  const { page: pageParam } = await searchParams;
+  const page = Math.max(1, Number(pageParam) || 1);
+  const { users, total } = await auth.api.listUsers({
     headers: await headers(),
-    query: { limit: 50 },
+    query: {
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
+      sortBy: "createdAt",
+      sortDirection: "asc",
+    },
   });
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return (
     <>
       <SiteHeader user={user} />
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
         <h1 className="text-3xl font-semibold tracking-tight">Users</h1>
+        <p className="mt-2 text-sm text-muted">{total} total</p>
         <div className="card mt-10 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -37,6 +49,17 @@ export default async function Admin() {
             </tbody>
           </table>
         </div>
+        {pages > 1 && (
+          <nav className="mt-6 flex items-center justify-between text-sm">
+            {page > 1 ? (
+              <Link href={`/admin?page=${page - 1}`} className="btn h-8 px-3">Previous</Link>
+            ) : <span />}
+            <span className="text-muted">Page {page} of {pages}</span>
+            {page < pages ? (
+              <Link href={`/admin?page=${page + 1}`} className="btn h-8 px-3">Next</Link>
+            ) : <span />}
+          </nav>
+        )}
       </main>
     </>
   );

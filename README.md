@@ -11,8 +11,8 @@ behind an existing Traefik.
 | `/`          | public                          |
 | `/login`     | public (redirects if signed in) |
 | `/dashboard` | signed-in users                 |
-| `/pro`       | active Pro subscription         |
-| `/admin`     | role `admin` (change roles, delete users) |
+| `/pro`       | signed-in users (upsell unless Pro) |
+| `/admin`     | role `admin` (change roles, delete users, paginated) |
 
 Access is enforced twice: `proxy.ts` redirects early (Next 16 name for
 middleware), and each page re-checks with `requireSession()` in `lib/session.ts`.
@@ -28,6 +28,26 @@ matcher.
 
 The `migrate` service applies SQL migrations from `drizzle/` before the app starts.
 
+## Local development (without Docker for the app)
+
+Requires Node 22+. Start a throwaway Postgres:
+
+```bash
+docker run -d --name saas-db -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app \
+  -e POSTGRES_DB=app -p 5432:5432 postgres:17-alpine
+```
+
+Then add to `.env` (harmless in production: `docker-compose.yml` overrides both):
+
+```bash
+DATABASE_URL=postgres://app:app@localhost:5432/app
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+and run `npm install && npm run db:migrate && npm run dev`. Next.js loads `.env`
+automatically; for drizzle-kit, export the variables in your shell first
+(`set -a; . ./.env; set +a`).
+
 ## Environment variables (`.env`)
 
 | Variable | Purpose |
@@ -37,7 +57,7 @@ The `migrate` service applies SQL migrations from `drizzle/` before the app star
 | `POSTGRES_PASSWORD` | `openssl rand -hex 16` |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Optional: a provider is enabled only when both are set |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_PRICE_ID` | Optional until you use billing |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_PRICE_ID` | Optional until you use billing (billing buttons show "not configured" without a key) |
 
 `DATABASE_URL` is built in `docker-compose.yml`. After editing `.env`:
 `docker compose up -d --force-recreate app`.
@@ -49,6 +69,9 @@ The `migrate` service applies SQL migrations from `drizzle/` before the app star
 - Stripe webhook endpoint: `https://APP_DOMAIN/api/auth/stripe/webhook`
   (events: `checkout.session.completed`, `customer.subscription.*`)
 - Stripe price ID: the recurring price of the plan named `pro` in `lib/auth.ts`.
+- Deleting a user (from `/admin` or any Better Auth API) first cancels their
+  Stripe subscriptions; if Stripe fails, the deletion is aborted
+  (`databaseHooks` in `lib/auth.ts`).
 
 ## First admin
 
@@ -70,7 +93,8 @@ DATABASE_URL=postgres://x:x@localhost/x npm run db:generate
 ```
 
 then rebuild: `docker compose up -d --build`. If you enable or change Better
-Auth plugins, refresh the auth tables with `npm run auth:schema`.
+Auth plugins, refresh the auth tables with `npm run auth:schema` (Node 22+), then
+generate a migration as above.
 
 ## Layout
 
