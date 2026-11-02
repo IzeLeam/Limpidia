@@ -10,6 +10,7 @@ behind an existing Traefik.
 | ------------ | ------------------------------- |
 | `/`          | public                          |
 | `/login`     | public (redirects if signed in) |
+| `/forgot-password`, `/reset-password` | public, only when SMTP is configured |
 | `/dashboard` | signed-in users                 |
 | `/pro`       | signed-in users (upsell unless Pro) |
 | `/admin`     | role `admin` (change roles, delete users, paginated) |
@@ -57,10 +58,46 @@ automatically; for drizzle-kit, export the variables in your shell first
 | `POSTGRES_PASSWORD` | `openssl rand -hex 16` |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Optional: a provider is enabled only when both are set |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Optional: enables email verification and password reset (see below) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_PRICE_ID` | Optional until you use billing (billing buttons show "not configured" without a key) |
 
 `DATABASE_URL` is built in `docker-compose.yml`. After editing `.env`:
 `docker compose up -d --force-recreate app`.
+
+## Email (verification and password reset)
+
+Enabled only when `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` are set. Then:
+
+- sign-up sends a verification link, and email/password users can't sign in
+  until they click it (signing in unverified re-sends a link);
+- `/forgot-password` emails a reset link (valid 1 hour); resetting signs out
+  every other session.
+
+Without SMTP, accounts work unverified and the password pages return 404.
+
+With an OVH MX Plan, create a dedicated mailbox (e.g. `no-reply@yourdomain`), then:
+
+```bash
+SMTP_HOST=ssl0.ovh.net
+SMTP_PORT=465            # or 587 (STARTTLS)
+SMTP_USER=no-reply@yourdomain
+SMTP_PASS=...
+MAIL_FROM="Your SaaS <no-reply@yourdomain>"   # must be SMTP_USER or an alias
+```
+
+For deliverability, the domain needs SPF (`v=spf1 include:mx.ovh.com ~all`),
+DKIM (enable it in the OVH manager, Emails tab) and a DMARC record. OVH caps
+sending per mailbox, which is fine for transactional email; for volume, point
+the same variables at a dedicated provider (Brevo, Postmark, SES...).
+
+Turning SMTP on for an existing install: users created before are unverified
+and will be asked to verify on their next sign-in. To skip that:
+
+```bash
+docker compose exec db psql -U app -d app -c "UPDATE \"user\" SET email_verified = true;"
+```
+
+Templates live in `lib/mail.ts` (app name: `appName`).
 
 ## OAuth and Stripe setup
 
@@ -100,5 +137,6 @@ generate a migration as above.
 
 - `app/` pages and the auth API route (`app/api/auth/[...all]`)
 - `lib/auth.ts` server auth config, `lib/auth-client.ts` browser client
+- `lib/mail.ts` SMTP transport and email templates
 - `db/` Drizzle client and schema, `drizzle/` SQL migrations
 - `proxy.ts` route protection

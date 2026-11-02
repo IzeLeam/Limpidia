@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 
 // path prefix -> required role (undefined = any signed-in user)
 const protectedRoutes: Record<string, string | undefined> = {
@@ -26,8 +27,10 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // signed-in users skip the login page (also lands users after the email verification link)
   if (pathname === "/login" && session) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    const next = safeNext(request.nextUrl.searchParams.get("next"));
+    return NextResponse.redirect(new URL(next, request.url));
   }
   return NextResponse.next();
 }

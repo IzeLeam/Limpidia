@@ -1,27 +1,26 @@
 import { LoginForm } from "@/components/login-form";
-import { Logo } from "@/components/site-header";
+import { AuthShell } from "@/components/auth-shell";
 import { enabledProviders } from "@/lib/auth";
+import { mailEnabled } from "@/lib/mail";
+import { safeNext } from "@/lib/safe-next";
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string; mode?: string }>;
-}) {
-  const { next, mode } = await searchParams;
-  // only allow same-origin relative redirects
-  const safe = next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { next, mode, error, reset } = await searchParams;
+  // a failed email verification link redirects here with ?error=<code>
+  const notice = error
+    ? { tone: "error" as const, text: "This link is invalid or has expired. Sign in to receive a new one." }
+    : reset
+      ? { tone: "info" as const, text: "Password updated. Sign in with your new password." }
+      : undefined;
   return (
-    <main className="flex min-h-screen flex-col px-6">
-      <div className="flex h-14 items-center">
-        <Logo />
-      </div>
-      <div className="mx-auto flex w-full max-w-sm flex-1 items-center pb-20">
-        <LoginForm
-          next={safe}
-          initialMode={mode === "signup" ? "signup" : "signin"}
-          providers={enabledProviders}
-        />
-      </div>
-    </main>
+    <AuthShell>
+      <LoginForm
+        next={safeNext(typeof next === "string" ? next : undefined)}
+        initialMode={mode === "signup" ? "signup" : "signin"}
+        providers={enabledProviders}
+        mailEnabled={mailEnabled}
+        notice={notice}
+      />
+    </AuthShell>
   );
 }

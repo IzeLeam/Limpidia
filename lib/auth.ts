@@ -7,6 +7,7 @@ import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { mailEnabled, sendResetPasswordEmail, sendVerificationEmail } from "@/lib/mail";
 
 const env = process.env;
 
@@ -33,7 +34,23 @@ const billableStatuses = new Set(["active", "trialing", "past_due", "unpaid", "i
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: {
+    enabled: true,
+    // Without SMTP, accounts work unverified (no way to deliver the link)
+    requireEmailVerification: mailEnabled,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: mailEnabled
+      ? async ({ user, url }) => sendResetPasswordEmail(user.email, url)
+      : undefined,
+  },
+  emailVerification: mailEnabled
+    ? {
+        sendVerificationEmail: async ({ user, url }) => sendVerificationEmail(user.email, url),
+        sendOnSignUp: true,
+        sendOnSignIn: true, // unverified sign-in attempt re-sends the link
+        autoSignInAfterVerification: true,
+      }
+    : undefined,
   socialProviders,
   databaseHooks: {
     user: {
