@@ -1,10 +1,41 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the resolved theme set by the inline script (lib/theme.ts).
+   Prefer tokens below over `dark:` so new pages get both themes for free. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #0a0a0a;
   --muted: #6b6b6b;
   --line: #e8e8e8;
+  --primary-hover: #2a2a2a;
+  --danger: #dc2626;
+}
+
+/* Keep both dark blocks in sync. The media query covers the no-JS case
+   (data-theme never set); the attribute covers an explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --muted: #a1a1a1;
+    --line: #262626;
+    --primary-hover: #d4d4d4;
+    --danger: #f87171;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --muted: #a1a1a1;
+  --line: #262626;
+  --primary-hover: #d4d4d4;
+  --danger: #f87171;
 }
 
 @theme inline {
@@ -12,6 +43,8 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-primary-hover: var(--primary-hover);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -27,7 +60,7 @@ body {
     @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-background px-4 text-sm font-medium transition-colors duration-150 hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply border-foreground bg-foreground text-background hover:bg-[#2a2a2a];
+    @apply border-foreground bg-foreground text-background hover:bg-primary-hover hover:border-primary-hover;
   }
   .input {
     @apply h-10 w-full rounded-lg border border-line bg-background px-3 text-sm outline-none transition-colors duration-150 placeholder:text-muted focus:border-foreground;

@@ -155,7 +155,7 @@ export function LoginForm({
           />
         </div>
         {notice && (
-          <p role="alert" className={`text-sm ${notice.tone === "error" ? "text-red-600" : "text-muted"}`}>
+          <p role="alert" className={`text-sm ${notice.tone === "error" ? "text-danger" : "text-muted"}`}>
             {notice.text}
           </p>
         )}

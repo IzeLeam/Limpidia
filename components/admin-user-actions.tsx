@@ -27,7 +27,7 @@ export function AdminUserActions({
 
   return (
     <div className="flex items-center justify-end gap-2">
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-danger">{error}</span>}
       <select
         className="input h-8 w-auto"
         value={role}

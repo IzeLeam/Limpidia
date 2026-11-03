@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
           <label htmlFor="email" className="text-sm font-medium">Email</label>
           <input id="email" name="email" type="email" autoComplete="email" required className="input" />
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button disabled={pending} className="btn btn-primary w-full">Send reset link</button>
       </form>
       <p className="text-center text-sm text-muted">
@@ -97,7 +97,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <label htmlFor="confirm" className="text-sm font-medium">Confirm password</label>
           <input id="confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} className="input" />
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button disabled={pending} className="btn btn-primary w-full">Update password</button>
       </form>
     </>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Logo() {
   return (
@@ -30,14 +31,17 @@ export function SiteHeader({
             </nav>
           )}
         </div>
-        {user ? (
-          <SignOutButton />
-        ) : (
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="btn border-transparent">Sign in</Link>
-            <Link href="/login?mode=signup" className="btn btn-primary">Get started</Link>
-          </div>
-        )}
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
+          {user ? (
+            <SignOutButton />
+          ) : (
+            <>
+              <Link href="/login" className="btn border-transparent">Sign in</Link>
+              <Link href="/login?mode=signup" className="btn btn-primary">Get started</Link>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

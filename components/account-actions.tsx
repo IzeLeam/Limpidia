@@ -55,7 +55,7 @@ export function AccountActions({
           {busy ? "Redirecting…" : "Upgrade to Pro"}
         </button>
       )}
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </div>
   );
 }
