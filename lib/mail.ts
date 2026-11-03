@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { siteConfig } from "@/site.config";
 
 const env = process.env;
 
@@ -18,7 +19,7 @@ const transporter = mailEnabled
 
 // OVH (and most providers) reject a From that isn't the authenticated mailbox or one of its aliases.
 const from = env.MAIL_FROM || env.SMTP_USER;
-const appName = "Your SaaS"; // keep in sync with the logo / metadata
+const appName = siteConfig.name;
 
 async function send(to: string, subject: string, text: string, html: string) {
   if (!transporter) throw new Error("SMTP is not configured");

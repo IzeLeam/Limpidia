@@ -5,6 +5,8 @@ import { stripeEnabled } from "@/lib/auth";
 import { AccountActions } from "@/components/account-actions";
 import { SiteHeader } from "@/components/site-header";
 
+export const metadata = { title: "Dashboard" };
+
 export default async function Dashboard() {
   const { user } = await requireSession();
   const subscribed = await hasActiveSubscription();

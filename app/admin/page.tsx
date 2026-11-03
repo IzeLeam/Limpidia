@@ -7,6 +7,8 @@ import { AdminUserActions } from "@/components/admin-user-actions";
 
 const PAGE_SIZE = 50;
 
+export const metadata = { title: "Users" };
+
 export default async function Admin({ searchParams }: PageProps<"/admin">) {
   const { user } = await requireSession("admin");
   const { page: pageParam } = await searchParams;

@@ -4,6 +4,8 @@ import { enabledProviders } from "@/lib/auth";
 import { mailEnabled } from "@/lib/mail";
 import { safeNext } from "@/lib/safe-next";
 
+export const metadata = { title: "Sign in" };
+
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, mode, error, reset } = await searchParams;
   // a failed email verification link redirects here with ?error=<code>

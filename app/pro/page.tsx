@@ -4,6 +4,8 @@ import { stripeEnabled } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
 import { AccountActions } from "@/components/account-actions";
 
+export const metadata = { title: "Pro" };
+
 export default async function Pro() {
   const { user } = await requireSession();
   const subscribed = await hasActiveSubscription();

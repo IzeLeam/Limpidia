@@ -22,12 +22,46 @@ matcher.
 
 ## Start a new project from this template
 
-1. Copy the repo, then `cp .env.example .env` and fill it in (see below).
-2. Create the external Traefik network if needed: it must be named `traefik`
-   (see `docker-compose.yml`; adjust labels/entrypoints/certresolver to your Traefik).
-3. `docker compose up -d --build`
+Clone with history and keep the template as `upstream`, so template updates can
+be merged later:
+
+```bash
+git clone git@github.com:IzeLeam/saas.git my-saas && cd my-saas
+git remote rename origin upstream
+gh repo create IzeLeam/my-saas --private --source . --remote origin --push
+```
+
+Then:
+
+1. Edit `site.config.ts` (name, description, `lang`, pricing). Keep project
+   changes there and in your own pages/files: the less template code you edit,
+   the fewer conflicts when updating.
+2. `cp .env.example .env` and fill it in (see below) with a unique
+   `COMPOSE_PROJECT_NAME`, the project's `APP_DOMAIN` and **fresh secrets**.
+   Each project gets its own Stripe product/webhook, OAuth apps and mailbox.
+3. Point the domain's DNS at the server. The external Traefik network must be
+   named `traefik` (adjust labels/entrypoints/certresolver in `docker-compose.yml`).
+4. `docker compose up -d --build`
 
 The `migrate` service applies SQL migrations from `drizzle/` before the app starts.
+
+### Updating a project from the template
+
+Merge a released version (tag), not `main`:
+
+```bash
+git fetch upstream --tags
+git merge v1.1.0        # see CHANGELOG.md for what changed
+```
+
+Then check the changelog for new env variables or migrations, and rebuild.
+
+### Releasing a template version (in this repo)
+
+1. Move the `Unreleased` entries of `CHANGELOG.md` under a new version heading
+   ([Semantic Versioning](https://semver.org): major = breaking change for
+   projects, minor = feature, patch = fix).
+2. Commit, then `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin main --tags`.
 
 ## Local development (without Docker for the app)
 
@@ -97,7 +131,7 @@ and will be asked to verify on their next sign-in. To skip that:
 docker compose exec db psql -U app -d app -c "UPDATE \"user\" SET email_verified = true;"
 ```
 
-Templates live in `lib/mail.ts` (app name: `appName`).
+Templates live in `lib/mail.ts` (app name from `site.config.ts`).
 
 ## OAuth and Stripe setup
 
@@ -135,6 +169,7 @@ generate a migration as above.
 
 ## Layout
 
+- `site.config.ts` project identity and pricing (the file each project edits)
 - `app/` pages and the auth API route (`app/api/auth/[...all]`)
 - `lib/auth.ts` server auth config, `lib/auth-client.ts` browser client
 - `lib/mail.ts` SMTP transport and email templates

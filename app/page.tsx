@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { SiteHeader, Logo } from "@/components/site-header";
+import { siteConfig } from "@/site.config";
 
 const features = [
   { title: "Feature one", body: "Describe your first feature here." },
@@ -8,10 +9,6 @@ const features = [
   { title: "Feature three", body: "Describe your third feature here." },
 ];
 
-const plans = [
-  { name: "Free", price: "$0", items: ["Free feature one", "Free feature two"] },
-  { name: "Pro", price: "$19", items: ["Everything in Free", "Pro feature one", "Pro feature two"], featured: true },
-];
 
 export default async function Home() {
   const session = await getSession();
@@ -47,7 +44,7 @@ export default async function Home() {
         <section id="pricing" className="scroll-mt-14 py-24">
           <h2 className="text-3xl font-semibold tracking-tight">Pricing</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {plans.map((p) => (
+            {siteConfig.plans.map((p) => (
               <div
                 key={p.name}
                 className={`card flex flex-col p-6 ${p.featured ? "border-foreground" : ""}`}
@@ -79,7 +76,7 @@ export default async function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6 text-sm text-muted">
           <Logo />
-          <span>© {new Date().getFullYear()} Your SaaS</span>
+          <span>© {new Date().getFullYear()} {siteConfig.name}</span>
         </div>
       </footer>
     </>

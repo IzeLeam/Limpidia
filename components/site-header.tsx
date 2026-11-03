@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { siteConfig } from "@/site.config";
 
 export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
       <span className="size-4 rounded-[4px] bg-foreground" aria-hidden />
-      Your SaaS
+      {siteConfig.name}
     </Link>
   );
 }
