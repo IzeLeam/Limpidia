@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
 import type { SocialProvider } from "@/lib/auth";
 import { AuthHeading } from "@/components/auth-shell";
 
@@ -13,12 +14,14 @@ type Notice = { tone: "error" | "info"; text: string };
 export function LoginForm({
   next,
   initialMode = "signin",
+  initialEmail = "",
   providers,
   mailEnabled,
   notice: initialNotice,
 }: {
   next: string;
   initialMode?: "signin" | "signup";
+  initialEmail?: string;
   providers: SocialProvider[];
   mailEnabled: boolean;
   notice?: Notice;
@@ -36,26 +39,23 @@ export function LoginForm({
     setNotice(undefined);
     setPending(true);
     const f = new FormData(e.currentTarget);
-    const email = String(f.get("email"));
+    const email = String(f.get("email")).trim();
     const password = String(f.get("password"));
 
     if (mode === "signin") {
       const { error } = await authClient.signIn.email({ email, password });
       setPending(false);
-      if (error?.code === "EMAIL_NOT_VERIFIED") {
-        return fail("Please verify your email first. We just sent you a new link.");
-      }
-      if (error) return fail(error.message ?? "Something went wrong");
+      if (error) return fail(authErrorMessage(error));
     } else {
       const { data, error } = await authClient.signUp.email({
         email,
         password,
-        name: String(f.get("name") || email),
+        name: String(f.get("name") || "").trim() || email.split("@")[0],
         // where the verification link lands; once signed in, the proxy forwards to `next`
         callbackURL: `/login?next=${encodeURIComponent(next)}`,
       });
       setPending(false);
-      if (error) return fail(error.message ?? "Something went wrong");
+      if (error) return fail(authErrorMessage(error));
       // no session token = email verification required before signing in
       if (!data?.token) return setSentTo(email);
     }
@@ -70,7 +70,7 @@ export function LoginForm({
     // on success the browser is already navigating to the provider
     if (error) {
       setPending(false);
-      fail(error.message ?? "Something went wrong");
+      fail(authErrorMessage(error));
     }
   }
 
@@ -133,7 +133,7 @@ export function LoginForm({
         )}
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required className="input" />
+          <input id="email" name="email" type="email" autoComplete="email" required defaultValue={initialEmail} className="input" />
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
@@ -151,8 +151,10 @@ export function LoginForm({
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
             required
             minLength={8}
+            aria-describedby={mode === "signup" ? "password-hint" : undefined}
             className="input"
           />
+          {mode === "signup" && <p id="password-hint" className="text-xs text-muted">At least 8 characters.</p>}
         </div>
         {notice && (
           <p role="alert" className={`text-sm ${notice.tone === "error" ? "text-danger" : "text-muted"}`}>

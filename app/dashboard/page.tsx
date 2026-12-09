@@ -1,19 +1,37 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { requireSession } from "@/lib/session";
-import { hasActiveSubscription } from "@/lib/subscription";
-import { stripeEnabled } from "@/lib/auth";
+import { activeSubscription } from "@/lib/subscription";
+import { auth, billingEnabled } from "@/lib/auth";
 import { AccountActions } from "@/components/account-actions";
 import { SiteHeader } from "@/components/site-header";
+import { ChangePasswordForm, DeleteAccount } from "@/components/account-settings";
+import { siteConfig } from "@/site.config";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const { user } = await requireSession();
-  const subscribed = await hasActiveSubscription();
+  const [subscription, accounts] = await Promise.all([
+    activeSubscription(),
+    auth.api.listUserAccounts({ headers: await headers() }),
+  ]);
+  const subscribed = !!subscription;
+  const hasPassword = accounts.some((a) => a.providerId === "credential");
+  const periodEnd = subscription?.periodEnd
+    ? new Intl.DateTimeFormat(siteConfig.lang, { dateStyle: "long" }).format(subscription.periodEnd)
+    : null;
   const rows = [
     { label: "Email", value: user.email },
     { label: "Role", value: user.role ?? "user" },
-    { label: "Plan", value: subscribed ? "Pro" : "Free" },
+    {
+      label: "Plan",
+      value: !subscribed
+        ? "Free"
+        : periodEnd
+          ? `Pro · ${subscription.cancelAtPeriodEnd ? "ends" : "renews"} on ${periodEnd}`
+          : "Pro",
+    },
   ];
   return (
     <>
@@ -42,11 +60,24 @@ export default async function Dashboard() {
               </p>
             </div>
             <div className="flex flex-col gap-2">
-              <AccountActions subscribed={subscribed} billingEnabled={stripeEnabled} />
+              <AccountActions subscribed={subscribed} billingEnabled={billingEnabled} />
               {subscribed && (
                 <Link href="/pro" className="btn">Open Pro</Link>
               )}
             </div>
+          </section>
+        </div>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {hasPassword && (
+            <section className="card p-6">
+              <h2 className="mb-4 text-sm font-semibold">Change password</h2>
+              <ChangePasswordForm />
+            </section>
+          )}
+          <section className="card p-6">
+            <h2 className="mb-4 text-sm font-semibold">Delete account</h2>
+            <DeleteAccount hasPassword={hasPassword} />
           </section>
         </div>
       </main>

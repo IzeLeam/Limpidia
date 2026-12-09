@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
 
 export function AccountActions({
   subscribed,
@@ -18,13 +19,13 @@ export function AccountActions({
 
   // On success Better Auth redirects to Stripe, so busy stays on until the page unloads
   // (also prevents a double click from opening two Checkout sessions).
-  async function run(action: () => Promise<{ error: { message?: string } | null }>) {
+  async function run(action: () => Promise<{ error: { code?: string; message?: string; status?: number } | null }>) {
     setBusy(true);
     setError("");
     const { error } = await action();
     if (error) {
       setBusy(false);
-      setError(error.message ?? "Something went wrong");
+      setError(authErrorMessage(error));
     }
   }
 

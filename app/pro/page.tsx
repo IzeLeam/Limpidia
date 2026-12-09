@@ -1,6 +1,6 @@
 import { requireSession } from "@/lib/session";
 import { hasActiveSubscription } from "@/lib/subscription";
-import { stripeEnabled } from "@/lib/auth";
+import { billingEnabled } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
 import { AccountActions } from "@/components/account-actions";
 
@@ -23,7 +23,7 @@ export default async function Pro() {
               <h2 className="text-sm font-semibold">Pro plan required</h2>
               <p className="mt-2 text-sm text-muted">Upgrade to unlock this page.</p>
             </div>
-            <AccountActions subscribed={false} billingEnabled={stripeEnabled} />
+            <AccountActions subscribed={false} billingEnabled={billingEnabled} />
           </section>
         )}
       </main>

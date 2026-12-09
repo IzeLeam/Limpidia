@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
 
 export function AdminUserActions({
   userId,
@@ -16,12 +17,12 @@ export function AdminUserActions({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function run(action: () => Promise<{ error: { message?: string } | null }>) {
+  async function run(action: () => Promise<{ error: { code?: string; message?: string; status?: number } | null }>) {
     setBusy(true);
     setError("");
     const { error } = await action();
     setBusy(false);
-    if (error) return setError(error.message ?? "Error");
+    if (error) return setError(authErrorMessage(error));
     router.refresh();
   }
 

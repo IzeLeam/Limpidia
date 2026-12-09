@@ -8,10 +8,13 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { mailEnabled, sendResetPasswordEmail, sendVerificationEmail } from "@/lib/mail";
+import { siteConfig } from "@/site.config";
 
 const env = process.env;
 
 export const stripeEnabled = !!env.STRIPE_SECRET_KEY;
+// Checkout needs a key and a price; without both, pages hide the upgrade button.
+export const billingEnabled = stripeEnabled && !!env.STRIPE_PRO_PRICE_ID;
 
 // Placeholder keeps the app bootable without Stripe; Stripe calls fail only when actually used.
 export const stripeClient = new Stripe(env.STRIPE_SECRET_KEY || "sk_unset");
@@ -52,6 +55,8 @@ export const auth = betterAuth({
       }
     : undefined,
   socialProviders,
+  // self-service account deletion (GDPR); Stripe cleanup runs in the delete hooks below
+  user: { deleteUser: { enabled: true } },
   databaseHooks: {
     user: {
       delete: {
@@ -81,6 +86,16 @@ export const auth = betterAuth({
       subscription: {
         enabled: true,
         plans: [{ name: "pro", priceId: env.STRIPE_PRO_PRICE_ID ?? "" }],
+        // Invoices need a billing address; B2B customers can add their VAT number.
+        // STRIPE_TAX_RATE_ID (optional) adds tax on top of the price.
+        getCheckoutSessionParams: () => ({
+          params: {
+            locale: siteConfig.lang as Stripe.Checkout.SessionCreateParams.Locale,
+            billing_address_collection: "required",
+            tax_id_collection: { enabled: true },
+            ...(env.STRIPE_TAX_RATE_ID && { subscription_data: { default_tax_rates: [env.STRIPE_TAX_RATE_ID] } }),
+          },
+        }),
       },
     }),
     nextCookies(), // must stay last

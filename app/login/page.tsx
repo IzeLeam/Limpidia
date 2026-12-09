@@ -7,7 +7,7 @@ import { safeNext } from "@/lib/safe-next";
 export const metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, mode, error, reset } = await searchParams;
+  const { next, mode, error, reset, email } = await searchParams;
   // a failed email verification link redirects here with ?error=<code>
   const notice = error
     ? { tone: "error" as const, text: "This link is invalid or has expired. Sign in to receive a new one." }
@@ -19,6 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <LoginForm
         next={safeNext(typeof next === "string" ? next : undefined)}
         initialMode={mode === "signup" ? "signup" : "signin"}
+        initialEmail={typeof email === "string" ? email.slice(0, 200) : ""}
         providers={enabledProviders}
         mailEnabled={mailEnabled}
         notice={notice}

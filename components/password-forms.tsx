@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { AuthHeading } from "@/components/auth-shell";
 
 const linkClass = "font-medium text-foreground underline-offset-4 hover:underline";
@@ -16,10 +17,10 @@ export function ForgotPasswordForm() {
     e.preventDefault();
     setError("");
     setPending(true);
-    const email = String(new FormData(e.currentTarget).get("email"));
+    const email = String(new FormData(e.currentTarget).get("email")).trim();
     const { error } = await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" });
     setPending(false);
-    if (error) return setError(error.message ?? "Something went wrong");
+    if (error) return setError(authErrorMessage(error));
     setSentTo(email);
   }
 
@@ -81,7 +82,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     setPending(true);
     const { error } = await authClient.resetPassword({ newPassword, token });
     setPending(false);
-    if (error) return setError(error.message ?? "Something went wrong");
+    if (error) return setError(authErrorMessage(error));
     router.push("/login?reset=1");
   }
 
@@ -91,7 +92,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <form onSubmit={onSubmit} className="space-y-3">
         <div className="space-y-1.5">
           <label htmlFor="password" className="text-sm font-medium">New password</label>
-          <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} className="input" />
+          <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} aria-describedby="password-hint" className="input" />
+          <p id="password-hint" className="text-xs text-muted">At least 8 characters.</p>
         </div>
         <div className="space-y-1.5">
           <label htmlFor="confirm" className="text-sm font-medium">Confirm password</label>

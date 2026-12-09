@@ -61,4 +61,6 @@ volumes:
 networks:
   traefik:
     external: true
+  # no outside access: the database and migrations only talk to the app
   internal:
+    internal: true
