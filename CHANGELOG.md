@@ -21,6 +21,11 @@ variables, new migrations, renamed files.
   set-password (`lib/password.ts`): at least 12 characters and a zxcvbn-ts score
   of 3 or more, checked against the user's email and names. Strength meter on
   every new-password field.
+- Email verification by 6-digit code on the login page (Better Auth `emailOTP`)
+  instead of a link: sent at sign-up and on sign-in while unverified, valid
+  10 minutes, 3 tries, "Resend code".
+- `cleanup` service in `docker-compose.yml`: deletes accounts still unverified
+  7 days after sign-up (only when SMTP is configured).
 - Optional Cloudflare Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`)
   through Better Auth's captcha plugin.
 - Dashboard: change password (signs out other sessions) and self-service account
@@ -53,6 +58,7 @@ variables, new migrations, renamed files.
 
 - `/login?mode=signup` is gone: the email decides. Links point to `/login`.
 - Minimum password length 8 → 12. Existing passwords keep working.
+- Stripe customers are created at first checkout, not at sign-up.
 
 ### Upgrade notes
 
@@ -60,6 +66,11 @@ variables, new migrations, renamed files.
   `drizzle/0001_*` migration gets a conflict in `drizzle/meta/_journal.json`:
   keep the template's migration, then regenerate yours (`npm run db:generate`).
 - New optional env variables: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
+- **Before deploying with SMTP set**: existing unverified users get deleted after
+  7 days. If they should stay, run
+  `UPDATE "user" SET email_verified = true;` (see README, Email).
+- Project tables referencing `user.id` need `onDelete: "cascade"` or the cleanup
+  fails for those users.
 
 - New optional env variable: `STRIPE_TAX_RATE_ID`.
 - If your project defined tables in `db/schema.ts`, move them to `db/app-schema.ts`.

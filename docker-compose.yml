@@ -55,6 +55,38 @@ services:
     networks:
       - internal
 
+  # Deletes accounts whose email was never verified, 7 days after sign-up (frees the
+  # address for its real owner, keeps no data for nothing). Sessions and accounts
+  # cascade. Runs only with SMTP set, like verification itself (lib/mail.ts).
+  cleanup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: app
+      PGDATABASE: app
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ -z "$$SMTP_HOST" ] || [ -z "$$SMTP_USER" ] || [ -z "$$SMTP_PASS" ]; then
+          echo "SMTP not configured: unverified accounts are kept"; exec sleep infinity
+        fi
+        while true; do
+          psql -qtAc "DELETE FROM \"user\" WHERE email_verified = false AND created_at < now() - interval '7 days' RETURNING id" \
+            | wc -l | sed 's/^/deleted unverified accounts: /'
+          sleep 3600
+        done
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - internal
+
 volumes:
   db-data:
 

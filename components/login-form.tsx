@@ -31,7 +31,7 @@ const providerIcons: Record<SocialProvider, React.ReactNode> = {
 
 type Notice = { tone: "error" | "info"; text: string };
 // email first, then the password (known account) or the sign-up form (new email)
-type Step = "email" | "password" | "sign-up" | "sent";
+type Step = "email" | "password" | "sign-up" | "verify";
 
 const linkClass = "cursor-pointer font-medium text-foreground underline-offset-4 hover:underline";
 
@@ -84,9 +84,31 @@ export function LoginForm({
     e.preventDefault();
     const password = String(new FormData(e.currentTarget).get("password"));
     const { error } = await run(() => authClient.signIn.email({ email, password, fetchOptions: captcha.fetchOptions }));
+    // right password, unverified email: the server just sent a fresh code
+    if (error?.code === "EMAIL_NOT_VERIFIED") {
+      setNotice(undefined);
+      return setStep("verify");
+    }
     if (error) return;
     router.push(next);
     router.refresh();
+  }
+
+  async function onVerify(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const otp = String(new FormData(e.currentTarget).get("code")).replace(/\D/g, "");
+    // signs in on success (autoSignInAfterVerification)
+    const { error } = await run(() => authClient.emailOtp.verifyEmail({ email, otp }));
+    if (error) return;
+    router.push(next);
+    router.refresh();
+  }
+
+  async function resendCode() {
+    const { error } = await run(() =>
+      authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification", fetchOptions: captcha.fetchOptions }),
+    );
+    if (!error) setNotice({ tone: "info", text: "New code sent." });
   }
 
   async function onSignUp(e: React.FormEvent<HTMLFormElement>) {
@@ -102,14 +124,12 @@ export function LoginForm({
         name: `${firstName} ${lastName}`,
         firstName,
         lastName,
-        // where the verification link lands; once signed in, the proxy forwards to `next`
-        callbackURL: `/login?next=${encodeURIComponent(next)}`,
         fetchOptions: captcha.fetchOptions,
       }),
     );
     if (error) return;
     // no session token = email verification required before signing in
-    if (!data?.token) return setStep("sent");
+    if (!data?.token) return setStep("verify");
     router.push(next);
     router.refresh();
   }
@@ -257,14 +277,34 @@ export function LoginForm({
         </>
       )}
 
-      {step === "sent" && (
+      {step === "verify" && (
         <>
-          <AuthHeading title="Check your inbox" subtitle={`Verification link sent to ${email}.`} />
+          <AuthHeading title="Check your inbox" subtitle={`Code sent to ${email}`} />
+          <form onSubmit={onVerify} className="space-y-3">
+            <input
+              name="code"
+              aria-label="Verification code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
+              autoFocus
+              className="input text-center font-mono text-lg tracking-[0.5em]"
+            />
+            {noticeEl}
+            <button disabled={pending} className="btn btn-primary w-full">Verify</button>
+          </form>
+          <p className="text-center text-sm">
+            <button type="button" className={`${linkClass} text-muted`} disabled={disabled} onClick={resendCode}>
+              Resend code
+            </button>
+          </p>
         </>
       )}
 
       {/* kept outside the steps so the widget survives step changes */}
-      {step !== "sent" && captcha.widget}
+      {captcha.widget}
     </>
   );
 }

@@ -2,14 +2,14 @@ import { betterAuth } from "better-auth";
 import type { GoogleProfile } from "better-auth/social-providers";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { admin, captcha } from "better-auth/plugins";
+import { admin, captcha, emailOTP } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { mailEnabled, sendResetPasswordEmail, sendVerificationEmail } from "@/lib/mail";
+import { VERIFICATION_CODE_MINUTES, mailEnabled, sendResetPasswordEmail, sendVerificationCode } from "@/lib/mail";
 import { siteConfig } from "@/site.config";
 import { identify, identifyPath } from "@/lib/identify";
 import { MIN_PASSWORD_LENGTH, checkPassword } from "@/lib/password";
@@ -69,11 +69,12 @@ export const auth = betterAuth({
       ? async ({ user, url }) => sendResetPasswordEmail(user.email, url)
       : undefined,
   },
+  // Verification is a 6-digit code typed on the login page (emailOTP plugin below sends it).
+  // Accounts left unverified are deleted after 7 days (cleanup service in docker-compose.yml).
   emailVerification: mailEnabled
     ? {
-        sendVerificationEmail: async ({ user, url }) => sendVerificationEmail(user.email, url),
         sendOnSignUp: true,
-        sendOnSignIn: true, // unverified sign-in attempt re-sends the link
+        sendOnSignIn: true, // unverified sign-in attempt sends a fresh code
         autoSignInAfterVerification: true,
       }
     : undefined,
@@ -133,19 +134,33 @@ export const auth = betterAuth({
     // adds user.role ("user" by default, "admin" for admins) + ban/impersonate APIs
     admin(),
     identify(),
+    ...(mailEnabled
+      ? [
+          emailOTP({
+            overrideDefaultEmailVerification: true, // code instead of link
+            expiresIn: VERIFICATION_CODE_MINUTES * 60,
+            storeOTP: "hashed",
+            // 3 wrong codes invalidate it (default); sends and checks are limited to 3/min per IP
+            sendVerificationOTP: async ({ email, otp, type }) => {
+              if (type === "email-verification") sendVerificationCode(email, otp);
+            },
+          }),
+        ]
+      : []),
     ...(env.TURNSTILE_SECRET_KEY
       ? [
           captcha({
             provider: "cloudflare-turnstile",
             secretKey: env.TURNSTILE_SECRET_KEY,
-            endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset", identifyPath],
+            endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset", "/email-otp/send-verification-otp", identifyPath],
           }),
         ]
       : []),
     stripe({
       stripeClient,
       stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET ?? "",
-      createCustomerOnSignUp: stripeEnabled,
+      // created at first checkout instead: unverified or abandoned accounts never reach Stripe
+      createCustomerOnSignUp: false,
       subscription: {
         enabled: true,
         plans: [{ name: "pro", priceId: env.STRIPE_PRO_PRICE_ID ?? "" }],

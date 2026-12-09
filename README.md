@@ -104,8 +104,8 @@ automatically; for drizzle-kit, export the variables in your shell first
 
 Enabled only when `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` are set. Then:
 
-- sign-up sends a verification link, and email/password users can't sign in
-  until they click it (signing in unverified re-sends a link);
+- sign-up sends a 6-digit verification code, and email/password users can't sign
+  in until they enter it (signing in unverified sends a new code);
 - `/forgot-password` emails a reset link (valid 1 hour); resetting signs out
   every other session.
 
@@ -126,8 +126,16 @@ DKIM (enable it in the OVH manager, Emails tab) and a DMARC record. OVH caps
 sending per mailbox, which is fine for transactional email; for volume, point
 the same variables at a dedicated provider (Brevo, Postmark, SES...).
 
-Turning SMTP on for an existing install: users created before are unverified
-and will be asked to verify on their next sign-in. To skip that:
+Email verification: after sign-up, a 6-digit code is emailed and typed on the
+login page (Better Auth `emailOTP` plugin; 10 minutes, 3 tries, then resend).
+Signing in is refused until the email is verified. Accounts never verified are
+deleted 7 days after sign-up by the `cleanup` service in `docker-compose.yml`
+(sessions and OAuth links cascade; give your own tables `onDelete: "cascade"`).
+Stripe customers are only created at first checkout, so nothing is left there.
+
+**Turning SMTP on for an existing install**: users created before are unverified,
+so they would have to verify on their next sign-in, and the cleanup would delete
+them after 7 days. Mark them verified first:
 
 ```bash
 docker compose exec db psql -U app -d app -c "UPDATE \"user\" SET email_verified = true;"
