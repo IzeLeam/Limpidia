@@ -24,6 +24,8 @@ export const user = pgTable("user", {
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
   stripeCustomerId: text("stripe_customer_id"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
 });
 
 export const session = pgTable(

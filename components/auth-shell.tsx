@@ -16,11 +16,11 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AuthHeading({ title, subtitle }: { title: string; subtitle: string }) {
+export function AuthHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="space-y-1.5">
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-sm text-muted">{subtitle}</p>
+      {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
     </div>
   );
 }

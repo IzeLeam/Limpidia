@@ -12,7 +12,7 @@ const features = [
 
 export default async function Home() {
   const session = await getSession();
-  const cta = session ? "/dashboard" : "/login?mode=signup";
+  const cta = session ? "/dashboard" : "/login";
   return (
     <>
       <SiteHeader user={session?.user} />

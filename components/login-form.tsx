@@ -6,59 +6,110 @@ import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import type { SocialProvider } from "@/lib/auth";
 import { AuthHeading } from "@/components/auth-shell";
+import { NewPasswordField } from "@/components/password-field";
+import { useCaptcha } from "@/components/captcha";
 
 const providerLabels: Record<SocialProvider, string> = { google: "Google", github: "GitHub" };
 
+// Official marks: Google's multicolor "G" (required as-is by its branding guidelines),
+// GitHub's mark in the current text color
+const providerIcons: Record<SocialProvider, React.ReactNode> = {
+  google: (
+    <svg viewBox="0 0 48 48" className="size-[18px]" aria-hidden>
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  ),
+  github: (
+    <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden>
+      <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+    </svg>
+  ),
+};
+
 type Notice = { tone: "error" | "info"; text: string };
+// email first, then the password (known account) or the sign-up form (new email)
+type Step = "email" | "password" | "sign-up" | "sent";
+
+const linkClass = "cursor-pointer font-medium text-foreground underline-offset-4 hover:underline";
 
 export function LoginForm({
   next,
-  initialMode = "signin",
   initialEmail = "",
   providers,
   mailEnabled,
+  captchaSiteKey,
   notice: initialNotice,
 }: {
   next: string;
-  initialMode?: "signin" | "signup";
   initialEmail?: string;
   providers: SocialProvider[];
   mailEnabled: boolean;
+  captchaSiteKey: string;
   notice?: Notice;
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
+  const captcha = useCaptcha(captchaSiteKey);
+  const [step, setStep] = useState<Step>("email");
+  const [email, setEmail] = useState(initialEmail);
+  const [names, setNames] = useState({ first: "", last: "" });
   const [notice, setNotice] = useState<Notice | undefined>(initialNotice);
   const [pending, setPending] = useState(false);
-  const [sentTo, setSentTo] = useState(""); // set once a verification email went out after sign-up
 
   const fail = (text: string) => setNotice({ tone: "error", text });
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  // every call goes through here so the single-use captcha token is renewed after it
+  async function run<T extends { error: Parameters<typeof authErrorMessage>[0] }>(call: () => Promise<T>) {
     setNotice(undefined);
     setPending(true);
-    const f = new FormData(e.currentTarget);
-    const email = String(f.get("email")).trim();
-    const password = String(f.get("password"));
+    const result = await call();
+    setPending(false);
+    captcha.reset();
+    if (result.error) fail(authErrorMessage(result.error));
+    return result;
+  }
 
-    if (mode === "signin") {
-      const { error } = await authClient.signIn.email({ email, password });
-      setPending(false);
-      if (error) return fail(authErrorMessage(error));
-    } else {
-      const { data, error } = await authClient.signUp.email({
+  async function onEmail(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const value = String(new FormData(e.currentTarget).get("email")).trim();
+    const { data, error } = await run(() => authClient.identify({ email: value, fetchOptions: captcha.fetchOptions }));
+    if (error || !data) return;
+    setEmail(value);
+    setStep(data.next);
+  }
+
+  async function onPassword(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password"));
+    const { error } = await run(() => authClient.signIn.email({ email, password, fetchOptions: captcha.fetchOptions }));
+    if (error) return;
+    router.push(next);
+    router.refresh();
+  }
+
+  async function onSignUp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const firstName = String(f.get("firstName")).trim();
+    const lastName = String(f.get("lastName")).trim();
+    const { data, error } = await run(() =>
+      authClient.signUp.email({
         email,
-        password,
-        name: String(f.get("name") || "").trim() || email.split("@")[0],
+        password: String(f.get("password")),
+        // the server derives name from these two (lib/auth.ts hook)
+        name: `${firstName} ${lastName}`,
+        firstName,
+        lastName,
         // where the verification link lands; once signed in, the proxy forwards to `next`
         callbackURL: `/login?next=${encodeURIComponent(next)}`,
-      });
-      setPending(false);
-      if (error) return fail(authErrorMessage(error));
-      // no session token = email verification required before signing in
-      if (!data?.token) return setSentTo(email);
-    }
+        fetchOptions: captcha.fetchOptions,
+      }),
+    );
+    if (error) return;
+    // no session token = email verification required before signing in
+    if (!data?.token) return setStep("sent");
     router.push(next);
     router.refresh();
   }
@@ -74,111 +125,146 @@ export function LoginForm({
     }
   }
 
-  if (sentTo) {
-    return (
-      <>
-        <AuthHeading
-          title="Check your inbox"
-          subtitle={`We sent a verification link to ${sentTo}. Open it to activate your account.`}
-        />
-        <p className="text-sm text-muted">
-          Nothing after a few minutes? Check your spam folder, or{" "}
-          <button
-            type="button"
-            className="cursor-pointer font-medium text-foreground underline-offset-4 hover:underline"
-            onClick={() => {
-              setSentTo("");
-              setMode("signin");
-            }}
-          >
-            sign in
-          </button>{" "}
-          to get a new link.
-        </p>
-      </>
-    );
+  function changeEmail() {
+    setNotice(undefined);
+    setStep("email");
   }
+
+  const disabled = pending || !captcha.ready;
+
+  const noticeEl = notice && (
+    <p role="alert" className={`text-sm ${notice.tone === "error" ? "text-danger" : "text-muted"}`}>
+      {notice.text}
+    </p>
+  );
+
+  // Shown on the password and sign-up steps; the hidden username field lets
+  // password managers save and fill the right account.
+  const emailRow = (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm">
+      <span className="truncate">{email}</span>
+      <button type="button" className={`${linkClass} shrink-0 text-muted`} onClick={changeEmail}>
+        Change
+      </button>
+      <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+    </div>
+  );
 
   return (
     <>
-      <AuthHeading
-        title={mode === "signin" ? "Welcome back" : "Create your account"}
-        subtitle={mode === "signin" ? "Sign in to continue." : "Start in less than a minute."}
-      />
-
-      {providers.length > 0 && (
+      {step === "email" && (
         <>
-          <div className={`grid gap-3 ${providers.length > 1 ? "grid-cols-2" : ""}`}>
-            {providers.map((p) => (
-              <button key={p} type="button" className="btn" disabled={pending} onClick={() => social(p)}>
-                {providerLabels[p]}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 text-xs text-muted">
-            <span className="h-px flex-1 bg-line" />
-            or
-            <span className="h-px flex-1 bg-line" />
-          </div>
+          <AuthHeading title="Sign in or create an account" />
+          {providers.length > 0 && (
+            <>
+              <div className="grid gap-3">
+                {providers.map((p) => (
+                  <button key={p} type="button" className="btn" disabled={pending} onClick={() => social(p)}>
+                    {providerIcons[p]}
+                    Continue with {providerLabels[p]}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3 text-xs text-muted">
+                <span className="h-px flex-1 bg-line" />
+                or
+                <span className="h-px flex-1 bg-line" />
+              </div>
+            </>
+          )}
+          <form onSubmit={onEmail} className="space-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-sm font-medium">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+                maxLength={254}
+                defaultValue={email}
+                autoFocus
+                className="input"
+              />
+            </div>
+            {noticeEl}
+            <button disabled={disabled} className="btn btn-primary w-full">Continue</button>
+          </form>
         </>
       )}
 
-      <form onSubmit={onSubmit} className="space-y-3">
-        {mode === "signup" && (
-          <div className="space-y-1.5">
-            <label htmlFor="name" className="text-sm font-medium">Name</label>
-            <input id="name" name="name" autoComplete="name" className="input" />
-          </div>
-        )}
-        <div className="space-y-1.5">
-          <label htmlFor="email" className="text-sm font-medium">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required defaultValue={initialEmail} className="input" />
-        </div>
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="password" className="text-sm font-medium">Password</label>
-            {mode === "signin" && mailEnabled && (
-              <Link href="/forgot-password" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
-                Forgot password?
-              </Link>
-            )}
-          </div>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={mode === "signin" ? "current-password" : "new-password"}
-            required
-            minLength={8}
-            aria-describedby={mode === "signup" ? "password-hint" : undefined}
-            className="input"
-          />
-          {mode === "signup" && <p id="password-hint" className="text-xs text-muted">At least 8 characters.</p>}
-        </div>
-        {notice && (
-          <p role="alert" className={`text-sm ${notice.tone === "error" ? "text-danger" : "text-muted"}`}>
-            {notice.text}
-          </p>
-        )}
-        <button disabled={pending} className="btn btn-primary w-full">
-          {mode === "signin" ? "Sign in" : "Create account"}
-        </button>
-      </form>
+      {step === "password" && (
+        <>
+          <AuthHeading title="Welcome back" />
+          <form onSubmit={onPassword} className="space-y-3">
+            {emailRow}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="text-sm font-medium">Password</label>
+                {mailEnabled && (
+                  <Link
+                    href={`/forgot-password?email=${encodeURIComponent(email)}`}
+                    className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
+              <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus className="input" />
+            </div>
+            {noticeEl}
+            <button disabled={disabled} className="btn btn-primary w-full">Sign in</button>
+          </form>
+        </>
+      )}
 
-      <p className="text-center text-sm text-muted">
-        {mode === "signin" ? "No account?" : "Already registered?"}{" "}
-        <button
-          type="button"
-          className="cursor-pointer font-medium text-foreground underline-offset-4 hover:underline"
-          onClick={() => {
-            setNotice(undefined);
-            setMode(mode === "signin" ? "signup" : "signin");
-          }}
-        >
-          {mode === "signin" ? "Sign up" : "Sign in"}
-        </button>
-      </p>
+      {step === "sign-up" && (
+        <>
+          <AuthHeading title="Create your account" />
+          <form onSubmit={onSignUp} className="space-y-3">
+            {emailRow}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label htmlFor="firstName" className="text-sm font-medium">First name</label>
+                <input
+                  id="firstName"
+                  name="firstName"
+                  autoComplete="given-name"
+                  required
+                  maxLength={100}
+                  autoFocus
+                  onChange={(e) => setNames({ ...names, first: e.target.value })}
+                  className="input"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="lastName" className="text-sm font-medium">Last name</label>
+                <input
+                  id="lastName"
+                  name="lastName"
+                  autoComplete="family-name"
+                  required
+                  maxLength={100}
+                  onChange={(e) => setNames({ ...names, last: e.target.value })}
+                  className="input"
+                />
+              </div>
+            </div>
+            <NewPasswordField userInputs={[email, names.first, names.last]} />
+            {noticeEl}
+            <button disabled={disabled} className="btn btn-primary w-full">Create account</button>
+          </form>
+        </>
+      )}
+
+      {step === "sent" && (
+        <>
+          <AuthHeading title="Check your inbox" subtitle={`Verification link sent to ${email}.`} />
+        </>
+      )}
+
+      {/* kept outside the steps so the widget survives step changes */}
+      {step !== "sent" && captcha.widget}
     </>
   );
 }

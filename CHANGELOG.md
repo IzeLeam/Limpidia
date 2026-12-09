@@ -12,6 +12,17 @@ variables, new migrations, renamed files.
 
 ### Added
 
+- One login page for sign-in and sign-up, email first: OAuth buttons, then the
+  email; `POST /api/auth/identify` (plugin in `lib/identify.ts`) says whether to
+  show the password step or the sign-up form. Rate limited to 5 per minute per IP.
+- Sign-up asks for first and last name (`user.first_name`, `user.last_name`;
+  `name` is derived from them). Google fills them on OAuth sign-up.
+- Password policy enforced on the server for sign-up, change, reset and
+  set-password (`lib/password.ts`): at least 12 characters and a zxcvbn-ts score
+  of 3 or more, checked against the user's email and names. Strength meter on
+  every new-password field.
+- Optional Cloudflare Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`)
+  through Better Auth's captcha plugin.
 - Dashboard: change password (signs out other sessions) and self-service account
   deletion (password or fresh session, typed confirmation; Stripe subscriptions
   are cancelled first). Plan row shows the renewal or end date.
@@ -38,7 +49,17 @@ variables, new migrations, renamed files.
 - Docker network `internal` is now `internal: true`: the database and the migrate
   job have no outside access.
 
+### Changed
+
+- `/login?mode=signup` is gone: the email decides. Links point to `/login`.
+- Minimum password length 8 → 12. Existing passwords keep working.
+
 ### Upgrade notes
+
+- New migration `0001_user_names`. A project that already has its own
+  `drizzle/0001_*` migration gets a conflict in `drizzle/meta/_journal.json`:
+  keep the template's migration, then regenerate yours (`npm run db:generate`).
+- New optional env variables: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 
 - New optional env variable: `STRIPE_TAX_RATE_ID`.
 - If your project defined tables in `db/schema.ts`, move them to `db/app-schema.ts`.

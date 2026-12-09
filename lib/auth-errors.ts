@@ -4,7 +4,7 @@ const messages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Incorrect email or password.",
   USER_ALREADY_EXISTS: "An account already exists with this email.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account already exists with this email.",
-  PASSWORD_TOO_SHORT: "Password must be at least 8 characters.",
+  PASSWORD_TOO_SHORT: "This password is too short.",
   EMAIL_NOT_VERIFIED: "Please verify your email first. We just sent you a new link.",
   INVALID_TOKEN: "This link is invalid or has expired. Request a new one.",
   SESSION_EXPIRED: "Your session has expired. Sign in again and retry.",

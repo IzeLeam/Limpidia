@@ -1,7 +1,9 @@
 import { betterAuth } from "better-auth";
+import type { GoogleProfile } from "better-auth/social-providers";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { admin } from "better-auth/plugins";
+import { admin, captcha } from "better-auth/plugins";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 import { eq } from "drizzle-orm";
@@ -9,6 +11,8 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { mailEnabled, sendResetPasswordEmail, sendVerificationEmail } from "@/lib/mail";
 import { siteConfig } from "@/site.config";
+import { identify, identifyPath } from "@/lib/identify";
+import { MIN_PASSWORD_LENGTH, checkPassword } from "@/lib/password";
 
 const env = process.env;
 
@@ -22,7 +26,11 @@ export const stripeClient = new Stripe(env.STRIPE_SECRET_KEY || "sk_unset");
 // Providers are enabled only when their credentials are set
 const socialProviders = {
   ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && {
-    google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      mapProfileToUser: (profile: GoogleProfile) => ({ firstName: profile.given_name, lastName: profile.family_name }),
+    },
   }),
   ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && {
     github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET },
@@ -32,6 +40,20 @@ const socialProviders = {
 export type SocialProvider = "google" | "github";
 export const enabledProviders = Object.keys(socialProviders) as SocialProvider[];
 
+// Optional bot protection (Cloudflare Turnstile) on the endpoints that take an email
+export const turnstileSiteKey = env.TURNSTILE_SECRET_KEY ? (env.TURNSTILE_SITE_KEY ?? "") : "";
+
+// Every endpoint that sets a password goes through the same policy (lib/password.ts).
+// set-password is server-only (auth.api.setPassword) but runs the same hooks.
+const passwordPaths: Record<string, "password" | "newPassword"> = {
+  "/sign-up/email": "password",
+  "/change-password": "newPassword",
+  "/reset-password": "newPassword",
+  "/set-password": "newPassword",
+};
+
+const cleanName = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 100) : "");
+
 // Statuses Stripe keeps billing (or may bill) for
 const billableStatuses = new Set(["active", "trialing", "past_due", "unpaid", "incomplete", "paused"]);
 
@@ -39,6 +61,7 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: MIN_PASSWORD_LENGTH,
     // Without SMTP, accounts work unverified (no way to deliver the link)
     requireEmailVerification: mailEnabled,
     revokeSessionsOnPasswordReset: true,
@@ -56,7 +79,37 @@ export const auth = betterAuth({
     : undefined,
   socialProviders,
   // self-service account deletion (GDPR); Stripe cleanup runs in the delete hooks below
-  user: { deleteUser: { enabled: true } },
+  user: {
+    deleteUser: { enabled: true },
+    // Optional: Google fills them, GitHub only has a full name, email sign-up requires them (hook below)
+    additionalFields: {
+      firstName: { type: "string", required: false },
+      lastName: { type: "string", required: false },
+    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const field = passwordPaths[ctx.path];
+      if (!field) return;
+      const body = ctx.body as Record<string, unknown> | undefined;
+      let userInputs: (string | undefined)[] = [];
+      if (ctx.path === "/sign-up/email") {
+        const firstName = cleanName(body?.firstName);
+        const lastName = cleanName(body?.lastName);
+        if (!firstName || !lastName) {
+          throw new APIError("BAD_REQUEST", { code: "NAME_REQUIRED", message: "First and last name are required." });
+        }
+        userInputs = [String(body?.email ?? ""), firstName, lastName];
+      }
+      const check = checkPassword(String(body?.[field] ?? ""), userInputs);
+      if (!check.ok) throw new APIError("BAD_REQUEST", { code: "WEAK_PASSWORD", message: check.message });
+      if (ctx.path === "/sign-up/email") {
+        const [firstName, lastName] = userInputs.slice(1) as string[];
+        // name stays Better Auth's display name, derived so the three never disagree
+        return { context: { body: { ...body, firstName, lastName, name: `${firstName} ${lastName}` } } };
+      }
+    }),
+  },
   databaseHooks: {
     user: {
       delete: {
@@ -79,6 +132,16 @@ export const auth = betterAuth({
   plugins: [
     // adds user.role ("user" by default, "admin" for admins) + ban/impersonate APIs
     admin(),
+    identify(),
+    ...(env.TURNSTILE_SECRET_KEY
+      ? [
+          captcha({
+            provider: "cloudflare-turnstile",
+            secretKey: env.TURNSTILE_SECRET_KEY,
+            endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset", identifyPath],
+          }),
+        ]
+      : []),
     stripe({
       stripeClient,
       stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET ?? "",

@@ -94,6 +94,7 @@ automatically; for drizzle-kit, export the variables in your shell first
 | `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Optional: a provider is enabled only when both are set |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Optional: enables email verification and password reset (see below) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_PRICE_ID` | Optional until you use billing (billing buttons show "not configured" until the key and the price are set) |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional: Cloudflare Turnstile bot check on the login, sign-up and password-reset forms |
 | `STRIPE_TAX_RATE_ID` | Optional: tax rate (`txr_...`) added on top of the price at checkout |
 
 `DATABASE_URL` is built in `docker-compose.yml`. After editing `.env`:
@@ -133,6 +134,20 @@ docker compose exec db psql -U app -d app -c "UPDATE \"user\" SET email_verified
 ```
 
 Templates live in `lib/mail.ts` (app name from `site.config.ts`).
+
+## Sign-in flow
+
+`/login` handles sign-in and sign-up on one page: OAuth buttons, then the email.
+`POST /api/auth/identify` (`lib/identify.ts`) answers `password` or `sign-up`,
+which reveals whether an email has an account (the trade-off Google or Microsoft
+make), so it is rate limited to 5 requests per minute per IP. Turnstile keys add a
+bot check for attacks spread over many IPs.
+
+Passwords: 12 characters minimum and a zxcvbn-ts score of 3+, checked on the
+server for every endpoint that sets one (`lib/password.ts`, hook in `lib/auth.ts`).
+To add sign-up fields (address, company…), declare them in `user.additionalFields`
+(`lib/auth.ts`), run `npm run auth:schema` and `db:generate`, and add the inputs
+to the sign-up step of `components/login-form.tsx`.
 
 ## OAuth and Stripe setup
 

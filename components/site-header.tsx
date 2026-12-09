@@ -39,7 +39,7 @@ export function SiteHeader({
           ) : (
             <>
               <Link href="/login" className="btn border-transparent">Sign in</Link>
-              <Link href="/login?mode=signup" className="btn btn-primary">Get started</Link>
+              <Link href="/login" className="btn btn-primary">Get started</Link>
             </>
           )}
         </div>

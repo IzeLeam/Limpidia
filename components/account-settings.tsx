@@ -3,10 +3,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { NewPasswordField } from "@/components/password-field";
 
 export function ChangePasswordForm() {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
+  const [cleared, setCleared] = useState(0);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,6 +26,7 @@ export function ChangePasswordForm() {
     setPending(false);
     if (error) return setMessage({ tone: "error", text: authErrorMessage(error) });
     form.reset();
+    setCleared(cleared + 1);
     setMessage({ tone: "ok", text: "Password updated. Your other sessions were signed out." });
   }
 
@@ -33,14 +36,11 @@ export function ChangePasswordForm() {
         <label htmlFor="current" className="text-sm font-medium">Current password</label>
         <input id="current" name="current" type="password" autoComplete="current-password" required className="input" />
       </div>
-      <div className="space-y-1.5">
-        <label htmlFor="new" className="text-sm font-medium">New password</label>
-        <input id="new" name="new" type="password" autoComplete="new-password" required minLength={8} aria-describedby="new-hint" className="input" />
-        <p id="new-hint" className="text-xs text-muted">At least 8 characters.</p>
-      </div>
+      {/* key remounts the controlled field when the form is cleared */}
+      <NewPasswordField key={cleared} id="new" name="new" label="New password" />
       <div className="space-y-1.5">
         <label htmlFor="confirm" className="text-sm font-medium">Confirm new password</label>
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} className="input" />
+        <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className="input" />
       </div>
       {message && (
         <p role={message.tone === "error" ? "alert" : "status"} className={`text-sm ${message.tone === "error" ? "text-danger" : "text-muted"}`}>
