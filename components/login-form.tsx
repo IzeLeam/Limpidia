@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -34,6 +34,9 @@ type Notice = { tone: "error" | "info"; text: string };
 // email first, then the password (known account) or the sign-up form (new email)
 type Step = "email" | "password" | "sign-up" | "verify";
 
+// one resend a minute; the server also limits sends to 3 per minute per IP
+const RESEND_SECONDS = 60;
+
 const linkClass = "cursor-pointer font-medium text-foreground underline-offset-4 hover:underline";
 
 export function LoginForm({
@@ -59,6 +62,30 @@ export function LoginForm({
   const [notice, setNotice] = useState<Notice | undefined>(initialNotice);
   const [pending, setPending] = useState(false);
   const [codeRound, setCodeRound] = useState(0);
+  // "Resend code" waits until this time; counted from a deadline, so background tabs
+  // (which throttle timers) still show the right number
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(0);
+  const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
+
+  useEffect(() => {
+    if (!resendAt) return;
+    const tick = () => {
+      setNow(Date.now());
+      if (Date.now() >= resendAt) clearInterval(id);
+    };
+    const id = setInterval(tick, 250);
+    tick();
+    return () => clearInterval(id);
+  }, [resendAt]);
+
+  const holdResend = () => setResendAt(Date.now() + RESEND_SECONDS * 1000);
+
+  // a code was just sent: show the code step and hold the resend for a minute
+  function toVerify() {
+    holdResend();
+    setStep("verify");
+  }
 
   const fail = (text: string) => setNotice({ tone: "error", text });
 
@@ -89,7 +116,7 @@ export function LoginForm({
     // right password, unverified email: the server just sent a fresh code
     if (error?.code === "EMAIL_NOT_VERIFIED") {
       setNotice(undefined);
-      return setStep("verify");
+      return toVerify();
     }
     if (error) return;
     router.push(next);
@@ -112,6 +139,7 @@ export function LoginForm({
     );
     if (error) return;
     setCodeRound((n) => n + 1);
+    holdResend();
     setNotice({ tone: "info", text: "New code sent." });
   }
 
@@ -133,7 +161,7 @@ export function LoginForm({
     );
     if (error) return;
     // no session token = email verification required before signing in
-    if (!data?.token) return setStep("verify");
+    if (!data?.token) return toVerify();
     router.push(next);
     router.refresh();
   }
@@ -291,8 +319,13 @@ export function LoginForm({
             <button disabled={pending} className="btn btn-primary w-full">Verify</button>
           </form>
           <p className="text-center text-sm">
-            <button type="button" className={`${linkClass} text-muted`} disabled={disabled} onClick={resendCode}>
-              Resend code
+            <button
+              type="button"
+              className={`${linkClass} text-muted tabular-nums disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60`}
+              disabled={disabled || resendIn > 0}
+              onClick={resendCode}
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
             </button>
           </p>
         </>
