@@ -8,6 +8,7 @@ import type { SocialProvider } from "@/lib/auth";
 import { AuthHeading } from "@/components/auth-shell";
 import { NewPasswordField } from "@/components/password-field";
 import { useCaptcha } from "@/components/captcha";
+import { CodeInput } from "@/components/code-input";
 
 const providerLabels: Record<SocialProvider, string> = { google: "Google", github: "GitHub" };
 
@@ -57,6 +58,7 @@ export function LoginForm({
   const [names, setNames] = useState({ first: "", last: "" });
   const [notice, setNotice] = useState<Notice | undefined>(initialNotice);
   const [pending, setPending] = useState(false);
+  const [codeRound, setCodeRound] = useState(0);
 
   const fail = (text: string) => setNotice({ tone: "error", text });
 
@@ -96,10 +98,10 @@ export function LoginForm({
 
   async function onVerify(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const otp = String(new FormData(e.currentTarget).get("code")).replace(/\D/g, "");
+    const otp = String(new FormData(e.currentTarget).get("code"));
     // signs in on success (autoSignInAfterVerification)
     const { error } = await run(() => authClient.emailOtp.verifyEmail({ email, otp }));
-    if (error) return;
+    if (error) return setCodeRound((n) => n + 1);
     router.push(next);
     router.refresh();
   }
@@ -108,7 +110,9 @@ export function LoginForm({
     const { error } = await run(() =>
       authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification", fetchOptions: captcha.fetchOptions }),
     );
-    if (!error) setNotice({ tone: "info", text: "New code sent." });
+    if (error) return;
+    setCodeRound((n) => n + 1);
+    setNotice({ tone: "info", text: "New code sent." });
   }
 
   async function onSignUp(e: React.FormEvent<HTMLFormElement>) {
@@ -281,17 +285,8 @@ export function LoginForm({
         <>
           <AuthHeading title="Check your inbox" subtitle={`Code sent to ${email}`} />
           <form onSubmit={onVerify} className="space-y-3">
-            <input
-              name="code"
-              aria-label="Verification code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              required
-              autoFocus
-              className="input text-center font-mono text-lg tracking-[0.5em]"
-            />
+            {/* key: a wrong or replaced code clears the boxes */}
+            <CodeInput key={codeRound} disabled={pending} />
             {noticeEl}
             <button disabled={pending} className="btn btn-primary w-full">Verify</button>
           </form>
