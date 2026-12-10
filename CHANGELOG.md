@@ -10,20 +10,24 @@ variables, new migrations, renamed files.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
 ### Added
 
-- One login page for sign-in and sign-up, email first: OAuth buttons, then the
-  email; `POST /api/auth/identify` (plugin in `lib/identify.ts`) says whether to
-  show the password step or the sign-up form. Rate limited to 5 per minute per IP.
+- One login page for sign-in and sign-up, email first: OAuth buttons (with
+  provider icons), then the email; `POST /api/auth/identify` (plugin in
+  `lib/identify.ts`) says whether to show the password step or the sign-up form.
+  Rate limited to 5 per minute per IP.
 - Sign-up asks for first and last name (`user.first_name`, `user.last_name`;
   `name` is derived from them). Google fills them on OAuth sign-up.
 - Password policy enforced on the server for sign-up, change, reset and
   set-password (`lib/password.ts`): at least 12 characters and a zxcvbn-ts score
-  of 3 or more, checked against the user's email and names. Strength meter on
-  every new-password field.
+  of 3 or more, checked against the user's email and names. Strength meter and
+  show/hide toggle on every new-password field.
 - Email verification by 6-digit code on the login page (Better Auth `emailOTP`)
   instead of a link: sent at sign-up and on sign-in while unverified, valid
-  10 minutes, 3 tries, "Resend code".
+  10 minutes, 3 tries. Six-box input (paste, Backspace, auto-submit, iOS/macOS
+  code suggestion); "Resend code" after a 60-second cooldown.
 - `cleanup` service in `docker-compose.yml`: deletes accounts still unverified
   7 days after sign-up (only when SMTP is configured).
 - Optional Cloudflare Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`)
@@ -36,45 +40,43 @@ variables, new migrations, renamed files.
 - Stripe Checkout: required billing address, VAT number collection, language from
   `siteConfig.lang`, optional `STRIPE_TAX_RATE_ID`.
 - `activeSubscription()` returns the running subscription (with `periodEnd`).
-- `/login?email=` pre-fills the email field; password hint on sign-up and reset.
+- `/login?email=` and `/forgot-password?email=` pre-fill the email field.
 - `app/error.tsx` and `app/not-found.tsx`.
 - `db/app-schema.ts` for project tables, kept apart from the generated auth schema.
-- `npm test` (`node --test lib/`, Node 22.18+ for TypeScript), first tests in
-  `lib/auth.test.ts`.
-
-### Fixed
-
-- Upgrade buttons only show when both `STRIPE_SECRET_KEY` and
-  `STRIPE_PRO_PRICE_ID` are set (`billingEnabled`).
-- Emails are trimmed before sign-in, sign-up and password reset requests.
-- Sign-up without a name uses the part of the email before `@`, not the full address.
-
-### Security
-
-- Docker network `internal` is now `internal: true`: the database and the migrate
-  job have no outside access.
+- `npm test` (`node --test lib/`, Node 22.18+ for TypeScript).
 
 ### Changed
 
 - `/login?mode=signup` is gone: the email decides. Links point to `/login`.
 - Minimum password length 8 → 12. Existing passwords keep working.
 - Stripe customers are created at first checkout, not at sign-up.
+- Next.js 16.5.
+
+### Fixed
+
+- Upgrade buttons only show when both `STRIPE_SECRET_KEY` and
+  `STRIPE_PRO_PRICE_ID` are set (`billingEnabled`).
+- Emails are trimmed before sign-in, sign-up and password reset requests.
+
+### Security
+
+- Docker network `internal` is now `internal: true`: the database and the migrate
+  job have no outside access.
 
 ### Upgrade notes
 
+- Run `npm install` (new dependencies: `@zxcvbn-ts/*`, `zod`; Next.js 16.5).
 - New migration `0001_user_names`. A project that already has its own
   `drizzle/0001_*` migration gets a conflict in `drizzle/meta/_journal.json`:
   keep the template's migration, then regenerate yours (`npm run db:generate`).
-- New optional env variables: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
-- **Before deploying with SMTP set**: existing unverified users get deleted after
-  7 days. If they should stay, run
-  `UPDATE "user" SET email_verified = true;` (see README, Email).
-- Project tables referencing `user.id` need `onDelete: "cascade"` or the cleanup
-  fails for those users.
-
-- New optional env variable: `STRIPE_TAX_RATE_ID`.
 - If your project defined tables in `db/schema.ts`, move them to `db/app-schema.ts`.
-- Next.js 16.5: run `npm install`.
+  Tables referencing `user.id` need `onDelete: "cascade"`, or the cleanup fails
+  for those users.
+- New optional env variables: `STRIPE_TAX_RATE_ID`, `TURNSTILE_SITE_KEY`,
+  `TURNSTILE_SECRET_KEY`.
+- **Before deploying with SMTP set**: existing unverified users get deleted after
+  7 days. If they should stay, run `UPDATE "user" SET email_verified = true;`
+  (see README, Email).
 
 ## [1.0.0] - 2026-11-03
 
