@@ -17,6 +17,17 @@ SaaS dont Limpidia est issu (en anglais).
 - Le choix « Déclaration » du formulaire laisse place aux onglets d'année. `PUT /api/dossier` et
   `POST /api/comparaisons` attendent `annee`.
 
+### Retiré
+
+- Reprise des dossiers laissés dans le navigateur par l'ancienne version statique.
+
+### Sécurité
+
+- Rôle admin limité à ce qu'utilise `/admin` (lister, changer un rôle, supprimer) : plus de prise
+  d'identité ni de changement du mot de passe ou de l'e-mail d'un membre (template 1.1.1, `lib/permissions.ts`).
+- Jetons OAuth chiffrés en base avec `BETTER_AUTH_SECRET` ; les jetons déjà enregistrés restent lisibles.
+- Conteneurs sans gain de privilèges (`no-new-privileges`) ni capabilities Linux, sauf la base.
+
 ### À faire après la mise à jour
 
 - Migration `0003_saisons` (appliquée par le service `migrate`). Au démarrage, le serveur range les dossiers
@@ -48,6 +59,21 @@ Limpidia : le template devient un simulateur de l'impôt sur le revenu.
 
 - Ajouter `DATA_ENCRYPTION_KEY` et `SIGNUP_ALLOWED_EMAILS` à `.env`.
 - Migration `0002_dossiers` (appliquée par le service `migrate`).
+
+## [1.1.1] - 2026-12-15
+
+### Security
+
+- Admins no longer have Better Auth's default admin permissions: they could
+  impersonate a user or set their password or email, and so read their data.
+  Roles are now explicit (`lib/permissions.ts`, passed to `admin()` and
+  `adminClient()`): admin may only list users, change roles and delete accounts,
+  which is what `/admin` uses.
+
+### Upgrade notes
+
+- If your project calls other admin APIs (ban, revoke sessions, update a user…),
+  add the matching permission to `adminRole` in `lib/permissions.ts`.
 
 ## [1.1.0] - 2026-12-10
 
