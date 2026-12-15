@@ -1,203 +1,103 @@
-# SaaS starter
+<p align="center">
+  <img src="app/opengraph-image.png" alt="Limpidia : Chaque euro s’explique." width="820">
+</p>
 
-Blank SaaS base: Next.js 16 (App Router), PostgreSQL, Drizzle ORM, Better Auth
-(email/password, Google, GitHub, roles), Stripe subscriptions. Runs with Docker
-behind an existing Traefik.
+<p align="center">
+  <strong>Simulateur de l'impôt sur le revenu français, fidèle aux règles du simulateur officiel,<br>qui montre d'où vient chaque euro.</strong>
+</p>
 
-## Pages
+<p align="center">
+  <a href="https://impots.lucaprc.fr">impots.lucaprc.fr</a> · accès sur invitation
+</p>
 
-| Route        | Access                          |
-| ------------ | ------------------------------- |
-| `/`          | public                          |
-| `/login`     | public (redirects if signed in) |
-| `/forgot-password`, `/reset-password` | public, only when SMTP is configured |
-| `/dashboard` | signed-in users                 |
-| `/pro`       | signed-in users (upsell unless Pro) |
-| `/admin`     | role `admin` (change roles, delete users, paginated) |
+<p align="center">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0B3026?logo=nextdotjs&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-0B3026?logo=react&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-0B3026?logo=typescript&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17-0B3026?logo=postgresql&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-112%20passent-B57142">
+</p>
 
-Access is enforced twice: `proxy.ts` redirects early (Next 16 name for
-middleware), and each page re-checks with `requireSession()` in `lib/session.ts`.
-To protect a new route, add it to `protectedRoutes` in `proxy.ts` and to the
-matcher.
+---
 
-## Start a new project from this template
+L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaque membre tient **son dossier** (toutes les cases de la déclaration, enregistrées au fil de la saisie), voit l'impôt **recalculé à chaque frappe** avec un relevé étape par étape, et crée des **comparaisons** pour mesurer l'effet d'un don, d'un enfant rattaché ou d'une option, sans toucher au dossier.
 
-Clone with history and keep the template as `upstream`, so template updates can
-be merged later:
+![Page d'accueil : la phrase dont les blancs sont des paramètres, et le calcul en cinq étapes](docs/captures/accueil.png)
 
-```bash
-git clone git@github.com:IzeLeam/saas.git my-saas && cd my-saas
-git remote rename origin upstream
-gh repo create IzeLeam/my-saas --private --source . --remote origin --push
-```
+## Ce que fait l'application
 
-Then:
+- **Un calcul en direct sur la page d'accueil.** Une phrase dont les blancs sont des réglages (« Avec 42 000 € de salaires… seul(e) / en couple et 0 enfant ») et l'équation qui en découle, des salaires jusqu'à l'impôt. Une petite bulle joue avec les réglages tant que personne n'y touche, pour montrer qu'ils se manipulent. Rien n'est envoyé : le moteur tourne dans le navigateur.
+- **Le dossier.** Toutes les cases du modèle simplifié du simulateur officiel (codes 1AJ, 7UF…), groupées en sections, validées dans le navigateur et sur le serveur, enregistrées automatiquement. À côté, le relevé complet : revenus, abattements, quotient familial, barème tranche par tranche, décote, réductions, crédits, prélèvements sociaux.
+- **Les comparaisons.** Des variantes du dossier qui ne gardent que les cases modifiées. L'écart s'affiche ligne par ligne, et chaque case modifiée se rétablit d'un clic.
+- **Deux millésimes.** Déclaration 2026 (revenus 2025, paramètres définitifs) et 2027 (revenus 2026, paramètres provisoires du projet de loi de finances, signalés comme tels).
 
-1. Edit `site.config.ts` (name, description, `lang`, pricing). Keep project
-   changes there and in your own pages/files: the less template code you edit,
-   the fewer conflicts when updating.
-2. `cp .env.example .env` and fill it in (see below) with a unique
-   `COMPOSE_PROJECT_NAME`, the project's `APP_DOMAIN` and **fresh secrets**.
-   Each project gets its own Stripe product/webhook, OAuth apps and mailbox.
-3. Point the domain's DNS at the server. The external Traefik network must be
-   named `traefik` (adjust labels/entrypoints/certresolver in `docker-compose.yml`).
-4. `docker compose up -d --build`
-
-The `migrate` service applies SQL migrations from `drizzle/` before the app starts.
-
-### Updating a project from the template
-
-Merge a released version (tag), not `main`:
-
-```bash
-git fetch upstream --tags
-git merge v1.1.0        # see CHANGELOG.md for what changed
-```
-
-Then check the changelog for new env variables or migrations, and rebuild.
-
-### Releasing a template version (in this repo)
-
-1. Move the `Unreleased` entries of `CHANGELOG.md` under a new version heading
-   ([Semantic Versioning](https://semver.org): major = breaking change for
-   projects, minor = feature, patch = fix).
-2. Commit, then `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin main --tags`.
-
-## Local development (without Docker for the app)
-
-Requires Node 22+. Start a throwaway Postgres:
-
-```bash
-docker run -d --name saas-db -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app \
-  -e POSTGRES_DB=app -p 5432:5432 postgres:17-alpine
-```
-
-Then add to `.env` (harmless in production: `docker-compose.yml` overrides both):
-
-```bash
-DATABASE_URL=postgres://app:app@localhost:5432/app
-BETTER_AUTH_URL=http://localhost:3000
-```
-
-and run `npm install && npm run db:migrate && npm run dev`. Next.js loads `.env`
-automatically; for drizzle-kit, export the variables in your shell first
-(`set -a; . ./.env; set +a`).
-
-## Environment variables (`.env`)
-
-| Variable | Purpose |
+| Le dossier et son relevé | Une comparaison |
 | --- | --- |
-| `COMPOSE_PROJECT_NAME` | Unique per project: prefixes containers, volume, network and Traefik router |
-| `APP_DOMAIN` | Public host, also used as `BETTER_AUTH_URL` (`https://APP_DOMAIN`) |
-| `POSTGRES_PASSWORD` | `openssl rand -hex 16` |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Optional: a provider is enabled only when both are set |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Optional: enables email verification and password reset (see below) |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_PRICE_ID` | Optional until you use billing (billing buttons show "not configured" until the key and the price are set) |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional: Cloudflare Turnstile bot check on the login, sign-up and password-reset forms |
-| `STRIPE_TAX_RATE_ID` | Optional: tax rate (`txr_...`) added on top of the price at checkout |
+| ![Le dossier : formulaire à gauche, impôt et relevé détaillé à droite](docs/captures/dossier.png) | ![Une comparaison : 660 € de moins que le dossier, tableau des écarts](docs/captures/comparaison.png) |
 
-`DATABASE_URL` is built in `docker-compose.yml`. After editing `.env`:
-`docker compose up -d --force-recreate app`.
+## Le moteur de calcul
 
-## Email (verification and password reset)
+`lib/fiscal/` contient le calcul (`impot.js`), les paramètres sourcés de chaque millésime (`config.js`) et le modèle du formulaire (`formulaire.ts`). Le simulateur officiel calcule côté serveur sans publier ses règles : elles ont été reconstruites depuis la brochure pratique de la DGFiP, le code source officiel du calcul (langage M) et le texte du projet de loi de finances, puis couvertes par **94 cas de test** chiffrés.
 
-Enabled only when `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` are set. Then:
+- [docs/regles-de-calcul.md](docs/regles-de-calcul.md) : chaque règle retenue, dans l'ordre du calcul, avec ses sources.
+- [docs/plan-simulation-officielle.md](docs/plan-simulation-officielle.md) : l'inventaire des cases du simulateur officiel et l'état de chacune.
 
-- sign-up sends a 6-digit verification code, and email/password users can't sign
-  in until they enter it (signing in unverified sends a new code);
-- `/forgot-password` emails a reset link (valid 1 hour); resetting signs out
-  every other session.
+Simulation indicative, sans valeur d'avis d'imposition.
 
-Without SMTP, accounts work unverified and the password pages return 404.
+## Sécurité et données personnelles
 
-With an OVH MX Plan, create a dedicated mailbox (e.g. `no-reply@yourdomain`), then:
+- **Sur invitation** : seules les adresses autorisées côté serveur créent un compte, par e-mail comme par Google.
+- **Chiffrement** : dossiers et comparaisons sont chiffrés en AES-256-GCM, liés à leur propriétaire ; une sauvegarde de la base est illisible sans la clé.
+- **API cloisonnée** : session obligatoire, même origine, corps limités à 64 Ko, chaque requête filtrée par l'utilisateur de la session.
+- **Comptes** : vérification de l'adresse par code à 6 chiffres, mots de passe de 12 caractères et score zxcvbn de 3 au moins vérifiés côté serveur, limitation de débit, Cloudflare Turnstile en option, suppression du compte en libre-service (données supprimées en cascade).
 
-```bash
-SMTP_HOST=ssl0.ovh.net
-SMTP_PORT=465            # or 587 (STARTTLS)
-SMTP_USER=no-reply@yourdomain
-SMTP_PASS=...
-MAIL_FROM="Your SaaS <no-reply@yourdomain>"   # must be SMTP_USER or an alias
-```
+## Identité visuelle
 
-For deliverability, the domain needs SPF (`v=spf1 include:mx.ovh.com ~all`),
-DKIM (enable it in the OVH manager, Emails tab) and a DMARC record. OVH caps
-sending per mailbox, which is fine for transactional email; for volume, point
-the same variables at a dedicated provider (Brevo, Postmark, SES...).
+Une charte (encre, ivoire, sauge, cuivre ; Newsreader et Source Sans 3) déclinée en clair et en sombre, pensée pour apaiser un sujet stressant : beaucoup d'air, des chiffres mis en valeur, une interface qui se comprend sans mode d'emploi. Le système est documenté dans [DESIGN.md](DESIGN.md), l'intention produit dans [PRODUCT.md](PRODUCT.md).
 
-Email verification: after sign-up, a 6-digit code is emailed and typed on the
-login page (Better Auth `emailOTP` plugin; 10 minutes, 3 tries, then resend).
-Signing in is refused until the email is verified. Accounts never verified are
-deleted 7 days after sign-up by the `cleanup` service in `docker-compose.yml`
-(sessions and OAuth links cascade; give your own tables `onDelete: "cascade"`).
-Stripe customers are only created at first checkout, so nothing is left there.
+![Page d'accueil en thème sombre](docs/captures/accueil-sombre.png)
 
-**Turning SMTP on for an existing install**: users created before are unverified,
-so they would have to verify on their next sign-in, and the cleanup would delete
-them after 7 days. Mark them verified first:
+## Stack
+
+| | |
+| --- | --- |
+| Application | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| Données | PostgreSQL 17, Drizzle ORM et migrations SQL |
+| Authentification | Better Auth : e-mail et mot de passe, Google, codes de vérification, rôles |
+| E-mail | Nodemailer (SMTP) |
+| Déploiement | Docker Compose derrière Traefik (HTTPS Let's Encrypt), migrations au démarrage |
+| Tests | `node --test` |
+
+## Démarrer en local
+
+Node 22 ou plus, et Docker pour la base :
 
 ```bash
-docker compose exec db psql -U app -d app -c "UPDATE \"user\" SET email_verified = true;"
+docker run -d --name limpidia-db -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app \
+  -e POSTGRES_DB=app -p 5432:5432 postgres:17-alpine
+cp .env.example .env   # puis DATABASE_URL, BETTER_AUTH_URL, secrets et adresses invitées
+npm install
+npm run db:migrate
+npm run dev
 ```
-
-Templates live in `lib/mail.ts` (app name from `site.config.ts`).
-
-## Sign-in flow
-
-`/login` handles sign-in and sign-up on one page: OAuth buttons, then the email.
-`POST /api/auth/identify` (`lib/identify.ts`) answers `password` or `sign-up`,
-which reveals whether an email has an account (the trade-off Google or Microsoft
-make), so it is rate limited to 5 requests per minute per IP. Turnstile keys add a
-bot check for attacks spread over many IPs.
-
-Passwords: 12 characters minimum and a zxcvbn-ts score of 3+, checked on the
-server for every endpoint that sets one (`lib/password.ts`, hook in `lib/auth.ts`).
-To add sign-up fields (address, company…), declare them in `user.additionalFields`
-(`lib/auth.ts`), run `npm run auth:schema` and `db:generate`, and add the inputs
-to the sign-up step of `components/login-form.tsx`.
-
-## OAuth and Stripe setup
-
-- Google redirect URI: `https://APP_DOMAIN/api/auth/callback/google`
-- GitHub callback URL: `https://APP_DOMAIN/api/auth/callback/github`
-- Stripe webhook endpoint: `https://APP_DOMAIN/api/auth/stripe/webhook`
-  (events: `checkout.session.completed`, `customer.subscription.*`)
-- Stripe price ID: the recurring price of the plan named `pro` in `lib/auth.ts`.
-- Deleting a user (from `/admin` or any Better Auth API) first cancels their
-  Stripe subscriptions; if Stripe fails, the deletion is aborted
-  (`databaseHooks` in `lib/auth.ts`). Users can also delete their own account
-  from the dashboard.
-- Checkout asks for a billing address and lets businesses enter a VAT number.
-
-## First admin
-
-Sign up first (every new user gets role `user`), then:
 
 ```bash
-docker compose exec db psql -U app -d app -c "UPDATE \"user\" SET role='admin' WHERE email='you@example.com';"
+npm test        # moteur de calcul, formulaire, chiffrement, mots de passe, invitations
+npm run lint
 ```
 
-Sign in again, then manage other roles from `/admin`.
+Mise en production, variables d'environnement, e-mail, OAuth et administration : [docs/exploitation.md](docs/exploitation.md).
 
-## Database changes
+## Organisation du dépôt
 
-Better Auth's tables live in `db/schema.ts`, which `npm run auth:schema`
-regenerates: put your own tables in `db/app-schema.ts`. Generate a migration with a local Node install:
-
-```bash
-DATABASE_URL=postgres://x:x@localhost/x npm run db:generate
+```text
+app/                  pages (accueil, dossier, comparaisons, compte, admin, connexion) et routes API
+components/accueil/   calcul en direct de la page d'accueil et sa démonstration
+components/simulateur/ formulaire, relevé, comparaisons, enregistrement automatique
+lib/fiscal/           moteur de calcul, paramètres par millésime, modèle du formulaire
+lib/                  authentification, chiffrement, accès aux dossiers, e-mails
+db/, drizzle/         schéma Drizzle et migrations SQL
+docs/                 règles de calcul, inventaire des cases, exploitation, charte graphique
 ```
 
-then rebuild: `docker compose up -d --build`. If you enable or change Better
-Auth plugins, refresh the auth tables with `npm run auth:schema` (Node 22+), then
-generate a migration as above.
-
-## Layout
-
-- `site.config.ts` project identity and pricing (the file each project edits)
-- `app/` pages and the auth API route (`app/api/auth/[...all]`)
-- `lib/auth.ts` server auth config, `lib/auth-client.ts` browser client
-- `lib/mail.ts` SMTP transport and email templates
-- `db/` Drizzle client and schema, `drizzle/` SQL migrations
-- `proxy.ts` route protection
+L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).

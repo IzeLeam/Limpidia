@@ -1,14 +1,35 @@
 # Changelog
 
-All notable changes to this template. Format based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
-[Semantic Versioning](https://semver.org/). Projects update by merging a tag
-(see README, "Updating a project from the template").
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
+[Semantic Versioning](https://semver.org/lang/fr/). Les versions 1.x sont celles du template
+SaaS dont Limpidia est issu (en anglais).
 
-For each release, note anything a project must do after merging: new env
-variables, new migrations, renamed files.
+## [2.0.0] - 2026-12-15
 
-## [Unreleased]
+Limpidia : le template devient un simulateur de l'impôt sur le revenu.
+
+### Ajouté
+
+- Moteur de calcul de l'impôt sur le revenu (`lib/fiscal/`) : règles du simulateur officiel,
+  millésimes 2026 et 2027 (provisoire), 94 cas de test.
+- Dossier par membre (`/dossier`) : toutes les cases du modèle simplifié, enregistrement
+  automatique, relevé détaillé du calcul.
+- Comparaisons (`/comparaisons`) : variantes du dossier, écarts ligne par ligne, 50 au plus.
+- Chiffrement AES-256-GCM des dossiers et comparaisons (`DATA_ENCRYPTION_KEY`).
+- Inscriptions sur invitation (`SIGNUP_ALLOWED_EMAILS`).
+- Identité visuelle complète (charte, logotype, favicon, image de partage, thèmes clair et
+  sombre) et page d'accueil avec calcul en direct et démonstration automatique.
+- `/compte` remplace `/dashboard`.
+
+### Retiré
+
+- Facturation Stripe (plugin, dépendances, page `/pro`, variables `STRIPE_*`). La table
+  `subscription` et les colonnes `stripe_*` restent en base, inutilisées.
+
+### À faire après la mise à jour
+
+- Ajouter `DATA_ENCRYPTION_KEY` et `SIGNUP_ALLOWED_EMAILS` à `.env`.
+- Migration `0002_dossiers` (appliquée par le service `migrate`).
 
 ## [1.1.0] - 2026-12-10
 
