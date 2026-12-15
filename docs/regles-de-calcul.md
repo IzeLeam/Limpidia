@@ -1,0 +1,153 @@
+# Règles de calcul
+
+Millésimes disponibles : **2026** (revenus 2025, paramètres définitifs) et **2027** (revenus 2026, paramètres provisoires du PLF 2027, article 2).
+Sources : *Brochure pratique IR 2026* (DGFiP), code source officiel du calcul (langage M, `sources2025m_3_11`), texte du PLF 2027 déposé le 1er octobre 2026.
+La saisie utilise les codes de cases du simulateur officiel (1AJ, 7UF…) ; voir `docs/plan-simulation-officielle.md`.
+Paramètres chiffrés : `lib/fiscal/config.js`. Logique : `lib/fiscal/impot.js`. Tests : `lib/fiscal/impot.test.js`.
+
+## Ordre du calcul
+
+| # | Étape | Règle appliquée |
+|---|---|---|
+| 1 | Salaires | Par personne (déclarants et deux personnes à charge) : salaires, particuliers employeurs, chômage, droits d'auteur, salaires étrangers, part imposable des heures supplémentaires (au-delà de 7 500 €) et de la prime de partage (au-delà de 3 000 €, 6 000 € avec la case V). Abattement 10 % (min 509 €, max 14 555 €) ou frais réels s'ils sont supérieurs. Un déficit de frais réels s'impute sur les autres revenus. |
+| 1 | Pensions | Retraites, invalidité, pensions alimentaires, pensions étrangères : 10 % par pensionné, au moins 454 € (sans dépasser la pension), plafond de 4 439 € pour le foyer, réparti entre pensionnés comme dans le code M. Pensions en capital d'un PER ajoutées sans abattement. |
+| 1 | Rentes viagères à titre onéreux | Fraction imposable selon l'âge d'entrée en jouissance : 70 % avant 50 ans, 50 % de 50 à 59, 40 % de 60 à 69, 30 % ensuite |
+| 1 | Capitaux mobiliers, plus-values | Par défaut PFU, hors barème. Option 2OP : revenus et plus-values au barème. L'option vaut pour tout le foyer et n'est plus irrévocable (LF 2026, art. 126). Détail ci-dessous |
+| 1 | Revenus fonciers | Micro-foncier (4BE ≤ 15 000 €) : abattement 30 %, puis déficits antérieurs 4BD. Réel, résultats de la déclaration 2044 : 4BA − 4BB − 4BC − 4BD, dans cet ordre ; l'excédent de 4BC s'impute sur le revenu global. Micro et réel ne se cumulent pas (code M chap-83) |
+| 2 | Charges déductibles | Imputées dans cet ordre, chacune dans la limite du revenu restant : CSG déductible (6DE) ; pensions alimentaires aux enfants majeurs (6GI, 6GJ majorées de 25 %, 6EL, 6EM ; plafond de 6 855 € par enfant, montant de l'art. 196 B) ; autres pensions alimentaires (6GP majorée de 25 %, 6GU), sans plafond ; déductions diverses (6DD) et monuments historiques (6DG) ; épargne retraite (6RS + 6NS… dans la limite du plafond de l'avis 6PS…, plafond du conjoint mutualisable avec 6QR) |
+| 2 | Revenu net imposable | Revenus nets − déficit foncier imputable − charges déductibles − abattement personnes âgées ou invalides (seuils appréciés après les charges) − abattement enfants mariés rattachés (0DN × 6 855 €) |
+| 3–4 | Barème, quotient familial | Barème 0 / 11 / 30 / 41 / 45 %. Parts et plafonnement transcrits du code M (voir ci-dessous) |
+| 4 | Revenus exceptionnels (0XX) | Quotient 4 : 4 × (impôt sur revenu + ⌊0XX ÷ 4⌋ − impôt sur revenu), chaque impôt avec plafonnement du quotient familial, arrondi à l'euro (`RPQ4`, `IQUOTOT1`, `IPQ1001`) |
+| 4 | Taux effectif (8TI, 4EA, 4EB) | Impôt calculé sur revenu + exonérés, puis multiplié par (revenu + 0XX) ÷ (revenu + exonérés + 0XX), arrondi (`ID11`) |
+| 4 bis | Réduction outre-mer | Résidence I : 30 % de l'impôt brut, max 2 450 € ; G : 40 %, max 4 050 €. Avant la décote |
+| 5 | Décote | Forfait (897 € seul, 1 483 € couple en 2026) − 45,25 % de l'impôt brut, arrondie, limitée à l'impôt |
+| 6 | Réductions d'impôt | Imputées dans l'ordre du code M, chacune dans la limite de l'impôt restant, non remboursables (voir ci-dessous). |
+| 7 | Taux proportionnels | + PFU 12,8 % / 7,5 % sur les capitaux mobiliers et plus-values, un seul arrondi (`ITP`) ; − crédit sur valeurs étrangères (2AB, limité à l'impôt) ; + 7,5 % sur les pensions en capital (1AT…) après abattement de 10 %, les personnes à charge ensemble ; + reprise du plafonnement global des niches |
+| 7 | Mise en recouvrement | Impôt avant crédits < 61 € → non recouvré |
+| 8 | Crédits d'impôt | Remboursables (voir ci-dessous). Après crédit, recouvrement seulement si l'impôt est ≥ 12 €. |
+| 9 | Paiement | Solde = impôt net − PAS déjà payé − acompte 12,8 % sur les RCM + avance de janvier |
+| 10 | Prélèvements sociaux sur les fonciers | 17,2 % du revenu foncier net (4BC compris) : arr(9,7 % CSG + CRDS) + arr(7,5 % solidarité), non recouvrés sous 61 € (code M : `RDRFPS`, `CSGCTD`, `MPSOL`, `SEUIL_61`). La hausse de CSG de la LFSS 2026 ne vise pas les fonciers. Acomptes 8HX / 8IX déduits, nets des régularisations 8HZ / 8IZ, par déclarant (`SOMPASPS`) ; avec des acomptes, pas de seuil. CSG déductible l'an prochain (6DE) : 6,8 % |
+
+## Capitaux mobiliers et plus-values (lot 3)
+
+Code M chap-82. L'abattement assurance-vie (contrats de plus de 8 ans) vaut 4 600 €, 9 200 € pour un couple marié ou pacsé. Il s'impute dans l'ordre 2CH, 2DH, 2VV, 2WW.
+
+| Cases | Sans option (PFU) | Avec l'option 2OP (barème) |
+|---|---|---|
+| 2DC, 2FU | 12,8 % | Abattement de 40 % |
+| 2TS, 2TR, 2TT, 2TQ, 2TZ, 2ZZ, 2VP | 12,8 % | Barème |
+| 2GO | 12,8 % sur le montant majoré de 25 % | Barème, majoré de 25 % |
+| 2WW | 12,8 % après abattement | Barème après abattement |
+| 2VV, 2VO | 7,5 % (2VV après abattement) | Barème |
+| 2CH, 2YY, 2VN | Barème (2CH après abattement) | Barème |
+| 3VG | 12,8 % | Barème |
+| 2CA, 2AA–2AR | Sans effet ; déficits reportés | Frais puis déficits, du plus ancien au plus récent, sur le total au barème |
+| 2DH, 2XX, 2VM | Déjà imposés : RFR seulement | Idem |
+
+Avec l'option, des frais supérieurs aux revenus forment un déficit reportable ; le déficit 2AA non imputé est perdu. Le prélèvement libératoire déjà payé sur 2DH est restitué (7,5 %) sur la part couverte par l'abattement, comme un crédit d'impôt (`EPAV`). Le crédit sur valeurs étrangères (2AB) s'impute sur l'impôt PFU compris, sans restitution (`CIRCMAVFT`).
+
+## Réductions et crédits d'impôt (lot 6)
+
+Réductions, dans l'ordre d'imputation (code M : `RREPA`, `RLOCANAH`… `RDONS`, `CRDIE`) :
+
+| Dispositif | Cases | Règle |
+|---|---|---|
+| Dons aux organismes d'aide aux personnes | 7UD, 7VA, 7UQ | 75 %. Millésime 2026 : base de 1 000 €, portée à 2 000 € avec les dons du 14.10 au 31.12.2025 (7UQ) (`BAALIM`). Millésime 2027 : base de 2 000 € (LF 2026, art. 28). L'excédent passe aux dons à 66 % |
+| Château de Chambord (2027) | 7UQ | 75 % jusqu'à 1 000 € (LF 2026, art. 30), excédent aux dons à 66 % |
+| Loc'Avantages | 7BK–7BO, 7AK–7AO | Loyers × 15 / 20 / 35 / 40 / 65 % selon la case. La part imputée entre dans le plafonnement des niches |
+| Prestation compensatoire | 7WN, 7WO, 7WM, 7WP | 25 % des sommes versées, total décidé plafonné à 30 500 € (proratisation, capital en substitution : `BPRESCOMP`). Le report 7WP remplace le calcul |
+| Hébergement en établissement (dépendance) | 7CD, 7CE | 25 %, 10 000 € par personne hébergée |
+| Rente-survie, épargne handicap | 7GZ | 25 %, plafond 1 525 € + 300 € par enfant à charge (150 € en résidence alternée) |
+| Enfants scolarisés | 7EA–7EG | 61 € (collège), 153 € (lycée), 183 € (supérieur) par enfant, moitié en résidence alternée |
+| Dons aux œuvres, partis politiques | 7UF, 7VC, 7UH, reports 7XS–7XY | 66 %. Reports d'abord, puis dons de l'année ; base limitée à 20 % du revenu imposable après charges (`REVDON`). 7UH limité à 15 000 €. Excédent reportable cinq ans ; la part non utilisée de 7XS est perdue |
+| Crédit égal à l'impôt français | (1AF, 1AL) | Impôt brut × revenus étrangers nets ÷ revenu imposable |
+
+Crédits, remboursables :
+
+| Dispositif | Cases | Règle |
+|---|---|---|
+| Cotisations syndicales | 7AC, 7AE, 7AG | 66 % des cotisations, chacune limitée à 1 % des salaires et pensions bruts de la personne ; rien pour qui déduit ses frais réels (`BCOS`) |
+| Emploi à domicile | 7DB, 7DR, 7DL, 7DQ, 7DG | 50 % des dépenses nettes des aides. Plafond 12 000 € + 1 500 € par enfant à charge (750 € en résidence alternée), personne rattachée, déclarant de 65 ans ou plus, ascendant APA ; maximum 15 000 €. Première année : 15 000 € et 18 000 €. Invalidité : 20 000 € (`BADCRE`) |
+| Garde des moins de 6 ans | 7GA–7GC, 7GE–7GG | 50 %, 3 500 € par enfant (1 750 € en résidence alternée), un seul arrondi sur le total (`RFG1`) |
+| Travaux PPRT | 7WL, 7WR | 40 % ; habitation principale limitée à 20 000 € |
+
+**Plafonnement global des niches** (CGI art. 200-0 A, code M `AVPLAF13A`) : Loc'Avantages imputé + crédit emploi à domicile + crédit garde, au-delà de 10 000 €, est repris dans l'impôt avant crédits.
+
+**Revenu fiscal de référence** (code M : `REVKIRE`) : revenu net imposable + revenus exonérés retenus pour le taux effectif + quart des revenus exceptionnels (`QUOKIRE` ; le montant total ne sert qu'à la CEHR) + bases du PFU (capitaux mobiliers après abattement assurance-vie, plus-values 3VG) + produits déjà soumis au prélèvement libératoire (2DH, 2XX, 2VM) + part exonérée des impatriés (2DM) + pensions en capital nettes + épargne retraite déduite + part exonérée des heures supplémentaires, de la prime de partage et des pourboires, nette de sa quote-part d'abattement (`XHSUP`, `XPRIM`, `XPOUR`).
+
+**Taux de prélèvement à la source du foyer** (BOI-IR-PAS-20-20-10), appliqué à partir de septembre :
+impôt après décote × (revenus nets dans le champ du PAS ÷ total des revenus nets) ÷ revenus dans le champ du PAS (salaires avant abattement, fonciers nets). Il est de 0 % si le foyer n'est pas imposable.
+
+## Parts et plafonnement du quotient familial (lot 1)
+
+Transcription littérale du code M 2025 (chap-6 règles 601000 à 601120, chap-51 règles 511350 à 511370) dans `partsEtPlafond()`.
+
+| Situation | Parts | Plafond de l'avantage (2026) |
+|---|---|---|
+| Couple (M, O) | 2 | — |
+| Personne seule (C, D, V) | 1 | — |
+| 1er et 2e enfant (0CF, 0DJ) ou personne invalide sous le toit (0CR) | + 0,5 chacun | 1 807 € par demi-part |
+| À partir du 3e | + 1 chacun | 1 807 € par demi-part |
+| Résidence alternée (0CH) | quarts de part | 904 € par quart |
+| Enfant invalide (0CG, 0CI), personne 0CR, déclarant invalide (0AP, 0AF) | + 0,5 (0,25 pour 0CI) | 1 807 € + complément 1 801 € |
+| Case T avec personne à charge, hors veuvage | + 0,5 (0,25 ou 0,5 en alternée seule) | 4 262 € pour la 1re part d'enfant |
+| Veuf avec personne à charge | 2 parts de base | 1 807 € par demi-part + complément 2 011 € |
+| Cases L, W, G sans personne à charge | + 0,5 (L annulée par N) | L : 1 079 € ; W, G : 1 807 € + 1 801 € |
+| Case S (couple, un membre de plus de 74 ans) | + 0,5 | 1 807 € + 1 801 € |
+
+L'impôt de référence est calculé sur 1 part (personne seule, veuf compris) ou 2 parts (couple), puis diminué du plafond et des compléments.
+Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 0AL, 0AN, 0AW, 0AG) sont ignorées dans l'autre situation, comme dans le formulaire officiel. Le décès du conjoint dans l'année (case 0AZ) n'est pas géré.
+
+**Abattement personnes âgées ou invalides** (art. 157 bis) : par déclarant de 65 ans au 31 décembre (année de naissance 0DA, 0DB) ou invalide (0AP, 0AF), 2 822 € si le revenu net global ne dépasse pas 17 670 €, 1 411 € jusqu'à 28 430 € (revenus 2025).
+
+## Arrondis (repris du code M)
+
+| Étape | Arrondi | Référence code M |
+|---|---|---|
+| Abattement de 10 % sur salaires | 10 % arrondi à l'euro, puis bornes | `TPS10`, `DFN`, `10MINS` (chap-81) |
+| Revenu imposable | arrondi à l'euro avant division par les parts | `QF011 = arr(RB01) / NBPT` (chap-52) |
+| Impôt au barème, impôt de référence | droits par part × parts, arrondis à l'euro | `IS011`, `IS021` (chap-51) |
+| Décote | arrondie à l'euro, **sans seuil explicite** : elle s'annule d'elle-même | `DEC11` (chap-4) |
+| Réductions, crédits, PFU | arrondis à l'euro par dispositif | `CIADCRE` (chap-3) |
+
+`arr()` = arrondi à l'euro le plus proche.
+
+**Taux marginal** : calculé sur le quotient des parts de base quand le quotient familial est plafonné (code M : `PLAFQF`, `WTXMARJ`). Le cas 3 de la spécification initiale donne donc 41 % et non 30 %.
+
+## Millésime 2027 (provisoire)
+
+| Paramètre | 2026 | 2027 | Source 2027 |
+|---|---|---|---|
+| Tranches | 11 600 / 29 579 / 84 577 / 181 917 | 11 844 / 30 200 / 86 353 / 185 737 | PLF 2027 art. 2, I-H-1° |
+| Plafond par demi-part | 1 807 | 1 845 | I-H-2° a |
+| Parent isolé (case T) | 4 262 | 4 352 | I-H-2° b |
+| Décote seul / couple | 897 / 1 483 | 915 / 1 513 | I-H-3° |
+| Demi-part case L | 1 079 | 1 102 | I-H-2° c |
+| Complément invalidité / veuf | 1 801 / 2 011 | 1 839 / 2 053 | I-H-2° d et e |
+| Abattement enfant marié rattaché | 6 855 | 6 999 | I-G |
+| Abattement 10 % min / max | 509 / 14 555 | 520 / 14 861 | **Déduit** par indexation (11 844 / 11 600), à confirmer |
+| Abattement pensions min / plafond | 454 / 4 439 | 464 / 4 532 | **Déduit** : indexation « dans la même proportion » que la 1re tranche (art. 2, F) |
+| Plafond pension alimentaire par enfant majeur | 6 855 | 6 999 | I-G (même montant que l'abattement enfant marié) |
+| Sous-plafond pensions de retraite | — | 3 000 | PLF 2027 art. 3. Appliqué à la part des retraites dans l'abattement de chacun : interprétation, le code M 2026 n'est pas publié |
+| Abattement personnes âgées : montant, seuils | 1 411 ; 17 670 / 28 430 | 1 441 ; 18 050 / 29 030 | **Déduit** : même indexation, seuils arrondis à la dizaine supérieure comme de 2023 à 2025 |
+
+## Simplifications connues
+
+- Prélèvements sociaux calculés sur les seuls revenus fonciers : ceux des capitaux mobiliers sont prélevés à la source par l'établissement payeur.
+- CSG déductible non prise en compte (elle joue l'année suivante).
+- Chambord (2027) : plafond de 1 000 € distinct de celui de 7UD et arrondi séparé, lus dans la loi ; le code M 2026 n'est pas publié.
+- Loc'Avantages, conventions de 2026 (7AK à 7AO) : mêmes taux que 7BK à 7BO, imprimés sur le formulaire.
+- Travaux PPRT : dépenses des années antérieures non saisies, le plafond de 20 000 € est entier.
+- Reports de prestation compensatoire et de dons pour l'année suivante : seul l'excédent de dons est affiché.
+- Bornes de recharge (7ZQ à 7ZT) et équipements d'aide aux personnes (7WI à 7WK) : rubriques sans case dans le simulateur 2027, non reprises.
+- Revenus fonciers : la limite de 10 700 € (21 400 € pour certains travaux de rénovation énergétique) s'applique dans la déclaration 2044 ; 4BC est repris tel quel, comme dans le code M. Déficits restant à reporter affichés sans l'expiration des plus anciens. Case 4BN (fin de perception) non reprise : elle ne joue que sur les acomptes.
+- Taux effectif : les revenus exonérés sont ajoutés au revenu imposable, alors que le code M recalcule tout le revenu ; l'écart n'apparaît que si un abattement dépend du revenu (personnes âgées). La case 8TI n'est pas appliquée par le code M lui-même (traitement administratif) : on applique la règle légale.
+- Taux de PAS : l'impôt dû sur les revenus exceptionnels n'en est pas encore retiré (lot 7).
+- « Autres revenus » traités comme hors champ du PAS.
+- Crédit égal à l'impôt français : on suppose la case 8TK remplie du total des cases 1AF et 1AL, comme le demande la notice (sans elle, le code M n'accorde pas le crédit). Les rentes 1AR n'y entrent pas, comme dans le code M 2025.
+- Épargne retraite : cases 6QW (nouveaux résidents), 6OS à 6OU et 6QS à 6QU non gérées ; les deux dernières séries ne servent qu'au plafond de l'année suivante. Sans plafond saisi en 6PS…, aucune déduction, comme dans le simulateur officiel.
+- Pensions alimentaires : plafond doublé pour un enfant majeur marié ou chargé de famille non géré (cases absentes du modèle simplifié).
+- Cases 1HK à 1HQ (fin de perception de pensions en 2027) non gérées : elles ne jouent que sur les acomptes.
+- Années de naissance des enfants (0F0…) non saisies : elles ne jouent que sur des réductions non encore couvertes.
+- Capitaux mobiliers : cases sans effet dans le code M 2025 non reprises (2UU, 2TU à 2TY, 2VQ à 2VU, 3VH) ; bases des prélèvements sociaux (2CG, 2BH, 2DF, 2DG, 2DI) renvoyées au lot 7. Pas d'abattement pour durée de détention sur 3VG (case 3SG absente du modèle simplifié).
+- Hors périmètre : CEHR/CDHR.
