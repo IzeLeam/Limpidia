@@ -10,6 +10,6 @@ export async function getSession() {
 export async function requireSession(role?: string) {
   const session = await getSession();
   if (!session) redirect("/login");
-  if (role && session.user.role !== role) redirect("/dashboard");
+  if (role && session.user.role !== role) redirect("/dossier");
   return session;
 }

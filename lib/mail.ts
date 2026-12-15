@@ -34,7 +34,7 @@ function sendInBackground(to: string, subject: string, text: string, html: strin
 
 // action: a button link, or a code to type in
 function layout(title: string, body: string, action: { url: string; cta: string } | { code: string }) {
-  return `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#f6f6f6;font-family:system-ui,sans-serif;color:#0a0a0a">
+  return `<!doctype html><html lang="fr"><body style="margin:0;padding:32px 16px;background:#f6f6f6;font-family:system-ui,sans-serif;color:#0a0a0a">
 <table role="presentation" width="100%" style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #e8e8e8;border-radius:12px">
 <tr><td style="padding:32px">
 <h1 style="margin:0 0 12px;font-size:20px">${title}</h1>
@@ -42,7 +42,7 @@ function layout(title: string, body: string, action: { url: string; cta: string 
 ${"code" in action
   ? `<p style="margin:0;font-size:32px;font-weight:600;letter-spacing:8px;font-family:ui-monospace,monospace">${action.code}</p>`
   : `<a href="${action.url}" style="display:inline-block;padding:10px 18px;background:#0a0a0a;color:#fff;border-radius:8px;font-size:14px;text-decoration:none">${action.cta}</a>`}
-<p style="margin:24px 0 0;font-size:12px;color:#6b6b6b">If you didn't request this, you can ignore this email.</p>
+<p style="margin:24px 0 0;font-size:12px;color:#6b6b6b">Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>
 </td></tr></table></body></html>`;
 }
 
@@ -51,17 +51,17 @@ export const VERIFICATION_CODE_MINUTES = 10;
 export function sendVerificationCode(to: string, code: string) {
   sendInBackground(
     to,
-    `${code} is your ${appName} verification code`,
-    `Your verification code: ${code}\n\nIt expires in ${VERIFICATION_CODE_MINUTES} minutes. If you didn't create an account, ignore this email.`,
-    layout("Verify your email", `Enter this code to finish creating your ${appName} account. It expires in ${VERIFICATION_CODE_MINUTES} minutes.`, { code }),
+    `${code} : votre code de vérification ${appName}`,
+    `Votre code de vérification : ${code}\n\nIl expire dans ${VERIFICATION_CODE_MINUTES} minutes. Si vous n'avez pas créé de compte, ignorez ce message.`,
+    layout("Vérifiez votre adresse", `Saisissez ce code pour terminer la création de votre compte ${appName}. Il expire dans ${VERIFICATION_CODE_MINUTES} minutes.`, { code }),
   );
 }
 
 export function sendResetPasswordEmail(to: string, url: string) {
   sendInBackground(
     to,
-    `Reset your password · ${appName}`,
-    `Choose a new password by opening this link (valid for 1 hour):\n\n${url}\n\nIf you didn't ask for a reset, ignore this email.`,
-    layout("Reset your password", "Someone asked to reset your password. The link is valid for 1 hour.", { url, cta: "Choose a new password" }),
+    `Réinitialisation du mot de passe · ${appName}`,
+    `Choisissez un nouveau mot de passe en ouvrant ce lien (valable une heure) :\n\n${url}\n\nSi vous n'avez rien demandé, ignorez ce message.`,
+    layout("Réinitialiser le mot de passe", "Une réinitialisation de votre mot de passe a été demandée. Le lien est valable une heure.", { url, cta: "Choisir un nouveau mot de passe" }),
   );
 }

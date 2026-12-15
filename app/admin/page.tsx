@@ -7,7 +7,7 @@ import { AdminUserActions } from "@/components/admin-user-actions";
 
 const PAGE_SIZE = 50;
 
-export const metadata = { title: "Users" };
+export const metadata = { title: "Utilisateurs" };
 
 export default async function Admin({ searchParams }: PageProps<"/admin">) {
   const { user } = await requireSession("admin");
@@ -26,24 +26,24 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <SiteHeader user={user} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
-        <h1 className="text-3xl font-semibold tracking-tight">Users</h1>
-        <p className="mt-2 text-sm text-muted">{total} total</p>
-        <div className="card mt-10 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+      <main className="cadre flex-1 pt-6 pb-24">
+        <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Utilisateurs</h1>
+        <p className="mt-3 text-[15px] text-muted">{total} compte{total > 1 ? "s" : ""}. Les nouvelles adresses s&apos;invitent dans la variable SIGNUP_ALLOWED_EMAILS du serveur.</p>
+        <div className="mt-10 overflow-x-auto border-t border-rule">
+          <table className="w-full text-left text-[15px]">
             <thead>
-              <tr className="border-b border-line text-muted">
-                <th className="px-6 py-3 font-medium">Email</th>
-                <th className="px-6 py-3 font-medium">Role</th>
-                <th className="px-6 py-3 text-right font-medium">Actions</th>
+              <tr className="border-b border-rule text-muted">
+                <th className="py-3 pr-6 font-medium">Adresse e-mail</th>
+                <th className="py-3 pr-6 font-medium">Rôle</th>
+                <th className="py-3 text-right font-medium"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-6 py-3">{u.email}</td>
-                  <td className="px-6 py-3 text-muted">{u.role ?? "user"}</td>
-                  <td className="px-6 py-3">
+                  <td className="py-3 pr-6">{u.email}</td>
+                  <td className="py-3 pr-6 text-muted">{u.role === "admin" ? "administrateur" : "membre"}</td>
+                  <td className="py-3">
                     <AdminUserActions userId={u.id} role={u.role ?? "user"} isSelf={u.id === user.id} />
                   </td>
                 </tr>
@@ -54,11 +54,11 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
         {pages > 1 && (
           <nav className="mt-6 flex items-center justify-between text-sm">
             {page > 1 ? (
-              <Link href={`/admin?page=${page - 1}`} className="btn h-8 px-3">Previous</Link>
+              <Link href={`/admin?page=${page - 1}`} className="btn h-8 px-3">Précédente</Link>
             ) : <span />}
-            <span className="text-muted">Page {page} of {pages}</span>
+            <span className="text-muted">Page {page} sur {pages}</span>
             {page < pages ? (
-              <Link href={`/admin?page=${page + 1}`} className="btn h-8 px-3">Next</Link>
+              <Link href={`/admin?page=${page + 1}`} className="btn h-8 px-3">Suivante</Link>
             ) : <span />}
           </nav>
         )}

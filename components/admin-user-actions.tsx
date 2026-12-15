@@ -37,17 +37,17 @@ export function AdminUserActions({
           run(() => authClient.admin.setRole({ userId, role: e.target.value as "user" | "admin" }))
         }
       >
-        <option value="user">user</option>
-        <option value="admin">admin</option>
+        <option value="user">membre</option>
+        <option value="admin">administrateur</option>
       </select>
       <button
         className="btn h-8 px-3"
         disabled={busy || isSelf}
         onClick={() => {
-          if (confirm("Delete this user?")) run(() => authClient.admin.removeUser({ userId }));
+          if (confirm("Supprimer ce compte, son dossier et ses comparaisons ?")) run(() => authClient.admin.removeUser({ userId }));
         }}
       >
-        Delete
+        Supprimer
       </button>
     </div>
   );

@@ -15,6 +15,13 @@
       "when": 1796856708671,
       "tag": "0001_user_names",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797263988161,
+      "tag": "0002_dossiers",
+      "breakpoints": true
     }
   ]
 }

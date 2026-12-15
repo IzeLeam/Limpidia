@@ -1,0 +1,197 @@
+"use client";
+import { createContext, useContext, type ReactNode } from "react";
+import type { Saisie, Validation, Valeur } from "@/lib/fiscal/formulaire";
+
+// Valeurs, validation et, pour une comparaison, le dossier de base (les cases qui en diffèrent sont signalées).
+type Contexte = { valeurs: Saisie; changer: (code: string, v: Valeur) => void; validation: Validation; base?: Saisie };
+const SaisieContexte = createContext<Contexte | null>(null);
+export const FournisseurSaisie = SaisieContexte.Provider;
+
+function useChamp(code: string) {
+  const ctx = useContext(SaisieContexte);
+  if (!ctx) throw new Error("Champ hors du formulaire");
+  const { valeurs, changer, validation, base } = ctx;
+  const desactive = validation.ignores.has(code);
+  return {
+    valeur: valeurs[code],
+    changer: (v: Valeur) => changer(code, v),
+    retablir: () => base && changer(code, base[code]),
+    desactive,
+    erreur: desactive ? undefined : validation.erreurs[code],
+    modifie: base !== undefined && base[code] !== valeurs[code],
+    valeurBase: base?.[code],
+  };
+}
+
+const OFFICIEL = /^[0-9][A-Z]{2}$/;
+const Code = ({ code }: { code: string }) => (OFFICIEL.test(code) ? <span className="code">{code}</span> : null);
+const texteBase = (v: Valeur | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
+
+function Origine({ champ }: { champ: ReturnType<typeof useChamp> }) {
+  if (!champ.modifie) return null;
+  return (
+    <p className="origine">
+      Dossier : {texteBase(champ.valeurBase)}
+      <button type="button" className="retablir" onClick={champ.retablir}>Rétablir</button>
+    </p>
+  );
+}
+
+function Erreur({ code, message }: { code: string; message?: string }) {
+  return message ? <p className="err" id={`e-${code}`}>{message}</p> : null;
+}
+
+function Entree({ code, entier, label, maxLength, placeholder }: { code: string; entier?: boolean; label?: string; maxLength?: number; placeholder?: string }) {
+  const c = useChamp(code);
+  return (
+    <input
+      id={code}
+      name={code}
+      inputMode={entier ? "numeric" : "decimal"}
+      autoComplete="off"
+      value={String(c.valeur ?? "")}
+      onChange={(e) => c.changer(e.target.value)}
+      disabled={c.desactive}
+      maxLength={maxLength ?? 32}
+      placeholder={placeholder}
+      aria-label={label}
+      aria-invalid={c.erreur ? true : undefined}
+      aria-describedby={c.erreur ? `e-${code}` : undefined}
+    />
+  );
+}
+
+// Montant en euros (ou nombre entier) avec son libellé sur toute la largeur
+export function Montant({ code, children, entier }: { code: string; children: ReactNode; entier?: boolean }) {
+  const c = useChamp(code);
+  return (
+    <div className={`champ${c.modifie ? " modifie" : ""}`}>
+      <label htmlFor={code}><Code code={code} />{children}</label>
+      {entier ? <Entree code={code} entier /> : <div className="montant"><Entree code={code} /><span>€</span></div>}
+      <Erreur code={code} message={c.erreur} />
+      <Origine champ={c} />
+    </div>
+  );
+}
+
+// Plusieurs cases côte à côte sous un même libellé (années de naissance, enfants, personnes)
+export function Paire({ label, champs, annee }: { label: ReactNode; champs: [string, ReactNode][]; annee?: boolean }) {
+  return (
+    <div className="champ">
+      <span className="label">{label}</span>
+      <div className="deux">
+        {champs.map(([code, sousLabel]) => <CelluleNommee key={code} code={code} sousLabel={sousLabel} annee={annee} />)}
+      </div>
+    </div>
+  );
+}
+
+function CelluleNommee({ code, sousLabel, annee }: { code: string; sousLabel: ReactNode; annee?: boolean }) {
+  const c = useChamp(code);
+  return (
+    <div className={c.modifie ? "modifie" : undefined}>
+      <label htmlFor={code} className="sous-label"><Code code={code} />{sousLabel}</label>
+      {annee
+        ? <Entree code={code} entier maxLength={4} placeholder="aaaa" />
+        : <div className="montant"><Entree code={code} /><span>€</span></div>}
+      <Erreur code={code} message={c.erreur} />
+      <Origine champ={c} />
+    </div>
+  );
+}
+
+export function Case({ code, children }: { code: string; children: ReactNode }) {
+  const c = useChamp(code);
+  return (
+    <>
+      <label className={`case${c.modifie ? " modifie" : ""}`}>
+        <input type="checkbox" id={code} name={code} checked={c.valeur === true} disabled={c.desactive} onChange={(e) => c.changer(e.target.checked)} />
+        <Code code={code} />{children}
+      </label>
+      {c.modifie && <Origine champ={c} />}
+    </>
+  );
+}
+
+export function Choix({ code, label, options, children }: { code: string; label: ReactNode; options: [string, string][]; children?: ReactNode }) {
+  const c = useChamp(code);
+  return (
+    <div className={`champ${c.modifie ? " modifie" : ""}`}>
+      <label htmlFor={code}>{label}</label>
+      <select id={code} name={code} value={String(c.valeur)} onChange={(e) => c.changer(e.target.value)}>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      {children}
+      <Origine champ={c} />
+    </div>
+  );
+}
+
+const COLONNES = ["", "", "deux", "trois", "quatre", "cinq", "six"];
+
+// Grille : une ligne par libellé, une case par colonne (membre du foyer, année, catégorie…)
+export function Grille({ lignes, colonnes, entetes = true }: { lignes: [string, string[], ("case" | "entier")?][]; colonnes: string[]; entetes?: boolean }) {
+  return (
+    <>
+      {entetes && <Entetes textes={colonnes} />}
+      {lignes.map(([libelle, codes, type]) => (
+        <div className="grille" key={libelle}>
+          <span className="label">{libelle}</span>
+          <div className={COLONNES[colonnes.length]}>
+            {codes.map((code, i) => <Cellule key={code} code={code} nom={`${libelle}, ${colonnes[i]} (${code})`} type={type} />)}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function Entetes({ textes }: { textes: string[] }) {
+  return (
+    <div className={`${COLONNES[textes.length]} entetes`} aria-hidden>
+      {textes.map((t) => <span key={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</span>)}
+    </div>
+  );
+}
+
+function Cellule({ code, nom, type }: { code: string; nom: string; type?: "case" | "entier" }) {
+  const c = useChamp(code);
+  const titre = c.modifie ? `Dossier : ${texteBase(c.valeurBase)}` : undefined;
+  if (type === "case") {
+    return (
+      <div className={c.modifie ? "modifie" : undefined} title={titre}>
+        <label className="case">
+          <input type="checkbox" id={code} name={code} aria-label={nom} checked={c.valeur === true} disabled={c.desactive} onChange={(e) => c.changer(e.target.checked)} />
+          <span className="code">{code}</span>
+        </label>
+      </div>
+    );
+  }
+  return (
+    <div className={c.modifie ? "modifie" : undefined} title={titre}>
+      <label htmlFor={code} className="code">{code}</label>
+      <Entree code={code} entier={type === "entier"} label={nom} />
+      <Erreur code={code} message={c.erreur} />
+    </div>
+  );
+}
+
+export const Aide = ({ children }: { children: ReactNode }) => (children ? <p className="aide">{children}</p> : null);
+
+export function Section({ num, titre, ouvert, children }: { num: number; titre: string; ouvert?: boolean; children: ReactNode }) {
+  return (
+    <details className="section" open={ouvert}>
+      <summary><span className="num">{num}</span>{titre}</summary>
+      {children}
+    </details>
+  );
+}
+
+export function SousSection({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <details className="sous-section">
+      <summary>{titre}</summary>
+      {children}
+    </details>
+  );
+}

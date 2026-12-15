@@ -4,8 +4,9 @@ import { safeNext } from "@/lib/safe-next";
 
 // path prefix -> required role (undefined = any signed-in user)
 const protectedRoutes: Record<string, string | undefined> = {
-  "/dashboard": undefined,
-  "/pro": undefined,
+  "/dossier": undefined,
+  "/comparaisons": undefined,
+  "/compte": undefined,
   "/admin": "admin",
 };
 
@@ -23,7 +24,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
     if (entry[1] && session.user.role !== entry[1]) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL("/dossier", request.url));
     }
   }
 
@@ -36,5 +37,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/pro/:path*", "/admin/:path*", "/login"],
+  matcher: ["/dossier/:path*", "/comparaisons/:path*", "/compte/:path*", "/admin/:path*", "/login"],
 };

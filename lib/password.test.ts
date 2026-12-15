@@ -16,6 +16,6 @@ test("accepts long unrelated passphrases", () => {
 });
 
 test("explains why a password is refused", () => {
-  assert.match(checkPassword("short").message, /12 characters/);
+  assert.match(checkPassword("short").message, /12 caractères/);
   assert.notEqual(checkPassword("Password123!").message, "");
 });

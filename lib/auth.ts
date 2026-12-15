@@ -4,24 +4,14 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { admin, captcha, emailOTP } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { stripe } from "@better-auth/stripe";
-import Stripe from "stripe";
-import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { VERIFICATION_CODE_MINUTES, mailEnabled, sendResetPasswordEmail, sendVerificationCode } from "@/lib/mail";
-import { siteConfig } from "@/site.config";
 import { identify, identifyPath } from "@/lib/identify";
 import { MIN_PASSWORD_LENGTH, checkPassword } from "@/lib/password";
+import { inscriptionAutorisee } from "@/lib/inscriptions";
 
 const env = process.env;
-
-export const stripeEnabled = !!env.STRIPE_SECRET_KEY;
-// Checkout needs a key and a price; without both, pages hide the upgrade button.
-export const billingEnabled = stripeEnabled && !!env.STRIPE_PRO_PRICE_ID;
-
-// Placeholder keeps the app bootable without Stripe; Stripe calls fail only when actually used.
-export const stripeClient = new Stripe(env.STRIPE_SECRET_KEY || "sk_unset");
 
 // Providers are enabled only when their credentials are set
 const socialProviders = {
@@ -54,9 +44,6 @@ const passwordPaths: Record<string, "password" | "newPassword"> = {
 
 const cleanName = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 100) : "");
 
-// Statuses Stripe keeps billing (or may bill) for
-const billableStatuses = new Set(["active", "trialing", "past_due", "unpaid", "incomplete", "paused"]);
-
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
@@ -79,7 +66,7 @@ export const auth = betterAuth({
       }
     : undefined,
   socialProviders,
-  // self-service account deletion (GDPR); Stripe cleanup runs in the delete hooks below
+  // self-service account deletion (GDPR); the user's dossier and comparaisons cascade
   user: {
     deleteUser: { enabled: true },
     // Optional: Google fills them, GitHub only has a full name, email sign-up requires them (hook below)
@@ -98,7 +85,7 @@ export const auth = betterAuth({
         const firstName = cleanName(body?.firstName);
         const lastName = cleanName(body?.lastName);
         if (!firstName || !lastName) {
-          throw new APIError("BAD_REQUEST", { code: "NAME_REQUIRED", message: "First and last name are required." });
+          throw new APIError("BAD_REQUEST", { code: "NAME_REQUIRED", message: "Le prénom et le nom sont obligatoires." });
         }
         userInputs = [String(body?.email ?? ""), firstName, lastName];
       }
@@ -113,19 +100,12 @@ export const auth = betterAuth({
   },
   databaseHooks: {
     user: {
-      delete: {
-        // Runs for every user deletion (admin removeUser included). Throwing aborts the
-        // deletion, so a user is never removed while Stripe keeps charging them.
+      // Private app: only invited addresses (SIGNUP_ALLOWED_EMAILS) get an account, by email or OAuth.
+      create: {
         before: async (user) => {
-          const customer = (user as { stripeCustomerId?: string | null }).stripeCustomerId;
-          if (!customer || !stripeEnabled) return;
-          for await (const sub of stripeClient.subscriptions.list({ customer, status: "all", limit: 100 })) {
-            if (billableStatuses.has(sub.status)) await stripeClient.subscriptions.cancel(sub.id);
+          if (!inscriptionAutorisee(user.email)) {
+            throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Cette adresse n'est pas invitée." });
           }
-        },
-        // subscription.reference_id has no foreign key, so clean it up by hand
-        after: async (user) => {
-          await db.delete(schema.subscription).where(eq(schema.subscription.referenceId, user.id));
         },
       },
     },
@@ -156,26 +136,6 @@ export const auth = betterAuth({
           }),
         ]
       : []),
-    stripe({
-      stripeClient,
-      stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET ?? "",
-      // created at first checkout instead: unverified or abandoned accounts never reach Stripe
-      createCustomerOnSignUp: false,
-      subscription: {
-        enabled: true,
-        plans: [{ name: "pro", priceId: env.STRIPE_PRO_PRICE_ID ?? "" }],
-        // Invoices need a billing address; B2B customers can add their VAT number.
-        // STRIPE_TAX_RATE_ID (optional) adds tax on top of the price.
-        getCheckoutSessionParams: () => ({
-          params: {
-            locale: siteConfig.lang as Stripe.Checkout.SessionCreateParams.Locale,
-            billing_address_collection: "required",
-            tax_id_collection: { enabled: true },
-            ...(env.STRIPE_TAX_RATE_ID && { subscription_data: { default_tax_rates: [env.STRIPE_TAX_RATE_ID] } }),
-          },
-        }),
-      },
-    }),
     nextCookies(), // must stay last
   ],
 });

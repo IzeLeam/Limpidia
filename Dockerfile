@@ -8,10 +8,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Placeholders only so module-level init (Stripe, auth) doesn't crash during build.
+# Placeholders only so module-level init (auth, database) doesn't crash during build.
 # Real values are injected at runtime via env_file.
-RUN STRIPE_SECRET_KEY=sk_build STRIPE_WEBHOOK_SECRET=whsec_build STRIPE_PRO_PRICE_ID=price_build \
-    BETTER_AUTH_SECRET=build-secret DATABASE_URL=postgres://u:p@localhost:5432/db \
+RUN BETTER_AUTH_SECRET=build-secret DATABASE_URL=postgres://u:p@localhost:5432/db \
     npm run build
 
 # One-shot job applying SQL migrations (needs drizzle-kit, a devDependency)

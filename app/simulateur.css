@@ -1,0 +1,295 @@
+/* Formulaire et relevé du simulateur. Tout est limité à .simu ; les couleurs suivent les jetons de globals.css
+   (thème clair, sombre ou système). Montants en Newsreader, chiffres alignés, totaux soulignés d'un double trait. */
+.simu {
+  --fond: var(--background);
+  --encre: var(--foreground);
+  --gris: var(--muted);
+  --filet: var(--line);
+  --filet-fort: var(--foreground);
+  --erreur: var(--danger);
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.simu .mise-en-page {
+  display: grid;
+  grid-template-columns: minmax(360px, 540px) minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 96px);
+  align-items: start;
+}
+@media (max-width: 920px) { .simu .mise-en-page { grid-template-columns: 1fr; gap: 40px; } }
+
+/* Saisie */
+.simu .label, .simu .champ > label { display: block; font-size: 14px; color: var(--gris); margin-bottom: 6px; }
+.simu .section { border-bottom: 1px solid var(--filet); padding: 22px 0 10px; min-width: 0; }
+.simu .section:first-child { border-top: 1px solid var(--rule); }
+.simu .section > summary {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 450;
+  font-size: 21px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 2px;
+}
+.simu summary::-webkit-details-marker { display: none; }
+.simu details > summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  flex: none;
+  align-self: center;
+  border-right: 1.6px solid var(--accent);
+  border-bottom: 1.6px solid var(--accent);
+  rotate: 45deg;
+  translate: 0 -3px;
+  transition: rotate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.simu details[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.simu .section > summary:hover { color: var(--accent-text); }
+.simu .num {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--accent-text);
+  min-width: 14px;
+}
+
+.simu .champ { margin-bottom: 16px; }
+.simu .deux { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.simu .trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.simu .quatre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.simu .cinq { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.simu .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.simu .sous-titre { font-weight: 600; color: var(--encre); margin-top: 8px; }
+.simu .entetes { font-size: 12px; line-height: 1.25; color: var(--gris); margin-bottom: 10px; align-items: end; }
+.simu .grille { margin-bottom: 14px; }
+.simu .grille .code { display: block; min-width: 0; margin: 0 0 3px; }
+.simu .grille input:not([type=checkbox]) { text-align: right; padding: 0 7px; }
+.simu .grille .err { font-size: 12px; }
+.simu .grille .case { margin: 2px 0 0; }
+.simu .sous-section { margin: 4px 0 16px; }
+.simu .sous-section > summary {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 2px;
+}
+.simu .sous-section > summary::after { width: 7px; height: 7px; margin-left: 6px; }
+.simu .sous-section > summary:hover { color: var(--accent-text); }
+.simu .sous-label { display: block; font-size: 13px; color: var(--gris); margin-bottom: 4px; }
+
+/* Code officiel de la case (1AJ, 7UF…) : repère pour recopier la déclaration */
+.simu .code {
+  display: inline-block;
+  min-width: 2.7em;
+  margin-right: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+
+.simu :where(input:not([type=radio]):not([type=checkbox]), select) {
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  font: inherit;
+  color: var(--encre);
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  transition: border-color 150ms, background-color 150ms;
+}
+.simu :where(input:not([type=radio]):not([type=checkbox]), select):hover { border-color: var(--gris); }
+.simu select {
+  appearance: none;
+  padding-right: 34px;
+  background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' fill='none' stroke='%23b57142' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px;
+}
+.simu input:focus, .simu select:focus { border-color: var(--encre); }
+.simu input:focus-visible, .simu select:focus-visible, .simu summary:focus-visible, .simu button:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 1px;
+}
+.simu input:disabled { background: transparent; border-style: dashed; color: var(--gris); cursor: not-allowed; }
+.simu input[aria-invalid=true] { border-color: var(--erreur); }
+.simu input[inputmode] { font-variant-numeric: lining-nums tabular-nums; }
+
+.simu .montant { position: relative; }
+.simu .montant input { text-align: right; padding-right: 30px; }
+.simu .montant span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--gris); pointer-events: none; }
+
+.simu .case { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 10px; font-size: 15px; cursor: pointer; }
+.simu .case input { margin: 3px 0 0; flex: none; width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+.simu .case:has(input:disabled) { color: var(--gris); cursor: not-allowed; }
+.simu .aide { font-size: 13.5px; color: var(--gris); margin: 0 0 14px; max-width: 62ch; }
+.simu .err { color: var(--erreur); font-size: 13px; margin: 5px 0 0; }
+
+/* Comparaisons : case qui diffère du dossier, en cuivre */
+.simu .modifie > label, .simu .modifie > .sous-label, .simu .case.modifie { color: var(--accent-text); }
+.simu .modifie input:not([type=checkbox]), .simu .modifie select {
+  border-color: var(--accent);
+  background-color: var(--accent-wash);
+}
+.simu .origine { font-size: 13px; color: var(--gris); margin: 5px 0 0; display: flex; gap: 10px; align-items: baseline; }
+.simu .retablir {
+  color: var(--encre);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.simu .retablir:hover { text-decoration-color: var(--encre); }
+
+/* Relevé */
+.simu .releve { position: sticky; top: 24px; max-width: 860px; }
+@media (max-width: 920px) { .simu .releve { position: static; } }
+.simu .chapeau { padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+.simu .chapeau .etiquette { font-size: 14px; color: var(--gris); margin-bottom: 10px; }
+.simu .chapeau .net {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(44px, 4.6vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  display: inline-block;
+  padding-bottom: 6px;
+  border-bottom: 4px double currentColor;
+  margin: 0 0 8px;
+}
+.simu .chapeau .solde { font-size: 15px; font-weight: 600; }
+.simu .rembourse, .simu .favorable { color: var(--favorable); }
+.simu .defavorable { color: var(--erreur); }
+
+.simu .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--filet); }
+.simu .chiffres div { padding: 16px 18px 16px 0; }
+.simu .chiffres div + div { padding-left: 18px; border-left: 1px solid var(--filet); }
+.simu .chiffres dt { font-size: 13px; color: var(--gris); }
+.simu .chiffres dd {
+  margin: 4px 0 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+@media (max-width: 560px) {
+  .simu .chiffres { grid-template-columns: 1fr 1fr; }
+  .simu .chiffres div:nth-child(3) { border-left: 0; padding-left: 0; }
+}
+
+.simu .releve h2 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 450;
+  color: var(--encre);
+  margin: 34px 0 8px;
+}
+.simu table { width: 100%; border-collapse: collapse; }
+.simu td, .simu th { padding: 8px 0; border-bottom: 1px solid var(--filet); text-align: left; font-weight: 400; vertical-align: baseline; }
+.simu th { font-size: 13px; color: var(--gris); }
+.simu td.m, .simu th.m { text-align: right; white-space: nowrap; padding-left: 18px; }
+.simu td.m {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 16.5px;
+}
+.simu td.sous { color: var(--gris); padding-left: 16px; }
+.simu tr.sous-total td { font-weight: 600; border-top: 1px solid var(--filet-fort); }
+.simu tr.total td { font-weight: 600; border-bottom: 4px double var(--filet-fort); }
+.simu tr.total td.m { font-size: 19px; }
+.simu .mention { font-size: 13.5px; color: var(--gris); margin: 12px 0 0; max-width: 70ch; }
+.simu .vide {
+  color: var(--gris);
+  padding: 28px 0;
+  border-top: 4px double var(--filet-fort);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 19px;
+}
+
+/* Comparaison : nom modifiable en place (même langage que les champs de la page d'accueil), retour, synthèse */
+.simu .titre-editable {
+  height: auto;
+  padding: 2px 4px 4px;
+  margin-left: -4px;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 450;
+  letter-spacing: -0.012em;
+  line-height: 1.15;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--rule);
+  border-radius: 2px 2px 0 0;
+}
+.simu .titre-editable:hover, .simu .titre-editable:focus { border-bottom-color: var(--accent); background: var(--accent-wash); }
+.simu .retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--gris);
+  border-radius: 2px;
+}
+.simu .retour:hover { color: var(--encre); }
+.simu .retour svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.simu .synthese p {
+  margin-top: 8px;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 450;
+  line-height: 1.2;
+  max-width: 28ch;
+}
+.simu .synthese p.mention { font-size: 20px; color: var(--gris); }
+.simu .releve-complet { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.simu .releve-complet > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 20px;
+  border-radius: 2px;
+}
+.simu .releve-complet > summary::after { width: 8px; height: 8px; margin-left: 8px; }
+.simu .releve-complet[open] > summary { margin-bottom: 18px; }
+
+/* Petits écrans : barre de l'impôt collée en bas pendant la saisie */
+.simu .barre-impot { display: none; }
+@media (max-width: 920px) {
+  .simu .barre-impot {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 32px calc(-1 * clamp(1.25rem, 4vw, 4.5rem)) 0;
+    padding: 12px clamp(1.25rem, 4vw, 4.5rem) calc(12px + env(safe-area-inset-bottom));
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 14px;
+  }
+  .simu .barre-impot strong { font-size: 24px; font-weight: 500; line-height: 1; }
+  .simu .barre-impot .voir { margin-left: auto; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .simu .barre-impot:focus-visible { outline: 2px solid var(--sage); outline-offset: -4px; }
+}
