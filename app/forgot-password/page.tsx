@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from "@/components/password-forms";
 import { mailEnabled } from "@/lib/mail";
 import { turnstileSiteKey } from "@/lib/auth";
 
-export const metadata = { title: "Forgot password" };
+export const metadata = { title: "Mot de passe oublié" };
 
 export default async function ForgotPasswordPage({ searchParams }: PageProps<"/forgot-password">) {
   await connection(); // SMTP env is read at runtime, so never prerender at build time

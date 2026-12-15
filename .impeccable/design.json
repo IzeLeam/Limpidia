@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T23:20:37+00:00",
+  "title": "Design System: Limpidia",
+  "extensions": {
+    "colorMeta": {
+      "encre": {
+        "role": "primary",
+        "displayName": "Encre",
+        "canonical": "#0b3026",
+        "oklch": "oklch(28.0% 0.046 172)",
+        "tonalRamp": [
+          "#001009",
+          "#072c22",
+          "#2a493f",
+          "#4c685f",
+          "#6f8980",
+          "#95aba3",
+          "#bbcec7",
+          "#e3f3ed"
+        ],
+        "source": "charte"
+      },
+      "ivoire": {
+        "role": "neutral",
+        "displayName": "Ivoire",
+        "canonical": "#fcf7ed",
+        "oklch": "oklch(97.7% 0.014 85)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423e",
+          "#63615c",
+          "#85827c",
+          "#a8a59d",
+          "#cdc9c0",
+          "#f3eee4"
+        ],
+        "source": "charte"
+      },
+      "sauge": {
+        "role": "tertiary",
+        "displayName": "Sauge",
+        "canonical": "#a6c6aa",
+        "oklch": "oklch(79.5% 0.052 149)",
+        "tonalRamp": [
+          "#050e06",
+          "#1c291e",
+          "#364738",
+          "#536755",
+          "#718a74",
+          "#91ae94",
+          "#b4d3b7",
+          "#dbf7de"
+        ],
+        "source": "charte"
+      },
+      "cuivre": {
+        "role": "secondary",
+        "displayName": "Cuivre",
+        "canonical": "#b57142",
+        "oklch": "oklch(61.2% 0.106 54)",
+        "tonalRamp": [
+          "#1d0200",
+          "#3f1800",
+          "#63340e",
+          "#8a5128",
+          "#b37041",
+          "#d4946a",
+          "#f6bb95",
+          "#ffe2c0"
+        ],
+        "source": "charte"
+      },
+      "nuit": {
+        "role": "neutral",
+        "displayName": "Nuit",
+        "canonical": "#081f1a",
+        "oklch": "oklch(21.9% 0.031 177)",
+        "tonalRamp": [
+          "#000f0b",
+          "#142a25",
+          "#334742",
+          "#546661",
+          "#768682",
+          "#9ba9a5",
+          "#c0ccc9",
+          "#e8f1ee"
+        ],
+        "source": "charte"
+      },
+      "papier": {
+        "role": "neutral",
+        "displayName": "Papier",
+        "canonical": "#fffcf6",
+        "cssVar": "--surface",
+        "source": "dérivée pour le contraste AA"
+      },
+      "champ": {
+        "role": "neutral",
+        "displayName": "Champ",
+        "canonical": "#fffdf8",
+        "cssVar": "--field",
+        "source": "dérivée pour le contraste AA"
+      },
+      "gris-encre": {
+        "role": "neutral",
+        "displayName": "Gris encre",
+        "canonical": "#55675f",
+        "cssVar": "--muted",
+        "source": "dérivée pour le contraste AA"
+      },
+      "filet-papier": {
+        "role": "neutral",
+        "displayName": "Filet papier",
+        "canonical": "#e6dccc",
+        "cssVar": "--line",
+        "source": "dérivée pour le contraste AA"
+      },
+      "filet-cuivre": {
+        "role": "secondary",
+        "displayName": "Filet cuivre",
+        "canonical": "#d9b799",
+        "cssVar": "--rule",
+        "source": "dérivée pour le contraste AA"
+      },
+      "bord-champ": {
+        "role": "neutral",
+        "displayName": "Bord de champ",
+        "canonical": "#cbbda7",
+        "cssVar": "--field-border",
+        "source": "dérivée pour le contraste AA"
+      },
+      "cuivre-texte": {
+        "role": "secondary",
+        "displayName": "Cuivre texte",
+        "canonical": "#8e5229",
+        "cssVar": "--accent-text",
+        "source": "dérivée pour le contraste AA"
+      },
+      "lavis-cuivre": {
+        "role": "secondary",
+        "displayName": "Lavis cuivre",
+        "canonical": "#f6e8da",
+        "cssVar": "--accent-wash",
+        "source": "dérivée pour le contraste AA"
+      },
+      "lavis-sauge": {
+        "role": "tertiary",
+        "displayName": "Lavis sauge",
+        "canonical": "#e3ede0",
+        "cssVar": "--sage-wash",
+        "source": "dérivée pour le contraste AA"
+      },
+      "encre-survol": {
+        "role": "primary",
+        "displayName": "Encre survol",
+        "canonical": "#154a3b",
+        "cssVar": "--primary-hover",
+        "source": "dérivée pour le contraste AA"
+      },
+      "favorable": {
+        "role": "semantic",
+        "displayName": "Favorable",
+        "canonical": "#2e6b4a",
+        "cssVar": "--favorable",
+        "source": "dérivée pour le contraste AA"
+      },
+      "alerte": {
+        "role": "semantic",
+        "displayName": "Alerte",
+        "canonical": "#b42318",
+        "cssVar": "--danger",
+        "source": "dérivée pour le contraste AA"
+      },
+      "nuit-papier": {
+        "role": "neutral",
+        "displayName": "Nuit papier",
+        "canonical": "#0b2a22",
+        "cssVar": "--surface (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "ivoire-nuit": {
+        "role": "neutral",
+        "displayName": "Ivoire nuit",
+        "canonical": "#f3ede1",
+        "cssVar": "--foreground (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "gris-nuit": {
+        "role": "neutral",
+        "displayName": "Gris nuit",
+        "canonical": "#9db3a8",
+        "cssVar": "--muted (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "filet-nuit": {
+        "role": "neutral",
+        "displayName": "Filet nuit",
+        "canonical": "#1d3a32",
+        "cssVar": "--line (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "filet-cuivre-nuit": {
+        "role": "secondary",
+        "displayName": "Filet cuivre nuit",
+        "canonical": "#6e4c35",
+        "cssVar": "--rule (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "bord-champ-nuit": {
+        "role": "neutral",
+        "displayName": "Bord de champ nuit",
+        "canonical": "#2f5248",
+        "cssVar": "--field-border (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "champ-nuit": {
+        "role": "neutral",
+        "displayName": "Champ nuit",
+        "canonical": "#0a2620",
+        "cssVar": "--field (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "cuivre-nuit": {
+        "role": "secondary",
+        "displayName": "Cuivre nuit",
+        "canonical": "#d4936a",
+        "cssVar": "--accent (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "cuivre-texte-nuit": {
+        "role": "secondary",
+        "displayName": "Cuivre texte nuit",
+        "canonical": "#dba27c",
+        "cssVar": "--accent-text (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "lavis-cuivre-nuit": {
+        "role": "secondary",
+        "displayName": "Lavis cuivre nuit",
+        "canonical": "#2a2419",
+        "cssVar": "--accent-wash (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "lavis-sauge-nuit": {
+        "role": "tertiary",
+        "displayName": "Lavis sauge nuit",
+        "canonical": "#143a30",
+        "cssVar": "--sage-wash (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "sauge-survol": {
+        "role": "primary",
+        "displayName": "Sauge survol",
+        "canonical": "#bfd8c2",
+        "cssVar": "--primary-hover (sombre)",
+        "source": "dérivée pour le contraste AA"
+      },
+      "alerte-nuit": {
+        "role": "semantic",
+        "displayName": "Alerte nuit",
+        "canonical": "#f0907f",
+        "cssVar": "--danger (sombre)",
+        "source": "dérivée pour le contraste AA"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Signature de l'accueil, Newsreader italique."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "H1 des pages membres."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titres de section."
+      },
+      "phrase": {
+        "displayName": "Phrase",
+        "purpose": "Phrase-calculateur de l'accueil."
+      },
+      "total": {
+        "displayName": "Total",
+        "purpose": "Montant de l'impôt, doublement souligné."
+      },
+      "montant": {
+        "displayName": "Montant",
+        "purpose": "Montants des tableaux du relevé."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texte courant de l'interface."
+      },
+      "body-saisie": {
+        "displayName": "Body saisie",
+        "purpose": "Texte et champs du simulateur."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Libellés, en-têtes de tableau, étiquettes sous les montants."
+      },
+      "code-case": {
+        "displayName": "Code de case",
+        "purpose": "Code officiel de la case (0DA, 1AJ), en Cuivre texte."
+      }
+    },
+    "shadows": [],
+    "rules": [
+      {
+        "name": "filet-cuivre",
+        "value": "1px solid var(--rule)",
+        "purpose": "Ouvre une section, l'en-tête, la suite de l'équation."
+      },
+      {
+        "name": "filet-papier",
+        "value": "1px solid var(--line)",
+        "purpose": "Sépare les lignes d'une section ou d'un tableau."
+      },
+      {
+        "name": "double-trait",
+        "value": "4px double currentColor",
+        "purpose": "Ferme un total, et seulement un total."
+      },
+      {
+        "name": "sous-total",
+        "value": "1px solid var(--foreground) (border-top)",
+        "purpose": "Au-dessus d'un sous-total du relevé."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-trace",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Courbe commune : filigrane, entrée des étapes, chevrons."
+      },
+      {
+        "name": "filigrane-trace",
+        "value": "2.4s ease-trace, clip-path inset de droite à gauche",
+        "purpose": "Le filigrane se trace de gauche à droite à l'arrivée."
+      },
+      {
+        "name": "etape-entre",
+        "value": "500ms ease-trace, opacité 0 et translate 0 0.35rem",
+        "purpose": "Entrée d'une étape de l'équation."
+      },
+      {
+        "name": "chevron",
+        "value": "rotate 200ms ease-trace",
+        "purpose": "Ouverture d'une section repliable."
+      },
+      {
+        "name": "etat",
+        "value": "150ms",
+        "purpose": "Fond, contour et couleur des boutons, champs et variantes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "prefers-reduced-motion: reduce neutralise animations et transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "chiffres-2col",
+        "value": "560px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "equation-releve",
+        "value": "900px"
+      },
+      {
+        "name": "simu-1col",
+        "value": "920px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "cadre-max",
+        "value": "1680px"
+      }
+    ],
+    "focus": {
+      "value": "outline 2px solid var(--sage), offset 1 à 3px",
+      "purpose": "Anneau unique sur tout élément interactif."
+    },
+    "filigrane": {
+      "asset": "public/filigrane.svg",
+      "opacity": {
+        "clair": 0.9,
+        "sombre": 0.4,
+        "equation": "× 0.6, × 0.35 sous 900px",
+        "bande": 0.2,
+        "connexion": 0.3
+      }
+    },
+    "assets": [
+      {
+        "path": "public/marque.svg",
+        "provenance": "Vectorisation potrace de docs/charte-graphique.webp (logotype au L calligraphique)."
+      },
+      {
+        "path": "public/monogramme.svg",
+        "provenance": "Vectorisation potrace de docs/charte-graphique.webp (L à trois traits)."
+      },
+      {
+        "path": "public/filigrane.svg",
+        "provenance": "Généré : deux rubans sauge torsadés, trait de 1px."
+      },
+      {
+        "path": "app/icon.svg",
+        "provenance": "Le L à paraphe du logotype, Ivoire sur carré Encre arrondi (rx 300/1600)."
+      },
+      {
+        "path": "app/favicon.ico",
+        "provenance": "Rendu Chromium depuis app/icon.svg (16 et 32px)."
+      },
+      {
+        "path": "app/apple-icon.png",
+        "provenance": "Rendu Chromium depuis app/icon.svg (180px)."
+      },
+      {
+        "path": "app/opengraph-image.png",
+        "provenance": "Rendu Chromium depuis les SVG de marque (1200×630), signature en Newsreader italique."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton primaire",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale : Se connecter, Créer, Reprendre.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Se connecter</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid #cbbda7;border-radius:3px;background:transparent;color:#0b3026;font:600 15px/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms}.ds-btn:focus-visible{outline:2px solid #a6c6aa;outline-offset:2px}.ds-btn-primary{background:#0b3026;border-color:#0b3026;color:#fcf7ed}.ds-btn-primary:hover{background:#154a3b;border-color:#154a3b}.ds-btn-primary:active{background:#0b3026}"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Action secondaire : Comparer, Ignorer, pagination.",
+      "html": "<button class=\"ds-btn\">Comparer</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border:1px solid #cbbda7;border-radius:3px;background:transparent;color:#0b3026;font:600 15px/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:border-color 150ms}.ds-btn:hover{border-color:#0b3026}.ds-btn:focus-visible{outline:2px solid #a6c6aa;outline-offset:2px}.ds-btn:active{background:#f6e8da}"
+    },
+    {
+      "name": "Bouton destructif",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supprimer un compte ou une comparaison : contour, jamais plein.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Supprimer</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border:1px solid #cbbda7;border-radius:3px;background:transparent;font:600 15px/1 'Source Sans 3',system-ui,sans-serif;cursor:pointer;transition:border-color 150ms}.ds-btn-danger{color:#b42318}.ds-btn-danger:hover{border-color:#b42318}.ds-btn:focus-visible{outline:2px solid #a6c6aa;outline-offset:2px}.ds-btn:active{background:#f6e8da}"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Champ de formulaire ; montant aligné à droite avec suffixe €.",
+      "html": "<label class=\"ds-champ\"><span class=\"ds-label\"><b class=\"ds-code\">1AJ</b>Salaires, déclarant 1</span><span class=\"ds-montant\"><input class=\"ds-input\" inputmode=\"numeric\" value=\"42 000\"><span>€</span></span></label>",
+      "css": ".ds-champ{display:block;max-width:320px;font-family:'Source Sans 3',system-ui,sans-serif}.ds-label{display:block;font-size:14px;color:#55675f;margin-bottom:6px}.ds-code{display:inline-block;min-width:2.7em;margin-right:8px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#8e5229}.ds-montant{position:relative;display:block}.ds-montant span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#55675f}.ds-input{box-sizing:border-box;width:100%;height:40px;padding:0 30px 0 11px;text-align:right;font:15px 'Source Sans 3',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#0b3026;background:#fffdf8;border:1px solid #cbbda7;border-radius:3px;outline:none;transition:border-color 150ms}.ds-input:hover{border-color:#55675f}.ds-input:focus{border-color:#0b3026}.ds-input:focus-visible{outline:2px solid #a6c6aa;outline-offset:1px}"
+    },
+    {
+      "name": "Navigation membre",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "En-tête courant : logotype, filet cuivre, liens, page courante soulignée de cuivre.",
+      "html": "<header class=\"ds-entete\"><span class=\"ds-logo\">Limpidia</span><span class=\"ds-filet\"></span><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Mon dossier</a><a href=\"#\">Comparaisons</a><a href=\"#\">Compte</a></nav></header>",
+      "css": ".ds-entete{display:flex;align-items:center;gap:24px;padding:20px 0 16px;background:#fcf7ed;font-family:'Source Sans 3',system-ui,sans-serif}.ds-logo{font:italic 450 26px 'Newsreader',Georgia,serif;color:#0b3026}.ds-filet{flex:1;height:1px;min-width:32px;background:#d9b799}.ds-nav{display:flex;gap:4px}.ds-nav a{padding:6px 10px;border-radius:3px;font-size:15px;color:#55675f;text-decoration:none;text-underline-offset:7px;transition:color 150ms}.ds-nav a:hover{color:#0b3026}.ds-nav a:focus-visible{outline:2px solid #a6c6aa}.ds-nav a:active{color:#0b3026}.ds-nav a[aria-current=page]{font-weight:600;color:#0b3026;text-decoration:underline 2px #8e5229}"
+    },
+    {
+      "name": "Phrase-calculateur",
+      "kind": "custom",
+      "refersTo": "champ-phrase",
+      "description": "Signature de l'accueil : une phrase Newsreader dont les blancs sont des champs soulignés de cuivre.",
+      "html": "<p class=\"ds-phrase\">Avec <span class=\"ds-champ-phrase\"><input value=\"42 000\" size=\"6\"></span> € de salaire net imposable par an.</p>",
+      "css": ".ds-phrase{font:400 40px/1.45 'Newsreader',Georgia,serif;letter-spacing:-.01em;color:#0b3026;background:#fcf7ed;margin:0}.ds-champ-phrase{display:inline-flex;border-bottom:2px solid #b57142;border-radius:2px 2px 0 0;transition:background-color 150ms}.ds-champ-phrase:hover,.ds-champ-phrase:focus-within{background:#f6e8da}.ds-champ-phrase:focus-within{outline:2px solid #a6c6aa;outline-offset:3px}.ds-champ-phrase input{font:inherit;font-weight:500;color:inherit;background:transparent;border:0;outline:none;padding:0 .08em;text-align:right;font-variant-numeric:lining-nums tabular-nums}.ds-champ-phrase:active{background:#f6e8da}"
+    },
+    {
+      "name": "Total du relevé",
+      "kind": "custom",
+      "refersTo": "total-releve",
+      "description": "Le montant de l'impôt : Newsreader, double trait de 4px, libellé dessous, filet cuivre de clôture.",
+      "html": "<div class=\"ds-chapeau\"><div class=\"ds-net\">3 306 €</div><div class=\"ds-etiquette\">Impôt sur le revenu 2027</div></div>",
+      "css": ".ds-chapeau{padding-bottom:22px;border-bottom:1px solid #d9b799;background:#fcf7ed;color:#0b3026}.ds-net{display:inline-block;font:500 64px/1 'Newsreader',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em;padding-bottom:6px;border-bottom:4px double currentColor;margin-bottom:8px}.ds-etiquette{font:14px 'Source Sans 3',system-ui,sans-serif;color:#55675f}"
+    },
+    {
+      "name": "Tableau du relevé",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Lignes séparées par un filet papier, montants Newsreader à droite, sous-total au filet Encre, total au double trait.",
+      "html": "<table class=\"ds-releve\"><tr><td>Salaires, déclarant 1</td><td class=\"m\">42 000 €</td></tr><tr><td class=\"sous\">Abattement de 10 %</td><td class=\"m\">− 4 200 €</td></tr><tr class=\"total\"><td>Revenu net imposable</td><td class=\"m\">37 800 €</td></tr></table>",
+      "css": ".ds-releve{width:100%;max-width:640px;border-collapse:collapse;font:15px/1.45 'Source Sans 3',system-ui,sans-serif;color:#0b3026;background:#fcf7ed}.ds-releve td{padding:8px 0;border-bottom:1px solid #e6dccc}.ds-releve td.m{text-align:right;white-space:nowrap;padding-left:18px;font:16.5px 'Newsreader',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}.ds-releve td.sous{color:#55675f;padding-left:16px}.ds-releve tr.total td{font-weight:600;border-bottom:4px double #0b3026}.ds-releve tr.total td.m{font-size:19px}"
+    },
+    {
+      "name": "Variante",
+      "kind": "chip",
+      "refersTo": "variante",
+      "description": "Bouton bascule « Et avec… » ; actif en lavis cuivre.",
+      "html": "<div class=\"ds-variantes\"><button class=\"ds-variante\" aria-pressed=\"true\">un enfant de plus</button><button class=\"ds-variante\" aria-pressed=\"false\">un don de 500 €</button></div>",
+      "css": ".ds-variantes{display:flex;gap:8px}.ds-variante{height:40px;padding:0 14px;border:1px solid #cbbda7;border-radius:3px;background:transparent;color:#0b3026;font:15px 'Source Sans 3',system-ui,sans-serif;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms}.ds-variante:hover{border-color:#0b3026}.ds-variante:focus-visible{outline:2px solid #a6c6aa;outline-offset:2px}.ds-variante:active{background:#f6e8da}.ds-variante[aria-pressed=true]{background:#f6e8da;border-color:#b57142;color:#8e5229;font-weight:600}"
+    },
+    {
+      "name": "Bande Encre",
+      "kind": "custom",
+      "refersTo": "bande-encre",
+      "description": "Bande pleine largeur Encre, constante dans les deux thèmes, avec bouton Ivoire.",
+      "html": "<section class=\"ds-bande\"><h2>Un dossier qui n’appartient <em>qu’à vous.</em></h2><a class=\"ds-bande-btn\" href=\"#\">Se connecter</a></section>",
+      "css": ".ds-bande{background:#0b3026;color:#fcf7ed;padding:64px 48px}.ds-bande h2{margin:0;max-width:13ch;font:420 48px/1.04 'Newsreader',Georgia,serif}.ds-bande em{font-style:italic;color:#a6c6aa}.ds-bande-btn{display:inline-flex;align-items:center;margin-top:40px;height:48px;padding:0 28px;border-radius:3px;background:#fcf7ed;color:#0b3026;font:600 16px 'Source Sans 3',system-ui,sans-serif;text-decoration:none;transition:background-color 150ms}.ds-bande-btn:hover{background:#a6c6aa}.ds-bande-btn:focus-visible{outline:2px solid #a6c6aa;outline-offset:2px}.ds-bande-btn:active{background:#bfd8c2}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le relevé limpide",
+    "overview": "**Creative North Star : « Le relevé limpide »**\n\nLimpidia se lit comme un relevé de compte imprimé sur un papier de valeur. Le fond est un papier ivoire, l'encre est verte, et les seules décorations viennent des documents comptables : des filets cuivre au trait fin, un filigrane guilloché sauge comme sur un chèque, et un double trait sous chaque total. Les chiffres sont les personnages principaux. Ils sont composés en Newsreader, avec des chiffres alignés et de même chasse, et occupent la place qu'un autre produit donnerait à une illustration.\n\nLe calcul se montre au lieu de s'affirmer. Sur l'accueil, une phrase dont les blancs sont des champs alimente une équation en pleine largeur (salaires, abattement, revenu net, barème, impôt). Dans l'application, le formulaire de saisie et le relevé se font face, et le relevé détaille chaque ligne jusqu'au total doublement souligné. Le rythme vient des filets : les sections s'ouvrent sous un filet cuivre, les lignes se séparent par un filet papier, et rien n'est mis en boîte.\n\nLe système refuse ce que PRODUCT.md exclut : l'esthétique « IA » (dégradés néon, halos, blobs, 3D), l'imagerie administrative (Marianne, drapeau, bâtiments) et la fausse urgence. Il refuse aussi le défaut de la catégorie : un hero de fintech avec une capture d'écran, suivi de trois cartes à icône. Le thème sombre n'inverse pas le papier en noir pur. Il passe en Nuit, un vert très sombre issu de la charte, avec la sauge comme couleur d'action.",
+    "keyCharacteristics": [
+      "Papier ivoire, encre verte, filets cuivre de 1px, aucune ombre.",
+      "Newsreader pour les titres et les montants (chiffres alignés), Source Sans 3 pour l'interface.",
+      "Les totaux portent un double trait comptable de 4px.",
+      "Un filigrane de ruban guilloché sauge sous l'équation de l'accueil, dans la bande Encre et sur le panneau de connexion.",
+      "Une bande Encre pleine largeur, qui reste Encre dans les deux thèmes, porte la sécurité et la clôture.",
+      "Les angles sont presque droits (3px), comme le coin d'un formulaire imprimé."
+    ],
+    "rules": [
+      {
+        "name": "The Copper Is a Rule Rule",
+        "body": "Le cuivre trace et signale (filets, soulignements, chevrons, cases modifiées, mentions provisoires). Il n'est jamais un fond plein et jamais la couleur d'une erreur. Une mention qui demande de la prudence sans être une faute (« paramètres provisoires ») s'écrit en Cuivre texte, pas en Alerte.",
+        "section": "colors"
+      },
+      {
+        "name": "The Encre Band Rule",
+        "body": "La bande Encre de l'accueil et le panneau de connexion restent Encre (#0b3026) sur Ivoire (#fcf7ed) dans les deux thèmes. C'est un objet imprimé, pas une surface de thème.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Money Rule",
+        "body": "L'Alerte ne marque que deux choses : une erreur, ou un écart qui augmente l'impôt. Un écart qui le diminue est en Favorable.",
+        "section": "colors"
+      },
+      {
+        "name": "The Label Under the Number Rule",
+        "body": "Un montant se lit d'abord, son libellé vient dessous, en Label Gris encre. Aucun surtitre, petite capitale espacée ou « eyebrow » ne se place au-dessus d'un titre ou d'un montant.",
+        "section": "typography"
+      },
+      {
+        "name": "The Aligned Figures Rule",
+        "body": "Tout nombre affiché comme une valeur (montant, taux, parts, code saisi) utilise des chiffres alignés et de même chasse.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Section Rule",
+        "body": "Une section s'ouvre sous un filet cuivre de 1px et s'en tient là : pas de fond, pas de bordure sur les quatre côtés, pas d'ombre. Les lignes à l'intérieur d'une section se séparent par un filet papier de 1px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Double Rule Rule",
+        "body": "Un total se ferme par `border-bottom: 4px double` dans la couleur du texte : l'impôt du relevé, le total de l'équation et la dernière ligne des tableaux. Les sous-totaux prennent un filet simple de 1px au-dessus. Le double trait est réservé aux totaux.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Watermark Stays Behind Rule",
+        "body": "Le filigrane ne passe jamais devant un chiffre au point de gêner sa lecture. Plus l'écran est étroit, plus il s'efface.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** ouvrir chaque section sous un filet cuivre de 1px (Filet cuivre #d9b799 ; #6e4c35 sur Nuit) et séparer les lignes par un filet papier (#e6dccc).",
+      "**Do** fermer chaque total par un double trait de 4px dans la couleur du texte, et placer le libellé du montant dessous.",
+      "**Do** composer tous les montants en Newsreader avec des chiffres alignés et de même chasse (`chiffre`).",
+      "**Do** utiliser l'anneau de focus Sauge de 2px partout, sans exception.",
+      "**Do** écrire en Cuivre texte (#8e5229) les mentions de prudence qui ne sont pas des erreurs, comme « paramètres provisoires ».",
+      "**Do** effacer le filigrane à mesure que l'écran rétrécit (× 0.6 sur ordinateur, × 0.35 sur mobile sous l'équation).",
+      "**Do** garder la bande Encre et le panneau de connexion en Encre sur Ivoire dans les deux thèmes.",
+      "**Do** respecter `prefers-reduced-motion` : toutes les animations et transitions tombent à 0.01ms."
+    ],
+    "donts": [
+      "**Don't** placer de surtitre, d'« eyebrow » ou de petite capitale espacée au-dessus d'un titre ou d'un montant.",
+      "**Don't** utiliser de liseré latéral coloré (`border-left` épais) pour signaler un bloc ou un état.",
+      "**Don't** mettre une section dans une carte (fond, bordure sur quatre côtés, ombre) : on sépare par des filets, on n'enferme pas.",
+      "**Don't** ajouter une `box-shadow`. Le système est plat.",
+      "**Don't** utiliser le double trait pour autre chose qu'un total.",
+      "**Don't** écrire en Alerte ce qui n'est ni une erreur ni une hausse d'impôt.",
+      "**Don't** utiliser de dégradés néon, halos, blobs, mascottes ou 3D, ni d'imagerie administrative (Marianne, drapeau, bâtiments).",
+      "**Don't** construire un hero texte et capture d'écran suivi de trois cartes à icône.",
+      "**Don't** utiliser de pictogramme rempli ou de jeu d'icônes tiers : uniquement les pictogrammes au trait de la charte."
+    ]
+  }
+}

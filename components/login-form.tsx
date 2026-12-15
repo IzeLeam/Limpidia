@@ -140,7 +140,7 @@ export function LoginForm({
     if (error) return;
     setCodeRound((n) => n + 1);
     holdResend();
-    setNotice({ tone: "info", text: "New code sent." });
+    setNotice({ tone: "info", text: "Nouveau code envoyé." });
   }
 
   async function onSignUp(e: React.FormEvent<HTMLFormElement>) {
@@ -169,7 +169,7 @@ export function LoginForm({
   async function social(provider: SocialProvider) {
     setNotice(undefined);
     setPending(true);
-    const { error } = await authClient.signIn.social({ provider, callbackURL: next });
+    const { error } = await authClient.signIn.social({ provider, callbackURL: next, errorCallbackURL: "/login" });
     // on success the browser is already navigating to the provider
     if (error) {
       setPending(false);
@@ -193,10 +193,10 @@ export function LoginForm({
   // Shown on the password and sign-up steps; the hidden username field lets
   // password managers save and fill the right account.
   const emailRow = (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm">
+    <div className="flex items-center justify-between gap-3 rounded-[3px] border border-line bg-surface px-3 py-2.5 text-[15px]">
       <span className="truncate">{email}</span>
       <button type="button" className={`${linkClass} shrink-0 text-muted`} onClick={changeEmail}>
-        Change
+        Modifier
       </button>
       <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
     </div>
@@ -206,27 +206,27 @@ export function LoginForm({
     <>
       {step === "email" && (
         <>
-          <AuthHeading title="Sign in or create an account" />
+          <AuthHeading title="Se connecter" />
           {providers.length > 0 && (
             <>
               <div className="grid gap-3">
                 {providers.map((p) => (
                   <button key={p} type="button" className="btn" disabled={pending} onClick={() => social(p)}>
                     {providerIcons[p]}
-                    Continue with {providerLabels[p]}
+                    Continuer avec {providerLabels[p]}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-3 text-xs text-muted">
-                <span className="h-px flex-1 bg-line" />
-                or
-                <span className="h-px flex-1 bg-line" />
+              <div className="flex items-center gap-3 text-sm text-muted">
+                <span className="h-px flex-1 bg-rule" />
+                ou
+                <span className="h-px flex-1 bg-rule" />
               </div>
             </>
           )}
           <form onSubmit={onEmail} className="space-y-3">
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-sm font-medium">Email</label>
+              <label htmlFor="email" className="text-sm font-medium">Adresse e-mail</label>
               <input
                 id="email"
                 name="email"
@@ -240,44 +240,44 @@ export function LoginForm({
               />
             </div>
             {noticeEl}
-            <button disabled={disabled} className="btn btn-primary w-full">Continue</button>
+            <button disabled={disabled} className="btn btn-primary w-full">Continuer</button>
           </form>
         </>
       )}
 
       {step === "password" && (
         <>
-          <AuthHeading title="Welcome back" />
+          <AuthHeading title="Bon retour" />
           <form onSubmit={onPassword} className="space-y-3">
             {emailRow}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-sm font-medium">Password</label>
+                <label htmlFor="password" className="text-sm font-medium">Mot de passe</label>
                 {mailEnabled && (
                   <Link
                     href={`/forgot-password?email=${encodeURIComponent(email)}`}
                     className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
                   >
-                    Forgot password?
+                    Mot de passe oublié ?
                   </Link>
                 )}
               </div>
               <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus className="input" />
             </div>
             {noticeEl}
-            <button disabled={disabled} className="btn btn-primary w-full">Sign in</button>
+            <button disabled={disabled} className="btn btn-primary w-full">Se connecter</button>
           </form>
         </>
       )}
 
       {step === "sign-up" && (
         <>
-          <AuthHeading title="Create your account" />
+          <AuthHeading title="Créer votre compte" subtitle="Inscription réservée aux adresses invitées." />
           <form onSubmit={onSignUp} className="space-y-3">
             {emailRow}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label htmlFor="firstName" className="text-sm font-medium">First name</label>
+                <label htmlFor="firstName" className="text-sm font-medium">Prénom</label>
                 <input
                   id="firstName"
                   name="firstName"
@@ -290,7 +290,7 @@ export function LoginForm({
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="lastName" className="text-sm font-medium">Last name</label>
+                <label htmlFor="lastName" className="text-sm font-medium">Nom</label>
                 <input
                   id="lastName"
                   name="lastName"
@@ -304,19 +304,19 @@ export function LoginForm({
             </div>
             <NewPasswordField userInputs={[email, names.first, names.last]} />
             {noticeEl}
-            <button disabled={disabled} className="btn btn-primary w-full">Create account</button>
+            <button disabled={disabled} className="btn btn-primary w-full">Créer le compte</button>
           </form>
         </>
       )}
 
       {step === "verify" && (
         <>
-          <AuthHeading title="Check your inbox" subtitle={`Code sent to ${email}`} />
+          <AuthHeading title="Consultez votre messagerie" subtitle={`Code envoyé à ${email}`} />
           <form onSubmit={onVerify} className="space-y-3">
             {/* key: a wrong or replaced code clears the boxes */}
             <CodeInput key={codeRound} disabled={pending} />
             {noticeEl}
-            <button disabled={pending} className="btn btn-primary w-full">Verify</button>
+            <button disabled={pending} className="btn btn-primary w-full">Vérifier</button>
           </form>
           <p className="text-center text-sm">
             <button
@@ -325,7 +325,7 @@ export function LoginForm({
               disabled={disabled || resendIn > 0}
               onClick={resendCode}
             >
-              {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
+              {resendIn > 0 ? `Renvoyer le code dans ${resendIn} s` : "Renvoyer le code"}
             </button>
           </p>
         </>

@@ -4,14 +4,29 @@
    Prefer tokens below over `dark:` so new pages get both themes for free. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Charte Limpidia (docs/charte-graphique.webp) : Encre #0B3026, Ivoire #FCF7ED, Sauge #A6C6AA,
+   Cuivre #B57142, Nuit #081F1A. Les autres teintes en dérivent pour tenir les contrastes AA. */
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --muted: #6b6b6b;
-  --line: #e8e8e8;
-  --primary-hover: #2a2a2a;
-  --danger: #dc2626;
+  --background: #fcf7ed;
+  --surface: #fffcf6;
+  --foreground: #0b3026;
+  --muted: #55675f;
+  --line: #e6dccc;
+  --rule: #d9b799;
+  --accent: #b57142;
+  --accent-text: #8e5229;
+  --accent-wash: #f6e8da;
+  --sage: #a6c6aa;
+  --sage-wash: #e3ede0;
+  --primary: #0b3026;
+  --on-primary: #fcf7ed;
+  --primary-hover: #154a3b;
+  --field: #fffdf8;
+  --field-border: #cbbda7;
+  --favorable: #2e6b4a;
+  --danger: #b42318;
+  --filigrane-opacity: 0.9;
 }
 
 /* Keep both dark blocks in sync. The media query covers the no-JS case
@@ -19,59 +34,174 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --muted: #a1a1a1;
-    --line: #262626;
-    --primary-hover: #d4d4d4;
-    --danger: #f87171;
+    --background: #081f1a;
+    --surface: #0b2a22;
+    --foreground: #f3ede1;
+    --muted: #9db3a8;
+    --line: #1d3a32;
+    --rule: #6e4c35;
+    --accent: #d4936a;
+    --accent-text: #dba27c;
+    --accent-wash: #2a2419;
+    --sage: #a6c6aa;
+    --sage-wash: #143a30;
+    --primary: #a6c6aa;
+    --on-primary: #081f1a;
+    --primary-hover: #bfd8c2;
+    --field: #0a2620;
+    --field-border: #2f5248;
+    --favorable: #a6c6aa;
+    --danger: #f0907f;
+    --filigrane-opacity: 0.4;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --muted: #a1a1a1;
-  --line: #262626;
-  --primary-hover: #d4d4d4;
-  --danger: #f87171;
+  --background: #081f1a;
+  --surface: #0b2a22;
+  --foreground: #f3ede1;
+  --muted: #9db3a8;
+  --line: #1d3a32;
+  --rule: #6e4c35;
+  --accent: #d4936a;
+  --accent-text: #dba27c;
+  --accent-wash: #2a2419;
+  --sage: #a6c6aa;
+  --sage-wash: #143a30;
+  --primary: #a6c6aa;
+  --on-primary: #081f1a;
+  --primary-hover: #bfd8c2;
+  --field: #0a2620;
+  --field-border: #2f5248;
+  --favorable: #a6c6aa;
+  --danger: #f0907f;
+  --filigrane-opacity: 0.4;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent-text);
+  --color-sage: var(--sage);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --color-primary-hover: var(--primary-hover);
+  --color-favorable: var(--favorable);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-source), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: ui-monospace, monospace;
 }
 
+@layer base {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-source), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  caret-color: var(--accent);
+  scrollbar-color: var(--field-border) var(--background);
+}
+
+::selection {
+  background: var(--sage-wash);
+  color: var(--foreground);
+}
+
+a {
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+}
+
+/* Largeur des pages : les éléments prennent la place, les textes gardent leur mesure */
+@utility cadre {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+/* Titres et montants : Newsreader, chiffres alignés et de même chasse */
+@utility titre {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 450;
+  letter-spacing: -0.012em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+@utility chiffre {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 @layer components {
   .btn {
-    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-background px-4 text-sm font-medium transition-colors duration-150 hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[3px] border border-(--field-border) bg-transparent px-5 text-[15px] font-semibold tracking-[0.01em] whitespace-nowrap transition-[background-color,border-color,color] duration-150 hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply border-foreground bg-foreground text-background hover:bg-primary-hover hover:border-primary-hover;
+    @apply border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover;
+  }
+  .btn-quiet {
+    @apply border-transparent hover:border-transparent hover:bg-(--accent-wash);
   }
   .input {
-    @apply h-10 w-full rounded-lg border border-line bg-background px-3 text-sm outline-none transition-colors duration-150 placeholder:text-muted focus:border-foreground;
+    @apply h-11 w-full rounded-[3px] border border-(--field-border) bg-(--field) px-3 text-[15px] outline-none transition-colors duration-150 placeholder:text-muted focus:border-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage aria-invalid:border-danger;
   }
-  .card {
-    @apply rounded-xl border border-line;
+  select.input {
+    appearance: none;
+    padding-right: 2rem;
+    background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' fill='none' stroke='%23b57142' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 11px;
   }
+  .lien {
+    @apply font-semibold text-foreground underline decoration-rule underline-offset-4 transition-colors hover:decoration-foreground;
+  }
+}
+
+@layer components {
+/* Marque : logotype et monogramme vectorisés depuis la charte, teintés par la couleur du texte */
+.marque,
+.monogramme {
+  display: inline-block;
+  background: currentColor;
+  mask: var(--forme) no-repeat center / contain;
+}
+.marque {
+  --forme: url(/marque.svg);
+  aspect-ratio: 3909 / 1141;
+}
+.monogramme {
+  --forme: url(/monogramme.svg);
+  aspect-ratio: 1699 / 1535;
+}
+
+/* Filigrane : ruban guilloché de la charte, tracé de gauche à droite à l'arrivée */
+.filigrane {
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--filigrane-opacity);
+  animation: filigrane-trace 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes filigrane-trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

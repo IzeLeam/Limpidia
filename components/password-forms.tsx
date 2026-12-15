@@ -37,11 +37,11 @@ export function ForgotPasswordForm({ initialEmail = "", captchaSiteKey }: { init
       <>
         {/* same answer whether or not the account exists (no email enumeration) */}
         <AuthHeading
-          title="Check your inbox"
-          subtitle={`If ${sentTo} has an account, a reset link is on its way.`}
+          title="Consultez votre messagerie"
+          subtitle={`Si ${sentTo} correspond à un compte, un lien de réinitialisation vient d'être envoyé.`}
         />
         <p className="text-sm text-muted">
-          <Link href="/login" className={linkClass}>Back to sign in</Link>
+          <Link href="/login" className={linkClass}>Retour à la connexion</Link>
         </p>
       </>
     );
@@ -49,18 +49,18 @@ export function ForgotPasswordForm({ initialEmail = "", captchaSiteKey }: { init
 
   return (
     <>
-      <AuthHeading title="Reset your password" />
+      <AuthHeading title="Réinitialiser le mot de passe" />
       <form onSubmit={onSubmit} className="space-y-3">
         <div className="space-y-1.5">
-          <label htmlFor="email" className="text-sm font-medium">Email</label>
+          <label htmlFor="email" className="text-sm font-medium">Adresse e-mail</label>
           <input id="email" name="email" type="email" autoComplete="username" required defaultValue={initialEmail} className="input" />
         </div>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <button disabled={pending || !captcha.ready} className="btn btn-primary w-full">Send reset link</button>
+        <button disabled={pending || !captcha.ready} className="btn btn-primary w-full">Envoyer le lien</button>
       </form>
       {captcha.widget}
       <p className="text-center text-sm text-muted">
-        <Link href="/login" className={linkClass}>Back to sign in</Link>
+        <Link href="/login" className={linkClass}>Retour à la connexion</Link>
       </p>
     </>
   );
@@ -74,9 +74,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (!token) {
     return (
       <>
-        <AuthHeading title="Link expired" />
+        <AuthHeading title="Lien expiré" />
         <p className="text-sm text-muted">
-          <Link href="/forgot-password" className={linkClass}>Request a new link</Link>
+          <Link href="/forgot-password" className={linkClass}>Demander un nouveau lien</Link>
         </p>
       </>
     );
@@ -87,7 +87,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     setError("");
     const f = new FormData(e.currentTarget);
     const newPassword = String(f.get("password"));
-    if (newPassword !== String(f.get("confirm"))) return setError("Passwords don't match");
+    if (newPassword !== String(f.get("confirm"))) return setError("Les mots de passe ne correspondent pas.");
     setPending(true);
     const { error } = await authClient.resetPassword({ newPassword, token });
     setPending(false);
@@ -97,15 +97,15 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <>
-      <AuthHeading title="Choose a new password" />
+      <AuthHeading title="Choisir un nouveau mot de passe" />
       <form onSubmit={onSubmit} className="space-y-3">
-        <NewPasswordField label="New password" />
+        <NewPasswordField label="Nouveau mot de passe" />
         <div className="space-y-1.5">
-          <label htmlFor="confirm" className="text-sm font-medium">Confirm password</label>
+          <label htmlFor="confirm" className="text-sm font-medium">Confirmer le mot de passe</label>
           <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className="input" />
         </div>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <button disabled={pending} className="btn btn-primary w-full">Update password</button>
+        <button disabled={pending} className="btn btn-primary w-full">Enregistrer le mot de passe</button>
       </form>
     </>
   );

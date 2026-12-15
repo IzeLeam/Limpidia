@@ -9,7 +9,7 @@ type Checker = typeof import("@/lib/password").checkPassword;
 export function NewPasswordField({
   id = "password",
   name = "password",
-  label = "Password",
+  label = "Mot de passe",
   userInputs = [],
 }: {
   id?: string;
@@ -45,13 +45,13 @@ export function NewPasswordField({
           onChange={(e) => setValue(e.target.value)}
           aria-describedby={hintId}
           aria-invalid={check ? !check.ok : undefined}
-          className="input pr-10"
+          className="input pr-11"
         />
         <button
           type="button"
-          className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
+          className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[3px] text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sage"
           onClick={() => setShow(!show)}
-          aria-label={show ? "Hide password" : "Show password"}
+          aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           aria-pressed={show}
         >
           <EyeIcon off={show} />
@@ -61,8 +61,8 @@ export function NewPasswordField({
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${
-              check && i < Math.max(check.score, 1) ? (check.ok ? "bg-foreground" : "bg-danger") : "bg-line"
+            className={`h-1 flex-1 transition-colors ${
+              check && i < Math.max(check.score, 1) ? (check.ok ? "bg-favorable" : "bg-danger") : "bg-line"
             }`}
           />
         ))}

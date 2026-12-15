@@ -1,31 +1,44 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Newsreader, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import "./simulateur.css";
 import { themeScript } from "@/lib/theme";
 import { siteConfig } from "@/site.config";
 import { ThemeSync } from "@/components/theme-toggle";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Typographies de la charte : Newsreader (titres, montants), Source Sans 3 (interface)
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sourceSans = Source_Sans_3({
+  variable: "--font-source",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  // pages set `export const metadata = { title: "..." }` -> "Dashboard · Your SaaS"
-  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+  // URL absolue de l'image de partage (app/opengraph-image.png) ; BETTER_AUTH_URL vaut https://APP_DOMAIN en production
+  metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
+  // pages set `export const metadata = { title: "Mon dossier" }` -> "Mon dossier · Limpidia"
+  title: { default: `${siteConfig.name} · Chaque euro s’explique`, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcf7ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#081f1a" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={siteConfig.lang}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${sourceSans.variable} h-full antialiased`}
       // the inline theme script sets data-theme before hydration
       suppressHydrationWarning
     >

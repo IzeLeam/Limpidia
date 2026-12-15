@@ -20,18 +20,18 @@ export function CodeInput({ length = 6, name = "code", disabled }: { length?: nu
           return (
             <div
               key={i}
-              className={`flex h-12 flex-1 items-center justify-center rounded-lg border font-mono text-xl transition-colors ${
-                current ? "border-foreground" : "border-line"
+              className={`chiffre flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-(--field) text-[28px] transition-colors ${
+                current ? "border-foreground" : "border-(--field-border)"
               }`}
             >
-              {value[i] ?? (current && <span className="h-5 w-px animate-pulse bg-foreground" />)}
+              {value[i] ?? (current && <span className="h-6 w-px animate-pulse bg-(--accent)" />)}
             </div>
           );
         })}
       </div>
       <input
         name={name}
-        aria-label="Verification code"
+        aria-label="Code de vérification"
         value={value}
         onChange={(e) => {
           // digits only; a pasted "123 456" or "123-456" still works

@@ -3,7 +3,7 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 import { THEME_EVENT, THEME_KEY, applyTheme, readThemePref, setThemePref, type ThemePref } from "@/lib/theme";
 
 const order: ThemePref[] = ["system", "light", "dark"];
-const labels: Record<ThemePref, string> = { system: "System", light: "Light", dark: "Dark" };
+const labels: Record<ThemePref, string> = { system: "système", light: "clair", dark: "sombre" };
 
 function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => e.key === THEME_KEY && onChange();
@@ -24,10 +24,10 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn size-9 border-transparent px-0"
+      className="btn btn-quiet size-10 px-0 text-muted hover:text-foreground"
       onClick={() => setThemePref(next)}
-      aria-label={`Theme: ${labels[pref]}. Switch to ${labels[next]}`}
-      title={`Theme: ${labels[pref]}`}
+      aria-label={`Thème ${labels[pref]}. Passer au thème ${labels[next]}`}
+      title={`Thème ${labels[pref]}`}
     >
       <ThemeIcon pref={pref} />
     </button>
@@ -43,12 +43,12 @@ export function ThemeSync() {
 
 function ThemeIcon({ pref }: { pref: ThemePref }) {
   const common = {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 2,
+    strokeWidth: 1.6,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     "aria-hidden": true,

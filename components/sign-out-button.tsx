@@ -6,14 +6,14 @@ export function SignOutButton() {
   const router = useRouter();
   return (
     <button
-      className="btn border-transparent"
+      className="btn btn-quiet h-10 px-3 font-medium text-muted hover:text-foreground"
       onClick={async () => {
         await authClient.signOut();
         router.push("/");
         router.refresh();
       }}
     >
-      Sign out
+      Se déconnecter
     </button>
   );
 }

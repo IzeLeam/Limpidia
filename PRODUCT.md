@@ -1,0 +1,53 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Des particuliers français qui déclarent leur impôt sur le revenu et veulent comprendre ce qu'ils paient. Aujourd'hui : des proches invités par l'auteur ; demain, possiblement un public plus large venu par le bouche-à-oreille. Ils arrivent souvent avec un peu d'appréhension (l'impôt est un sujet stressant) et veulent savoir vite combien, pourquoi, et ce qui changerait s'ils faisaient autrement.
+
+## Product Purpose
+
+Limpidia calcule l'impôt sur le revenu avec les règles du simulateur officiel. Chaque membre tient **son dossier** (les cases de la déclaration, enregistrées au fil de la saisie), voit le **calcul instantané** et son relevé détaillé (revenus, abattements, quotient familial, barème tranche par tranche, réductions, crédits), et crée des **comparaisons** : des variantes du dossier (rattacher un enfant, opter pour le barème, faire un don) dont l'écart s'affiche ligne par ligne sans jamais toucher au dossier. Réussite : le visiteur comprend son impôt et revient chaque année.
+
+## Positioning
+
+Pas un simulateur de plus : un relevé qui explique chaque euro, étape par étape, et des variantes comparées ligne par ligne sur son propre dossier. Les mêmes règles que le simulateur officiel, sans être l'administration.
+
+## Operating Context
+
+Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscaux uniques, attestations), sur ordinateur surtout, parfois sur mobile pour consulter. Usage concentré au printemps (déclaration) et ponctuellement pour anticiper.
+
+## Capabilities and Constraints
+
+- Gratuit, privé, accès sur invitation (adresses autorisées côté serveur, aucun formulaire de demande d'invitation). La landing n'offre que « Se connecter ».
+- Données chiffrées sur le serveur (AES-256-GCM), liées à leur utilisateur ; jamais partagées.
+- Le moteur de calcul tourne aussi dans le navigateur : la landing peut faire un calcul de démonstration en direct, sans compte et sans rien envoyer (validé par l'auteur).
+- Simulation indicative, sans valeur d'avis d'imposition.
+- Aucune offre payante.
+
+## Brand Commitments
+
+- Nom : **Limpidia** (de « limpide »). Signature : « Chaque euro s'explique. »
+- Charte graphique fournie (`docs/charte-graphique.webp`) : logotype à L calligraphique, monogramme L à trois traits (« les trois traits du L évoquent les étapes du calcul »), filigrane de lignes ondulées, palette Encre #0B3026, Ivoire #FCF7ED, Sauge #A6C6AA, Cuivre #B57142, Nuit #081F1A, typographies Newsreader et Source Sans 3, pictogrammes au trait (Dossier, Calcul, Variantes, Sécurité).
+- Ton : professionnel, français, sobre ; calme et rigoureux. Les chiffres sont les personnages principaux.
+- Interdits : esthétique « IA » (dégradés néon, halos, blobs, mascottes, 3D générique), imagerie administrative (Marianne, drapeau, bâtiments officiels), fausse urgence, faux compteurs, promesses d'économie chiffrées inventées.
+
+## Evidence on Hand
+
+Aucun témoignage, chiffre d'usage ni presse : n'en inventer aucun. Preuves disponibles : le moteur de calcul lui-même (testé, règles sourcées dans `docs/regles-de-calcul.md`), le relevé détaillé, les comparaisons.
+
+## Product Principles
+
+- S'il faut expliquer quoi faire, l'interface n'est pas assez explicite.
+- Montrer le calcul plutôt que l'affirmer.
+- Aucune information inutile : chaque élément d'une page doit servir la décision ou la compréhension.
+- La confiance vient de la clarté et de la rigueur, jamais de la pression.
+
+## Accessibility & Inclusion
+
+Français uniquement. Thèmes clair et sombre (et système). Contraste AA, navigation clavier, mouvements réduits respectés.
