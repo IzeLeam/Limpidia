@@ -12,6 +12,7 @@ import * as schema from "@/db/schema";
 import { VERIFICATION_CODE_MINUTES, mailEnabled, sendResetPasswordEmail, sendVerificationCode } from "@/lib/mail";
 import { siteConfig } from "@/site.config";
 import { identify, identifyPath } from "@/lib/identify";
+import { ac, roles } from "@/lib/permissions";
 import { MIN_PASSWORD_LENGTH, checkPassword } from "@/lib/password";
 
 const env = process.env;
@@ -131,8 +132,8 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    // adds user.role ("user" by default, "admin" for admins) + ban/impersonate APIs
-    admin(),
+    // adds user.role ("user" by default, "admin" for admins); what each role may do is in lib/permissions.ts
+    admin({ ac, roles }),
     identify(),
     ...(mailEnabled
       ? [

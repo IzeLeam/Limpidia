@@ -10,6 +10,21 @@ variables, new migrations, renamed files.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
+### Security
+
+- Admins no longer have Better Auth's default admin permissions: they could
+  impersonate a user or set their password or email, and so read their data.
+  Roles are now explicit (`lib/permissions.ts`, passed to `admin()` and
+  `adminClient()`): admin may only list users, change roles and delete accounts,
+  which is what `/admin` uses.
+
+### Upgrade notes
+
+- If your project calls other admin APIs (ban, revoke sessions, update a user…),
+  add the matching permission to `adminRole` in `lib/permissions.ts`.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
