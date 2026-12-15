@@ -1,84 +1,72 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
-import { SiteHeader, Logo } from "@/components/site-header";
-import { siteConfig } from "@/site.config";
+import { SiteHeader } from "@/components/site-header";
+import { CalculDirect } from "@/components/accueil/calcul-direct";
+import { Picto } from "@/components/pictos";
+import "./accueil.css";
 
-const features = [
-  { title: "Feature one", body: "Describe your first feature here." },
-  { title: "Feature two", body: "Describe your second feature here." },
-  { title: "Feature three", body: "Describe your third feature here." },
-];
+const faits = [
+  {
+    picto: "dossier",
+    titre: "Votre dossier",
+    texte: "Toutes les cases de la déclaration : salaires, pensions, revenus fonciers, placements, dons, garde d’enfants. Enregistrées au fil de la saisie, reprises d’une année sur l’autre.",
+  },
+  {
+    picto: "variantes",
+    titre: "Vos comparaisons",
+    texte: "Rattacher un enfant, opter pour le barème, faire un don : chaque variante reprend votre dossier, sans jamais le modifier, et chiffre l’écart ligne par ligne.",
+  },
+  {
+    picto: "securite",
+    titre: "Vos données",
+    texte: "Dossier et comparaisons sont chiffrés sur le serveur et liés à votre compte. Personne d’autre n’y accède. Supprimer le compte efface tout.",
+  },
+] as const;
 
-
-export default async function Home() {
-  const session = await getSession();
-  const cta = session ? "/dashboard" : "/login";
+export default async function Accueil() {
+  if (await getSession()) redirect("/dossier");
   return (
     <>
-      <SiteHeader user={session?.user} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6">
-        <section className="py-24 sm:py-32">
-          <h1 className="max-w-2xl text-balance text-4xl font-semibold tracking-tight sm:text-6xl">
-            Your headline goes here.
-          </h1>
-          <p className="mt-6 max-w-md text-pretty text-lg text-muted">
-            A short description of your product goes here.
-          </p>
-          <div className="mt-10 flex gap-3">
-            <Link href={cta} className="btn btn-primary h-11 px-6">
-              {session ? "Open dashboard" : "Get started"}
-            </Link>
-            <a href="#pricing" className="btn h-11 px-6">Pricing</a>
+      <SiteHeader />
+      <main className="flex-1 overflow-x-clip">
+        <section className="cadre accueil-hero" aria-labelledby="accroche">
+          <div className="ouverture">
+            <h1 id="accroche" className="titre">Chaque euro s’explique.</h1>
+            <p className="lede">
+              Limpidia calcule votre impôt sur le revenu avec les règles du simulateur officiel, et vous montre d’où vient chaque euro.
+            </p>
           </div>
+          <CalculDirect />
         </section>
 
-        <section className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
-          {features.map((f) => (
-            <div key={f.title} className="space-y-2 bg-background p-6">
-              <h2 className="text-sm font-semibold">{f.title}</h2>
-              <p className="text-sm text-muted">{f.body}</p>
-            </div>
-          ))}
-        </section>
-
-        <section id="pricing" className="scroll-mt-14 py-24">
-          <h2 className="text-3xl font-semibold tracking-tight">Pricing</h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {siteConfig.plans.map((p) => (
-              <div
-                key={p.name}
-                className={`card flex flex-col p-6 ${p.featured ? "border-foreground" : ""}`}
-              >
-                <h3 className="text-sm font-semibold">{p.name}</h3>
-                <p className="mt-4 text-4xl font-semibold tracking-tight">
-                  {p.price}
-                  <span className="text-sm font-normal text-muted"> /month</span>
-                </p>
-                <ul className="mt-6 flex-1 space-y-2 text-sm text-muted">
-                  {p.items.map((i) => (
-                    <li key={i} className="flex items-center gap-2">
-                      <span className="size-1 rounded-full bg-foreground" aria-hidden />
-                      {i}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={cta}
-                  className={`btn mt-8 ${p.featured ? "btn-primary" : ""}`}
-                >
-                  {p.featured ? "Upgrade" : "Start free"}
-                </Link>
+        <section className="bande" aria-labelledby="dossier">
+          {/* eslint-disable-next-line @next/next/no-img-element -- décor vectoriel */}
+          <img src="/filigrane.svg" alt="" className="filigrane" />
+          <div className="cadre bande-grille">
+            <div>
+              <h2 id="dossier" className="titre">Un dossier qui n’appartient <em>qu’à vous.</em></h2>
+              <div className="cta">
+                <Link href="/login" className="btn">Se connecter</Link>
+                <span>Gratuit, sur invitation.</span>
               </div>
-            ))}
+            </div>
+            <ul className="faits">
+              {faits.map((f) => (
+                <li key={f.titre}>
+                  <Picto nom={f.picto} />
+                  <h3 className="titre">{f.titre}</h3>
+                  <p>{f.texte}</p>
+                </li>
+              ))}
+            </ul>
           </div>
+          <footer className="cadre bande-pied">
+            <span className="marque" role="img" aria-label="Limpidia" />
+            <p>Simulation indicative, sans valeur d’avis d’imposition. Limpidia applique les règles du simulateur officiel ; ce n’est pas l’administration fiscale.</p>
+          </footer>
         </section>
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6 text-sm text-muted">
-          <Logo />
-          <span>© {new Date().getFullYear()} {siteConfig.name}</span>
-        </div>
-      </footer>
     </>
   );
 }
