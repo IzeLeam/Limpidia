@@ -5,9 +5,10 @@ export type EtatEnregistrement = "enregistre" | "en-cours" | "erreur";
 
 // Enregistre automatiquement `corps` (JSON) peu après chaque changement, une requête à la fois et dans l'ordre.
 // Un changement encore en attente part quand l'onglet est masqué ou fermé (keepalive).
-export function useEnregistrement(url: string, methode: "PUT" | "PATCH", corps: unknown) {
+// `aEnregistrer` : l'état initial n'est pas encore en base (saison reprise d'une autre) et part tout de suite.
+export function useEnregistrement(url: string, methode: "PUT" | "PATCH", corps: unknown, aEnregistrer = false) {
   const json = JSON.stringify(corps);
-  const enregistre = useRef(json); // dernière version acceptée par le serveur (l'état initial vient de lui)
+  const enregistre = useRef(aEnregistrer ? "" : json); // dernière version acceptée par le serveur (l'état initial vient de lui)
   const enAttente = useRef(json);
   const file = useRef(Promise.resolve());
   const [etat, setEtat] = useState<EtatEnregistrement>("enregistre");

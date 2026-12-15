@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dossiersNavigateur, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
+import { ecarts, nettoyer, nettoyerPartiel, saisonALire, valider, vierge } from "./formulaire.ts";
 
 test("un dossier vierge se calcule sans erreur, impôt nul", () => {
   const v = valider(vierge());
@@ -47,15 +47,10 @@ test("ecarts ne garde que les cases qui diffèrent du dossier", () => {
   assert.deepEqual(ecarts(base, base), {});
 });
 
-test("reprise des dossiers de l'ancienne version (v2, puis v1 à défaut)", () => {
-  const v2 = JSON.stringify({ courant: "a", sims: { a: { nom: "Maison", "1AJ": "42000", situation: "M" } } });
-  assert.deepEqual(dossiersNavigateur(v2, null).map((d) => [d.nom, d.saisie["1AJ"], d.saisie.situation]), [["Maison", "42000", "M"]]);
-
-  const v1 = JSON.stringify({ sims: { b: { nom: "Ancien", salaire1: "20000", situation: "couple", foncierRegime: "reel", foncierRecettes: "1000", foncierCharges: "3000", foncierInterets: "0" } } });
-  const [d] = dossiersNavigateur(null, v1);
-  assert.equal(d.saisie["1AJ"], "20000");
-  assert.equal(d.saisie.situation, "M");
-  assert.equal(d.saisie["4BC"], "2000"); // déficit hors intérêts : imputable sur le revenu global
-
-  assert.deepEqual(dossiersNavigateur("pas du json", "{}"), []);
+test("une saison sans dossier repart de la précédente la plus proche, sinon de la plus récente", () => {
+  assert.equal(saisonALire([], "2027"), null);
+  assert.equal(saisonALire(["2027", "2026"], "2027"), "2027");
+  assert.equal(saisonALire(["2027"], "2028"), "2027");
+  assert.equal(saisonALire(["2027", "2025"], "2026"), "2025");
+  assert.equal(saisonALire(["2027"], "2026"), "2027");
 });

@@ -1,12 +1,13 @@
 import { lireRequete, reponse } from "@/lib/api";
 import { enregistrerDossier } from "@/lib/dossiers";
-import { nettoyer } from "@/lib/fiscal/formulaire";
+import { ANNEES, nettoyer } from "@/lib/fiscal/formulaire";
 
 export async function PUT(req: Request) {
   const r = await lireRequete(req);
   if (r instanceof Response) return r;
-  const { saisie } = r.corps;
+  const { saisie, annee } = r.corps;
   if (!saisie || typeof saisie !== "object") return reponse(400, "Dossier manquant.");
-  await enregistrerDossier(r.userId, nettoyer(saisie));
+  if (typeof annee !== "string" || !ANNEES.includes(annee)) return reponse(400, "Année inconnue.");
+  await enregistrerDossier(r.userId, annee, nettoyer(saisie));
   return reponse(204);
 }

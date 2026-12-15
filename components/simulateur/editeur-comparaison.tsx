@@ -30,12 +30,13 @@ export function EditeurComparaison({ id, nomInitial, base, modificationsInitiale
   }), [base]);
   const { etat, erreur } = useEnregistrement(`/api/comparaisons/${id}`, "PATCH", { nom, modifications });
   const [suppression, setSuppression] = useState("");
+  const liste = `/comparaisons?saison=${base.annee}`;
 
   async function supprimer() {
     if (!confirm(`Supprimer la comparaison « ${nom || nomInitial} » ?`)) return;
     const rep = await fetch(`/api/comparaisons/${id}`, { method: "DELETE" }).catch(() => null);
     if (!rep?.ok) return setSuppression("Suppression impossible. Réessayez.");
-    router.push("/comparaisons");
+    router.push(liste);
     router.refresh();
   }
 
@@ -45,7 +46,7 @@ export function EditeurComparaison({ id, nomInitial, base, modificationsInitiale
 
   return (
     <div className="simu">
-      <Link href="/comparaisons" className="retour">
+      <Link href={liste} className="retour">
         <svg viewBox="0 0 12 12" aria-hidden><path d="M7.5 2.5 4 6l3.5 3.5" /></svg>
         Comparaisons
       </Link>

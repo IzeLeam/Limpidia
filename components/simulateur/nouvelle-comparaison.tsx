@@ -5,7 +5,7 @@ import { NOM_MAX } from "@/lib/limites";
 
 const SUGGESTIONS = ["Rattacher un enfant", "Opter pour le barème", "Faire un don", "Frais réels"];
 
-export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) {
+export function NouvelleComparaison({ annee, suggestions }: { annee: string; suggestions?: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -19,7 +19,7 @@ export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) 
     const rep = await fetch("/api/comparaisons", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ nom }),
+      body: JSON.stringify({ annee, nom }),
     }).catch(() => null);
     const corps = await rep?.json().catch(() => null);
     if (!rep?.ok || !corps?.id) {

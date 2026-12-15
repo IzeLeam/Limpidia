@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { MAX_COMPARAISONS, lireDossier, listerComparaisons } from "@/lib/dossiers";
-import { ecarts, eur, valider, vierge } from "@/lib/fiscal/formulaire";
+import { ecarts, eur, saison, valider } from "@/lib/fiscal/formulaire";
 import { SiteHeader } from "@/components/site-header";
 import { NouvelleComparaison } from "@/components/simulateur/nouvelle-comparaison";
+import { Saisons } from "@/components/simulateur/formulaire";
 import { ecartTotal } from "@/components/simulateur/resultat";
 
 export const metadata = { title: "Comparaisons" };
 
 const signe = (x: number) => (Math.round(x) === 0 ? "=" : x > 0 ? `+ ${eur(x)}` : `− ${eur(-x)}`);
 
-export default async function PageComparaisons() {
+export default async function PageComparaisons({ searchParams }: PageProps<"/comparaisons">) {
   const { user } = await requireSession();
-  const [dossier, comparaisons] = await Promise.all([lireDossier(user.id), listerComparaisons(user.id)]);
-  const base = dossier ?? vierge();
+  const annee = saison((await searchParams).saison);
+  const [{ saisie: base, vide }, comparaisons] = await Promise.all([lireDossier(user.id, annee), listerComparaisons(user.id, annee)]);
   const resultatBase = valider(base).resultat;
   const lignes = comparaisons.map((c) => {
     const valeurs = { ...base, ...c.modifications };
@@ -31,19 +32,20 @@ export default async function PageComparaisons() {
       <SiteHeader user={user} />
       <main className="simu cadre flex-1 pt-6 pb-24">
         <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Comparaisons</h1>
+        <Saisons annee={annee} chemin="/comparaisons" />
         <p className="mt-3 max-w-[72ch] text-[17px] text-muted">
           Des variantes de votre dossier, chiffrées ligne par ligne. Le dossier, lui, ne change jamais.
         </p>
-        {!dossier && (
+        {vide && (
           <p className="mt-4 text-[15px]">
-            Votre dossier est encore vide : <Link href="/dossier" className="lien">remplissez-le d&apos;abord</Link>.
+            Votre dossier est encore vide : <Link href={`/dossier?saison=${annee}`} className="lien">remplissez-le d&apos;abord</Link>.
           </p>
         )}
 
         <div className="mt-10 border-t border-rule pt-8">
           {comparaisons.length < MAX_COMPARAISONS
-            ? <NouvelleComparaison suggestions={comparaisons.length === 0} />
-            : <p className="text-sm text-muted">Limite de {MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une pour en créer d&apos;autres.</p>}
+            ? <NouvelleComparaison annee={annee} suggestions={comparaisons.length === 0} />
+            : <p className="text-sm text-muted">Limite de {MAX_COMPARAISONS} comparaisons atteinte pour cette année : supprimez-en une pour en créer d&apos;autres.</p>}
         </div>
 
         {lignes.length > 0 && (

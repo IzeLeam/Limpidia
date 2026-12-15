@@ -10,6 +10,17 @@ type Parametres = (typeof PARAMETRES)[keyof typeof PARAMETRES];
 export const ANNEES = Object.keys(PARAMETRES).sort().reverse();
 export const parametres = (annee: string): Parametres => (PARAMETRES as Record<string, Parametres>)[annee];
 
+// Une saison = un millésime (« 2027 » : impôt 2027 sur les revenus 2026), avec son dossier et ses comparaisons.
+// Saison demandée (URL, requête), ou la plus récente à défaut.
+export const saison = (a: unknown) => (typeof a === "string" && ANNEES.includes(a) ? a : ANNEES[0]);
+
+// Dossier à lire pour une saison : le sien, sinon celui de la saison précédente la plus proche, sinon le plus récent.
+// Une nouvelle saison repart ainsi de la précédente : rien à ressaisir d'une année sur l'autre.
+export function saisonALire(enregistrees: string[], annee: string): string | null {
+  const triees = [...enregistrees].sort();
+  return triees.includes(annee) ? annee : triees.filter((a) => a < annee).at(-1) ?? triees.at(-1) ?? null;
+}
+
 export const DEFICITS_RCM = ["2AA", "2AL", "2AM", "2AN", "2AQ", "2AR"]; // du plus ancien au plus récent
 export const SCOLARITE = ["7EA", "7EB", "7EC", "7ED", "7EF", "7EG"];
 export const ENTIERS = ["0CF", "0CG", "0CH", "0CI", "0CR", "0DJ", "0DN", "7DL", ...SCOLARITE];
@@ -84,11 +95,11 @@ export const vierge = (): Saisie => ({
 });
 
 // Une valeur reçue du navigateur n'est gardée que si sa case existe et que son type est le bon.
+// L'année n'en fait pas partie : c'est la saison, fixée par le serveur (lib/dossiers.ts).
 const LONGUEUR_MAX = 32;
 function valeurAdmise(cle: string, v: unknown): v is Valeur {
   if (CASES.includes(cle)) return typeof v === "boolean";
   if (NUMERIQUES.includes(cle) || NAISSANCES.includes(cle)) return typeof v === "string" && v.length <= LONGUEUR_MAX;
-  if (cle === "annee") return typeof v === "string" && ANNEES.includes(v);
   if (cle === "situation") return typeof v === "string" && v in SITUATIONS;
   if (cle === "residence") return typeof v === "string" && v in RESIDENCES;
   return false;
@@ -194,7 +205,6 @@ export function valider(s: Saisie) {
       + ". L'excédent et les autres dons ouvrent droit à 66 %, dans la limite de 20 % du revenu imposable ; le surplus se reporte sur cinq ans.",
     "l-7WN": `Sommes versées en ${p.revenus}`,
     "l-7WP": `Report des sommes décidées en ${p.revenus - 1}`,
-    annee: "provisoire" in p && p.provisoire ? "Paramètres du projet de loi de finances, à confirmer après le vote de la loi." : "",
   };
   const ok = Object.keys(erreurs).length === 0;
   const pourCalcul = { ...v, ...cases, situation: s.situation, residence: s.residence };
@@ -207,64 +217,3 @@ export function valider(s: Saisie) {
 }
 
 export type Resultat = NonNullable<Validation["resultat"]>;
-
-// Reprise des dossiers enregistrés par l'ancienne app dans le navigateur (localStorage).
-
-// Dossier au format v1 (noms de champs maison) → format v2 (codes de cases officiels).
-function migrerV1(a: Record<string, string | boolean | undefined>): Record<string, unknown> {
-  const micro = (a.foncierRegime ?? "micro") === "micro";
-  const garde: Record<string, string> = {};
-  const frais = lire(a.fraisGarde ?? "0");
-  if (frais > 0) {
-    const k = Math.min(3, Math.max(1, Math.trunc(lire(a.enfantsMoins6)) || 1));
-    GARDE.slice(0, k).forEach((code) => { garde[code] = String(Math.round((frais / k) * 100) / 100); });
-  }
-  const v = {
-    nom: a.nom, annee: a.annee ?? "2026", situation: a.situation === "couple" ? "M" : "C",
-    "0CF": a.enfants, "0BT": Boolean(a.parentIsole),
-    "1AJ": a.salaire1, "1BJ": a.salaire2, autresRevenus: a.autres,
-    "2DC": a.dividendes, "2TR": a.interets, "2OP": Boolean(a.optionBareme), "2CK": a.acomptePFNL,
-    foncierRegime: micro ? "micro" : "reel",
-    "4BE": micro ? a.foncierRecettes : "0", reelRecettes: micro ? "0" : a.foncierRecettes,
-    reelCharges: a.foncierCharges, reelInterets: a.foncierInterets,
-    "7UD": a.donsAidePersonnes, "7UF": a.donsInteretGeneral, "7DB": a.emploiDomicile, ...garde,
-    autresReductions: a.autresReductions, autresCredits: a.autresCredits,
-    "8HV": a.pasPreleve, "8EA": a.avanceRICI,
-  };
-  return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined));
-}
-
-// Dossiers antérieurs au lot 4 : régime foncier et aide au calcul du réel → cases 4BA, 4BB, 4BC de la déclaration 2044.
-function migrerFoncier(s: Record<string, unknown>): Record<string, unknown> {
-  if (!("foncierRegime" in s)) return s;
-  const { foncierRegime, ...reste } = s;
-  const [recettes, charges, interets] = ["reelRecettes", "reelCharges", "reelInterets"].map((k) => lire(s[k] ?? "0"));
-  if (foncierRegime !== "reel" || ![recettes, charges, interets].every(Number.isFinite)) return reste;
-  const cents = (x: number) => String(Math.round(x * 100) / 100);
-  const resultat = recettes - charges - interets;
-  if (resultat >= 0) return { ...reste, "4BA": cents(resultat) };
-  // Le déficit dû aux intérêts d'emprunt ne s'impute que sur les revenus fonciers ; le reste, sur le revenu global dans la limite légale.
-  const horsInterets = -resultat - Math.max(0, interets - recettes);
-  const global = Math.min(horsInterets, (parametres(String(s.annee)) ?? parametres(ANNEES[0])).foncier.deficitImputableMax);
-  return { ...reste, "4BC": cents(global), "4BB": cents(-resultat - global) };
-}
-
-export type DossierNavigateur = { nom: string; saisie: Saisie };
-
-// v2 : { courant, sims: { id: dossier } } ; v1 : même enveloppe, champs maison. Données illisibles → liste vide.
-export function dossiersNavigateur(v2: string | null, v1: string | null): DossierNavigateur[] {
-  const lister = (json: string | null, convertir: (a: Record<string, unknown>) => Record<string, unknown>) => {
-    try {
-      const e = JSON.parse(json ?? "null");
-      if (!e?.sims || typeof e.sims !== "object") return [];
-      return Object.values(e.sims as Record<string, Record<string, unknown>>).map((a) => {
-        const brut = migrerFoncier(convertir(a));
-        return { nom: typeof brut.nom === "string" && brut.nom ? brut.nom : "Sans nom", saisie: nettoyer(brut) };
-      });
-    } catch {
-      return [];
-    }
-  };
-  const actuels = lister(v2, (a) => a);
-  return actuels.length ? actuels : lister(v1, (a) => migrerV1(a as Record<string, string | boolean | undefined>));
-}
