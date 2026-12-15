@@ -66,6 +66,8 @@ export const auth = betterAuth({
       }
     : undefined,
   socialProviders,
+  // OAuth tokens encrypted with BETTER_AUTH_SECRET; rows written before stay readable as they are
+  account: { encryptOAuthTokens: true },
   // self-service account deletion (GDPR); the user's dossier and comparaisons cascade
   user: {
     deleteUser: { enabled: true },

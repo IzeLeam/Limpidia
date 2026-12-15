@@ -6,6 +6,11 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env
+    # no privilege gain (setuid) and no Linux capabilities: none are needed
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
       DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@db:5432/app
       BETTER_AUTH_URL: https://${APP_DOMAIN}
@@ -30,6 +35,11 @@ services:
       context: .
       dockerfile: Dockerfile
       target: migrate
+    # no privilege gain (setuid) and no Linux capabilities: none are needed
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
       DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@db:5432/app
     depends_on:
@@ -41,6 +51,9 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    # capabilities kept: the entrypoint chowns the data folder, then drops to the postgres user
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -70,6 +83,11 @@ services:
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
+    # no privilege gain (setuid) and no Linux capabilities: none are needed
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     entrypoint:
       - sh
       - -c
