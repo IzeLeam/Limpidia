@@ -207,3 +207,34 @@ export function valider(s: Saisie) {
 }
 
 export type Resultat = NonNullable<Validation["resultat"]>;
+
+// Cases à reporter sur la déclaration en ligne, rubrique par rubrique : celles qui sont remplies et ont un objet,
+// montants arrondis à l'euro comme le demande le site officiel.
+const RUBRIQUES: [(code: string) => boolean, string][] = [
+  [(c) => c === "0XX", "Revenus exceptionnels"],
+  [(c) => c[0] === "0", "État civil et personnes à charge"],
+  [(c) => c[0] === "1", "Traitements, salaires, pensions et rentes"],
+  [(c) => c[0] === "2", "Revenus des valeurs et capitaux mobiliers"],
+  [(c) => c[0] === "3", "Plus-values"],
+  [(c) => c[0] === "4", "Revenus fonciers"],
+  [(c) => c[0] === "6", "Charges déductibles"],
+  [(c) => c[0] === "7", "Réductions et crédits d'impôt"],
+  [(c) => c[0] === "8", "Divers"],
+];
+const ORDRE = ["État civil et personnes à charge", "Traitements, salaires, pensions et rentes", "Revenus des valeurs et capitaux mobiliers",
+  "Plus-values", "Revenus fonciers", "Revenus exceptionnels", "Charges déductibles", "Réductions et crédits d'impôt", "Divers"];
+
+export type LigneReport = { code: string; valeur: string; rubrique: string };
+
+export function aReporter(s: Saisie, ignores: Set<string>): LigneReport[] {
+  const defaut = vierge();
+  return Object.keys(defaut)
+    .filter((k) => /^\d[A-Z0-9]{2}$/.test(k) && !ignores.has(k) && s[k] !== defaut[k])
+    .map((code) => {
+      const v = s[code];
+      const valeur = typeof v === "boolean" ? "cochée" : String(Math.round(lire(v)));
+      return { code, valeur, rubrique: RUBRIQUES.find(([t]) => t(code))?.[1] ?? "Divers" };
+    })
+    .filter((l) => l.valeur !== "0" && l.valeur !== "NaN")
+    .sort((a, b) => ORDRE.indexOf(a.rubrique) - ORDRE.indexOf(b.rubrique));
+}

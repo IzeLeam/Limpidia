@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
+import { aReporter, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
 
 test("un dossier vierge se calcule sans erreur, impôt nul", () => {
   const v = valider(vierge());
@@ -45,4 +45,11 @@ test("ecarts ne garde que les cases qui diffèrent du dossier", () => {
   const base = { ...vierge(), "1AJ": "30000" };
   assert.deepEqual(ecarts(base, { ...base, "1AJ": "32000", "2OP": true }), { "1AJ": "32000", "2OP": true });
   assert.deepEqual(ecarts(base, base), {});
+});
+
+test("aReporter : cases remplies et utiles, arrondies, dans l'ordre des rubriques", () => {
+  const s = { ...vierge(), "7UF": "150,60", "1AJ": "42 000,4", "0XX": "8000", "0CF": "2", "2OP": true, "1BJ": "1000", "4BE": "0,00", "8HV": "" };
+  const lignes = aReporter(s, valider(s).ignores);
+  assert.deepEqual(lignes.map((l) => [l.code, l.valeur]), [["0CF", "2"], ["1AJ", "42000"], ["2OP", "cochée"], ["0XX", "8000"], ["7UF", "151"]]);
+  assert.equal(lignes[3].rubrique, "Revenus exceptionnels");
 });
