@@ -6,17 +6,6 @@ SaaS dont Limpidia est issu (en anglais).
 
 ## [Non publié]
 
-### Ajouté
-
-- Un dossier par année d'impôt (saison) : onglets « Impôt 2027 », « Impôt 2026 » sur le dossier et les
-  comparaisons (`?saison=`). Une année jamais enregistrée reprend le dossier de la précédente.
-- Comparaisons rattachées à leur année ; limite de 50 par année.
-
-### Modifié
-
-- Le choix « Déclaration » du formulaire laisse place aux onglets d'année. `PUT /api/dossier` et
-  `POST /api/comparaisons` attendent `annee`.
-
 ### Retiré
 
 - Reprise des dossiers laissés dans le navigateur par l'ancienne version statique.
@@ -27,11 +16,6 @@ SaaS dont Limpidia est issu (en anglais).
   d'identité ni de changement du mot de passe ou de l'e-mail d'un membre (template 1.1.1, `lib/permissions.ts`).
 - Jetons OAuth chiffrés en base avec `BETTER_AUTH_SECRET` ; les jetons déjà enregistrés restent lisibles.
 - Conteneurs sans gain de privilèges (`no-new-privileges`) ni capabilities Linux, sauf la base.
-
-### À faire après la mise à jour
-
-- Migration `0003_saisons` (appliquée par le service `migrate`). Au démarrage, le serveur range les dossiers
-  existants dans l'année choisie dans leur formulaire.
 
 ## [2.0.0] - 2026-12-15
 

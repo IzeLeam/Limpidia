@@ -29,7 +29,7 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 - **Un calcul en direct sur la page d'accueil.** Une phrase dont les blancs sont des réglages (« Avec 42 000 € de salaires… seul(e) / en couple et 0 enfant ») et l'équation qui en découle, des salaires jusqu'à l'impôt. Une petite bulle joue avec les réglages tant que personne n'y touche, pour montrer qu'ils se manipulent. Rien n'est envoyé : le moteur tourne dans le navigateur.
 - **Le dossier.** Toutes les cases du modèle simplifié du simulateur officiel (codes 1AJ, 7UF…), groupées en sections, validées dans le navigateur et sur le serveur, enregistrées automatiquement. À côté, le relevé complet : revenus, abattements, quotient familial, barème tranche par tranche, décote, réductions, crédits, prélèvements sociaux.
 - **Les comparaisons.** Des variantes du dossier qui ne gardent que les cases modifiées. L'écart s'affiche ligne par ligne, et chaque case modifiée se rétablit d'un clic.
-- **Une année, un dossier.** Chaque année d'impôt garde son dossier et ses comparaisons. Une nouvelle année repart du dossier de la précédente : on ne corrige que ce qui a changé. Années disponibles : 2026 (revenus 2025, paramètres définitifs) et 2027 (revenus 2026, paramètres provisoires du projet de loi de finances, signalés comme tels).
+- **Deux millésimes.** Déclaration 2026 (revenus 2025, paramètres définitifs) et 2027 (revenus 2026, paramètres provisoires du projet de loi de finances, signalés comme tels).
 
 | Le dossier et son relevé | Une comparaison |
 | --- | --- |

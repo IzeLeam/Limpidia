@@ -1,13 +1,11 @@
 "use client";
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import {
   ANNEES, DEFICITS_RCM, GARDE, GARDE_ALTERNEE, LIGNES_PENSIONS, LIGNES_PER, LIGNES_SALAIRES, LOC_ANCIENS, LOC_NOUVEAUX,
   RENTES, RENTES_CI, REPORTS_DONS, RESIDENCES, SITUATIONS, SYNDICATS, codesLigne, lire, parametres,
   type Saisie, type Validation, type Valeur,
 } from "@/lib/fiscal/formulaire";
 import { Aide, Case, Choix, FournisseurSaisie, Grille, Montant, Paire, Section, SousSection } from "./champs";
-import { ONGLET } from "@/components/nav-membre";
 
 const MEMBRES = ["déclarant 1", "déclarant 2", "1re pers. à charge", "2e pers. à charge"];
 const AGES = ["moins de 50 ans", "50 à 59 ans", "60 à 69 ans", "70 ans et plus"];
@@ -34,6 +32,9 @@ export function Formulaire({ valeurs, changer, validation, base }: {
     <FournisseurSaisie value={{ valeurs, changer, validation, base }}>
       <form ref={ref} noValidate autoComplete="off" onSubmit={(e) => e.preventDefault()}>
         <Section num={1} titre="État civil" ouvert>
+          <Choix code="annee" label="Déclaration" options={ANNEES.map((a) => [a, `${a} (revenus ${parametres(a).revenus})`])}>
+            <Aide>{t.annee}</Aide>
+          </Choix>
           <Choix code="situation" label="Situation de famille" options={Object.entries(SITUATIONS).map(([k, l]) => [k, `${k} — ${l}`])} />
           <Choix code="residence" label="Lieu de résidence" options={Object.entries(RESIDENCES)} />
           <Paire label="Années de naissance" annee champs={[["0DA", "Déclarant 1"], ["0DB", "Déclarant 2"]]} />
@@ -228,19 +229,6 @@ export function Formulaire({ valeurs, changer, validation, base }: {
 }
 
 // Ligne de tête du formulaire : millésime et statut des paramètres
-// Une année = une saison, avec son dossier et ses comparaisons (`chemin` : la page à ouvrir pour chacune).
-export function Saisons({ annee, chemin }: { annee: string; chemin: string }) {
-  return (
-    <nav aria-label="Années" className="-mx-2.5 mt-2 flex gap-1">
-      {ANNEES.map((a) => (
-        <Link key={a} href={`${chemin}?saison=${a}`} aria-current={a === annee ? "page" : undefined} className={ONGLET}>
-          Impôt {a}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 export function EnteteAnnee({ annee }: { annee: string }) {
   const p = parametres(annee);
   return (

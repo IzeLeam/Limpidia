@@ -10,17 +10,6 @@ type Parametres = (typeof PARAMETRES)[keyof typeof PARAMETRES];
 export const ANNEES = Object.keys(PARAMETRES).sort().reverse();
 export const parametres = (annee: string): Parametres => (PARAMETRES as Record<string, Parametres>)[annee];
 
-// Une saison = un millésime (« 2027 » : impôt 2027 sur les revenus 2026), avec son dossier et ses comparaisons.
-// Saison demandée (URL, requête), ou la plus récente à défaut.
-export const saison = (a: unknown) => (typeof a === "string" && ANNEES.includes(a) ? a : ANNEES[0]);
-
-// Dossier à lire pour une saison : le sien, sinon celui de la saison précédente la plus proche, sinon le plus récent.
-// Une nouvelle saison repart ainsi de la précédente : rien à ressaisir d'une année sur l'autre.
-export function saisonALire(enregistrees: string[], annee: string): string | null {
-  const triees = [...enregistrees].sort();
-  return triees.includes(annee) ? annee : triees.filter((a) => a < annee).at(-1) ?? triees.at(-1) ?? null;
-}
-
 export const DEFICITS_RCM = ["2AA", "2AL", "2AM", "2AN", "2AQ", "2AR"]; // du plus ancien au plus récent
 export const SCOLARITE = ["7EA", "7EB", "7EC", "7ED", "7EF", "7EG"];
 export const ENTIERS = ["0CF", "0CG", "0CH", "0CI", "0CR", "0DJ", "0DN", "7DL", ...SCOLARITE];
@@ -95,11 +84,11 @@ export const vierge = (): Saisie => ({
 });
 
 // Une valeur reçue du navigateur n'est gardée que si sa case existe et que son type est le bon.
-// L'année n'en fait pas partie : c'est la saison, fixée par le serveur (lib/dossiers.ts).
 const LONGUEUR_MAX = 32;
 function valeurAdmise(cle: string, v: unknown): v is Valeur {
   if (CASES.includes(cle)) return typeof v === "boolean";
   if (NUMERIQUES.includes(cle) || NAISSANCES.includes(cle)) return typeof v === "string" && v.length <= LONGUEUR_MAX;
+  if (cle === "annee") return typeof v === "string" && ANNEES.includes(v);
   if (cle === "situation") return typeof v === "string" && v in SITUATIONS;
   if (cle === "residence") return typeof v === "string" && v in RESIDENCES;
   return false;
@@ -205,6 +194,7 @@ export function valider(s: Saisie) {
       + ". L'excédent et les autres dons ouvrent droit à 66 %, dans la limite de 20 % du revenu imposable ; le surplus se reporte sur cinq ans.",
     "l-7WN": `Sommes versées en ${p.revenus}`,
     "l-7WP": `Report des sommes décidées en ${p.revenus - 1}`,
+    annee: "provisoire" in p && p.provisoire ? "Paramètres du projet de loi de finances, à confirmer après le vote de la loi." : "",
   };
   const ok = Object.keys(erreurs).length === 0;
   const pourCalcul = { ...v, ...cases, situation: s.situation, residence: s.residence };

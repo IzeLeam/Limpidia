@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ecarts, nettoyer, nettoyerPartiel, saisonALire, valider, vierge } from "./formulaire.ts";
+import { ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
 
 test("un dossier vierge se calcule sans erreur, impôt nul", () => {
   const v = valider(vierge());
@@ -45,12 +45,4 @@ test("ecarts ne garde que les cases qui diffèrent du dossier", () => {
   const base = { ...vierge(), "1AJ": "30000" };
   assert.deepEqual(ecarts(base, { ...base, "1AJ": "32000", "2OP": true }), { "1AJ": "32000", "2OP": true });
   assert.deepEqual(ecarts(base, base), {});
-});
-
-test("une saison sans dossier repart de la précédente la plus proche, sinon de la plus récente", () => {
-  assert.equal(saisonALire([], "2027"), null);
-  assert.equal(saisonALire(["2027", "2026"], "2027"), "2027");
-  assert.equal(saisonALire(["2027"], "2028"), "2027");
-  assert.equal(saisonALire(["2027", "2025"], "2026"), "2025");
-  assert.equal(saisonALire(["2027"], "2026"), "2027");
 });
