@@ -50,6 +50,9 @@ export function ForgotPasswordForm({ initialEmail = "", captchaSiteKey }: { init
   return (
     <>
       <AuthHeading title="Réinitialiser le mot de passe" />
+      <p className="text-sm text-muted">
+        Vos données sont chiffrées avec votre mot de passe : après la réinitialisation, il faudra votre kit de secours pour les ouvrir.
+      </p>
       <form onSubmit={onSubmit} className="space-y-3">
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium">Adresse e-mail</label>

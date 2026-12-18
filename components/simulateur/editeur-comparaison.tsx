@@ -3,20 +3,35 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NOM_MAX } from "@/lib/limites";
-import { ecarts, valider, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
+import { ecarts, nettoyer, nettoyerPartiel, valider, vierge, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
+import { chiffrer, contexteComparaison, contexteDossier, dechiffrer } from "@/lib/coffre";
+import { useCoffre, useDechiffre } from "@/components/coffre";
 import { Formulaire } from "./formulaire";
 import { Releve, Synthese, TableauComparaison } from "./resultat";
 import { Statut, useEnregistrement } from "./enregistrement";
 
 const texte = (v: Valeur | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
 
-export function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
+// Dossier et comparaison chiffrés passés par la page serveur, ouverts dans le navigateur
+export function ComparaisonChiffree({ id, dossier, donnees }: { id: string; dossier: string | null; donnees: string }) {
+  const ouverte = useDechiffre(`${dossier}|${donnees}`, async (dek, userId) => {
+    const c = await dechiffrer<{ nom: string; modifications: Saisie }>(dek, donnees, contexteComparaison(userId, id));
+    const base = dossier ? nettoyer(await dechiffrer(dek, dossier, contexteDossier(userId))) : vierge();
+    return { base, nom: c.nom, modifications: nettoyerPartiel(c.modifications) };
+  });
+  return ouverte
+    ? <EditeurComparaison id={id} nomInitial={ouverte.nom} base={ouverte.base} modificationsInitiales={ouverte.modifications} />
+    : null;
+}
+
+function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
   id: string;
   nomInitial: string;
   base: Saisie;
   modificationsInitiales: Saisie;
 }) {
   const router = useRouter();
+  const { dek, userId } = useCoffre();
   const [nom, setNom] = useState(nomInitial);
   // Seules les cases qui diffèrent du dossier sont gardées : revenir à la valeur du dossier efface la modification.
   const [modifications, setModifications] = useState(() => ecarts(base, { ...base, ...modificationsInitiales }));
@@ -28,7 +43,10 @@ export function EditeurComparaison({ id, nomInitial, base, modificationsInitiale
     delete reste[code];
     return base[code] === v ? reste : { ...reste, [code]: v };
   }), [base]);
-  const { etat, erreur } = useEnregistrement(`/api/comparaisons/${id}`, "PATCH", { nom, modifications });
+  const { etat, erreur } = useEnregistrement(`/api/comparaisons/${id}`, "PATCH", { nom, modifications }, async (c) => ({
+    // nom vidé : on garde le précédent
+    donnees: await chiffrer(dek, { nom: c.nom.trim().slice(0, NOM_MAX) || nomInitial, modifications: c.modifications }, contexteComparaison(userId, id)),
+  }));
   const [suppression, setSuppression] = useState("");
 
   async function supprimer() {

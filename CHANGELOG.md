@@ -6,9 +6,18 @@ SaaS dont Limpidia est issu (en anglais).
 
 ## [Non publié]
 
+### Modifié
+
+- Chiffrement de bout en bout : dossiers et comparaisons sont chiffrés **dans le navigateur** avec une clé par
+  membre, emballée par son mot de passe (ou une phrase de chiffrement pour un compte Google ; Argon2id) et par un
+  kit de secours montré une fois. Le serveur ne stocke que des blocs chiffrés et ne peut plus les lire
+  (`lib/coffre.ts`, table `cle`). Les API reçoivent `donnees` chiffrées. Mot de passe oublié : il faut le kit,
+  sinon « Repartir de zéro ».
+
 ### Retiré
 
 - Reprise des dossiers laissés dans le navigateur par l'ancienne version statique.
+- `DATA_ENCRYPTION_KEY` et le chiffrement côté serveur (`lib/chiffrement.ts`).
 
 ### Sécurité
 
@@ -16,6 +25,11 @@ SaaS dont Limpidia est issu (en anglais).
   d'identité ni de changement du mot de passe ou de l'e-mail d'un membre (template 1.1.1, `lib/permissions.ts`).
 - Jetons OAuth chiffrés en base avec `BETTER_AUTH_SECRET` ; les jetons déjà enregistrés restent lisibles.
 - Conteneurs sans gain de privilèges (`no-new-privileges`) ni capabilities Linux, sauf la base.
+
+### À faire après la mise à jour
+
+- Les données chiffrées par l'ancienne clé serveur ne sont pas reprises : base remise à zéro, comptes à recréer.
+  Migration `0003_coffre` (appliquée par le service `migrate`). Retirer `DATA_ENCRYPTION_KEY` de `.env`.
 
 ## [2.0.0] - 2026-12-15
 

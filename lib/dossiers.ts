@@ -1,74 +1,97 @@
-// Accès aux dossiers et comparaisons. Chaque requête est filtrée par l'utilisateur de la session :
+// Accès aux dossiers, comparaisons et enveloppes de clé. Chaque requête est filtrée par l'utilisateur de la session :
 // les appelants passent session.user.id, jamais un identifiant venu du navigateur.
-import { randomUUID } from "node:crypto";
+// Le serveur ne déchiffre rien : il stocke des blocs chiffrés dans le navigateur (lib/coffre.ts) et en vérifie la forme.
 import { and, asc, count, eq } from "drizzle-orm";
+import * as z from "zod";
 import { db } from "@/db";
-import { comparaison, dossier } from "@/db/app-schema";
-import { chiffrer, dechiffrer } from "@/lib/chiffrement";
-import { nettoyer, nettoyerPartiel, type Saisie } from "@/lib/fiscal/formulaire";
-
-import { MAX_COMPARAISONS, NOM_MAX } from "@/lib/limites";
+import { account } from "@/db/schema";
+import { cle, comparaison, dossier } from "@/db/app-schema";
+import type { Cle } from "@/lib/coffre";
+import { MAX_COMPARAISONS } from "@/lib/limites";
 
 export { MAX_COMPARAISONS };
 
-type DonneesComparaison = { nom: string; modifications: Saisie };
-export type Comparaison = DonneesComparaison & { id: string; updatedAt: Date };
+// v2.<iv>.<chiffré>, en base64
+const BLOC = /^v2\.[A-Za-z0-9+/]+={0,2}\.[A-Za-z0-9+/]+={0,2}$/;
+export const blocValide = (x: unknown): x is string => typeof x === "string" && BLOC.test(x);
+const bloc = z.string().regex(BLOC);
 
-const contexteDossier = (userId: string) => `dossier:${userId}`;
-const contexteComparaison = (userId: string, id: string) => `comparaison:${userId}:${id}`;
+// Des paramètres trop faibles affaibliraient la clé ; trop forts, ils bloqueraient le navigateur.
+export const schemaCle = z.object({
+  sel: z.string().regex(/^[A-Za-z0-9+/]{22}==$/),
+  kdf: z.object({
+    algo: z.literal("argon2id"),
+    m: z.number().int().min(19 * 1024).max(1024 * 1024),
+    t: z.number().int().min(1).max(10),
+    p: z.number().int().min(1).max(4),
+  }),
+  enveloppe: bloc,
+  enveloppeSecours: bloc,
+}) satisfies z.ZodType<Cle>;
 
-export const nomValide = (nom: unknown) => (typeof nom === "string" ? nom.trim().slice(0, NOM_MAX) : "");
+export type ComparaisonChiffree = { id: string; donnees: string };
 
-// null : l'utilisateur n'a encore rien enregistré
-export async function lireDossier(userId: string): Promise<Saisie | null> {
-  const [ligne] = await db.select().from(dossier).where(eq(dossier.userId, userId));
-  // nettoyer : un dossier enregistré avant l'ajout d'une case la reçoit à sa valeur par défaut
-  return ligne ? nettoyer(dechiffrer(ligne.donnees, contexteDossier(userId))) : null;
+export async function lireCle(userId: string): Promise<Cle | null> {
+  const [l] = await db.select().from(cle).where(eq(cle.userId, userId));
+  return l ? { sel: l.sel, kdf: l.kdf, enveloppe: l.enveloppe, enveloppeSecours: l.enveloppeSecours } : null;
 }
 
-export async function enregistrerDossier(userId: string, saisie: Saisie) {
-  const donnees = chiffrer(nettoyer(saisie), contexteDossier(userId));
+export async function enregistrerCle(userId: string, c: Cle) {
+  await db.insert(cle).values({ userId, ...c }).onConflictDoUpdate({ target: cle.userId, set: { ...c, updatedAt: new Date() } });
+}
+
+// Repartir de zéro (mot de passe oublié sans kit) : la clé et tout ce qu'elle chiffrait
+export async function supprimerCoffre(userId: string) {
+  await db.transaction(async (tx) => {
+    await tx.delete(comparaison).where(eq(comparaison.userId, userId));
+    await tx.delete(dossier).where(eq(dossier.userId, userId));
+    await tx.delete(cle).where(eq(cle.userId, userId));
+  });
+}
+
+// La clé d'un compte avec mot de passe s'ouvre par ce mot de passe ; sinon (Google), par une phrase de chiffrement
+export async function aMotDePasse(userId: string) {
+  const [l] = await db.select({ id: account.id }).from(account)
+    .where(and(eq(account.userId, userId), eq(account.providerId, "credential")));
+  return !!l;
+}
+
+// null : l'utilisateur n'a encore rien enregistré
+export async function lireDossier(userId: string): Promise<string | null> {
+  const [l] = await db.select({ donnees: dossier.donnees }).from(dossier).where(eq(dossier.userId, userId));
+  return l?.donnees ?? null;
+}
+
+export async function enregistrerDossier(userId: string, donnees: string) {
   await db.insert(dossier).values({ userId, donnees })
     .onConflictDoUpdate({ target: dossier.userId, set: { donnees, updatedAt: new Date() } });
 }
 
-function lireLigne(userId: string, ligne: typeof comparaison.$inferSelect): Comparaison {
-  const d = dechiffrer<DonneesComparaison>(ligne.donnees, contexteComparaison(userId, ligne.id));
-  return { id: ligne.id, updatedAt: ligne.updatedAt, nom: d.nom, modifications: nettoyerPartiel(d.modifications) };
+export async function listerComparaisons(userId: string): Promise<ComparaisonChiffree[]> {
+  return db.select({ id: comparaison.id, donnees: comparaison.donnees }).from(comparaison)
+    .where(eq(comparaison.userId, userId)).orderBy(asc(comparaison.createdAt));
 }
 
-export async function listerComparaisons(userId: string): Promise<Comparaison[]> {
-  const lignes = await db.select().from(comparaison).where(eq(comparaison.userId, userId)).orderBy(asc(comparaison.createdAt));
-  return lignes.map((l) => lireLigne(userId, l));
+export async function lireComparaison(userId: string, id: string): Promise<ComparaisonChiffree | null> {
+  const [l] = await db.select({ id: comparaison.id, donnees: comparaison.donnees }).from(comparaison)
+    .where(and(eq(comparaison.id, id), eq(comparaison.userId, userId)));
+  return l ?? null;
 }
 
-export async function lireComparaison(userId: string, id: string): Promise<Comparaison | null> {
-  const [ligne] = await db.select().from(comparaison).where(and(eq(comparaison.id, id), eq(comparaison.userId, userId)));
-  return ligne ? lireLigne(userId, ligne) : null;
-}
-
-// null : limite atteinte
-export async function creerComparaison(userId: string, nom: string, modifications: Saisie): Promise<string | null> {
+// L'id vient du navigateur (il entre dans le contexte chiffré) : un id déjà pris est refusé, jamais écrasé.
+export async function creerComparaison(userId: string, id: string, donnees: string): Promise<"creee" | "limite" | "existe"> {
   const [{ total }] = await db.select({ total: count() }).from(comparaison).where(eq(comparaison.userId, userId));
-  if (total >= MAX_COMPARAISONS) return null;
-  const id = randomUUID();
-  const donnees: DonneesComparaison = { nom: nomValide(nom) || "Comparaison", modifications: nettoyerPartiel(modifications) };
-  await db.insert(comparaison).values({ id, userId, donnees: chiffrer(donnees, contexteComparaison(userId, id)) });
-  return id;
+  if (total >= MAX_COMPARAISONS) return "limite";
+  const creees = await db.insert(comparaison).values({ id, userId, donnees }).onConflictDoNothing().returning({ id: comparaison.id });
+  return creees.length ? "creee" : "existe";
 }
 
 // false : comparaison absente ou appartenant à un autre utilisateur
-export async function modifierComparaison(userId: string, id: string, changement: { nom?: string; modifications?: Saisie }) {
-  const actuelle = await lireComparaison(userId, id);
-  if (!actuelle) return false;
-  const donnees: DonneesComparaison = {
-    nom: changement.nom !== undefined ? nomValide(changement.nom) || actuelle.nom : actuelle.nom,
-    modifications: changement.modifications !== undefined ? nettoyerPartiel(changement.modifications) : actuelle.modifications,
-  };
-  await db.update(comparaison)
-    .set({ donnees: chiffrer(donnees, contexteComparaison(userId, id)), updatedAt: new Date() })
-    .where(and(eq(comparaison.id, id), eq(comparaison.userId, userId)));
-  return true;
+export async function modifierComparaison(userId: string, id: string, donnees: string) {
+  const modifiees = await db.update(comparaison).set({ donnees, updatedAt: new Date() })
+    .where(and(eq(comparaison.id, id), eq(comparaison.userId, userId)))
+    .returning({ id: comparaison.id });
+  return modifiees.length > 0;
 }
 
 export async function supprimerComparaison(userId: string, id: string) {

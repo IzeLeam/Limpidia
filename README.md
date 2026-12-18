@@ -47,7 +47,7 @@ Simulation indicative, sans valeur d'avis d'imposition.
 ## Sécurité et données personnelles
 
 - **Sur invitation** : seules les adresses autorisées côté serveur créent un compte, par e-mail comme par Google.
-- **Chiffrement** : dossiers et comparaisons sont chiffrés en AES-256-GCM, liés à leur propriétaire ; une sauvegarde de la base est illisible sans la clé.
+- **Chiffrement de bout en bout** : dossiers et comparaisons sont chiffrés dans le navigateur (AES-256-GCM) avec une clé que seul le membre peut ouvrir, par son mot de passe ou un kit de secours (Argon2id). Le serveur, l'administrateur et les sauvegardes ne voient que des blocs chiffrés.
 - **API cloisonnée** : session obligatoire, même origine, corps limités à 64 Ko, chaque requête filtrée par l'utilisateur de la session.
 - **Comptes** : vérification de l'adresse par code à 6 chiffres, mots de passe de 12 caractères et score zxcvbn de 3 au moins vérifiés côté serveur, limitation de débit, Cloudflare Turnstile en option, suppression du compte en libre-service (données supprimées en cascade).
 

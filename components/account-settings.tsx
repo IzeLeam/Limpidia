@@ -4,6 +4,32 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { NewPasswordField } from "@/components/password-field";
+import { reemballer, type Cle } from "@/lib/coffre";
+
+// La clé des données est emballée par le mot de passe : elle est réemballée avec le nouveau dans la même requête
+// (app/api/cle/mot-de-passe). Rend le message d'erreur, ou null.
+async function changerMotDePasse(currentPassword: string, newPassword: string) {
+  const lecture = await fetch("/api/cle").catch(() => null);
+  if (!lecture?.ok) return "Connexion perdue. Réessayez.";
+  const { cle } = (await lecture.json()) as { cle: Cle | null };
+  let nouvelle: Cle | undefined;
+  if (cle) {
+    try {
+      nouvelle = await reemballer(cle, { secret: currentPassword }, newPassword);
+    } catch {
+      // mauvais mot de passe actuel, ou clé encore emballée par un ancien mot de passe (oublié puis réinitialisé)
+      return "Mot de passe actuel incorrect. Si vous l'avez réinitialisé, ouvrez d'abord vos données avec votre kit de secours.";
+    }
+  }
+  const rep = await fetch("/api/cle/mot-de-passe", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ currentPassword, newPassword, cle: nouvelle }),
+  }).catch(() => null);
+  if (rep?.ok) return null;
+  const corps = await rep?.json().catch(() => null);
+  return authErrorMessage({ code: corps?.code, message: corps?.erreur, status: rep?.status });
+}
 
 export function ChangePasswordForm() {
   const [pending, setPending] = useState(false);
@@ -18,13 +44,9 @@ export function ChangePasswordForm() {
     if (newPassword !== String(f.get("confirm"))) return setMessage({ tone: "error", text: "Les mots de passe ne correspondent pas." });
     setPending(true);
     setMessage(null);
-    const { error } = await authClient.changePassword({
-      currentPassword: String(f.get("current")),
-      newPassword,
-      revokeOtherSessions: true,
-    });
+    const error = await changerMotDePasse(String(f.get("current")), newPassword);
     setPending(false);
-    if (error) return setMessage({ tone: "error", text: authErrorMessage(error) });
+    if (error) return setMessage({ tone: "error", text: error });
     form.reset();
     setCleared(cleared + 1);
     setMessage({ tone: "ok", text: "Mot de passe modifié. Vos autres sessions ont été déconnectées." });

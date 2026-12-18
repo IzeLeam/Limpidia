@@ -2,11 +2,14 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { NOM_MAX } from "@/lib/limites";
+import { chiffrer, contexteComparaison } from "@/lib/coffre";
+import { useCoffre } from "@/components/coffre";
 
 const SUGGESTIONS = ["Rattacher un enfant", "Opter pour le barème", "Faire un don", "Frais réels"];
 
 export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) {
   const router = useRouter();
+  const { dek, userId } = useCoffre();
   const [pending, setPending] = useState(false);
   const [erreur, setErreur] = useState("");
   const champ = useRef<HTMLInputElement>(null);
@@ -15,11 +18,14 @@ export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) 
     e.preventDefault();
     setPending(true);
     setErreur("");
-    const nom = String(new FormData(e.currentTarget).get("nom")).trim();
+    const nom = String(new FormData(e.currentTarget).get("nom")).trim().slice(0, NOM_MAX) || "Comparaison";
+    // l'id entre dans le contexte chiffré : il est choisi ici, avant de chiffrer
+    const id = crypto.randomUUID();
+    const donnees = await chiffrer(dek, { nom, modifications: {} }, contexteComparaison(userId, id));
     const rep = await fetch("/api/comparaisons", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ nom }),
+      body: JSON.stringify({ id, donnees }),
     }).catch(() => null);
     const corps = await rep?.json().catch(() => null);
     if (!rep?.ok || !corps?.id) {

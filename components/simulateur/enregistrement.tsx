@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 export type EtatEnregistrement = "enregistre" | "en-cours" | "erreur";
 
 // Enregistre automatiquement `corps` (JSON) peu après chaque changement, une requête à la fois et dans l'ordre.
+// `preparer` en fait le corps envoyé (chiffré dans le navigateur) ; les comparaisons portent sur `corps` en clair.
 // Un changement encore en attente part quand l'onglet est masqué ou fermé (keepalive).
-export function useEnregistrement(url: string, methode: "PUT" | "PATCH", corps: unknown) {
+export function useEnregistrement<T>(url: string, methode: "PUT" | "PATCH", corps: T, preparer: (corps: T) => Promise<unknown>) {
   const json = JSON.stringify(corps);
   const enregistre = useRef(json); // dernière version acceptée par le serveur (l'état initial vient de lui)
   const enAttente = useRef(json);
@@ -17,7 +18,8 @@ export function useEnregistrement(url: string, methode: "PUT" | "PATCH", corps: 
     file.current = file.current.then(async () => {
       if (texte === enregistre.current) return;
       try {
-        const rep = await fetch(url, { method: methode, headers: { "content-type": "application/json" }, body: texte, keepalive });
+        const body = JSON.stringify(await preparer(JSON.parse(texte)));
+        const rep = await fetch(url, { method: methode, headers: { "content-type": "application/json" }, body, keepalive });
         if (!rep.ok) throw new Error((await rep.json().catch(() => null))?.erreur ?? "Enregistrement impossible.");
         enregistre.current = texte;
         if (enAttente.current === texte) setEtat("enregistre");

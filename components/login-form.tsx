@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -9,6 +9,9 @@ import { AuthHeading } from "@/components/auth-shell";
 import { NewPasswordField } from "@/components/password-field";
 import { useCaptcha } from "@/components/captcha";
 import { CodeInput } from "@/components/code-input";
+import { ouvrirApresConnexion } from "@/components/coffre";
+import { KitSecours } from "@/components/kit-secours";
+import { oublier } from "@/lib/coffre-navigateur";
 
 const providerLabels: Record<SocialProvider, string> = { google: "Google", github: "GitHub" };
 
@@ -32,7 +35,7 @@ const providerIcons: Record<SocialProvider, React.ReactNode> = {
 
 type Notice = { tone: "error" | "info"; text: string };
 // email first, then the password (known account) or the sign-up form (new email)
-type Step = "email" | "password" | "sign-up" | "verify";
+type Step = "email" | "password" | "sign-up" | "verify" | "kit";
 
 // one resend a minute; the server also limits sends to 3 per minute per IP
 const RESEND_SECONDS = 60;
@@ -57,6 +60,9 @@ export function LoginForm({
   const router = useRouter();
   const captcha = useCaptcha(captchaSiteKey);
   const [step, setStep] = useState<Step>("email");
+  // gardé jusqu'à la fin de la connexion (code compris) pour ouvrir la clé des données sans le redemander
+  const motDePasse = useRef("");
+  const [kit, setKit] = useState("");
   const [email, setEmail] = useState(initialEmail);
   const [names, setNames] = useState({ first: "", last: "" });
   const [notice, setNotice] = useState<Notice | undefined>(initialNotice);
@@ -78,6 +84,26 @@ export function LoginForm({
     tick();
     return () => clearInterval(id);
   }, [resendAt]);
+
+  // arriver ici veut dire être déconnecté (session expirée comprise) : la clé ouverte dans ce navigateur part avec
+  useEffect(() => {
+    oublier();
+  }, []);
+
+  // Connecté : ouvre (ou crée au premier passage) la clé des données avec le mot de passe, puis continue.
+  // En cas d'échec, la page membre la redemandera.
+  async function terminer() {
+    setPending(true);
+    const nouveauKit = motDePasse.current ? await ouvrirApresConnexion(motDePasse.current).catch(() => null) : null;
+    motDePasse.current = "";
+    setPending(false);
+    if (nouveauKit) {
+      setKit(nouveauKit);
+      return setStep("kit");
+    }
+    router.push(next);
+    router.refresh();
+  }
 
   const holdResend = () => setResendAt(Date.now() + RESEND_SECONDS * 1000);
 
@@ -112,6 +138,7 @@ export function LoginForm({
   async function onPassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const password = String(new FormData(e.currentTarget).get("password"));
+    motDePasse.current = password;
     const { error } = await run(() => authClient.signIn.email({ email, password, fetchOptions: captcha.fetchOptions }));
     // right password, unverified email: the server just sent a fresh code
     if (error?.code === "EMAIL_NOT_VERIFIED") {
@@ -119,8 +146,7 @@ export function LoginForm({
       return toVerify();
     }
     if (error) return;
-    router.push(next);
-    router.refresh();
+    await terminer();
   }
 
   async function onVerify(e: React.FormEvent<HTMLFormElement>) {
@@ -129,8 +155,7 @@ export function LoginForm({
     // signs in on success (autoSignInAfterVerification)
     const { error } = await run(() => authClient.emailOtp.verifyEmail({ email, otp }));
     if (error) return setCodeRound((n) => n + 1);
-    router.push(next);
-    router.refresh();
+    await terminer();
   }
 
   async function resendCode() {
@@ -151,7 +176,7 @@ export function LoginForm({
     const { data, error } = await run(() =>
       authClient.signUp.email({
         email,
-        password: String(f.get("password")),
+        password: (motDePasse.current = String(f.get("password"))),
         // the server derives name from these two (lib/auth.ts hook)
         name: `${firstName} ${lastName}`,
         firstName,
@@ -162,8 +187,7 @@ export function LoginForm({
     if (error) return;
     // no session token = email verification required before signing in
     if (!data?.token) return toVerify();
-    router.push(next);
-    router.refresh();
+    await terminer();
   }
 
   async function social(provider: SocialProvider) {
@@ -330,6 +354,8 @@ export function LoginForm({
           </p>
         </>
       )}
+
+      {step === "kit" && <KitSecours kit={kit} continuer={() => { router.push(next); router.refresh(); }} />}
 
       {/* kept outside the steps so the widget survives step changes */}
       {captcha.widget}

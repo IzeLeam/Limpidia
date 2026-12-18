@@ -1,17 +1,28 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { eur, valider, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
+import { eur, nettoyer, valider, vierge, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
+import { chiffrer, contexteDossier, dechiffrer } from "@/lib/coffre";
+import { useCoffre, useDechiffre } from "@/components/coffre";
 import { EnteteAnnee, Formulaire } from "./formulaire";
 import { Releve } from "./resultat";
 import { Statut, useEnregistrement } from "./enregistrement";
 import { Picto } from "@/components/pictos";
 
-export function EditeurDossier({ initial }: { initial: Saisie }) {
+// Le dossier chiffré passé par la page serveur, ouvert dans le navigateur (null : rien d'enregistré)
+export function DossierChiffre({ donnees }: { donnees: string | null }) {
+  // nettoyer : un dossier enregistré avant l'ajout d'une case la reçoit à sa valeur par défaut
+  const initial = useDechiffre(donnees, async (dek, userId) =>
+    donnees ? nettoyer(await dechiffrer(dek, donnees, contexteDossier(userId))) : vierge());
+  return initial ? <EditeurDossier initial={initial} /> : null;
+}
+
+function EditeurDossier({ initial }: { initial: Saisie }) {
+  const { dek, userId } = useCoffre();
   const [valeurs, setValeurs] = useState(initial);
   const validation = useMemo(() => valider(valeurs), [valeurs]);
   const changer = useCallback((code: string, v: Valeur) => setValeurs((s) => ({ ...s, [code]: v })), []);
-  const { etat, erreur } = useEnregistrement("/api/dossier", "PUT", { saisie: valeurs });
+  const { etat, erreur } = useEnregistrement("/api/dossier", "PUT", valeurs, async (v) => ({ donnees: await chiffrer(dek, v, contexteDossier(userId)) }));
 
   return (
     <div className="simu">

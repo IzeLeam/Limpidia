@@ -46,7 +46,7 @@ export default async function Compte() {
               <h2 id="suppression" className="titre mb-2 text-[22px]">Supprimer le compte</h2>
               <p className="mb-5 flex items-start gap-3 text-[15px] text-muted">
                 <Picto nom="securite" className="size-6 shrink-0 text-foreground" />
-                Vos données sont chiffrées sur le serveur et ne sont partagées avec personne.
+                Vos données sont chiffrées dans votre navigateur : sans votre mot de passe ou votre kit de secours, personne ne peut les lire, pas même nous.
               </p>
               <DeleteAccount hasPassword={hasPassword} />
             </section>
