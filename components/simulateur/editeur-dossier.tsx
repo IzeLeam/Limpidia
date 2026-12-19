@@ -7,6 +7,7 @@ import { useCoffre, useDechiffre } from "@/components/coffre";
 import { EnteteAnnee, Formulaire } from "./formulaire";
 import { Releve } from "./resultat";
 import { Statut, useEnregistrement } from "./enregistrement";
+import { Guide, lireGuide, noterGuide } from "./guide";
 import { Picto } from "@/components/pictos";
 
 // Le dossier chiffré passé par la page serveur, ouvert dans le navigateur (null : rien d'enregistré)
@@ -14,17 +15,28 @@ export function DossierChiffre({ donnees }: { donnees: string | null }) {
   // nettoyer : un dossier enregistré avant l'ajout d'une case la reçoit à sa valeur par défaut
   const initial = useDechiffre(donnees, async (dek, userId) =>
     donnees ? nettoyer(await dechiffrer(dek, donnees, contexteDossier(userId))) : vierge());
-  return initial ? <EditeurDossier initial={initial} /> : null;
+  return initial ? <EditeurDossier initial={initial} neuf={!donnees} /> : null;
 }
 
-function EditeurDossier({ initial }: { initial: Saisie }) {
+function EditeurDossier({ initial, neuf }: { initial: Saisie; neuf: boolean }) {
   const { dek, userId } = useCoffre();
   const [valeurs, setValeurs] = useState(initial);
   const validation = useMemo(() => valider(valeurs), [valeurs]);
   const changer = useCallback((code: string, v: Valeur) => setValeurs((s) => ({ ...s, [code]: v })), []);
   const [report, setReport] = useState(false);
   const { etat, erreur } = useEnregistrement("/api/dossier", "PUT", valeurs, async (v) => ({ donnees: await chiffrer(dek, v, contexteDossier(userId)) }));
+  // Le guide s'ouvre seul sur un dossier jamais rempli, et se rouvre là où il en était s'il n'a pas été fermé
+  const [guide, setGuide] = useState(() => lireGuide(userId)?.ouvert ?? neuf);
+  const ouvrirGuide = (ouvert: boolean) => {
+    noterGuide(userId, ouvert);
+    setGuide(ouvert);
+    scrollTo({ top: 0 });
+  };
 
+  if (guide) {
+    return <Guide s={valeurs} modifier={setValeurs} validation={validation} userId={userId}
+      statut={<Statut etat={etat} erreur={erreur} />} fermer={() => ouvrirGuide(false)} />;
+  }
   return (
     <div className="simu">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
@@ -32,8 +44,9 @@ function EditeurDossier({ initial }: { initial: Saisie }) {
           <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Mon dossier</h1>
           <EnteteAnnee annee={String(valeurs.annee)} />
         </div>
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Statut etat={etat} erreur={erreur} />
+          <button type="button" className="btn" onClick={() => ouvrirGuide(true)}>Remplir avec le guide</button>
           <button type="button" className="btn" aria-pressed={report} onClick={() => setReport((r) => !r)}>
             {report ? "Voir le relevé" : "À reporter"}
           </button>

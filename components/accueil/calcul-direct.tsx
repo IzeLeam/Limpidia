@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateActio
 import Link from "next/link";
 import { ANNEES, eur, parametres, valider, vierge, type Resultat } from "@/lib/fiscal/formulaire";
 import { nombre } from "@/components/simulateur/resultat";
+import { Compteur } from "@/components/compteur";
+import { Defilant } from "@/components/defilant";
 
 // Dernier millésime voté : la démonstration ne montre pas de paramètres provisoires
 const ANNEE = ANNEES.find((a) => !parametres(a).provisoire) ?? ANNEES[0];
@@ -62,15 +64,8 @@ export function CalculDirect() {
           <button type="button" data-situation="couple" aria-pressed={foyer.couple} onClick={() => setFoyer((f) => ({ ...f, couple: true }))}>en couple</button>
         </span>{" "}
         et{" "}
-        <span className="compteur" role="group" aria-label="Enfants à charge">
-          <button type="button" aria-label="Retirer un enfant à charge" aria-disabled={foyer.enfants === 0} onClick={() => setFoyer((f) => ({ ...f, enfants: Math.max(0, f.enfants - 1) }))}>
-            <svg viewBox="0 0 12 12" aria-hidden><path d="M3 6h6" /></svg>
-          </button>
-          <output>{foyer.enfants}</output>
-          <button type="button" aria-label="Ajouter un enfant à charge" aria-disabled={foyer.enfants === MAX_ENFANTS} onClick={() => setFoyer((f) => ({ ...f, enfants: Math.min(MAX_ENFANTS, f.enfants + 1) }))}>
-            <svg viewBox="0 0 12 12" aria-hidden><path d="M3 6h6M6 3v6" /></svg>
-          </button>
-        </span>{" "}
+        <Compteur valeur={foyer.enfants} max={MAX_ENFANTS} nom="Enfants à charge" retirer="Retirer un enfant à charge" ajouter="Ajouter un enfant à charge"
+          changer={(enfants) => setFoyer((f) => ({ ...f, enfants }))} />{" "}
         {/* « enfant » s'accorde dans une place réservée au pluriel, calée à droite : la suite ne bouge pas */}
         <span className="cellule accord">
           <span className="mesure" aria-hidden>enfants</span>
@@ -346,43 +341,6 @@ function Equation({ r, base, ecart, variante, annonce }: { r: Resultat; base: Re
         </span>
       </p>
     </div>
-  );
-}
-
-const DUREE = 450;
-
-// Le montant défile de l'ancienne valeur à la nouvelle ; les lecteurs d'écran n'entendent que la valeur finale.
-function Defilant({ valeur }: { valeur: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const affiche = useRef(valeur);
-  // Texte écrit une seule fois par React : l'animation le pilote ensuite
-  const [initiale] = useState(valeur);
-  useEffect(() => {
-    const el = ref.current;
-    const depart = affiche.current;
-    if (!el || depart === valeur) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      affiche.current = valeur;
-      el.textContent = eur(valeur);
-      el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
-      return;
-    }
-    const t0 = performance.now();
-    let raf = 0;
-    const pas = (t: number) => {
-      const p = Math.min(1, (t - t0) / DUREE);
-      affiche.current = p < 1 ? depart + (valeur - depart) * (1 - (1 - p) ** 3) : valeur;
-      el.textContent = eur(affiche.current);
-      if (p < 1) raf = requestAnimationFrame(pas);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
-  }, [valeur]);
-  return (
-    <>
-      <span className="sr-only">{eur(valeur)}</span>
-      <span ref={ref} aria-hidden>{eur(initiale)}</span>
-    </>
   );
 }
 

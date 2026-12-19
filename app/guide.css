@@ -1,0 +1,245 @@
+/* Guide de remplissage : une question à la fois à gauche, le relevé qui s'écrit à droite.
+   Le ruban guilloché de la charte se trace à mesure des réponses (--avancee, de 0 à 1). */
+@property --avancee { syntax: "<number>"; inherits: true; initial-value: 0; }
+.guide {
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 150px);
+  font-variant-numeric: tabular-nums;
+  transition: --avancee 1.2s var(--sortie);
+}
+.guide .favorable { color: var(--favorable); }
+
+.guide-ruban {
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  bottom: -5.5rem;
+  height: clamp(200px, 36vh, 340px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.guide-ruban img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: calc(var(--filigrane-opacity) * 0.22); }
+.guide-ruban .trace {
+  opacity: var(--filigrane-opacity);
+  mask-image: linear-gradient(to right, #000 calc(var(--avancee) * 118% - 18%), transparent calc(var(--avancee) * 118%));
+}
+
+.guide-tete { display: flex; align-items: center; gap: 20px; }
+.guide-tete .btn { padding-inline: 12px; }
+.guide-tete .btn:first-child { margin-left: -12px; }
+.guide-tete .btn:last-child { margin-right: -12px; }
+.guide-tete .btn:disabled { opacity: 0.35; pointer-events: none; }
+.guide-tete svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.guide-rail { flex: 1; height: 2px; background: var(--line); }
+.guide-rail i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--avancee)); }
+
+.guide-corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: clamp(40px, 8vw, 150px);
+  align-items: start;
+  padding-block: clamp(2rem, 8vh, 5.5rem) 4rem;
+}
+
+/* La question : elle arrive du côté où l'on va */
+.guide-scene { max-width: 720px; animation: guide-entre 520ms var(--sortie) both; --de: 36px; }
+.guide-scene[data-recule] { --de: -36px; }
+@keyframes guide-entre { from { opacity: 0; transform: translateX(var(--de)); filter: blur(3px); } }
+.guide-scene h1 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-style: italic;
+  font-weight: 420;
+  font-size: clamp(2.125rem, 4.2vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: none;
+}
+.guide-aide { margin-top: 1rem; max-width: 56ch; font-size: 1.125rem; color: var(--muted); text-wrap: pretty; }
+.guide-note { margin-top: 1.25rem; max-width: 56ch; padding-top: 1rem; border-top: 1px solid var(--rule); animation: guide-ligne 400ms var(--sortie) both; }
+.guide-ou { margin-top: 1.75rem; max-width: 62ch; font-size: 15px; color: var(--muted); text-wrap: pretty; }
+.guide-ou strong { font-weight: 600; color: var(--foreground); }
+.guide .code { margin-left: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent-text); white-space: nowrap; }
+.guide .err { margin-top: 8px; font-size: 14px; color: var(--danger); }
+
+/* Choix : le soulignement cuivre se trace sous la réponse prise */
+.guide-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 2.25rem; }
+.guide-options button {
+  min-height: 68px;
+  padding: 14px 20px;
+  text-align: left;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.3125rem;
+  line-height: 1.2;
+  background: var(--background);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.guide-options button:hover { border-color: var(--foreground); }
+.guide-options button[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-text); }
+.guide-options button span {
+  padding-bottom: 3px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat left bottom / 0 2px;
+  transition: background-size 380ms var(--sortie);
+}
+.guide-options button[aria-pressed="true"] span { background-size: 100% 2px; }
+.guide button:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+
+/* Liste à cocher : la coche se trace au trait */
+.guide-liste { margin-top: 1.75rem; border-top: 1px solid var(--rule); }
+.guide-liste label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.guide-liste label:hover { background: var(--accent-wash); }
+.guide-liste label:has(:checked) { color: var(--accent-text); }
+.guide-liste input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; }
+.guide-liste svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  background: var(--field);
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background-color 150ms, border-color 150ms;
+}
+.guide-liste path { stroke-dasharray: 18; stroke-dashoffset: 18; opacity: 0; transition: stroke-dashoffset 260ms var(--sortie); }
+.guide-liste :checked + svg { background: var(--primary); border-color: var(--primary); }
+.guide-liste :checked + svg path { stroke-dashoffset: 0; opacity: 1; }
+.guide-liste :focus-visible + svg { outline: 2px solid var(--sage); outline-offset: 2px; }
+.guide-liste em { margin-left: auto; font-style: normal; white-space: nowrap; color: var(--muted); }
+
+/* Montants : le chiffre en grand, posé sur un trait cuivre */
+.guide-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: end; gap: 1.75rem 2.5rem; margin-top: 2.25rem; }
+.guide-champs[data-seul] { display: block; max-width: 460px; }
+.guide-champs:has(.guide-nombre) { display: block; border-top: 1px solid var(--rule); }
+.guide-champ > label { display: block; font-size: 15px; line-height: 1.35; color: var(--muted); }
+.guide-montant { position: relative; display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--accent); margin-top: 10px; font-size: 2rem; transition: background-color 150ms; }
+[data-seul] .guide-montant { font-size: clamp(2.75rem, 5vw, 3.75rem); }
+.guide-montant:not(.glissiere):focus-within { background: var(--accent-wash); }
+.guide-montant > input[inputmode] {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0.12em 0 0.14em 0.1em;
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-align: right;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  outline: none;
+}
+.guide-montant > input::placeholder { color: var(--muted); opacity: 0.75; }
+.guide-montant > span { padding-right: 0.1em; color: var(--muted); }
+.guide-montant:has([aria-invalid="true"]) { border-bottom-color: var(--danger); }
+.guide-montant:has(input[inputmode]:focus-visible) { outline: 2px solid var(--sage); outline-offset: 4px; border-radius: 2px; }
+/* Le trait est alors le rail du curseur */
+.guide-montant.glissiere { border-bottom-color: transparent; }
+.guide-nombre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.guide-nombre > span:first-child { font-family: var(--font-newsreader), Georgia, serif; font-size: 1.25rem; }
+.guide-nombre .code { font-family: var(--font-source), system-ui, sans-serif; }
+.guide-nombre .compteur { font-family: var(--font-newsreader), Georgia, serif; font-size: 2.125rem; line-height: 1.2; }
+.guide-nombre .err { flex-basis: 100%; margin: 0; }
+
+.guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2.25rem; }
+.guide-actions .btn-primary { min-width: 150px; height: 48px; }
+.guide-actions .btn { height: 48px; }
+.guide-touche { margin-left: 6px; font-size: 14px; color: var(--muted); }
+@media (pointer: coarse), (max-width: 480px) { .guide-touche { display: none; } }
+
+/* Le relevé : le total ne bouge pas, les lignes s'écrivent dessous */
+.guide-releve { position: sticky; top: 32px; }
+.guide .net { display: inline-block; padding-bottom: 6px; border-bottom: 4px double currentColor; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.guide-total .net { font-size: clamp(2.5rem, 4vw, 3.5rem); }
+.guide-total p { margin-top: 8px; color: var(--muted); }
+.guide-total .solde { margin-top: 2px; font-weight: 600; color: var(--foreground); }
+.guide-attente { max-width: 16em; font-family: var(--font-newsreader), Georgia, serif; font-size: 1.25rem; line-height: 1.35; color: var(--muted); }
+.guide-releve h2, .guide-manque h2 { font-size: 1.375rem; }
+.guide-releve ol { margin-top: 1.5rem; }
+.guide-releve li { border-top: 1px solid var(--line); animation: guide-ligne 520ms var(--sortie) both; }
+.guide-releve li:first-child { border-top-color: var(--rule); }
+.guide-releve li:last-child { border-bottom: 1px solid var(--line); }
+@keyframes guide-ligne { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.guide-releve li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  width: 100%;
+  padding: 9px 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.guide-releve li button:hover { background: var(--accent-wash); }
+.guide-releve li[aria-current] button > span:first-child { color: var(--accent-text); font-weight: 600; }
+.guide-releve small { grid-column: 1; font-size: 14px; color: var(--muted); }
+.guide-releve .effet { font-size: 1.1875rem; line-height: 1.3; }
+
+/* Écran de fin */
+.guide-resultat { margin-top: 2rem; }
+.guide-resultat .net { margin-bottom: 14px; font-size: clamp(3.75rem, 9vw, 7rem); }
+.guide-resultat p { max-width: 46ch; font-size: 1.125rem; color: var(--muted); }
+.guide-resultat p strong { color: var(--foreground); }
+.guide-resultat p.favorable strong { color: var(--favorable); }
+.guide-resultat .guide-prudence { margin-top: 0.75rem; font-size: 15px; color: var(--accent-text); }
+.guide-manque { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.guide-manque button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; width: 100%; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; }
+.guide-manque small { font-size: 14px; color: var(--muted); }
+
+.guide-barre { display: none; }
+@media (max-width: 920px) {
+  .guide { min-height: calc(100dvh - 190px); }
+  .guide-tete { flex-wrap: wrap; gap: 8px 12px; }
+  .guide-rail { order: 3; flex: 1 0 100%; }
+  .guide-statut { margin-left: auto; }
+  .guide-corps { flex: 1; grid-template-columns: minmax(0, 1fr); padding-block: 1.75rem 2.5rem; }
+  .guide-releve { position: static; display: none; }
+  .guide-releve[data-fin] { display: block; }
+  .guide-ruban { opacity: 0.5; }
+  .guide-barre {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 calc(-1 * clamp(1.25rem, 4vw, 4.5rem)) -6rem;
+    padding: 12px clamp(1.25rem, 4vw, 4.5rem) calc(12px + env(safe-area-inset-bottom));
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 15px;
+  }
+  .guide-barre strong { font-size: 26px; font-weight: 500; line-height: 1; }
+}
+@media (max-width: 480px) {
+  .guide-options { grid-template-columns: 1fr; gap: 8px; margin-top: 1.5rem; }
+  .guide-options button { min-height: 56px; padding: 10px 16px; }
+  .guide-actions .btn-primary { flex: 1 0 100%; }
+  .guide-actions .btn:not(.btn-primary) { flex: 1; }
+}

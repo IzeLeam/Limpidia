@@ -321,6 +321,14 @@ Les boutons de variante font 40px avec un contour Bord de champ de 1px et un ang
 ### Relevé
 Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libellé dessous, et se ferme par un filet cuivre. Viennent ensuite quatre chiffres clés en grille, séparés par des filets papier verticaux. Les tableaux ont des lignes de 8px séparées par un filet papier, des montants alignés à droite en Newsreader, des sous-lignes en retrait de 16px en Gris encre, un sous-total sous un filet Encre de 1px et un total sous un double trait de 4px. Les intertitres sont en Newsreader italique.
 
+### Guide de remplissage (signature)
+*Une question à la fois, et le relevé qui s'écrit à côté* (`.guide`, `app/guide.css`). La question est en Newsreader italique (2.125 à 3.75rem), sans numéro ni surtitre. Elle entre en 520ms du côté où l'on va (36px, léger flou), et de l'autre côté au retour.
+- **Progression** : le ruban guilloché, presque effacé, se trace à pleine opacité de gauche à droite à mesure des réponses, avec un fondu au bout ; un rail de 2px la reprend en cuivre en haut. Elle ne recule jamais quand on coche des lignes.
+- **Choix** : boutons de 68px au contour Bord de champ, libellé Newsreader 21px. Le choix pris suit le langage des variantes, avec un soulignement cuivre qui se trace en 380ms avant de passer à la suite.
+- **Liste à cocher** : lignes de 52px séparées par un filet papier, case de 22px dont la coche se trace au trait.
+- **Montant** : chiffre Newsreader jusqu'à 3.75rem posé sur un trait cuivre de 2px, qui devient le rail d'un curseur pour les salaires. Les nombres d'enfants reprennent le compteur de l'accueil (`app/commandes.css`).
+- **Relevé** : le total, doublement souligné, reste en place et défile vers sa nouvelle valeur ; les lignes s'ajoutent dessous, chacune avec son effet sur l'impôt (Favorable quand il baisse), et ramènent à leur question. Sous 920px il attend l'écran de fin, et une barre Encre garde l'impôt en vue.
+
 ### Sections repliables
 Les sections du formulaire sont des `details` ouverts. L'intitulé est en Newsreader 21px, précédé de son numéro en italique Cuivre texte, avec à droite un chevron cuivre en trait de 1.6px qui pivote en 200ms. La première section s'ouvre sous un filet cuivre, les suivantes sont séparées par un filet papier.
 

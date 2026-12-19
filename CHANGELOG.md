@@ -6,6 +6,13 @@ SaaS dont Limpidia est issu (en anglais).
 
 ## [Non publié]
 
+### Ajouté
+
+- Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
+  à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se
+  reprend à tout moment (« Remplir avec le guide »). Il écrit dans les cases du dossier (`lib/fiscal/guide.ts`).
+- Liste « À reporter » : les cases du dossier à recopier sur la déclaration en ligne.
+
 ### Modifié
 
 - Chiffrement de bout en bout : dossiers et comparaisons sont chiffrés **dans le navigateur** avec une clé par
