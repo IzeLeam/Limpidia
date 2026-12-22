@@ -190,7 +190,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "preleve", nom: "Déjà prélevé",
-    titre: () => "Combien vous a-t-on déjà prélevé ?",
+    titre: () => "Combien vous a\u2060-\u2060t\u2060-\u2060on déjà prélevé ?",
     aide: "C'est l'impôt déjà pris sur votre salaire. Avec lui, vous saurez ce qu'il reste à payer, ou ce qu'on vous rend.",
     ou: "Sur la fiche de paie de décembre, le cumul annuel « impôt sur le revenu prélevé à la source ». En couple, additionnez les deux.",
     champs: [{ code: "8HV", label: "Prélèvement à la source de l'année" }],
@@ -212,16 +212,6 @@ export const remplie = (s: Saisie, q: Question) =>
 export const lignesListe = (s: Saisie, choix: Choix = {}) => QUESTIONS.filter((q) => q.item && (!q.si || q.si(s, choix)));
 export const parcours = (s: Saisie, coches: string[], choix: Choix = {}) =>
   QUESTIONS.filter((q) => (!q.si || q.si(s, choix)) && (!q.item || coches.includes(q.id)));
-
-// Part du chemin parcourue, de 0 à 1. Les étapes ont un poids fixe : cocher des lignes de la liste ajoute des questions
-// sans jamais faire reculer la progression.
-export function avancee(questions: Question[], id: string): number {
-  const liste = questions.findIndex((q) => q.id === "liste");
-  const rang = questions.findIndex((q) => q.id === id);
-  if (rang < 0) return 1;
-  if (rang <= liste) return 0.4 * (rang / liste);
-  return 0.4 + 0.5 * ((rang - liste) / (questions.length - 1 - liste));
-}
 
 // Corriger une réponse peut en rendre une autre impossible (garde de deux enfants, puis un seul à charge) :
 // la question concernée est vidée, sinon son erreur, hors de vue, bloquerait le calcul.

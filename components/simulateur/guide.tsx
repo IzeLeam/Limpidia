@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ENTIERS, eur, lire, type Resultat, type Saisie, type Validation } from "@/lib/fiscal/formulaire";
 import {
-  QUESTIONS, accorder, avancee, codesDe, effets, lignesListe, parcours, remplie, reponse, vider,
+  QUESTIONS, accorder, codesDe, effets, lignesListe, parcours, remplie, reponse, vider,
   type Champ, type Choix, type Option, type Question,
 } from "@/lib/fiscal/guide";
 import { Compteur } from "@/components/compteur";
@@ -52,9 +52,10 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
   const minuterie = useRef(0);
   const scene = useRef<HTMLFormElement>(null);
 
-  const avance = avancee(questions, ici);
   const rang = ici === FIN ? questions.length : Math.max(0, questions.findIndex((q) => q.id === ici));
   const q: Question | undefined = questions[rang];
+  // En nombre d'étapes. Celle en cours est entamée d'un cinquième : la progression n'est jamais vide, et n'est pleine qu'à la fin
+  const pas = q ? rang + 0.2 : questions.length;
   const r = validation.resultat;
   const enErreur = !!q && codesDe(q).some((c) => validation.erreurs[c]);
 
@@ -91,6 +92,7 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
     const c = { ...choix, [q!.id]: o.id };
     modifier(n);
     setChoix(c);
+    setPlusTard((l) => l.filter((id) => id !== q!.id));
     clearTimeout(minuterie.current);
     // Le temps de voir son choix se marquer ; une option à lire attend « Continuer »
     if (!o.note) minuterie.current = window.setTimeout(() => avancer(n, c), 420);
@@ -106,8 +108,9 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
       modifier(vider(s, x));
     }
   };
-  const reporter = (note: boolean) => {
-    if (note) setPlusTard((l) => [...l.filter((id) => id !== q!.id), q!.id]);
+  // Passer une question à chiffre la garde pour la fin, dans « À compléter »
+  const passer = () => {
+    if (q!.ou) setPlusTard((l) => [...l.filter((id) => id !== q!.id), q!.id]);
     avancer(enErreur ? vider(s, q!) : s);
   };
   const changer = (code: string, v: string) => {
@@ -121,7 +124,7 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
   const noteChoisie = q?.options?.find((o) => o.id === choix[q.id])?.note;
 
   return (
-    <div className="guide" style={{ "--avancee": avance } as CSSProperties}>
+    <div className="guide" style={{ "--avancee": pas / questions.length } as CSSProperties}>
       {/* Le ruban de la charte sert de progression : il se trace à mesure des réponses */}
       <div className="guide-ruban" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -134,9 +137,17 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
         <button type="button" className="btn btn-quiet" disabled={rang === 0} onClick={() => aller(questions[rang - 1].id)}>
           <svg viewBox="0 0 12 12" aria-hidden><path d="M7.5 2.5 4 6l3.5 3.5" /></svg>Retour
         </button>
-        <div className="guide-rail" role="progressbar" aria-label="Avancement du guide" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)}><i /></div>
+        {/* Un trait par question, pour compter ce qui reste ; seule l'étape en cours est nommée */}
+        <div className="guide-rail" style={{ "--pas": pas } as CSSProperties} role="progressbar" aria-label="Avancement du guide" aria-valuemin={0} aria-valuemax={questions.length}
+          aria-valuenow={rang} aria-valuetext={q ? `Étape ${rang + 1} sur ${questions.length} : ${q.nom}` : "Terminé"}>
+          {questions.map((x, i) => (
+            <span key={x.id} style={{ "--i": i } as CSSProperties}>
+              {i === rang && <em data-droite={i >= questions.length / 2 || undefined}>{x.nom}</em>}
+            </span>
+          ))}
+        </div>
         <span className="guide-statut">{statut}</span>
-        <button type="button" className="btn btn-quiet" onClick={fermer}>{q ? "Finir plus tard" : "Fermer"}</button>
+        <button type="button" className="btn" onClick={fermer}>{q ? "Finir plus tard" : "Fermer"}</button>
       </div>
 
       <div className="guide-corps">
@@ -196,12 +207,8 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
                 </div>
               )}
               <div className="guide-actions">
-                <button type="submit" className="btn btn-primary" disabled={enErreur}>
-                  {q.id === "liste" && coches.length === 0 ? "Rien de tout cela" : "Continuer"}
-                </button>
-                {q.ou && <button type="button" className="btn" onClick={() => reporter(true)}>Je ne sais pas</button>}
-                <button type="button" className="btn btn-quiet" onClick={() => reporter(false)}>Passer</button>
-                <span className="guide-touche">ou appuyez sur Entrée</span>
+                <button type="submit" className="btn btn-primary" disabled={enErreur}>Continuer</button>
+                <button type="button" className="btn" onClick={passer}>Passer</button>
               </div>
             </>
           ) : (

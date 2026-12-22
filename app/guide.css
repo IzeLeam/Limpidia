@@ -31,11 +31,24 @@
 .guide-tete { display: flex; align-items: center; gap: 20px; }
 .guide-tete .btn { padding-inline: 12px; }
 .guide-tete .btn:first-child { margin-left: -12px; }
-.guide-tete .btn:last-child { margin-right: -12px; }
 .guide-tete .btn:disabled { opacity: 0.35; pointer-events: none; }
 .guide-tete svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.guide-rail { flex: 1; height: 2px; background: var(--line); }
-.guide-rail i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--avancee)); }
+/* Un trait par question, une seule progression : --pas s'anime et traverse les traits l'un après l'autre.
+   Le nom de l'étape en cours se lit sous son trait. */
+@property --pas { syntax: "<number>"; inherits: true; initial-value: 0; }
+.guide-rail { flex: 1; display: flex; gap: 6px; transition: --pas 560ms var(--sortie); }
+.guide-rail span {
+  position: relative;
+  flex: 1 1 0;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat left / clamp(0%, (var(--pas) - var(--i)) * 100%, 100%) 100% color-mix(in srgb, var(--rule) 60%, var(--background));
+  animation: guide-etape 400ms var(--sortie) both;
+}
+.guide-rail em { position: absolute; top: 14px; left: 0; font-style: normal; font-size: 14px; line-height: 1.2; white-space: nowrap; animation: guide-ligne 400ms var(--sortie) both; }
+.guide-rail em[data-droite] { left: auto; right: 0; }
+/* Une ligne cochée ajoute une étape : son trait s'ouvre */
+@keyframes guide-etape { from { flex-grow: 0.001; } }
 
 .guide-corps {
   display: grid;
@@ -167,8 +180,6 @@
 .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2.25rem; }
 .guide-actions .btn-primary { min-width: 150px; height: 48px; }
 .guide-actions .btn { height: 48px; }
-.guide-touche { margin-left: 6px; font-size: 14px; color: var(--muted); }
-@media (pointer: coarse), (max-width: 480px) { .guide-touche { display: none; } }
 
 /* Le relevé : le total ne bouge pas, les lignes s'écrivent dessous */
 .guide-releve { position: sticky; top: 32px; }
@@ -213,7 +224,7 @@
 @media (max-width: 920px) {
   .guide { min-height: calc(100dvh - 190px); }
   .guide-tete { flex-wrap: wrap; gap: 8px 12px; }
-  .guide-rail { order: 3; flex: 1 0 100%; }
+  .guide-rail { order: 3; flex: 1 0 100%; gap: 4px; margin: 4px 0 20px; }
   .guide-statut { margin-left: auto; }
   .guide-corps { flex: 1; grid-template-columns: minmax(0, 1fr); padding-block: 1.75rem 2.5rem; }
   .guide-releve { position: static; display: none; }

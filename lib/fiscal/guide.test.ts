@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CASES, NUMERIQUES, SITUATIONS, valider, vierge } from "./formulaire.ts";
-import { QUESTIONS, accorder, avancee, codesDe, effets, lignesListe, parcours, remplie, reponse } from "./guide.ts";
+import { QUESTIONS, accorder, codesDe, effets, lignesListe, parcours, remplie, reponse } from "./guide.ts";
 
 const ids = (s = vierge(), coches: string[] = [], choix = {}) => parcours(s, coches, choix).map((q) => q.id);
 const question = (id: string) => QUESTIONS.find((q) => q.id === id)!;
@@ -51,15 +51,6 @@ test("une réponse devenue impossible est vidée, pas celle en cours", () => {
   assert.equal(n["7GA"], "0");
   assert.equal(n["1AJ"], "30000");
   assert.equal(accorder(s, question("garde"))["7GA"], "900");
-});
-
-test("la progression avance toujours, quoi qu'on coche", () => {
-  const peu = parcours(vierge(), []);
-  const plein = parcours({ ...vierge(), "0CF": "1" }, QUESTIONS.map((q) => q.id));
-  assert.equal(avancee(peu, "situation"), 0);
-  assert.equal(avancee(peu, "liste"), avancee(plein, "liste"));
-  const pas = [...plein.map((q) => avancee(plein, q.id)), avancee(plein, "fin")];
-  assert.ok(pas.every((x, i) => i === 0 || x > pas[i - 1]));
 });
 
 test("la réponse tient en quelques mots", () => {

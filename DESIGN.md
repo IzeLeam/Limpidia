@@ -323,7 +323,8 @@ Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libell
 
 ### Guide de remplissage (signature)
 *Une question à la fois, et le relevé qui s'écrit à côté* (`.guide`, `app/guide.css`). La question est en Newsreader italique (2.125 à 3.75rem), sans numéro ni surtitre. Elle entre en 520ms du côté où l'on va (36px, léger flou), et de l'autre côté au retour.
-- **Progression** : le ruban guilloché, presque effacé, se trace à pleine opacité de gauche à droite à mesure des réponses, avec un fondu au bout ; un rail de 2px la reprend en cuivre en haut. Elle ne recule jamais quand on coche des lignes.
+- **Progression** : le ruban guilloché, presque effacé, se trace à pleine opacité de gauche à droite à mesure des réponses, avec un fondu au bout . En haut, un trait de 6px par question, séparés par des espaces : une seule progression cuivre les traverse l'un après l'autre en 560ms, sur la même courbe que l'entrée de la question, et s'arrête à 20 % de l'étape en cours (elle n'est donc jamais vide). Seule l'étape en cours est nommée, sous son trait, en 14px. Cocher une ligne ouvre un trait de plus.
+- **Actions** : « Continuer » et « Passer », rien d'autre. Une question à chiffre passée revient à la fin, dans « À compléter ». « Finir plus tard » reste en haut à droite, cerné.
 - **Choix** : boutons de 68px au contour Bord de champ, libellé Newsreader 21px. Le choix pris suit le langage des variantes, avec un soulignement cuivre qui se trace en 380ms avant de passer à la suite.
 - **Liste à cocher** : lignes de 52px séparées par un filet papier, case de 22px dont la coche se trace au trait.
 - **Montant** : chiffre Newsreader jusqu'à 3.75rem posé sur un trait cuivre de 2px, qui devient le rail d'un curseur pour les salaires. Les nombres d'enfants reprennent le compteur de l'accueil (`app/commandes.css`).
