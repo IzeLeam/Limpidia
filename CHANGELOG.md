@@ -15,6 +15,11 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Modifié
 
+- Millésime 2027 : montants de la loi de finances adoptée le 18 décembre 2026 (texte n° 413) à la place de ceux du projet
+  de loi. Barème à 11 855 / 30 230 / 86 438 / 185 919 €, abattement sur les pensions de retraite limité à 1 000 € par foyer
+  (3 000 € dans le projet), réduction pour frais de scolarité supprimée. Reste provisoire jusqu'à la promulgation.
+- Nouvelle case, aussi posée par le guide : retraité en 2025 sans impôt à payer sur les revenus 2025. Ces foyers gardent
+  l'abattement complet pour les revenus 2026 (art. 7, II).
 - Chiffrement de bout en bout : dossiers et comparaisons sont chiffrés **dans le navigateur** avec une clé par
   membre, emballée par son mot de passe (ou une phrase de chiffrement pour un compte Google ; Argon2id) et par un
   kit de secours montré une fois. Le serveur ne stocke que des blocs chiffrés et ne peut plus les lire

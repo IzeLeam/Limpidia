@@ -10,6 +10,7 @@ Chaque case officielle y est rattachée à sa règle, à ses paramètres et à s
 
 ## 1. Statut des paramètres 2027
 
+- **Mise à jour du 22 décembre 2026** : la loi de finances pour 2027 est considérée comme adoptée depuis le 18 décembre (texte n° 413), sans décision du Conseil constitutionnel ni promulgation à ce jour. Les montants intégrés et leurs articles sont dans `docs/regles-de-calcul.md` ; ceux du PLF cités ci-dessous sont périmés.
 - Le barème 2027 dépend de la **loi de finances pour 2027**. Au 7 décembre 2026, seul le **PLF 2027** est connu : revalorisation de 2,1 % (première tranche à 11 844 €). Il propose aussi de réduire le plafond de l'abattement de 10 % sur les pensions à 3 000 € par foyer, contre 4 439 €. Le texte n'est pas encore adopté.
 - Le simulateur officiel en ligne applique donc des paramètres **provisoires**. À vérifier : le texte définitif publié au Journal officiel (habituellement fin décembre), puis la brochure pratique IR 2027 (avril 2027).
 - **Décision (7 décembre 2026)** : l'application vise la **déclaration des revenus 2026, faite en 2027** (millésime `2027`). Ses paramètres portent un drapeau `provisoire: true`, affiché dans l'interface, jusqu'à la publication de la loi de finances 2027. Le millésime `2026` reste disponible pour les dossiers existants.
@@ -23,7 +24,7 @@ Chaque case officielle y est rattachée à sa règle, à ses paramètres et à s
 | Algorithme de l'avis d'impôt (open data DGFiP) | Ordre des lignes de l'avis, libellés des résultats | <https://www.impots.gouv.fr/sites/default/files/media/8_transverse/open_data/ir_ifi/algorithme_ir.pdf> |
 | Simulateur officiel 2027 | Inventaire des cases et des libellés uniquement. **Pas de tests automatisés contre lui** (décision du 7 décembre 2026). | URL ci-dessus |
 | CGI (Légifrance), BOFiP | Texte de loi et doctrine en cas de doute | <https://www.legifrance.gouv.fr>, <https://bofip.impots.gouv.fr> |
-| Loi de finances 2027 | Paramètres 2027 définitifs | À venir |
+| Loi de finances 2027 | Paramètres 2027, provisoires jusqu'à la promulgation | [Texte définitif n° 413](https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf) |
 
 Règle de travail : un paramètre n'entre dans `lib/fiscal/config.js` qu'avec sa source (article ou page de brochure) en commentaire.
 
@@ -91,7 +92,7 @@ Légende du statut actuel de l'app : ✅ fait · ◐ partiel · ✗ à faire. Pr
 
 | Cases | Objet | Règle / paramètres | Réf. | Statut | Prio |
 |---|---|---|---|---|---|
-| 1AS–1DS | Pensions de retraite | Abattement 10 % : minimum par pensionné, **plafond par foyer** (4 439 € ; 3 000 € pour les retraites selon le PLF 2027) | 158-5 a | ✅ | P1 |
+| 1AS–1DS | Pensions de retraite | Abattement 10 % : minimum par pensionné, **plafond par foyer** (4 439 € ; 1 000 € pour les retraites, LF 2027 art. 7) | 158-5 a | ✅ | P1 |
 | 1AT–1DT | Pensions en capital | Prélèvement libératoire 7,5 % après abattement 10 % | 163 bis | ✅ | P3 |
 | 1AI–1DI | PER, sortie en capital | Ajoutée sans abattement (code M : PRNNV) | 158-5 b quinquies | ✅ | P3 |
 | 1AZ–1DZ | Pensions d'invalidité | Comme les pensions | | ✅ | P2 |
@@ -133,7 +134,7 @@ Légende du statut actuel de l'app : ✅ fait · ◐ partiel · ✗ à faire. Pr
 | 4BA (+ 4BL) | Réel : résultat net (déclaration 2044) | Saisie du résultat, comme le simulateur officiel ; anciens dossiers convertis. 4BK et 4BL nets entrent dans la base du crédit égal à l'impôt français et sortent du taux de PAS | 28-31 | ✅ | P1 |
 | 4BB, 4BC, 4BD | Déficits | 4BA − 4BB − 4BC − 4BD dans cet ordre ; l'excédent de 4BC s'impute sur le revenu global ; 4BD aussi sur le micro-foncier (code M chap-83) | 156-I-3° | ✅ | P1 |
 
-Autres paramètres 2027 relevés dans le PLF (art. 2) : abattement par enfant marié rattaché 6 999 € (art. 196 B) et plafonds spécifiques du QF 1 102 €, 1 839 € et 2 053 € (art. 197 I 2), intégrés au lot 1 ; sous-plafond de 3 000 € pour l'abattement sur les pensions de retraite (PLF art. 3), intégré au lot 2. Restent pour le lot 7 : grilles du taux neutre de PAS (art. 204 H).
+Autres paramètres 2027 de la loi de finances (art. 2) : abattement par enfant marié rattaché 7 006 € (art. 196 B) et plafonds spécifiques du QF 1 103 €, 1 841 € et 2 055 € (art. 197 I 2), intégrés au lot 1 ; sous-plafond de 1 000 € pour l'abattement sur les pensions de retraite (art. 7), intégré au lot 2. Restent pour le lot 7 : grilles du taux neutre de PAS (art. 204 H).
 | 4EA, 4EB | Revenus exonérés retenus pour le taux effectif | Taux effectif ; 4EB après abattement de 30 % | | ✅ | P3 |
 | 4BN | Fin des revenus fonciers | Acomptes PAS uniquement, sans effet sur l'impôt ni sur le taux : non reprise (lot 7) | | ✗ | P3 |
 
@@ -148,7 +149,7 @@ Autres paramètres 2027 relevés dans le PLF (art. 2) : abattement par enfant ma
 | Cases | Objet | Règle | Réf. | Statut | Prio |
 |---|---|---|---|---|---|
 | 6DE | CSG déductible sur revenus du patrimoine | Déduction directe | 154 quinquies | ✅ | P2 |
-| 6GI, 6GJ, 6EL, 6EM | Pensions alimentaires aux enfants majeurs | 6GI, 6GJ majorées de 25 % ; plafond par enfant 6 855 € (6 999 € en 2027) ; code M : RPALE | 156-II-2° | ✅ | P2 |
+| 6GI, 6GJ, 6EL, 6EM | Pensions alimentaires aux enfants majeurs | 6GI, 6GJ majorées de 25 % ; plafond par enfant 6 855 € (7 006 € en 2027) ; code M : RPALE | 156-II-2° | ✅ | P2 |
 | 6GP, 6GU | Autres pensions alimentaires | 6GP majorée de 25 % (décision avant 2006), 6GU sans plafond ; code M : TOTPA | 156-II-2° | ✅ | P2 |
 | 6DG, 6DD | Monuments historiques, déductions diverses | Déduction directe | | ✅ | P3 |
 | 6RS–6RU, 6NS–6NU, 6PS–6PU (APS…), 6QR, 6QW, 6OS–6OU, 6QS–6QU | Épargne retraite (PER, PERP…) | Dans la limite du plafond saisi (6PS…) ; mutualisation entre conjoints (6QR). 6QW, 6OS…, 6QS… non gérées (6OS et 6QS : plafond de l'année suivante seulement) | 163 quatervicies | ◐ | P1 |
@@ -166,7 +167,7 @@ Autres paramètres 2027 relevés dans le PLF (art. 2) : abattement par enfant ma
 | 7DB, 7DR, 7DL, 7DQ, 7DG | Emploi à domicile | Crédit 50 %, 12 000 € + majorations (enfants, plus de 65 ans, APA), 15 000 € la première année, 20 000 € en cas d'invalidité | 199 sexdecies | ✅ | P1 |
 | 7CD, 7CE | Hébergement en établissement pour personnes dépendantes | Réduction 25 %, 10 000 € par personne | 199 quindecies | ✅ | P2 |
 | 7GA–7GC, 7GE–7GG | Garde des enfants de moins de 6 ans | Crédit 50 %, 3 500 € par enfant (moitié en résidence alternée) | 200 quater B | ✅ | P1 |
-| 7EA–7EG | Enfants scolarisés | Réduction 61 / 153 / 183 € (moitié en résidence alternée) | 199 quater F | ✅ | P1 |
+| 7EA–7EG | Enfants scolarisés | Réduction 61 / 153 / 183 € (moitié en résidence alternée), supprimée au millésime 2027 (LF 2027 art. 3) | 199 quater F | ✅ | P1 |
 | 7GZ | Rente-survie, épargne handicap | Réduction 25 %, 1 525 € + 300 € par enfant à charge (150 € en résidence alternée) | 199 septies | ✅ | P3 |
 | 7WN, 7WO, 7WM, 7WP | Prestation compensatoire | Réduction 25 %, 30 500 € (`PLAFPRESCOMP`), proratisation et capital en substitution | 199 octodecies | ✅ | P3 |
 | 7BK–7BO, 7AK–7AO | Loc'Avantages | Réduction de 15 % à 65 % des loyers bruts ; 7AK–7AO à partir du millésime 2027 | 199 tricies | ✅ | P3 |
@@ -195,7 +196,7 @@ Pour les revenus 2026, le code M n'est pas encore publié. On part donc du code 
 
 | Lot | Contenu | Recherches principales |
 |---|---|---|
-| 0 ✅ | Fondations : codes de cases, millésime 2027 provisoire, migration des dossiers, arrondis du code M | Fait le 7 décembre 2026. Reste : remplacer les paramètres du PLF par ceux de la loi publiée |
+| 0 ✅ | Fondations : codes de cases, millésime 2027 provisoire, migration des dossiers, arrondis du code M | Fait le 7 décembre 2026. Paramètres de la loi adoptée intégrés le 22 décembre 2026. Reste : contrôler le texte publié au JO |
 | 1 ✅ | État civil complet : parts, demi-parts spéciales, résidence alternée, rattachements, abattements personnes âgées et enfants mariés, outre-mer | Fait le 7 décembre 2026 (code M chap-6, chap-51). Reste : années de naissance des enfants |
 | 2 ✅ | Salaires et pensions complets, y compris personnes à charge, frais réels, rentes viagères, revenus exonérés dans le RFR | Fait le 8 décembre 2026 (code M chap-81, chap-87, chap-88). Reste : cases 1HK à 1HQ (acomptes) |
 | 3 ✅ | Capitaux mobiliers complets, assurance-vie, plus-values, PFU et 7,5 % | Fait le 8 décembre 2026 (code M chap-82, chap-4 `ITP`, chap-87). Reste : bases des prélèvements sociaux (lot 7) |

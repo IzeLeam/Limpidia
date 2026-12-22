@@ -72,6 +72,8 @@ export function Formulaire({ valeurs, changer, validation, base }: {
         <Section num={3} titre="Pensions, retraites, rentes">
           <Grille lignes={LIGNES_PENSIONS.map(([cle, lib]) => [lib, codesLigne(cle)])} colonnes={MEMBRES} />
           <Aide>{t.pensions}</Aide>
+          <Case code="nonImposable2025">Retraité en 2025, sans impôt à payer sur les revenus 2025 (moins de 61 €)</Case>
+          <Aide>Pour les revenus 2026 seulement, ces foyers échappent au plafond de 1 000 € des pensions de retraite.</Aide>
           <span className="label">Rentes viagères à titre onéreux : total du foyer, selon l&apos;âge d&apos;entrée en jouissance</span>
           <Grille lignes={[["Rentes", RENTES], ["Rentes de source étrangère avec crédit d'impôt égal à l'impôt français", RENTES_CI]]} colonnes={AGES} />
         </Section>
@@ -189,6 +191,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
               lignes={[["Collège", ["7EA", "7EB"], "entier"], ["Lycée", ["7EC", "7ED"], "entier"], ["Enseignement supérieur", ["7EF", "7EG"], "entier"]]}
               colonnes={["à charge", "en résidence alternée"]}
             />
+            <Aide>{t.scolarite}</Aide>
             <Montant code="7GZ">Primes des contrats de rente-survie et d&apos;épargne handicap</Montant>
           </SousSection>
           <SousSection titre="Prestation compensatoire">

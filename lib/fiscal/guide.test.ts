@@ -24,6 +24,11 @@ test("les questions suivent les réponses", () => {
   assert.ok(ids(vierge(), ["dons"]).includes("dons"));
   assert.ok(!ids(vierge(), ["garde"]).includes("garde")); // cochée, mais plus d'enfant
   assert.ok(!lignesListe(vierge()).some((q) => q.id === "etudes"));
+  assert.ok(lignesListe({ ...parent, annee: "2026" }).some((q) => q.id === "etudes"));
+  assert.ok(!lignesListe({ ...parent, annee: "2027" }).some((q) => q.id === "etudes")); // réduction supprimée
+  const retraite = { ...vierge(), "1AS": "20000" };
+  assert.ok(ids({ ...retraite, annee: "2027" }, ["retraite"]).includes("retraite2025"));
+  assert.ok(!ids({ ...retraite, annee: "2026" }, ["retraite"]).includes("retraite2025"));
 });
 
 test("les effets s'additionnent jusqu'à l'impôt du dossier", () => {

@@ -1,6 +1,6 @@
 // Le guide : les questions posées pour remplir le dossier, dans l'ordre, et les cases qu'elles écrivent.
 // Il n'a pas de données à lui : tout est lu et écrit dans la saisie, le formulaire reste la seule source.
-import { ENTIERS, GARDE, GARDE_ALTERNEE, eur, lire, valider, vierge, type Saisie } from "./formulaire.ts";
+import { ENTIERS, GARDE, GARDE_ALTERNEE, eur, lire, parametres, valider, vierge, type Saisie } from "./formulaire.ts";
 
 export type Champ = { code: string; label: string; si?: (s: Saisie) => boolean };
 export type Option = { id: string; label: string; note?: string; ecrit: Saisie };
@@ -93,6 +93,17 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
+    id: "retraite2025", nom: "Impôt de l'an dernier",
+    si: (s) => parametres(String(s.annee)).revenus === 2026 && nb(s, "1AS") + nb(s, "1BS") > 0,
+    titre: () => "Étiez-vous déjà à la retraite en 2025, sans impôt à payer cette année-là ?",
+    aide: "Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à 1 000 € pour le foyer.",
+    ou: "Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à 61 €.",
+    options: [
+      { id: "oui", label: "Oui", ecrit: { nonImposable2025: true } },
+      { id: "non", label: "Non", ecrit: { nonImposable2025: false } },
+    ],
+  },
+  {
     id: "loyers", nom: "Loyers reçus", item: "reçu des loyers",
     titre: () => "Combien de loyers avez-vous reçus ?",
     aide: "Pour un logement loué vide : 30 % sont retirés pour vos frais, le reste s'ajoute à vos revenus. Au-delà de 15 000 € de loyers, passez : le régime réel se remplit dans le dossier.",
@@ -134,7 +145,8 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: "etudes", nom: "Scolarité", item: "eu un enfant au collège, au lycée ou en études supérieures", unite: "enfant", si: (s) => aCharge(s) || alternee(s),
+    id: "etudes", nom: "Scolarité", item: "eu un enfant au collège, au lycée ou en études supérieures", unite: "enfant",
+    si: (s) => parametres(String(s.annee)).reductions.scolarite.college > 0 && (aCharge(s) || alternee(s)),
     titre: () => "Où en sont vos enfants ?",
     aide: "Chaque enfant scolarisé donne une réduction, sans justificatif à envoyer.",
     champs: [

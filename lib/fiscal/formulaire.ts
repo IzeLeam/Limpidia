@@ -67,7 +67,7 @@ export const MONTANTS = [
   "8HV", "8EA", ...ACOMPTES_PS,
 ];
 export const NUMERIQUES = [...ENTIERS, ...MONTANTS];
-export const CASES = ["0BT", "0AL", "0AN", "0AP", "0AF", "0AW", "0AS", "0AG", ...codesLigne("ppvMajoree"), "2OP", "6QR", "7DQ", "7DG"];
+export const CASES = ["0BT", "0AL", "0AN", "0AP", "0AF", "0AW", "0AS", "0AG", ...codesLigne("ppvMajoree"), "nonImposable2025", "2OP", "6QR", "7DQ", "7DG"];
 const CASES_COUPLE = ["0AF", "0AS", "0DB", "6RT", "6NT", "6PT", "6QR", "7AE", "8IX", "8IZ"];
 const CASES_SEUL = ["0BT", "0AL", "0AN", "0AW", "0AG"];
 export const SITUATIONS = { M: "Marié(e)s", O: "Pacsé(e)s", C: "Célibataire ou union libre", D: "Divorcé(e) ou séparé(e)", V: "Veuf ou veuve" };
@@ -130,6 +130,8 @@ export function valider(s: Saisie) {
     ...MEMBRES.slice(2).filter((_, j) => aCharge <= j).flatMap((m) => Object.values(m)),
     ...(aCharge < 1 ? ["6RU", "6NU", "6PU", "7AG"] : []),
     ...(p.revenus < 2026 ? LOC_NOUVEAUX : []),
+    ...(p.revenus === 2026 ? [] : ["nonImposable2025"]), // exception limitée aux revenus 2026 (LF 2027 art. 7, II)
+    ...(p.reductions.scolarite.college ? [] : SCOLARITE),
   ]);
   const erreurs: Record<string, string> = {};
   const signaler = (k: string, msg: string) => {
@@ -185,16 +187,17 @@ export function valider(s: Saisie) {
       : "Le plafond figure sur votre dernier avis d'impôt. La case 6QR vaut pour les couples mariés ou pacsés.",
     pensions: `Abattement de 10 % : au moins ${eur(p.pensions.min)} par pensionné, au plus ${eur(p.pensions.plafond)} pour le foyer`
       + ("plafondRetraites" in p.pensions && p.pensions.plafondRetraites
-        ? `, dont ${eur(p.pensions.plafondRetraites)} au titre des pensions de retraite (projet de loi de finances).` : "."),
+        ? `, dont ${eur(p.pensions.plafondRetraites)} au titre des pensions de retraite.` : "."),
     foncier: `Micro-foncier : abattement de 30 %, jusqu'à ${eur(p.foncier.microPlafond)} de recettes. Il ne se cumule pas avec le régime réel. `
       + `Le déficit imputable sur le revenu global (4BC) est en principe limité à ${eur(p.foncier.deficitImputableMax)}.`,
     "l-7UQ": chambord ? "Dons pour la restauration du château de Chambord" : `Dons aux organismes d'aide aux personnes versés du 14.10 au 31.12.${p.revenus}`,
     dons: `Dons 7UD et 7VA : 75 % jusqu'à ${eur(dons.plafond)}`
       + (chambord ? `, Chambord : 75 % jusqu'à ${eur(dons.chambord ?? 0)}` : `, porté à ${eur(dons.plafondFinAnnee ?? 0)} avec les dons de fin d'année (7UQ)`)
       + ". L'excédent et les autres dons ouvrent droit à 66 %, dans la limite de 20 % du revenu imposable ; le surplus se reporte sur cinq ans.",
+    scolarite: p.reductions.scolarite.college ? "" : "Réduction supprimée par la loi de finances pour 2027, dès les revenus 2026.",
     "l-7WN": `Sommes versées en ${p.revenus}`,
     "l-7WP": `Report des sommes décidées en ${p.revenus - 1}`,
-    annee: "provisoire" in p && p.provisoire ? "Paramètres du projet de loi de finances, à confirmer après le vote de la loi." : "",
+    annee: "provisoire" in p && p.provisoire ? "Paramètres de la loi de finances adoptée le 18 décembre 2026, à confirmer après sa promulgation." : "",
   };
   const ok = Object.keys(erreurs).length === 0;
   const pourCalcul = { ...v, ...cases, situation: s.situation, residence: s.residence };

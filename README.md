@@ -30,7 +30,7 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 - **Le dossier.** Toutes les cases du modèle simplifié du simulateur officiel (codes 1AJ, 7UF…), groupées en sections, validées dans le navigateur et sur le serveur, enregistrées automatiquement. À côté, le relevé complet : revenus, abattements, quotient familial, barème tranche par tranche, décote, réductions, crédits, prélèvements sociaux.
 - **Le guide.** Pour la première fois : une question à la fois (situation, salaire, enfants, puis seulement ce qui vous concerne), l'impôt qui bouge à chaque réponse et l'effet de chacune. Tout peut être passé, quitté et repris ; les réponses remplissent directement les cases du dossier.
 - **Les comparaisons.** Des variantes du dossier qui ne gardent que les cases modifiées. L'écart s'affiche ligne par ligne, et chaque case modifiée se rétablit d'un clic.
-- **Deux millésimes.** Déclaration 2026 (revenus 2025, paramètres définitifs) et 2027 (revenus 2026, paramètres provisoires du projet de loi de finances, signalés comme tels).
+- **Deux millésimes.** Déclaration 2026 (revenus 2025, paramètres définitifs) et 2027 (revenus 2026, paramètres de la loi de finances adoptée le 18 décembre 2026, signalés comme provisoires jusqu'à sa promulgation).
 
 | Le dossier et son relevé | Une comparaison |
 | --- | --- |

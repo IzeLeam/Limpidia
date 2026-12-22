@@ -1,7 +1,7 @@
 # Règles de calcul
 
-Millésimes disponibles : **2026** (revenus 2025, paramètres définitifs) et **2027** (revenus 2026, paramètres provisoires du PLF 2027, article 2).
-Sources : *Brochure pratique IR 2026* (DGFiP), code source officiel du calcul (langage M, `sources2025m_3_11`), texte du PLF 2027 déposé le 1er octobre 2026.
+Millésimes disponibles : **2026** (revenus 2025, paramètres définitifs) et **2027** (revenus 2026, loi de finances pour 2027 adoptée le 18 décembre 2026, provisoire jusqu'à sa promulgation).
+Sources : *Brochure pratique IR 2026* (DGFiP), code source officiel du calcul (langage M, `sources2025m_3_11`), [texte définitif n° 413 de la loi de finances pour 2027](https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf) (« LF 2027 », considéré comme adopté le 18 décembre 2026 ; numéros d'articles de ce texte).
 La saisie utilise les codes de cases du simulateur officiel (1AJ, 7UF…) ; voir `docs/plan-simulation-officielle.md`.
 Paramètres chiffrés : `lib/fiscal/config.js`. Logique : `lib/fiscal/impot.js`. Tests : `lib/fiscal/impot.test.js`.
 
@@ -58,7 +58,7 @@ Réductions, dans l'ordre d'imputation (code M : `RREPA`, `RLOCANAH`… `RDONS`,
 | Prestation compensatoire | 7WN, 7WO, 7WM, 7WP | 25 % des sommes versées, total décidé plafonné à 30 500 € (proratisation, capital en substitution : `BPRESCOMP`). Le report 7WP remplace le calcul |
 | Hébergement en établissement (dépendance) | 7CD, 7CE | 25 %, 10 000 € par personne hébergée |
 | Rente-survie, épargne handicap | 7GZ | 25 %, plafond 1 525 € + 300 € par enfant à charge (150 € en résidence alternée) |
-| Enfants scolarisés | 7EA–7EG | 61 € (collège), 153 € (lycée), 183 € (supérieur) par enfant, moitié en résidence alternée |
+| Enfants scolarisés (2026 seulement) | 7EA–7EG | Supprimée dès les revenus 2026 (LF 2027 art. 3, abrogation de l'art. 199 quater F). Millésime 2026 : 61 € (collège), 153 € (lycée), 183 € (supérieur) par enfant, moitié en résidence alternée |
 | Dons aux œuvres, partis politiques | 7UF, 7VC, 7UH, reports 7XS–7XY | 66 %. Reports d'abord, puis dons de l'année ; base limitée à 20 % du revenu imposable après charges (`REVDON`). 7UH limité à 15 000 €. Excédent reportable cinq ans ; la part non utilisée de 7XS est perdue |
 | Crédit égal à l'impôt français | (1AF, 1AL) | Impôt brut × revenus étrangers nets ÷ revenu imposable |
 
@@ -118,24 +118,34 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 
 | Paramètre | 2026 | 2027 | Source 2027 |
 |---|---|---|---|
-| Tranches | 11 600 / 29 579 / 84 577 / 181 917 | 11 844 / 30 200 / 86 353 / 185 737 | PLF 2027 art. 2, I-H-1° |
-| Plafond par demi-part | 1 807 | 1 845 | I-H-2° a |
-| Parent isolé (case T) | 4 262 | 4 352 | I-H-2° b |
-| Décote seul / couple | 897 / 1 483 | 915 / 1 513 | I-H-3° |
-| Demi-part case L | 1 079 | 1 102 | I-H-2° c |
-| Complément invalidité / veuf | 1 801 / 2 011 | 1 839 / 2 053 | I-H-2° d et e |
-| Abattement enfant marié rattaché | 6 855 | 6 999 | I-G |
-| Abattement 10 % min / max | 509 / 14 555 | 520 / 14 861 | **Déduit** par indexation (11 844 / 11 600), à confirmer |
-| Abattement pensions min / plafond | 454 / 4 439 | 464 / 4 532 | **Déduit** : indexation « dans la même proportion » que la 1re tranche (art. 2, F) |
-| Plafond pension alimentaire par enfant majeur | 6 855 | 6 999 | I-G (même montant que l'abattement enfant marié) |
-| Sous-plafond pensions de retraite | — | 3 000 | PLF 2027 art. 3. Appliqué à la part des retraites dans l'abattement de chacun : interprétation, le code M 2026 n'est pas publié |
-| Abattement personnes âgées : montant, seuils | 1 411 ; 17 670 / 28 430 | 1 441 ; 18 050 / 29 030 | **Déduit** : même indexation, seuils arrondis à la dizaine supérieure comme de 2023 à 2025 |
+| Tranches | 11 600 / 29 579 / 84 577 / 181 917 | 11 855 / 30 230 / 86 438 / 185 919 | LF 2027 art. 2, I-H-1° |
+| Plafond par demi-part | 1 807 | 1 847 | Art. 2, I-H-2° a |
+| Parent isolé (case T) | 4 262 | 4 356 | Art. 2, I-H-2° b |
+| Décote seul / couple | 897 / 1 483 | 915 / 1 513 | Art. 2, I-H-3° |
+| Demi-part case L | 1 079 | 1 103 | Art. 2, I-H-2° c |
+| Complément invalidité / veuf | 1 801 / 2 011 | 1 841 / 2 055 | Art. 2, I-H-2° d et e |
+| Abattement enfant marié rattaché | 6 855 | 7 006 | Art. 2, I-G |
+| Abattement 10 % min / max | 509 / 14 555 | 520 / 14 875 | **Déduit** par indexation (11 855 / 11 600), à confirmer |
+| Abattement pensions min / plafond | 454 / 4 439 | 464 / 4 537 | **Déduit** : indexation « dans la même proportion » que la 1re tranche (art. 2, I-F), à confirmer |
+| Plafond pension alimentaire par enfant majeur | 6 855 | 7 006 | Art. 2, I-G (même montant que l'abattement enfant marié) |
+| Sous-plafond pensions de retraite | — | 1 000 par foyer | Art. 7, I. Appliqué à la part des retraites dans l'abattement de chacun : interprétation, le code M 2026 n'est pas publié |
+| Abattement personnes âgées : montant, seuils | 1 411 ; 17 670 / 28 430 | 1 442 ; 18 060 / 29 060 | **Déduit** : même indexation, seuils arrondis à la dizaine supérieure comme de 2023 à 2025, à confirmer |
+| Réduction pour frais de scolarité | 61 / 153 / 183 | supprimée | Art. 3, I-2° |
+| Dons à 75 % ; Chambord | 1 000 (2 000 avec 7UQ) ; — | 2 000 ; 1 000 | LF 2026 art. 28 et 30, non modifiés par la LF 2027 |
+
+**Retraités non imposables en 2025** (LF 2027 art. 7, II) : pour les revenus 2026 seulement, l'abattement reste celui des revenus 2025, sans sous-plafond de 1 000 €, pour les foyers qui ont perçu une retraite en 2025 et dont l'impôt 2025 était inférieur à 61 €. L'application ne connaît pas cet impôt : case `nonImposable2025`, sans code officiel. On garde alors le minimum et le plafond indexés (464 / 4 537) ; une lecture littérale donnerait 454 / 4 439, à confirmer.
+
+**À faire à la promulgation** : vérifier la décision du Conseil constitutionnel et le texte du Journal officiel, renuméroter les articles si besoin, puis passer `provisoire` à `false` (textes à adapter : `textes.annee` dans `formulaire.ts`, README, ce fichier).
 
 ## Simplifications connues
 
 - Prélèvements sociaux calculés sur les seuls revenus fonciers : ceux des capitaux mobiliers sont prélevés à la source par l'établissement payeur.
 - CSG déductible non prise en compte (elle joue l'année suivante).
 - Chambord (2027) : plafond de 1 000 € distinct de celui de 7UD et arrondi séparé, lus dans la loi ; le code M 2026 n'est pas publié.
+- Dons pour l'hôtel de ville de Limoges (LF 2027 art. 8 : 75 % jusqu'à 1 000 €, versements du 23.10.2026 au 30.4.2027) : pas de case connue, non repris ; à saisir dans « Autres réductions d'impôt ».
+- Indemnités journalières (LF 2027 art. 2, I-C et D) : celles d'une affection de longue durée deviennent imposables à 50 %, celles d'accident du travail en totalité. La case 1AJ reçoit le montant imposable, sans calcul de l'application.
+- Indemnités de rupture (LF 2027 art. 2, I-B) et frais de trajet pris en charge par l'employeur (art. 2, III) : même principe, seul le montant imposable est saisi.
+- Grille du taux neutre de prélèvement à la source (LF 2027 art. 2, I-İ, CGI art. 204 H) : non utilisée par l'application.
 - Loc'Avantages, conventions de 2026 (7AK à 7AO) : mêmes taux que 7BK à 7BO, imprimés sur le formulaire.
 - Travaux PPRT : dépenses des années antérieures non saisies, le plafond de 20 000 € est entier.
 - Reports de prestation compensatoire et de dons pour l'année suivante : seul l'excédent de dons est affiché.

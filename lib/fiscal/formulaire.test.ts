@@ -53,3 +53,13 @@ test("aReporter : cases remplies et utiles, arrondies, dans l'ordre des rubrique
   assert.deepEqual(lignes.map((l) => [l.code, l.valeur]), [["0CF", "2"], ["1AJ", "42000"], ["2OP", "cochée"], ["0XX", "8000"], ["7UF", "151"]]);
   assert.equal(lignes[3].rubrique, "Revenus exceptionnels");
 });
+
+test("2027 : scolarité sans objet ; exception des retraités réservée aux revenus 2026", () => {
+  const s = { ...vierge(), "0CF": "1", "7EC": "1", "1AS": "40000", nonImposable2025: true };
+  const v2027 = valider({ ...s, annee: "2027" });
+  assert.equal(v2027.ignores.has("7EC"), true);
+  assert.equal(v2027.resultat?.abattementPensions, 4000);
+  const v2026 = valider({ ...s, annee: "2026" });
+  assert.equal(v2026.ignores.has("7EC"), false);
+  assert.equal(v2026.ignores.has("nonImposable2025"), true);
+});
