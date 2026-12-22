@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   ANNEES, DEFICITS_RCM, GARDE, GARDE_ALTERNEE, LIGNES_PENSIONS, LIGNES_PER, LIGNES_SALAIRES, LOC_ANCIENS, LOC_NOUVEAUX,
   RENTES, RENTES_CI, REPORTS_DONS, RESIDENCES, SITUATIONS, SYNDICATS, codesLigne, lire, parametres,
   type Saisie, type Validation, type Valeur,
 } from "@/lib/fiscal/formulaire";
-import { Aide, Case, Choix, FournisseurSaisie, Grille, Montant, Paire, Section, SousSection } from "./champs";
+import { explications } from "@/lib/fiscal/explications";
+import { Mascotte } from "@/components/mascotte";
+import { Alerte, Case, Choix, FournisseurSaisie, Grille, Montant, Paire, Section, SousSection } from "./champs";
 
 const MEMBRES = ["déclarant 1", "déclarant 2", "1re pers. à charge", "2e pers. à charge"];
 const AGES = ["moins de 50 ans", "50 à 59 ans", "60 à 69 ans", "70 ans et plus"];
@@ -28,19 +31,31 @@ export function Formulaire({ valeurs, changer, validation, base }: {
     }
   }, []);
 
+  const textes = useMemo(() => explications(validation.p), [validation.p]);
+  const [expliquee, setExpliquee] = useState<string | null>(null);
+  const appeler = (code: string, bouton: HTMLElement) => {
+    const avant = bouton.getBoundingClientRect().top;
+    flushSync(() => setExpliquee((c) => (c === code ? null : code)));
+    // L'explication qui se ferme plus haut remonterait la page : la case demandée reste sous le doigt
+    scrollBy({ top: bouton.getBoundingClientRect().top - avant, behavior: "instant" });
+  };
+
   return (
-    <FournisseurSaisie value={{ valeurs, changer, validation, base }}>
-      <form ref={ref} noValidate autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+    <FournisseurSaisie value={{ valeurs, changer, validation, base, explications: textes, expliquee, appeler }}>
+      <form ref={ref} noValidate autoComplete="off" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Escape") setExpliquee(null); }}>
+        <p className="repos">
+          <span className="place">{expliquee === null && <Mascotte />}</span>
+          Une case vous échappe ? Touchez son « ? », je viens l&apos;expliquer.
+        </p>
         <Section num={1} titre="État civil" ouvert>
           <Choix code="annee" label="Déclaration" options={ANNEES.map((a) => [a, `${a} (revenus ${parametres(a).revenus})`])}>
-            <Aide>{t.annee}</Aide>
+            <Alerte>{t.annee}</Alerte>
           </Choix>
           <Choix code="situation" label="Situation de famille" options={Object.entries(SITUATIONS).map(([k, l]) => [k, `${k} — ${l}`])} />
           <Choix code="residence" label="Lieu de résidence" options={Object.entries(RESIDENCES)} />
           <Paire label="Années de naissance" annee champs={[["0DA", "Déclarant 1"], ["0DB", "Déclarant 2"]]} />
-          <Aide>Facultatives : elles ouvrent l&apos;abattement des personnes âgées (65 ans et plus) et les cases W et S.</Aide>
           <Case code="0BT">Parent isolé vivant seul avec ses enfants ou des personnes invalides à charge</Case>
-          <Aide>{t["0BT"]}</Aide>
+          <Alerte>{t["0BT"]}</Alerte>
 
           <span className="label">Personnes à charge</span>
           <Montant code="0CF" entier>Enfants mineurs ou handicapés à charge</Montant>
@@ -59,21 +74,17 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Case code="0AW">W — Personne seule de plus de 74 ans, ancien combattant ou assimilé</Case>
             <Case code="0AS">S — Couple dont un membre de plus de 74 ans est ancien combattant</Case>
             <Case code="0AG">G — Pension de veuve de guerre</Case>
-            <Aide>Les cases sans objet pour la situation choisie sont désactivées.</Aide>
           </SousSection>
         </Section>
 
         <Section num={2} titre="Traitements et salaires" ouvert>
           <Grille lignes={LIGNES_SALAIRES.map(([cle, lib, type]) => [lib, codesLigne(cle), type])} colonnes={MEMBRES} />
-          <Aide>Montants nets imposables. L&apos;abattement de 10 % est appliqué à chaque personne, sauf si ses frais réels sont plus élevés. Les colonnes des personnes à charge s&apos;ouvrent quand le foyer en compte.</Aide>
           <Montant code="autresRevenus">Autres revenus nets imposables (hors formulaire officiel)</Montant>
         </Section>
 
         <Section num={3} titre="Pensions, retraites, rentes">
           <Grille lignes={LIGNES_PENSIONS.map(([cle, lib]) => [lib, codesLigne(cle)])} colonnes={MEMBRES} />
-          <Aide>{t.pensions}</Aide>
           <Case code="nonImposable2025">Retraité en 2025, sans impôt à payer sur les revenus 2025 (moins de 61 €)</Case>
-          <Aide>Pour les revenus 2026 seulement, ces foyers échappent au plafond de 1 000 € des pensions de retraite.</Aide>
           <span className="label">Rentes viagères à titre onéreux : total du foyer, selon l&apos;âge d&apos;entrée en jouissance</span>
           <Grille lignes={[["Rentes", RENTES], ["Rentes de source étrangère avec crédit d'impôt égal à l'impôt français", RENTES_CI]]} colonnes={AGES} />
         </Section>
@@ -104,14 +115,11 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="2VN">Versements avant le 27.9.2017 : autres gains</Montant>
             <Montant code="2VO">Versements depuis le 27.9.2017 : gains imposables à 7,5 %</Montant>
             <Montant code="2VP">Versements depuis le 27.9.2017 : gains imposables à 12,8 %</Montant>
-            <Aide>Abattement de 4 600 € (9 200 € pour un couple marié ou pacsé) sur les produits des contrats de plus de 8 ans. La répartition entre 7,5 % et 12,8 % figure sur l&apos;imprimé fiscal unique de l&apos;assureur.</Aide>
           </SousSection>
           <SousSection titre="Plus-values de cession de valeurs mobilières">
             <Montant code="3VG">Plus-value sans application d&apos;abattement</Montant>
-            <Aide>Gain net, après imputation des moins-values de l&apos;année et des années antérieures (formulaire 2074).</Aide>
           </SousSection>
           <Case code="2OP">Option pour le barème progressif de l&apos;ensemble des revenus et gains</Case>
-          <Aide>Par défaut : prélèvement forfaitaire unique de 12,8 % (7,5 % pour 2VV et 2VO). L&apos;option vaut pour tous les revenus et plus-values du foyer : les dividendes sont abattus de 40 %, les frais et déficits se déduisent.</Aide>
           <Montant code="2CK">Prélèvement forfaitaire non libératoire déjà versé</Montant>
           <SousSection titre="Frais, déficits, crédits">
             <Montant code="2CA">Frais et charges déductibles</Montant>
@@ -119,7 +127,6 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Grille lignes={[["Déficit restant", DEFICITS_RCM]]} colonnes={validation.entetesDeficitsRcm} />
             <Montant code="2AB">Crédits d&apos;impôt sur valeurs étrangères</Montant>
             <Montant code="2DM">Impatriés : revenus perçus à l&apos;étranger exonérés (abattement de 50 %)</Montant>
-            <Aide>Frais et déficits ne se déduisent qu&apos;avec l&apos;option pour le barème ; sans elle, les déficits restent reportables, six ans au plus.</Aide>
           </SousSection>
         </Section>
 
@@ -135,12 +142,10 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <Montant code="4BB">Déficit imputable sur les revenus fonciers</Montant>
           <Montant code="4BC">Déficit imputable sur le revenu global</Montant>
           <Montant code="4BD">Déficits antérieurs non encore imputés</Montant>
-          <Aide>{t.foncier}</Aide>
         </Section>
 
         <Section num={6} titre="Revenus exceptionnels ou différés">
           <Montant code="0XX">Montant total des revenus à imposer suivant le système du quotient</Montant>
-          <Aide>Revenus nets imposables, taxés selon le système du quotient 4 : l&apos;impôt dû sur le quart de ces revenus est multiplié par quatre.</Aide>
         </Section>
 
         <Section num={7} titre="Charges déductibles">
@@ -149,13 +154,12 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <Paire label="Autres pensions alimentaires versées à des enfants majeurs" champs={[["6EL", <>1<sup>er</sup> enfant</>], ["6EM", <>2<sup>e</sup> enfant</>]]} />
           <Montant code="6GP">Autres pensions alimentaires, décision de justice définitive avant 2006</Montant>
           <Montant code="6GU">Autres pensions alimentaires</Montant>
-          <Aide>{t.charges}</Aide>
           <Montant code="6DG">Charges foncières des monuments historiques</Montant>
           <Montant code="6DD">Déductions diverses</Montant>
           <span className="label">Épargne retraite : PER, PERP, Préfon, Corem, CGOS et assimilés</span>
           <Grille lignes={LIGNES_PER} colonnes={["déclarant 1", "déclarant 2", "pers. à charge"]} />
           <Case code="6QR">Bénéficier du plafond non utilisé de votre conjoint</Case>
-          <Aide>{t.per}</Aide>
+          <Alerte>{t.per}</Alerte>
         </Section>
 
         <Section num={8} titre="Réductions et crédits d'impôt">
@@ -168,11 +172,9 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="7UH">Dons et cotisations aux partis politiques</Montant>
             <span className="label">Excédents de dons des années précédentes, non encore utilisés</span>
             <Grille lignes={[["Montant restant à reporter", REPORTS_DONS]]} colonnes={validation.entetesReports} />
-            <Aide>{t.dons}</Aide>
           </SousSection>
           <SousSection titre="Cotisations syndicales">
             <Grille lignes={[["Cotisations versées", SYNDICATS]]} colonnes={["déclarant 1", "déclarant 2", "pers. à charge"]} />
-            <Aide>Crédit de 66 %, dans la limite de 1 % des salaires et pensions de chacun. Rien n&apos;est retenu pour qui déduit ses frais réels.</Aide>
           </SousSection>
           <SousSection titre="Emploi à domicile, hébergement en établissement">
             <Montant code="7DB">Sommes versées pour l&apos;emploi d&apos;un salarié à domicile</Montant>
@@ -180,7 +182,6 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="7DL" entier>Nombre d&apos;ascendants de plus de 65 ans bénéficiaires de l&apos;APA</Montant>
             <Case code="7DQ">Vous employez directement un salarié à domicile pour la première fois cette année</Case>
             <Case code="7DG">Vous, votre conjoint ou une personne à charge êtes invalide (carte d&apos;invalidité ou mention « invalidité »)</Case>
-            <Aide>Plafond de 12 000 € majoré de 1 500 € par enfant à charge et par membre du foyer de 65 ans ou plus, sans dépasser 15 000 €. La première année : 15 000 € et 18 000 €. En cas d&apos;invalidité : 20 000 €.</Aide>
             <Paire label="Dépendance : frais d'hébergement en établissement" champs={[["7CD", <>1<sup>re</sup> personne</>], ["7CE", <>2<sup>e</sup> personne</>]]} />
           </SousSection>
           <SousSection titre="Enfants : garde, scolarité">
@@ -191,7 +192,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
               lignes={[["Collège", ["7EA", "7EB"], "entier"], ["Lycée", ["7EC", "7ED"], "entier"], ["Enseignement supérieur", ["7EF", "7EG"], "entier"]]}
               colonnes={["à charge", "en résidence alternée"]}
             />
-            <Aide>{t.scolarite}</Aide>
+            <Alerte>{t.scolarite}</Alerte>
             <Montant code="7GZ">Primes des contrats de rente-survie et d&apos;épargne handicap</Montant>
           </SousSection>
           <SousSection titre="Prestation compensatoire">
@@ -199,19 +200,16 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="7WO">Montant total décidé par le jugement ou la convention</Montant>
             <Montant code="7WM">Capital versé en substitution d&apos;une rente</Montant>
             <Montant code="7WP">{t["l-7WP"]}</Montant>
-            <Aide>Réduction de 25 % des sommes versées, dans la limite de 30 500 € décidés.</Aide>
           </SousSection>
           <SousSection titre="Loc'Avantages">
             <Grille
               lignes={[["Conventions enregistrées jusqu'au 31.12.2025", LOC_ANCIENS], ["Conventions enregistrées à partir du 1.1.2026", LOC_NOUVEAUX]]}
               colonnes={["intermédiaire 15 %", "intermédiaire 20 %", "sociale 35 %", "sociale 40 %", "très sociale 65 %"]}
             />
-            <Aide>Loyers bruts des logements conventionnés avec l&apos;ANAH. Le taux le plus élevé de chaque catégorie s&apos;applique avec une intermédiation locative.</Aide>
           </SousSection>
           <SousSection titre="Travaux de prévention des risques technologiques">
             <Montant code="7WL">Dans l&apos;habitation principale</Montant>
             <Montant code="7WR">Dans des logements donnés en location</Montant>
-            <Aide>Crédit de 40 %. Pour l&apos;habitation principale, dépenses retenues jusqu&apos;à 20 000 € sur plusieurs années.</Aide>
           </SousSection>
           <Montant code="autresReductions">Autres réductions d&apos;impôt, montant calculé (hors formulaire)</Montant>
           <Montant code="autresCredits">Autres crédits d&apos;impôt, montant calculé (hors formulaire)</Montant>

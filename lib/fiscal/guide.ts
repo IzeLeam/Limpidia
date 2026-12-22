@@ -30,6 +30,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "situation", nom: "Votre situation",
     titre: () => "Quelle est votre situation ?",
+    aide: "Comptez deux ou trois minutes. Passez ce que vous ne savez pas : tout se modifie ensuite.",
     options: [
       { id: "seul", label: "Célibataire", ecrit: { situation: "C" } },
       { id: "marie", label: "Marié(e)", ecrit: { situation: "M" } },
@@ -45,7 +46,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "salaire", nom: "Votre salaire", curseur: true,
     titre: (c) => `Combien avez-vous gagné en ${c.revenus} ?`,
-    aide: "Une estimation suffit, vous pourrez l'affiner. Laissez vide si vous n'avez pas eu de salaire.",
+    aide: "Une estimation suffit. Pas de salaire cette année ? Laissez vide.",
     ou: "Sur la fiche de paie de décembre, le cumul annuel « net imposable ». Sinon, celui d'un mois multiplié par douze.",
     champs: [{ code: "1AJ", label: "Salaire net imposable de l'année" }],
   },
@@ -59,7 +60,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "enfants", nom: "Vos enfants", unite: "enfant",
     titre: () => "Avez-vous des enfants à charge ?",
-    aide: "Un enfant majeur peut être rattaché s'il a moins de 21 ans, ou moins de 25 ans s'il fait des études.",
+    aide: "Votre enfant étudiant compte aussi : il peut être rattaché s'il a moins de 25 ans, ou moins de 21 ans sans études.",
     champs: [
       { code: "0CF", label: "Enfants mineurs" },
       { code: "0CH", label: "Enfants en garde alternée" },
@@ -70,7 +71,7 @@ export const QUESTIONS: Question[] = [
     id: "isole", nom: "Parent isolé",
     si: (s, choix) => (s.situation === "C" || s.situation === "D") && choix.situation !== "union" && (aCharge(s) || alternee(s)),
     titre: () => "Élevez-vous vos enfants sans autre adulte à la maison ?",
-    aide: "Un parent qui vit seul avec ses enfants a droit à une part plus grande : l'impôt baisse.",
+    aide: "Séparé, divorcé ou jamais marié : si vous vivez seul avec eux, l'impôt baisse. En couple, même sans être marié, répondez non.",
     options: [
       { id: "oui", label: "Oui", ecrit: { "0BT": true } },
       { id: "non", label: "Non", ecrit: { "0BT": false } },
@@ -106,7 +107,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "loyers", nom: "Loyers reçus", item: "reçu des loyers",
     titre: () => "Combien de loyers avez-vous reçus ?",
-    aide: "Pour un logement loué vide : 30 % sont retirés pour vos frais, le reste s'ajoute à vos revenus. Au-delà de 15 000 € de loyers, passez : le régime réel se remplit dans le dossier.",
+    aide: "Un appartement que vous louez vide, par exemple : 30 % se retirent pour vos frais. Au-delà de 15 000 € de loyers, passez : cela se remplit dans le dossier.",
     ou: "Additionnez les loyers encaissés dans l'année, sans les charges.",
     champs: [{ code: "4BE", label: "Loyers bruts" }],
   },
@@ -120,7 +121,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "dons", nom: "Vos dons", item: "donné à une association",
     titre: () => "Combien avez-vous donné ?",
-    aide: "Entre 66 % et 75 % de vos dons viennent en moins sur votre impôt.",
+    aide: "Pour 100 € donnés, votre impôt baisse de 66 € à 75 €.",
     ou: "Sur les reçus fiscaux envoyés par les associations.",
     champs: [
       { code: "7UD", label: "Aide aux personnes en difficulté (Restos du cœur, Secours populaire…)" },
@@ -130,14 +131,14 @@ export const QUESTIONS: Question[] = [
   {
     id: "domicile", nom: "Aide à domicile", item: "payé un ménage, du jardinage ou des cours à la maison",
     titre: () => "Combien vous a coûté cette aide à domicile ?",
-    aide: "La moitié vous revient, en crédit d'impôt.",
+    aide: "Une femme de ménage, un jardinier, une baby-sitter, un professeur particulier ? La moitié vous revient.",
     ou: "Sur l'attestation fiscale du Cesu, de l'Urssaf ou de votre prestataire.",
     champs: [{ code: "7DB", label: "Sommes versées dans l'année" }],
   },
   {
     id: "garde", nom: "Garde d'enfants", item: "fait garder un enfant de moins de 6 ans", si: (s) => nb(s, "0CF") > 0 || alternee(s),
     titre: () => "Combien avez-vous payé pour la garde ?",
-    aide: "Crèche, assistante maternelle ou garderie, une fois les aides de la CAF retirées. La moitié vous revient, dans la limite d'un plafond.",
+    aide: "Crèche, nounou ou garderie, une fois les aides de la CAF retirées. La moitié vous revient, jusqu'à un plafond.",
     ou: "Sur l'attestation de la crèche ou de Pajemploi.",
     champs: [
       ...GARDE.map((code, i) => ({ code, label: RANGS[i], si: (s: Saisie) => nb(s, "0CF") > i })),
@@ -161,7 +162,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "per", nom: "Épargne retraite", item: "versé sur un plan d'épargne retraite (PER)",
     titre: () => "Combien avez-vous versé sur votre PER ?",
-    aide: "Ces versements se retirent de vos revenus, dans la limite de votre plafond. Sans plafond saisi, rien n'est déduit.",
+    aide: "Ces versements se retirent de vos revenus. Il me faut aussi votre plafond : sans lui, rien n'est déduit.",
     ou: "Les versements sont sur l'attestation de votre assureur ou de votre banque. Le plafond est sur votre dernier avis d'impôt, à la rubrique « Plafond épargne retraite ».",
     champs: [
       { code: "6NS", label: "Vos versements" },
@@ -173,7 +174,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "pension", nom: "Pension versée", item: "versé une pension alimentaire",
     titre: () => "Combien de pension alimentaire avez-vous versé ?",
-    aide: "Elle se retire de vos revenus. Un enfant en garde alternée ou rattaché à votre foyer n'ouvre pas ce droit.",
+    aide: "Pour vos enfants après une séparation, ou pour un parent dans le besoin. Un enfant en garde alternée ou rattaché à votre foyer ne compte pas.",
     ou: "Additionnez vos virements de l'année.",
     champs: [
       { code: "6EL", label: "À un enfant majeur" },
@@ -190,7 +191,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "preleve", nom: "Déjà prélevé",
     titre: () => "Combien vous a-t-on déjà prélevé ?",
-    aide: "Avec ce montant, vous saurez ce qu'il restera à payer ou ce qui vous sera remboursé. Facultatif.",
+    aide: "C'est l'impôt déjà pris sur votre salaire. Avec lui, vous saurez ce qu'il reste à payer, ou ce qu'on vous rend.",
     ou: "Sur la fiche de paie de décembre, le cumul annuel « impôt sur le revenu prélevé à la source ». En couple, additionnez les deux.",
     champs: [{ code: "8HV", label: "Prélèvement à la source de l'année" }],
   },

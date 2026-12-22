@@ -5,6 +5,7 @@ import { ANNEES, eur, parametres, valider, vierge, type Resultat } from "@/lib/f
 import { nombre } from "@/components/simulateur/resultat";
 import { Compteur } from "@/components/compteur";
 import { Defilant } from "@/components/defilant";
+import { Corps } from "@/components/mascotte";
 
 // Dernier millésime voté : la démonstration ne montre pas de paramètres provisoires
 const ANNEE = ANNEES.find((a) => !parametres(a).provisoire) ?? ANNEES[0];
@@ -53,7 +54,7 @@ export function CalculDirect() {
 
   return (
     <div className="calcul-direct" ref={zone}>
-      <span className="main-demo" ref={main} aria-hidden><span className="bout"><span className="yeux"><i /><i /></span></span><span className="onde" /></span>
+      <span className="mascotte main-demo" ref={main} aria-hidden><Corps /></span>
       <p className="phrase titre">
         Avec{" "}
         <ChampMontant valeur={foyer.salaires} changer={(v) => setFoyer((f) => ({ ...f, salaires: v }))} />{" "}
@@ -97,7 +98,6 @@ export function CalculDirect() {
           ))}
         </div>
         <div className="appel">
-          <p>Ici, les seuls salaires. Votre dossier reprend toutes les cases de la déclaration.</p>
           <Link href="/login" className="btn btn-primary h-12 px-7 text-base">Se connecter</Link>
         </div>
       </div>

@@ -11,6 +11,9 @@ SaaS dont Limpidia est issu (en anglais).
 - Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
   à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se
   reprend à tout moment (« Remplir avec le guide »). Il écrit dans les cases du dossier (`lib/fiscal/guide.ts`).
+- Mascotte : le bout d'encre de l'accueil vient expliquer chaque case quand on touche son « ? ». Une situation de la vie
+  courante, puis ce que la case change et où trouver le chiffre (`lib/fiscal/explications.ts`, `components/mascotte.tsx`).
+  Elle remplace les textes d'aide permanents du formulaire et accompagne aussi le guide.
 - Liste « À reporter » : les cases du dossier à recopier sur la déclaration en ligne.
 
 ### Modifié

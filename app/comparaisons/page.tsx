@@ -17,9 +17,11 @@ export default async function PageComparaisons() {
       <SiteHeader user={user} />
       <main className="simu cadre flex-1 pt-6 pb-24">
         <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Comparaisons</h1>
-        <p className="mt-3 max-w-[72ch] text-[17px] text-muted">
-          Des variantes de votre dossier, chiffrées ligne par ligne. Le dossier, lui, ne change jamais.
-        </p>
+        {comparaisons.length === 0 && (
+          <p className="mt-3 max-w-[72ch] text-[17px] text-muted">
+            Et si vous faisiez un don, ou rattachiez un enfant ? L&apos;écart s&apos;affiche, votre dossier ne change pas.
+          </p>
+        )}
         <Coffre userId={user.id} cle={cle} hasPassword={hasPassword}>
           <ListeComparaisons dossier={dossier} comparaisons={comparaisons} />
         </Coffre>

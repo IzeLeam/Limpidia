@@ -25,7 +25,7 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 ## Capabilities and Constraints
 
 - Gratuit, privé, accès sur invitation (adresses autorisées côté serveur, aucun formulaire de demande d'invitation). La landing n'offre que « Se connecter ».
-- Données chiffrées sur le serveur (AES-256-GCM), liées à leur utilisateur ; jamais partagées.
+- Données chiffrées dans le navigateur (de bout en bout), illisibles pour le serveur ; jamais partagées.
 - Le moteur de calcul tourne aussi dans le navigateur : la landing peut faire un calcul de démonstration en direct, sans compte et sans rien envoyer (validé par l'auteur).
 - Simulation indicative, sans valeur d'avis d'imposition.
 - Aucune offre payante.
@@ -35,7 +35,7 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 - Nom : **Limpidia** (de « limpide »). Signature : « Chaque euro s'explique. »
 - Charte graphique fournie (`docs/charte-graphique.webp`) : logotype à L calligraphique, monogramme L à trois traits (« les trois traits du L évoquent les étapes du calcul »), filigrane de lignes ondulées, palette Encre #0B3026, Ivoire #FCF7ED, Sauge #A6C6AA, Cuivre #B57142, Nuit #081F1A, typographies Newsreader et Source Sans 3, pictogrammes au trait (Dossier, Calcul, Variantes, Sécurité).
 - Ton : professionnel, français, sobre ; calme et rigoureux. Les chiffres sont les personnages principaux.
-- Interdits : esthétique « IA » (dégradés néon, halos, blobs, mascottes, 3D générique), imagerie administrative (Marianne, drapeau, bâtiments officiels), fausse urgence, faux compteurs, promesses d'économie chiffrées inventées.
+- Interdits : esthétique « IA » (dégradés néon, halos, blobs, 3D générique ; aucune mascotte hormis le bout d'encre de l'accueil, qui explique les cases), imagerie administrative (Marianne, drapeau, bâtiments officiels), fausse urgence, faux compteurs, promesses d'économie chiffrées inventées.
 
 ## Evidence on Hand
 

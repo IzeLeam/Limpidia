@@ -329,6 +329,14 @@ Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libell
 - **Montant** : chiffre Newsreader jusqu'à 3.75rem posé sur un trait cuivre de 2px, qui devient le rail d'un curseur pour les salaires. Les nombres d'enfants reprennent le compteur de l'accueil (`app/commandes.css`).
 - **Relevé** : le total, doublement souligné, reste en place et défile vers sa nouvelle valeur ; les lignes s'ajoutent dessous, chacune avec son effet sur l'impôt (Favorable quand il baisse), et ramènent à leur question. Sous 920px il attend l'écran de fin, et une barre Encre garde l'impôt en vue.
 
+### Mascotte (signature)
+*Le bout d'encre de l'accueil, devenu l'interlocuteur du membre* (`components/mascotte.tsx`, `app/mascotte.css`). C'est la seule mascotte du site : un rond d'encre translucide de 30px à deux yeux, sans bouche, sans membres, sans nom affiché.
+- **Sur une case** : chaque libellé porte à droite un « ? » Newsreader en Cuivre texte. Au clic, elle quitte sa place, glisse en 620ms jusqu'au « ? », le remplace et pose une onde cuivre ; l'explication s'ouvre sous le libellé, sur Lavis sauge, avec une pointe vers elle. Un second clic ou Échap la renvoie en tête du formulaire. Une ligne de grille n'a qu'un « ? ».
+- **Ce qu'elle dit** (`lib/fiscal/explications.ts`) : une question tirée de la vie courante en Newsreader (« Avez-vous payé une femme de ménage… ? », 90 signes au plus), puis ce que la case change et où trouver le chiffre (215 signes au plus). Pas de terme fiscal sans exemple ; les montants viennent du millésime.
+- **Dans le guide** : elle se tient à gauche de ce qu'elle dit ; où trouver le chiffre se déplie à la demande.
+- **Règles** : elle ne vient que si on l'appelle, ne recouvre jamais un montant une fois posée, et il n'y en a qu'une à l'écran. Avec « réduire les animations », elle apparaît sans trajet et ne suit pas la souris.
+- **Conséquence** : le formulaire n'a plus de texte d'aide permanent. Ne restent affichées que les alertes qui dépendent de la saisie ou du millésime (`Alerte`, en Cuivre texte).
+
 ### Sections repliables
 Les sections du formulaire sont des `details` ouverts. L'intitulé est en Newsreader 21px, précédé de son numéro en italique Cuivre texte, avec à droite un chevron cuivre en trait de 1.6px qui pivote en 200ms. La première section s'ouvre sous un filet cuivre, les suivantes sont séparées par un filet papier.
 
@@ -354,6 +362,6 @@ La bande pleine largeur est Encre avec le filigrane à 0.2. Elle contient un tit
 - **Don't** ajouter une `box-shadow`. Le système est plat.
 - **Don't** utiliser le double trait pour autre chose qu'un total.
 - **Don't** écrire en Alerte ce qui n'est ni une erreur ni une hausse d'impôt.
-- **Don't** utiliser de dégradés néon, halos, blobs, mascottes ou 3D, ni d'imagerie administrative (Marianne, drapeau, bâtiments).
+- **Don't** utiliser de dégradés néon, halos, blobs ou 3D, d'autre mascotte que celle de l'accueil, ni d'imagerie administrative (Marianne, drapeau, bâtiments).
 - **Don't** construire un hero texte et capture d'écran suivi de trois cartes à icône.
 - **Don't** utiliser de pictogramme rempli ou de jeu d'icônes tiers : uniquement les pictogrammes au trait de la charte.

@@ -7,6 +7,7 @@ import {
 } from "@/lib/fiscal/guide";
 import { Compteur } from "@/components/compteur";
 import { Defilant } from "@/components/defilant";
+import { Mascotte } from "@/components/mascotte";
 
 // Où en est le guide, par membre et sur cet appareil. Seul le numéro de l'étape est gardé, en clair : une question
 // tirée de la liste (dons, syndicat…) est notée « liste » pour ne rien dire des réponses, qui restent chiffrées.
@@ -153,8 +154,16 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
           {q ? (
             <>
               <h1 tabIndex={-1}>{q.titre({ revenus: validation.p.revenus, couple: s.situation === "M" || s.situation === "O" })}</h1>
-              {rang === 0 && <p className="guide-aide">Deux ou trois minutes, et votre impôt se calcule au fil de vos réponses. Passez ce que vous ne savez pas : tout reste modifiable dans le dossier.</p>}
-              {q.aide && <p className="guide-aide">{q.aide}</p>}
+              {/* La mascotte dit l'essentiel ; où trouver le chiffre vient à la demande */}
+              {(q.aide ?? q.ou) && (
+                <div className="guide-mot">
+                  <Mascotte />
+                  <div className="explication">
+                    <p>{q.aide ?? q.ou}</p>
+                    {q.aide && q.ou && <details><summary>Où trouver ce chiffre ?</summary><p>{q.ou}</p></details>}
+                  </div>
+                </div>
+              )}
 
               {q.options && (
                 <div className="guide-options">
@@ -186,8 +195,6 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
                   ))}
                 </div>
               )}
-              {q.ou && <p className="guide-ou"><strong>Où le trouver.</strong> {q.ou}</p>}
-
               <div className="guide-actions">
                 <button type="submit" className="btn btn-primary" disabled={enErreur}>
                   {q.id === "liste" && coches.length === 0 ? "Rien de tout cela" : "Continuer"}
@@ -331,7 +338,6 @@ function Fin({ r, annee, provisoire, preleve, manque, aller, fermer }: {
         </div>
       )}
 
-      <p className="guide-ou">Tout est déjà dans votre dossier, case par case. Vous y trouverez le calcul détaillé et les cas que le guide ne couvre pas.</p>
       <div className="guide-actions">
         <button type="button" className="btn btn-primary" onClick={fermer}>Ouvrir mon dossier</button>
       </div>

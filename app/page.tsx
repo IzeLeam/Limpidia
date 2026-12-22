@@ -10,17 +10,17 @@ const faits = [
   {
     picto: "dossier",
     titre: "Votre dossier",
-    texte: "Toutes les cases de la déclaration : salaires, pensions, revenus fonciers, placements, dons, garde d’enfants. Enregistrées au fil de la saisie, reprises d’une année sur l’autre.",
+    texte: "Salaires, retraites, loyers, dons, garde d’enfants : toutes les cases de la déclaration, expliquées une par une.",
   },
   {
     picto: "variantes",
     titre: "Vos comparaisons",
-    texte: "Rattacher un enfant, opter pour le barème, faire un don : chaque variante reprend votre dossier, sans jamais le modifier, et chiffre l’écart ligne par ligne.",
+    texte: "Rattacher un enfant, faire un don : l’écart se chiffre ligne par ligne, sans toucher au dossier.",
   },
   {
     picto: "securite",
     titre: "Vos données",
-    texte: "Dossier et comparaisons sont chiffrés sur le serveur et liés à votre compte. Personne d’autre n’y accède. Supprimer le compte efface tout.",
+    texte: "Chiffrées dans votre navigateur : personne d’autre ne peut les lire, pas même nous. Supprimer le compte efface tout.",
   },
 ] as const;
 

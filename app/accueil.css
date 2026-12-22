@@ -45,32 +45,6 @@
   pointer-events: none;
   transition: opacity 400ms;
 }
-.main-demo span { position: absolute; inset: 0; border-radius: 50%; }
-.main-demo .bout {
-  background: color-mix(in srgb, var(--foreground) 16%, transparent);
-  border: 1.5px solid color-mix(in srgb, var(--foreground) 55%, transparent);
-}
-.main-demo .onde { inset: -2px; border: 2px solid var(--accent); opacity: 0; }
-/* Un peu de vie : elle respire, cligne des yeux et regarde où elle va */
-.main-demo .bout { animation: respire 3.4s ease-in-out infinite; }
-@keyframes respire { 50% { scale: 1.07; } }
-.main-demo .yeux {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  transition: translate 300ms cubic-bezier(0.3, 0.7, 0.3, 1);
-  animation: cligne 4.7s infinite;
-}
-.main-demo .yeux i {
-  width: 3.5px;
-  height: 3.5px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--foreground) 75%, transparent);
-}
-@keyframes cligne { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
 
 .phrase {
   max-width: 34em;
@@ -274,7 +248,6 @@
   font-weight: 600;
 }
 .appel { display: flex; align-items: center; gap: 1.5rem; margin-left: auto; }
-.appel p { max-width: 30ch; font-size: 0.9375rem; color: var(--muted); text-align: right; }
 
 /* Écrans étroits : l'équation devient un relevé, montants alignés à droite dans une colonne fixe */
 @media (max-width: 1023px) {
@@ -296,7 +269,6 @@
   .appel { width: 100%; flex-direction: column; align-items: stretch; gap: 0.75rem; margin-left: 0; }
   .equation-zone .filigrane, .bande .filigrane { width: 280vw; left: calc(50% - 140vw); height: 170px; }
   .equation-zone .filigrane { opacity: calc(var(--filigrane-opacity) * 0.35); }
-  .appel p { text-align: left; max-width: none; }
 }
 
 /* Bande Encre : dossier, comparaisons, confidentialité, puis clôture */

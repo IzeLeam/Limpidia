@@ -86,8 +86,7 @@ function AReporter({ s, ignores }: { s: Saisie; ignores: Set<string> }) {
     <>
       <h2>À reporter sur impots.gouv.fr</h2>
       <p className="mention">
-        La déclaration en ligne est pré-remplie : vérifiez les montants déjà présents et saisissez les autres, case par case.
-        Montants arrondis à l&apos;euro. {faites.length} case{faites.length > 1 ? "s" : ""} reportée{faites.length > 1 ? "s" : ""} sur {lignes.length}.
+        Vérifiez les montants déjà pré-remplis, saisissez les autres. {faites.length} case{faites.length > 1 ? "s" : ""} reportée{faites.length > 1 ? "s" : ""} sur {lignes.length}.
       </p>
       {lignes.length === 0 && <p className="vide">Aucune case remplie pour l&apos;instant.</p>}
       {lignes.map((l, i) => (

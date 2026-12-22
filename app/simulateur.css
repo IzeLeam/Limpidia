@@ -21,7 +21,7 @@
 @media (max-width: 920px) { .simu .mise-en-page { grid-template-columns: 1fr; gap: 40px; } }
 
 /* Saisie */
-.simu .label, .simu .champ > label { display: block; font-size: 14px; color: var(--gris); margin-bottom: 6px; }
+.simu .label, .simu .champ > label, .simu .avec-aide > label:not(.case) { display: block; font-size: 14px; color: var(--gris); margin-bottom: 6px; }
 .simu .section { border-bottom: 1px solid var(--filet); padding: 22px 0 10px; min-width: 0; }
 .simu .section:first-child { border-top: 1px solid var(--rule); }
 .simu .section > summary {
@@ -135,11 +135,11 @@
 .simu .case { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 10px; font-size: 15px; cursor: pointer; }
 .simu .case input { margin: 3px 0 0; flex: none; width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
 .simu .case:has(input:disabled) { color: var(--gris); cursor: not-allowed; }
-.simu .aide { font-size: 13.5px; color: var(--gris); margin: 0 0 14px; max-width: 62ch; }
+.simu .aide { font-size: 13.5px; color: var(--accent-text); margin: 6px 0 14px; max-width: 62ch; }
 .simu .err { color: var(--erreur); font-size: 13px; margin: 5px 0 0; }
 
 /* Comparaisons : case qui diffère du dossier, en cuivre */
-.simu .modifie > label, .simu .modifie > .sous-label, .simu .case.modifie { color: var(--accent-text); }
+.simu .modifie > label, .simu .modifie > .avec-aide > label, .simu .modifie > .sous-label, .simu .case.modifie { color: var(--accent-text); }
 .simu .modifie input:not([type=checkbox]), .simu .modifie select {
   border-color: var(--accent);
   background-color: var(--accent-wash);

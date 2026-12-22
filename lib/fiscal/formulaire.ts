@@ -174,26 +174,14 @@ export function valider(s: Saisie) {
   const sansPlafond = [["6RS", "6NS", "6PS"], ["6RT", "6NT", "6PT"], ["6RU", "6NU", "6PU"]]
     .some(([a, b, plaf]) => !ignores.has(plaf) && v[a] + v[b] > 0 && !(v[plaf] > 0));
   const chambord = "chambord" in p.dons75;
-  const dons = p.dons75 as { plafond: number; chambord?: number; plafondFinAnnee?: number };
   const textes = {
     // code M : la case T ne joue que pour une personne seule non veuve ayant une personne à charge
-    "0BT": couple ? ""
-      : s.situation !== "V" && enfants + nb("0CH") + nb("0CR") + nb("0DJ") >= 1
-        ? "Majoration d'une demi-part (un quart en résidence alternée)."
-        : "Sans effet : il faut au moins une personne à charge, hors veuvage.",
-    charges: `Les pensions fixées avant 2006 sont majorées de 25 %. Déduction plafonnée à ${eur(p.abattementEnfantMarie)} par enfant majeur.`,
+    "0BT": cases["0BT"] && (s.situation === "V" || enfants + nb("0CH") + nb("0CR") + nb("0DJ") < 1)
+      ? "Sans effet : il faut au moins une personne à charge, hors veuvage." : "",
     per: sansPlafond
       ? "Sans plafond saisi, les cotisations ne sont pas déduites : reportez celui de votre dernier avis d'impôt."
-      : "Le plafond figure sur votre dernier avis d'impôt. La case 6QR vaut pour les couples mariés ou pacsés.",
-    pensions: `Abattement de 10 % : au moins ${eur(p.pensions.min)} par pensionné, au plus ${eur(p.pensions.plafond)} pour le foyer`
-      + ("plafondRetraites" in p.pensions && p.pensions.plafondRetraites
-        ? `, dont ${eur(p.pensions.plafondRetraites)} au titre des pensions de retraite.` : "."),
-    foncier: `Micro-foncier : abattement de 30 %, jusqu'à ${eur(p.foncier.microPlafond)} de recettes. Il ne se cumule pas avec le régime réel. `
-      + `Le déficit imputable sur le revenu global (4BC) est en principe limité à ${eur(p.foncier.deficitImputableMax)}.`,
+      : "",
     "l-7UQ": chambord ? "Dons pour la restauration du château de Chambord" : `Dons aux organismes d'aide aux personnes versés du 14.10 au 31.12.${p.revenus}`,
-    dons: `Dons 7UD et 7VA : 75 % jusqu'à ${eur(dons.plafond)}`
-      + (chambord ? `, Chambord : 75 % jusqu'à ${eur(dons.chambord ?? 0)}` : `, porté à ${eur(dons.plafondFinAnnee ?? 0)} avec les dons de fin d'année (7UQ)`)
-      + ". L'excédent et les autres dons ouvrent droit à 66 %, dans la limite de 20 % du revenu imposable ; le surplus se reporte sur cinq ans.",
     scolarite: p.reductions.scolarite.college ? "" : "Réduction supprimée par la loi de finances pour 2027, dès les revenus 2026.",
     "l-7WN": `Sommes versées en ${p.revenus}`,
     "l-7WP": `Report des sommes décidées en ${p.revenus - 1}`,

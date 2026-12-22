@@ -1,9 +1,15 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
 import type { Saisie, Validation, Valeur } from "@/lib/fiscal/formulaire";
+import type { Explication } from "@/lib/fiscal/explications";
+import { Mascotte } from "@/components/mascotte";
 
 // Valeurs, validation et, pour une comparaison, le dossier de base (les cases qui en diffèrent sont signalées).
-type Contexte = { valeurs: Saisie; changer: (code: string, v: Valeur) => void; validation: Validation; base?: Saisie };
+// expliquee : la case où se tient la mascotte ; appeler la fait venir, ou repartir si elle y est déjà.
+type Contexte = {
+  valeurs: Saisie; changer: (code: string, v: Valeur) => void; validation: Validation; base?: Saisie;
+  explications: Record<string, Explication>; expliquee: string | null; appeler: (code: string, bouton: HTMLElement) => void;
+};
 const SaisieContexte = createContext<Contexte | null>(null);
 export const FournisseurSaisie = SaisieContexte.Provider;
 
@@ -41,6 +47,26 @@ function Erreur({ code, message }: { code: string; message?: string }) {
   return message ? <p className="err" id={`e-${code}`}>{message}</p> : null;
 }
 
+// Le libellé d'une case et son « ? » : la mascotte vient s'y poser, l'explication s'ouvre dessous
+function AvecAide({ code, children }: { code: string; children: ReactNode }) {
+  const { explications, expliquee, appeler } = useContext(SaisieContexte)!;
+  const texte = explications[code];
+  if (!texte) return children;
+  const ici = expliquee === code;
+  return (
+    <>
+      <div className="avec-aide">
+        {children}
+        <button type="button" className="appel-aide" aria-expanded={ici} aria-controls={ici ? `x-${code}` : undefined}
+          aria-label={OFFICIEL.test(code) ? `Expliquer la case ${code}` : "Expliquer cette case"} onClick={(e) => appeler(code, e.currentTarget)}>
+          {ici ? <Mascotte /> : "?"}
+        </button>
+      </div>
+      {ici && <p className="explication" id={`x-${code}`}><strong>{texte[0]}</strong>{texte[1]}</p>}
+    </>
+  );
+}
+
 function Entree({ code, entier, label, maxLength, placeholder }: { code: string; entier?: boolean; label?: string; maxLength?: number; placeholder?: string }) {
   const c = useChamp(code);
   return (
@@ -66,7 +92,7 @@ export function Montant({ code, children, entier }: { code: string; children: Re
   const c = useChamp(code);
   return (
     <div className={`champ${c.modifie ? " modifie" : ""}`}>
-      <label htmlFor={code}><Code code={code} />{children}</label>
+      <AvecAide code={code}><label htmlFor={code}><Code code={code} />{children}</label></AvecAide>
       {entier ? <Entree code={code} entier /> : <div className="montant"><Entree code={code} /><span>€</span></div>}
       <Erreur code={code} message={c.erreur} />
       <Origine champ={c} />
@@ -78,7 +104,7 @@ export function Montant({ code, children, entier }: { code: string; children: Re
 export function Paire({ label, champs, annee }: { label: ReactNode; champs: [string, ReactNode][]; annee?: boolean }) {
   return (
     <div className="champ">
-      <span className="label">{label}</span>
+      <AvecAide code={champs[0][0]}><span className="label">{label}</span></AvecAide>
       <div className="deux">
         {champs.map(([code, sousLabel]) => <CelluleNommee key={code} code={code} sousLabel={sousLabel} annee={annee} />)}
       </div>
@@ -104,10 +130,12 @@ export function Case({ code, children }: { code: string; children: ReactNode }) 
   const c = useChamp(code);
   return (
     <>
-      <label className={`case${c.modifie ? " modifie" : ""}`}>
-        <input type="checkbox" id={code} name={code} checked={c.valeur === true} disabled={c.desactive} onChange={(e) => c.changer(e.target.checked)} />
-        <Code code={code} />{children}
-      </label>
+      <AvecAide code={code}>
+        <label className={`case${c.modifie ? " modifie" : ""}`}>
+          <input type="checkbox" id={code} name={code} checked={c.valeur === true} disabled={c.desactive} onChange={(e) => c.changer(e.target.checked)} />
+          <span><Code code={code} />{children}</span>
+        </label>
+      </AvecAide>
       {c.modifie && <Origine champ={c} />}
     </>
   );
@@ -117,7 +145,7 @@ export function Choix({ code, label, options, children }: { code: string; label:
   const c = useChamp(code);
   return (
     <div className={`champ${c.modifie ? " modifie" : ""}`}>
-      <label htmlFor={code}>{label}</label>
+      <AvecAide code={code}><label htmlFor={code}>{label}</label></AvecAide>
       <select id={code} name={code} value={String(c.valeur)} onChange={(e) => c.changer(e.target.value)}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -136,7 +164,7 @@ export function Grille({ lignes, colonnes, entetes = true }: { lignes: [string, 
       {entetes && <Entetes textes={colonnes} />}
       {lignes.map(([libelle, codes, type]) => (
         <div className="grille" key={libelle}>
-          <span className="label">{libelle}</span>
+          <AvecAide code={codes[0]}><span className="label">{libelle}</span></AvecAide>
           <div className={COLONNES[colonnes.length]}>
             {codes.map((code, i) => <Cellule key={code} code={code} nom={`${libelle}, ${colonnes[i]} (${code})`} type={type} />)}
           </div>
@@ -176,7 +204,8 @@ function Cellule({ code, nom, type }: { code: string; nom: string; type?: "case"
   );
 }
 
-export const Aide = ({ children }: { children: ReactNode }) => (children ? <p className="aide">{children}</p> : null);
+// Ce qui dépend de la saisie ou du millésime, et qu'il faut savoir sans le demander
+export const Alerte = ({ children }: { children: ReactNode }) => (children ? <p className="aide" role="status">{children}</p> : null);
 
 export function Section({ num, titre, ouvert, children }: { num: number; titre: string; ouvert?: boolean; children: ReactNode }) {
   return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import "./commandes.css";
+import "./mascotte.css";
 import "./simulateur.css";
 import "./guide.css";
 import { themeScript } from "@/lib/theme";
