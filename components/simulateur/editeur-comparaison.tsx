@@ -3,11 +3,11 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NOM_MAX } from "@/lib/limites";
-import { ecarts, nettoyer, nettoyerPartiel, valider, vierge, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
+import { ecarts, eur, nettoyer, nettoyerPartiel, valider, vierge, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
 import { chiffrer, contexteComparaison, contexteDossier, dechiffrer } from "@/lib/coffre";
 import { useCoffre, useDechiffre } from "@/components/coffre";
 import { Formulaire } from "./formulaire";
-import { Releve, Synthese, TableauComparaison } from "./resultat";
+import { Detail, TableauComparaison, ecartTotal, signe } from "./resultat";
 import { Statut, useEnregistrement } from "./enregistrement";
 
 const texte = (v: Valeur | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
@@ -60,6 +60,7 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
   const codes = Object.keys(modifications);
   const rBase = validationBase.resultat;
   const rVariante = validation.resultat;
+  const ecart = rBase && rVariante ? Math.round(ecartTotal(rBase, rVariante)) : 0;
 
   return (
     <div className="simu">
@@ -93,9 +94,9 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
           ) : (
             <>
               <div className="chapeau" aria-live="polite">
-                <div className="synthese"><Synthese base={rBase} variante={rVariante} /></div>
+                <div className={`net ${ecart < 0 ? "favorable" : ecart > 0 ? "defavorable" : ""}`}>{ecart === 0 ? eur(0) : signe(ecart)}</div>
+                <div className="etiquette">par rapport au dossier</div>
               </div>
-              <h2>Chiffres clés</h2>
               <TableauComparaison base={rBase} variante={rVariante} />
             </>
           )}
@@ -119,8 +120,8 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
 
           {rVariante && codes.length > 0 && (
             <details className="releve-complet">
-              <summary>Relevé complet de la comparaison</summary>
-              <Releve r={rVariante} s={valeurs} />
+              <summary>Détail du calcul</summary>
+              <Detail r={rVariante} s={valeurs} />
             </details>
           )}
         </section>

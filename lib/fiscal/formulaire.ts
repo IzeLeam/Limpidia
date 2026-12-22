@@ -84,11 +84,11 @@ export const vierge = (): Saisie => ({
 });
 
 // Une valeur reçue du navigateur n'est gardée que si sa case existe et que son type est le bon.
+// L'année n'en est pas une : un dossier porte toujours sur la saison en cours.
 const LONGUEUR_MAX = 32;
 function valeurAdmise(cle: string, v: unknown): v is Valeur {
   if (CASES.includes(cle)) return typeof v === "boolean";
   if (NUMERIQUES.includes(cle) || NAISSANCES.includes(cle)) return typeof v === "string" && v.length <= LONGUEUR_MAX;
-  if (cle === "annee") return typeof v === "string" && ANNEES.includes(v);
   if (cle === "situation") return typeof v === "string" && v in SITUATIONS;
   if (cle === "residence") return typeof v === "string" && v in RESIDENCES;
   return false;

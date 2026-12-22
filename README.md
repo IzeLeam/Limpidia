@@ -31,7 +31,7 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 - **La mascotte.** Un « ? » par case l'appelle : elle explique la case avec une situation de la vie courante, puis dit ce qu'elle change et où trouver le chiffre.
 - **Le guide.** Pour la première fois : une question à la fois (situation, salaire, enfants, puis seulement ce qui vous concerne), l'impôt qui bouge à chaque réponse et l'effet de chacune. Tout peut être passé, quitté et repris ; les réponses remplissent directement les cases du dossier.
 - **Les comparaisons.** Des variantes du dossier qui ne gardent que les cases modifiées. L'écart s'affiche ligne par ligne, et chaque case modifiée se rétablit d'un clic.
-- **Deux millésimes.** Déclaration 2026 (revenus 2025, paramètres définitifs) et 2027 (revenus 2026, paramètres de la loi de finances adoptée le 18 décembre 2026, signalés comme provisoires jusqu'à sa promulgation).
+- **Une saison à la fois.** Le dossier porte sur la déclaration 2027 (revenus 2026, paramètres de la loi de finances adoptée le 18 décembre 2026, provisoires jusqu'à sa promulgation). Le moteur garde aussi les paramètres définitifs de 2026, qui servent à la démonstration de l'accueil et aux tests.
 
 | Le dossier et son relevé | Une comparaison |
 | --- | --- |

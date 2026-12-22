@@ -5,9 +5,7 @@ import { ecarts, eur, nettoyer, nettoyerPartiel, valider, vierge, type Saisie } 
 import { contexteComparaison, contexteDossier, dechiffrer } from "@/lib/coffre";
 import { useDechiffre } from "@/components/coffre";
 import { NouvelleComparaison } from "./nouvelle-comparaison";
-import { ecartTotal } from "./resultat";
-
-const signe = (x: number) => (Math.round(x) === 0 ? "=" : x > 0 ? `+ ${eur(x)}` : `− ${eur(-x)}`);
+import { ecartTotal, signe } from "./resultat";
 
 // Dossier et comparaisons chiffrés passés par la page serveur : ouverts et calculés dans le navigateur
 export function ListeComparaisons({ dossier, comparaisons }: { dossier: string | null; comparaisons: { id: string; donnees: string }[] }) {

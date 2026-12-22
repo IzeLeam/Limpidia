@@ -35,8 +35,8 @@ function Tableau({ lignes }: { lignes: Ligne[] }) {
 const moins = (x: number) => `− ${eur(x)}`;
 const plus = (x: number) => `+ ${eur(x)}`;
 
-// Relevé complet d'un calcul, comme dans l'ancienne app
-export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
+// Le détail d'un calcul, ligne par ligne
+export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
   const prelevements = r.solde !== r.impotNet;
   const pensionsBrut = r.membres.reduce((t, m) => t + m.pensionsBrut, 0);
   const autresRevenus = lire(s.autresRevenus);
@@ -129,22 +129,6 @@ export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
 
   return (
     <>
-      <div className="chapeau" aria-live="polite">
-        <div className="net">{eur(Math.abs(r.impotNet))}</div>
-        <div className="etiquette">{r.impotNet < 0 ? "Crédits d'impôt restitués" : `Impôt sur le revenu ${r.millesime}`}</div>
-        {prelevements && (
-          <div className={`solde${r.solde < 0 ? " rembourse" : ""}`}>
-            {r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`}
-          </div>
-        )}
-      </div>
-      <dl className="chiffres">
-        <div><dt>Taux moyen</dt><dd>{pct(r.tauxMoyen)}</dd></div>
-        <div><dt>Taux marginal</dt><dd>{pct(r.tmi)}</dd></div>
-        <div><dt>Parts</dt><dd>{nombre(r.parts)}</dd></div>
-        <div><dt>Taux de prélèvement</dt><dd>{pct(r.tauxPAS)}</dd></div>
-      </dl>
-
       <h2>Revenus</h2>
       <Tableau lignes={revenus} />
 
@@ -178,54 +162,61 @@ export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
   );
 }
 
-// Chiffres comparés entre le dossier et une comparaison. sens : 1 si une hausse est favorable, -1 si elle coûte.
-const total = (r: Resultat) => r.impotNet + r.prelevementsSociaux;
-export const INDICATEURS: [string, (r: Resultat) => number, (x: number) => string, -1 | 0 | 1][] = [
-  ["Impôt et prélèvements sociaux", total, eur, -1],
-  ["Impôt sur le revenu net", (r) => r.impotNet, eur, -1],
-  ["Prélèvements sociaux", (r) => r.prelevementsSociaux, eur, -1],
-  ["Reste à payer (négatif : remboursement)", (r) => r.solde, eur, -1],
-  ["Revenu net imposable", (r) => r.rni, eur, 0],
-  ["Revenu fiscal de référence", (r) => r.rfr, eur, 0],
-  ["Parts", (r) => r.parts, nombre, 0],
-  ["Taux marginal", (r) => r.tmi, pct, 0],
-  ["Taux moyen", (r) => r.tauxMoyen, pct, 0],
-  ["Taux de prélèvement", (r) => r.tauxPAS, pct, 0],
-];
-
-export const ecartTotal = (base: Resultat, variante: Resultat) => total(variante) - total(base);
-
-const signe = (x: number, f: (x: number) => string) => (x > 0 ? `+ ${f(x)}` : x < 0 ? `− ${f(-x)}` : "=");
-
-export function TableauComparaison({ base, variante }: { base: Resultat; variante: Resultat }) {
+// Relevé du dossier : l'impôt et ses chiffres clés, le détail à la demande
+export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
+  const prelevements = r.solde !== r.impotNet;
   return (
-    <table>
-      <thead><tr><th>Indicateur</th><th className="m">Dossier</th><th className="m">Comparaison</th><th className="m">Écart</th></tr></thead>
-      <tbody>
-        {INDICATEURS.map(([libelle, valeur, format, sens], i) => {
-          const ecart = Math.round((valeur(variante) - valeur(base)) * 100) / 100;
-          const classe = !sens || !ecart ? undefined : ecart * sens > 0 ? "favorable" : "defavorable";
-          return (
-            <tr key={libelle} className={i === 0 ? "sous-total" : undefined}>
-              <td>{libelle}</td>
-              <td className="m">{format(valeur(base))}</td>
-              <td className="m">{format(valeur(variante))}</td>
-              <td className={`m ${classe ?? ""}`}>{signe(ecart, format)}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <>
+      <div className="chapeau" aria-live="polite">
+        <div className="net">{eur(Math.abs(r.impotNet))}</div>
+        <div className="etiquette">{r.impotNet < 0 ? "Crédits d'impôt restitués" : `Impôt sur le revenu ${r.millesime}`}</div>
+        {prelevements && (
+          <div className={`solde${r.solde < 0 ? " rembourse" : ""}`}>
+            {r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`}
+          </div>
+        )}
+      </div>
+      <dl className="chiffres">
+        <div><dt>Taux moyen</dt><dd>{pct(r.tauxMoyen)}</dd></div>
+        <div><dt>Taux marginal</dt><dd>{pct(r.tmi)}</dd></div>
+        <div><dt>Parts</dt><dd>{nombre(r.parts)}</dd></div>
+        <div><dt>Taux de prélèvement</dt><dd>{pct(r.tauxPAS)}</dd></div>
+      </dl>
+      <details className="releve-complet">
+        <summary>Détail du calcul</summary>
+        <Detail r={r} s={s} />
+      </details>
+    </>
   );
 }
 
-// Phrase de synthèse : ce que la comparaison fait gagner ou perdre, impôt et prélèvements sociaux compris
-export function Synthese({ base, variante }: { base: Resultat; variante: Resultat }) {
-  const ecart = Math.round(ecartTotal(base, variante));
-  if (ecart === 0) return <p className="mention">Même montant d&apos;impôt et de prélèvements sociaux que le dossier.</p>;
+const total = (r: Resultat) => r.impotNet + r.prelevementsSociaux;
+export const ecartTotal = (base: Resultat, variante: Resultat) => total(variante) - total(base);
+export const signe = (x: number) => (Math.round(x) === 0 ? "=" : x > 0 ? plus(x) : moins(-x));
+
+// Ce qui change entre le dossier et une comparaison ; une ligne identique des deux côtés n'apprend rien
+const INDICATEURS: [string, (r: Resultat) => string][] = [
+  ["Impôt sur le revenu", (r) => eur(r.impotNet)],
+  ["Prélèvements sociaux", (r) => eur(r.prelevementsSociaux)],
+  ["Revenu imposable", (r) => eur(r.rni)],
+  ["Parts", (r) => nombre(r.parts)],
+  ["Taux marginal", (r) => pct(r.tmi)],
+];
+
+export function TableauComparaison({ base, variante }: { base: Resultat; variante: Resultat }) {
+  const lignes = INDICATEURS.filter(([, valeur]) => valeur(base) !== valeur(variante));
+  if (!lignes.length) return null;
   return (
-    <p className={ecart < 0 ? "favorable" : "defavorable"}>
-      {ecart < 0 ? `${eur(-ecart)} de moins que le dossier` : `${eur(ecart)} de plus que le dossier`}, impôt et prélèvements sociaux compris.
-    </p>
+    <>
+      <h2>Ce qui change</h2>
+      <table>
+        <thead><tr><th aria-label="Chiffre" /><th className="m">Dossier</th><th className="m">Comparaison</th></tr></thead>
+        <tbody>
+          {lignes.map(([libelle, valeur]) => (
+            <tr key={libelle}><td>{libelle}</td><td className="m">{valeur(base)}</td><td className="m">{valeur(variante)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }

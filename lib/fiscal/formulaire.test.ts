@@ -29,7 +29,7 @@ test("les cases du déclarant 2 sont ignorées pour une personne seule", () => {
 });
 
 test("nettoyer écarte les clés inconnues et les types inattendus", () => {
-  const s = nettoyer({ "1AJ": "1000", "2OP": "oui", inconnu: "x", "1BJ": 5, annee: "1999", situation: "M", "8HV": "9".repeat(33) });
+  const s = nettoyer({ "1AJ": "1000", "2OP": "oui", inconnu: "x", "1BJ": 5, annee: "2026", situation: "M", "8HV": "9".repeat(33) });
   assert.equal(s["1AJ"], "1000");
   assert.equal(s["2OP"], false);
   assert.equal(s["1BJ"], "0");

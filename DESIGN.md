@@ -249,11 +249,11 @@ Les montants sont toujours en Newsreader avec `font-variant-numeric: lining-nums
 La largeur de page est l'utilitaire `cadre` : 100 % jusqu'à 1680px, centré, avec une gouttière de clamp(1.25rem, 4vw, 4.5rem). Les éléments prennent la place disponible et les textes gardent leur mesure (lede 34ch, paragraphes 58 à 72ch).
 
 - **Accueil** : à partir de 1024px, l'ouverture est une grille 1.7fr / minmax(18rem, 1fr). Le titre est à gauche et le lede est aligné sur le bord droit de la page. La phrase-calculateur suit, puis l'équation en pleine largeur (étapes à gauche, total à droite derrière un filet cuivre vertical), puis les variantes et l'appel sous un filet cuivre. Ensuite vient la bande Encre (grille 1fr / 1.15fr à partir de 1024px), avec un padding vertical de clamp(4rem, 10vh, 7rem).
-- **Simulateur** (dossier, comparaison) : une grille formulaire minmax(360px, 540px) et relevé minmax(0, 1fr), séparés par clamp(40px, 5vw, 96px). Le relevé est collant (top 24px) et limité à 860px. Sous 920px, les deux passent en une colonne et une barre d'impôt Encre se colle en bas de l'écran.
+- **Simulateur** (dossier, comparaison) : la saisie d'abord. Une grille formulaire minmax(0, 1fr) et relevé clamp(320px, 27vw, 420px), séparés par clamp(44px, 4.5vw, 80px). À partir de 1100px, les cases du formulaire vont par deux, champs alignés d'une colonne à l'autre. Le relevé est collant (top 24px). Sous 920px, tout passe en une colonne et une barre d'impôt Encre se colle en bas de l'écran.
 - **Pages membres** : H1, lede éventuel, puis des sections ouvertes sous un filet cuivre (`border-top 1px` en Filet cuivre, `padding-top 20px`). Le Compte les répartit sur deux colonnes à partir de 1024px (espacement 64px / 48px).
 - **Connexion** : à partir de 1024px, une grille 5fr / 6fr, avec le panneau Encre à gauche et le formulaire à droite sur 24rem au plus.
 - **Rythme** : 16px entre les champs, 22px en haut d'une section du formulaire, 8px dans les grilles de cases. Les marges de section s'expriment en clamp() sur la hauteur de la fenêtre.
-- **Points de rupture observés** : 560px (chiffres clés en 2 colonnes), 640px (`sm`, en-tête), 900px (l'équation devient un relevé vertical), 920px (le simulateur passe en une colonne), 1024px (grilles à deux colonnes).
+- **Points de rupture observés** : 640px (`sm`, en-tête), 900px (l'équation devient un relevé vertical), 920px (le simulateur passe en une colonne), 1024px (grilles à deux colonnes), 1100px (cases du formulaire par deux).
 
 ### Named Rules
 **The Hairline Section Rule.** Une section s'ouvre sous un filet cuivre de 1px et s'en tient là : pas de fond, pas de bordure sur les quatre côtés, pas d'ombre. Les lignes à l'intérieur d'une section se séparent par un filet papier de 1px.
@@ -319,7 +319,7 @@ L'équation a toujours les mêmes cinq étapes, dans le même ordre : salaires, 
 Les boutons de variante font 40px avec un contour Bord de champ de 1px et un angle de 3px. Une variante active (`aria-pressed`) prend un fond Lavis cuivre, un contour Cuivre et un texte Cuivre texte en 600. Une valeur qui change entre le dossier et la variante passe en Cuivre texte, et l'écart s'écrit en Favorable ou en Alerte. Les suggestions de comparaison sont des boutons de 36px au contour en tirets.
 
 ### Relevé
-Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libellé dessous, et se ferme par un filet cuivre. Viennent ensuite quatre chiffres clés en grille, séparés par des filets papier verticaux. Les tableaux ont des lignes de 8px séparées par un filet papier, des montants alignés à droite en Newsreader, des sous-lignes en retrait de 16px en Gris encre, un sous-total sous un filet Encre de 1px et un total sous un double trait de 4px. Les intertitres sont en Newsreader italique.
+Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libellé dessous, et se ferme par un filet cuivre. Viennent ensuite quatre chiffres clés, deux par deux, séparés par des filets papier, puis « Détail du calcul », replié. Les tableaux ont des lignes de 8px séparées par un filet papier, des montants alignés à droite en Newsreader, des sous-lignes en retrait de 16px en Gris encre, un sous-total sous un filet Encre de 1px et un total sous un double trait de 4px. Les intertitres sont en Newsreader italique. Une comparaison s'ouvre sur son seul écart signé (« − 380 € »), en Favorable ou en Alerte, puis ne liste que les chiffres qui changent.
 
 ### Guide de remplissage (signature)
 *Une question à la fois, et le relevé qui s'écrit à côté* (`.guide`, `app/guide.css`). La question est en Newsreader italique (2.125 à 3.75rem), sans numéro ni surtitre. Elle entre en 520ms du côté où l'on va (36px, léger flou), et de l'autre côté au retour.
@@ -331,10 +331,12 @@ Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libell
 
 ### Mascotte (signature)
 *Le bout d'encre de l'accueil, devenu l'interlocuteur du membre* (`components/mascotte.tsx`, `app/mascotte.css`). C'est la seule mascotte du site : un rond d'encre translucide de 30px à deux yeux, sans bouche, sans membres, sans nom affiché.
-- **Sur une case** : chaque libellé porte à droite un « ? » Newsreader en Cuivre texte. Au clic, elle quitte sa place, glisse en 620ms jusqu'au « ? », le remplace et pose une onde cuivre ; l'explication s'ouvre sous le libellé, sur Lavis sauge, avec une pointe vers elle. Un second clic ou Échap la renvoie en tête du formulaire. Une ligne de grille n'a qu'un « ? ».
+- **Dans le formulaire** : elle entre par un bord et se balade de place en place, toutes les 3 à 6 secondes, en petits sauts : le blanc à droite des intitulés, la gouttière avant le relevé. Elle vit dans la page : si on défile, elle reste où elle est.
+- **Sur une case** : chaque libellé porte à droite un « ? » Newsreader en Cuivre texte. Au clic, elle arrive en 560ms (par le bord de l'écran si elle était hors de vue), se pose sur le « ? » avec une onde cuivre, et sa bulle s'ouvre à droite (au-dessus sous 920px), sur Lavis sauge cerné d'un filet Sauge de 1px. La bulle passe par-dessus la page : le formulaire ne bouge jamais. Elle reste le temps de lire et se ferme quand on touche autre chose que sa case, au second clic ou avec Échap. Une ligne de grille n'a qu'un « ? ».
+- **Les yeux** : toujours identiques, posés sur des pixels entiers ; seul le disque respire.
 - **Ce qu'elle dit** (`lib/fiscal/explications.ts`) : une question tirée de la vie courante en Newsreader (« Avez-vous payé une femme de ménage… ? », 90 signes au plus), puis ce que la case change et où trouver le chiffre (215 signes au plus). Pas de terme fiscal sans exemple ; les montants viennent du millésime.
 - **Dans le guide** : elle se tient à gauche de ce qu'elle dit ; où trouver le chiffre se déplie à la demande.
-- **Règles** : elle ne vient que si on l'appelle, ne recouvre jamais un montant une fois posée, et il n'y en a qu'une à l'écran. Avec « réduire les animations », elle apparaît sans trajet et ne suit pas la souris.
+- **Règles** : au repos elle ne recouvre jamais un montant ni un texte, et il n'y en a qu'une à l'écran. Avec « réduire les animations », elle se pose une fois, sans trajet, et ne suit pas la souris.
 - **Conséquence** : le formulaire n'a plus de texte d'aide permanent. Ne restent affichées que les alertes qui dépendent de la saisie ou du millésime (`Alerte`, en Cuivre texte).
 
 ### Sections repliables

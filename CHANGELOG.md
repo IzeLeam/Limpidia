@@ -18,6 +18,10 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Modifié
 
+- Le dossier porte toujours sur la saison en cours : plus de choix d'année, y compris pour un dossier enregistré sur 2026.
+- Simulateur : le formulaire prend la place (cases par deux sur grand écran), le relevé se resserre et son détail se replie.
+- Mascotte : elle se balade dans la page et sa bulle s'ouvre par-dessus, sans déplacer le formulaire.
+- Comparaisons : l'écart s'affiche en un seul montant signé, suivi des seuls chiffres qui changent.
 - Millésime 2027 : montants de la loi de finances adoptée le 18 décembre 2026 (texte n° 413) à la place de ceux du projet
   de loi. Barème à 11 855 / 30 230 / 86 438 / 185 919 €, abattement sur les pensions de retraite limité à 1 000 € par foyer
   (3 000 € dans le projet), réduction pour frais de scolarité supprimée. Reste provisoire jusqu'à la promulgation.

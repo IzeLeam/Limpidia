@@ -1,13 +1,12 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import {
-  ANNEES, DEFICITS_RCM, GARDE, GARDE_ALTERNEE, LIGNES_PENSIONS, LIGNES_PER, LIGNES_SALAIRES, LOC_ANCIENS, LOC_NOUVEAUX,
-  RENTES, RENTES_CI, REPORTS_DONS, RESIDENCES, SITUATIONS, SYNDICATS, codesLigne, lire, parametres,
+  DEFICITS_RCM, GARDE, GARDE_ALTERNEE, LIGNES_PENSIONS, LIGNES_PER, LIGNES_SALAIRES, LOC_ANCIENS, LOC_NOUVEAUX,
+  RENTES, RENTES_CI, REPORTS_DONS, RESIDENCES, SITUATIONS, SYNDICATS, codesLigne, lire,
   type Saisie, type Validation, type Valeur,
 } from "@/lib/fiscal/formulaire";
 import { explications } from "@/lib/fiscal/explications";
-import { Mascotte } from "@/components/mascotte";
+import { Baladeuse } from "@/components/mascotte";
 import { Alerte, Case, Choix, FournisseurSaisie, Grille, Montant, Paire, Section, SousSection } from "./champs";
 
 const MEMBRES = ["déclarant 1", "déclarant 2", "1re pers. à charge", "2e pers. à charge"];
@@ -33,24 +32,29 @@ export function Formulaire({ valeurs, changer, validation, base }: {
 
   const textes = useMemo(() => explications(validation.p), [validation.p]);
   const [expliquee, setExpliquee] = useState<string | null>(null);
-  const appeler = (code: string, bouton: HTMLElement) => {
-    const avant = bouton.getBoundingClientRect().top;
-    flushSync(() => setExpliquee((c) => (c === code ? null : code)));
-    // L'explication qui se ferme plus haut remonterait la page : la case demandée reste sous le doigt
-    scrollBy({ top: bouton.getBoundingClientRect().top - avant, behavior: "instant" });
-  };
+  const appeler = (code: string) => setExpliquee((c) => (c === code ? null : code));
+
+  // La bulle reste le temps de lire : elle se ferme quand on touche autre chose que sa case
+  useEffect(() => {
+    const form = ref.current;
+    if (!expliquee || !form) return;
+    const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    form.querySelector(".explication")?.scrollIntoView({ block: "nearest", behavior: doux ? "smooth" : "instant" });
+    const ligne = form.querySelector(".appel-aide[aria-expanded=true]")?.closest(".avec-aide");
+    const zone = ligne?.closest(".champ, .grille") ?? ligne;
+    const dehors = (e: PointerEvent) => {
+      const cible = e.target as Element;
+      if (!zone?.contains(cible) && !cible.closest(".appel-aide")) setExpliquee(null);
+    };
+    document.addEventListener("pointerdown", dehors);
+    return () => document.removeEventListener("pointerdown", dehors);
+  }, [expliquee]);
 
   return (
     <FournisseurSaisie value={{ valeurs, changer, validation, base, explications: textes, expliquee, appeler }}>
       <form ref={ref} noValidate autoComplete="off" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Escape") setExpliquee(null); }}>
-        <p className="repos">
-          <span className="place">{expliquee === null && <Mascotte />}</span>
-          Une case vous échappe ? Touchez son « ? », je viens l&apos;expliquer.
-        </p>
+        <Baladeuse appelee={expliquee} />
         <Section num={1} titre="État civil" ouvert>
-          <Choix code="annee" label="Déclaration" options={ANNEES.map((a) => [a, `${a} (revenus ${parametres(a).revenus})`])}>
-            <Alerte>{t.annee}</Alerte>
-          </Choix>
           <Choix code="situation" label="Situation de famille" options={Object.entries(SITUATIONS).map(([k, l]) => [k, `${k} — ${l}`])} />
           <Choix code="residence" label="Lieu de résidence" options={Object.entries(RESIDENCES)} />
           <Paire label="Années de naissance" annee champs={[["0DA", "Déclarant 1"], ["0DB", "Déclarant 2"]]} />
@@ -69,7 +73,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <SousSection titre="Demi-parts supplémentaires">
             <Case code="0AL">L — Vivant seul, a élevé seul un enfant pendant au moins cinq ans</Case>
             <Case code="0AN">N — Ne vivait pas seul au 1<sup>er</sup> janvier</Case>
-            <Case code="0AP">P — Déclarant 1 invalide (pension d&apos;au moins 40 % ou carte d&apos;invalidité)</Case>
+            <Case code="0AP">P — Déclarant 1 invalide (pension d&apos;au moins 40 % ou carte d&apos;invalidité)</Case>
             <Case code="0AF">F — Déclarant 2 invalide</Case>
             <Case code="0AW">W — Personne seule de plus de 74 ans, ancien combattant ou assimilé</Case>
             <Case code="0AS">S — Couple dont un membre de plus de 74 ans est ancien combattant</Case>
@@ -102,10 +106,10 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           </SousSection>
           <SousSection titre="Assurance-vie et contrats de capitalisation">
             <span className="label sous-titre">Contrats de plus de 8 ans</span>
-            <Montant code="2DH">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire de 7,5 %</Montant>
+            <Montant code="2DH">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire de 7,5 %</Montant>
             <Montant code="2CH">Versements avant le 27.9.2017 : autres produits</Montant>
-            <Montant code="2VV">Versements depuis le 27.9.2017 : produits imposables à 7,5 %</Montant>
-            <Montant code="2WW">Versements depuis le 27.9.2017 : produits imposables à 12,8 %</Montant>
+            <Montant code="2VV">Versements depuis le 27.9.2017 : produits imposables à 7,5 %</Montant>
+            <Montant code="2WW">Versements depuis le 27.9.2017 : produits imposables à 12,8 %</Montant>
             <span className="label sous-titre">Contrats de moins de 8 ans</span>
             <Montant code="2XX">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire</Montant>
             <Montant code="2YY">Versements avant le 27.9.2017 : autres produits</Montant>
@@ -113,8 +117,8 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <span className="label sous-titre">Gains de cession de bons et contrats</span>
             <Montant code="2VM">Versements avant le 27.9.2017 : gains soumis au prélèvement libératoire</Montant>
             <Montant code="2VN">Versements avant le 27.9.2017 : autres gains</Montant>
-            <Montant code="2VO">Versements depuis le 27.9.2017 : gains imposables à 7,5 %</Montant>
-            <Montant code="2VP">Versements depuis le 27.9.2017 : gains imposables à 12,8 %</Montant>
+            <Montant code="2VO">Versements depuis le 27.9.2017 : gains imposables à 7,5 %</Montant>
+            <Montant code="2VP">Versements depuis le 27.9.2017 : gains imposables à 12,8 %</Montant>
           </SousSection>
           <SousSection titre="Plus-values de cession de valeurs mobilières">
             <Montant code="3VG">Plus-value sans application d&apos;abattement</Montant>
@@ -126,7 +130,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <span className="label">Déficits des années antérieures non encore déduits</span>
             <Grille lignes={[["Déficit restant", DEFICITS_RCM]]} colonnes={validation.entetesDeficitsRcm} />
             <Montant code="2AB">Crédits d&apos;impôt sur valeurs étrangères</Montant>
-            <Montant code="2DM">Impatriés : revenus perçus à l&apos;étranger exonérés (abattement de 50 %)</Montant>
+            <Montant code="2DM">Impatriés : revenus perçus à l&apos;étranger exonérés (abattement de 50 %)</Montant>
           </SousSection>
         </Section>
 
@@ -204,7 +208,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <SousSection titre="Loc'Avantages">
             <Grille
               lignes={[["Conventions enregistrées jusqu'au 31.12.2025", LOC_ANCIENS], ["Conventions enregistrées à partir du 1.1.2026", LOC_NOUVEAUX]]}
-              colonnes={["intermédiaire 15 %", "intermédiaire 20 %", "sociale 35 %", "sociale 40 %", "très sociale 65 %"]}
+              colonnes={["intermédiaire 15 %", "intermédiaire 20 %", "sociale 35 %", "sociale 40 %", "très sociale 65 %"]}
             />
           </SousSection>
           <SousSection titre="Travaux de prévention des risques technologiques">
@@ -226,16 +230,5 @@ export function Formulaire({ valeurs, changer, validation, base }: {
         </Section>
       </form>
     </FournisseurSaisie>
-  );
-}
-
-// Ligne de tête du formulaire : millésime et statut des paramètres
-export function EnteteAnnee({ annee }: { annee: string }) {
-  const p = parametres(annee);
-  return (
-    <span className="text-[15px] text-muted">
-      Impôt {annee} sur les revenus {p.revenus}
-      {p.provisoire && <> · <span className="text-accent">paramètres provisoires</span></>}
-    </span>
   );
 }

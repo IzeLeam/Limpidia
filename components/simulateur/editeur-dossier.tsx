@@ -4,7 +4,7 @@ import Link from "next/link";
 import { aReporter, eur, lire, nettoyer, valider, vierge, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
 import { chiffrer, contexteDossier, dechiffrer } from "@/lib/coffre";
 import { useCoffre, useDechiffre } from "@/components/coffre";
-import { EnteteAnnee, Formulaire } from "./formulaire";
+import { Formulaire } from "./formulaire";
 import { Releve } from "./resultat";
 import { Statut, useEnregistrement } from "./enregistrement";
 import { Guide, lireGuide, noterGuide } from "./guide";
@@ -40,10 +40,7 @@ function EditeurDossier({ initial, neuf }: { initial: Saisie; neuf: boolean }) {
   return (
     <div className="simu">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-          <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Mon dossier</h1>
-          <EnteteAnnee annee={String(valeurs.annee)} />
-        </div>
+        <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Mon dossier</h1>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Statut etat={etat} erreur={erreur} />
           <button type="button" className="btn" onClick={() => ouvrirGuide(true)}>Remplir avec le guide</button>

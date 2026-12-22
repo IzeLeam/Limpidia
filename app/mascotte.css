@@ -1,7 +1,12 @@
 /* La mascotte : un rond d'encre translucide à deux yeux. Démonstration de l'accueil, explication des cases, guide. */
 .mascotte { position: relative; z-index: 3; flex: none; display: inline-block; width: 30px; height: 30px; pointer-events: none; }
 .mascotte span { position: absolute; inset: 0; border-radius: 50%; }
-.mascotte .bout {
+/* Le disque respire seul : les yeux, posés sur des pixels entiers, restent identiques */
+.mascotte .bout::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   background: color-mix(in srgb, var(--foreground) 16%, transparent);
   border: 1.5px solid color-mix(in srgb, var(--foreground) 55%, transparent);
   animation: respire 3.4s ease-in-out infinite;
@@ -13,20 +18,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   transition: translate 300ms cubic-bezier(0.3, 0.7, 0.3, 1);
   animation: cligne 4.7s infinite;
 }
 .mascotte .yeux i {
-  width: 3.5px;
-  height: 3.5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--foreground) 75%, transparent);
 }
 @keyframes cligne { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
 
-/* Le « ? » d'une case : la mascotte vient prendre sa place, l'explication s'ouvre sous le libellé */
-.simu .avec-aide { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* Elle se balade dans la page ; hors de l'écran, à gauche, tant qu'elle n'est pas entrée */
+.simu form { position: relative; }
+.mascotte.baladeuse { position: absolute; top: 0; left: 0; z-index: 4; translate: -100vw 0; }
+
+/* Le « ? » d'une case : la mascotte vient se poser dessus, sa bulle s'ouvre par-dessus la page, sans rien déplacer */
+.simu .avec-aide { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .simu .appel-aide {
   flex: none;
   display: grid;
@@ -44,7 +53,7 @@
 }
 .simu .case + .appel-aide { margin-top: 0; }
 .simu .appel-aide:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
-.simu .appel-aide .yeux { translate: -2.5px 2px; }
+.simu .appel-aide[aria-expanded=true] { color: transparent; }
 
 /* Ce qu'elle dit : la situation vécue d'abord, en Newsreader, puis la réponse */
 .explication {
@@ -77,9 +86,35 @@
 }
 @keyframes explique { from { opacity: 0; transform: translateY(-6px); } }
 
-/* Au repos, elle attend en tête du formulaire */
-.simu .repos { display: flex; align-items: center; gap: 12px; min-height: 30px; margin-bottom: 18px; color: var(--gris); }
-.simu .repos .place { flex: none; width: 30px; height: 30px; }
+/* Dans le formulaire, la bulle sort à droite de la mascotte, au-dessus du reste */
+.simu .explication {
+  position: absolute;
+  z-index: 3;
+  top: -14px;
+  left: calc(100% + 14px);
+  width: 320px;
+  margin: 0;
+  border: 1px solid var(--sage);
+  scroll-margin: 16px;
+  animation-delay: 300ms;
+}
+.simu .explication::before {
+  top: 17px;
+  right: 100%;
+  width: 12px;
+  height: 12px;
+  margin-right: -6px;
+  rotate: 45deg;
+  background: var(--sage-wash);
+  border: 1px solid var(--sage);
+  border-top: 0;
+  border-right: 0;
+}
+/* Une seule colonne : pas de place à droite, la bulle passe au-dessus de la case */
+@media (max-width: 920px) {
+  .simu .explication { top: auto; bottom: calc(100% + 12px); left: auto; right: 0; width: min(340px, 100%); }
+  .simu .explication::before { top: 100%; right: 9px; margin: -6px 0 0; rotate: -45deg; }
+}
 
 /* Dans le guide, elle se tient à gauche de ce qu'elle dit */
 .guide-mot { display: flex; align-items: flex-start; gap: 18px; margin-top: 1.5rem; max-width: 62ch; }

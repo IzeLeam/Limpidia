@@ -13,7 +13,7 @@ Chaque case officielle y est rattachée à sa règle, à ses paramètres et à s
 - **Mise à jour du 22 décembre 2026** : la loi de finances pour 2027 est considérée comme adoptée depuis le 18 décembre (texte n° 413), sans décision du Conseil constitutionnel ni promulgation à ce jour. Les montants intégrés et leurs articles sont dans `docs/regles-de-calcul.md` ; ceux du PLF cités ci-dessous sont périmés.
 - Le barème 2027 dépend de la **loi de finances pour 2027**. Au 7 décembre 2026, seul le **PLF 2027** est connu : revalorisation de 2,1 % (première tranche à 11 844 €). Il propose aussi de réduire le plafond de l'abattement de 10 % sur les pensions à 3 000 € par foyer, contre 4 439 €. Le texte n'est pas encore adopté.
 - Le simulateur officiel en ligne applique donc des paramètres **provisoires**. À vérifier : le texte définitif publié au Journal officiel (habituellement fin décembre), puis la brochure pratique IR 2027 (avril 2027).
-- **Décision (7 décembre 2026)** : l'application vise la **déclaration des revenus 2026, faite en 2027** (millésime `2027`). Ses paramètres portent un drapeau `provisoire: true`, affiché dans l'interface, jusqu'à la publication de la loi de finances 2027. Le millésime `2026` reste disponible pour les dossiers existants.
+- **Décision (7 décembre 2026)** : l'application vise la **déclaration des revenus 2026, faite en 2027** (millésime `2027`). Ses paramètres portent un drapeau `provisoire: true`, affiché dans l'interface, jusqu'à la publication de la loi de finances 2027. Depuis le 22 décembre 2026, un dossier porte toujours sur la saison en cours ; le millésime `2026` ne sert plus qu’à la démonstration de l’accueil et aux tests.
 
 ## 2. Sources de référence (ordre de priorité)
 

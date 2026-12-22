@@ -2,13 +2,12 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { Saisie, Validation, Valeur } from "@/lib/fiscal/formulaire";
 import type { Explication } from "@/lib/fiscal/explications";
-import { Mascotte } from "@/components/mascotte";
 
 // Valeurs, validation et, pour une comparaison, le dossier de base (les cases qui en diffèrent sont signalées).
-// expliquee : la case où se tient la mascotte ; appeler la fait venir, ou repartir si elle y est déjà.
+// expliquee : la case où la mascotte est venue ; appeler la fait venir, ou repartir si elle y est déjà.
 type Contexte = {
   valeurs: Saisie; changer: (code: string, v: Valeur) => void; validation: Validation; base?: Saisie;
-  explications: Record<string, Explication>; expliquee: string | null; appeler: (code: string, bouton: HTMLElement) => void;
+  explications: Record<string, Explication>; expliquee: string | null; appeler: (code: string) => void;
 };
 const SaisieContexte = createContext<Contexte | null>(null);
 export const FournisseurSaisie = SaisieContexte.Provider;
@@ -47,23 +46,21 @@ function Erreur({ code, message }: { code: string; message?: string }) {
   return message ? <p className="err" id={`e-${code}`}>{message}</p> : null;
 }
 
-// Le libellé d'une case et son « ? » : la mascotte vient s'y poser, l'explication s'ouvre dessous
+// Le libellé d'une case et son « ? » : la mascotte vient s'y poser, sa bulle s'ouvre par-dessus la page
 function AvecAide({ code, children }: { code: string; children: ReactNode }) {
   const { explications, expliquee, appeler } = useContext(SaisieContexte)!;
   const texte = explications[code];
   if (!texte) return children;
   const ici = expliquee === code;
   return (
-    <>
-      <div className="avec-aide">
-        {children}
-        <button type="button" className="appel-aide" aria-expanded={ici} aria-controls={ici ? `x-${code}` : undefined}
-          aria-label={OFFICIEL.test(code) ? `Expliquer la case ${code}` : "Expliquer cette case"} onClick={(e) => appeler(code, e.currentTarget)}>
-          {ici ? <Mascotte /> : "?"}
-        </button>
-      </div>
+    <div className="avec-aide">
+      {children}
+      <button type="button" className="appel-aide" aria-expanded={ici} aria-controls={ici ? `x-${code}` : undefined}
+        aria-label={OFFICIEL.test(code) ? `Expliquer la case ${code}` : "Expliquer cette case"} onClick={() => appeler(code)}>
+        ?
+      </button>
       {ici && <p className="explication" id={`x-${code}`}><strong>{texte[0]}</strong>{texte[1]}</p>}
-    </>
+    </div>
   );
 }
 

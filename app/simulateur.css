@@ -14,13 +14,24 @@
 
 .simu .mise-en-page {
   display: grid;
-  grid-template-columns: minmax(360px, 540px) minmax(0, 1fr);
-  gap: clamp(40px, 5vw, 96px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 420px);
+  gap: clamp(44px, 4.5vw, 80px);
   align-items: start;
 }
 @media (max-width: 920px) { .simu .mise-en-page { grid-template-columns: 1fr; gap: 40px; } }
 
 /* Saisie */
+/* Grand écran : les cases vont par deux, champs alignés d'une colonne à l'autre ; grilles et rubriques prennent toute la ligne.
+   Un navigateur sans ::details-content garde une seule colonne. */
+@media (min-width: 1100px) {
+  .simu :is(.section, .sous-section)::details-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .simu :is(.section, .sous-section) > :not(.champ, summary) { grid-column: 1 / -1; }
+  .simu .champ { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+  .simu .champ > .avec-aide { align-items: end; }
+  .simu .champ > .avec-aide .appel-aide { margin: -8px 0 0; }
+  /* Libellé sur deux lignes : le « ? » est en bas, la pointe de la bulle aussi */
+  .simu .champ > .avec-aide .explication { top: calc(100% - 39px); }
+}
 .simu .label, .simu .champ > label, .simu .avec-aide > label:not(.case) { display: block; font-size: 14px; color: var(--gris); margin-bottom: 6px; }
 .simu .section { border-bottom: 1px solid var(--filet); padding: 22px 0 10px; min-width: 0; }
 .simu .section:first-child { border-top: 1px solid var(--rule); }
@@ -157,14 +168,14 @@
 .simu .retablir:hover { text-decoration-color: var(--encre); }
 
 /* Relevé */
-.simu .releve { position: sticky; top: 24px; max-width: 860px; }
+.simu .releve { position: sticky; top: 24px; }
 @media (max-width: 920px) { .simu .releve { position: static; } }
 .simu .chapeau { padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
 .simu .chapeau .etiquette { font-size: 14px; color: var(--gris); margin-bottom: 10px; }
 .simu .chapeau .net {
   font-family: var(--font-newsreader), Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(44px, 4.6vw, 64px);
+  font-size: clamp(40px, 3.4vw, 52px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -177,21 +188,17 @@
 .simu .rembourse, .simu .favorable { color: var(--favorable); }
 .simu .defavorable { color: var(--erreur); }
 
-.simu .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--filet); }
-.simu .chiffres div { padding: 16px 18px 16px 0; }
-.simu .chiffres div + div { padding-left: 18px; border-left: 1px solid var(--filet); }
+.simu .chiffres { display: grid; grid-template-columns: 1fr 1fr; }
+.simu .chiffres div { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--filet); }
+.simu .chiffres div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--filet); }
 .simu .chiffres dt { font-size: 13px; color: var(--gris); }
 .simu .chiffres dd {
   margin: 4px 0 0;
   font-family: var(--font-newsreader), Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 500;
   line-height: 1.1;
-}
-@media (max-width: 560px) {
-  .simu .chiffres { grid-template-columns: 1fr 1fr; }
-  .simu .chiffres div:nth-child(3) { border-left: 0; padding-left: 0; }
 }
 
 .simu .releve h2 {
@@ -250,16 +257,7 @@
 }
 .simu .retour:hover { color: var(--encre); }
 .simu .retour svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.simu .synthese p {
-  margin-top: 8px;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 450;
-  line-height: 1.2;
-  max-width: 28ch;
-}
-.simu .synthese p.mention { font-size: 20px; color: var(--gris); }
-.simu .releve-complet { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.simu .releve-complet { margin-top: 22px; }
 .simu .releve-complet > summary {
   display: flex;
   align-items: center;
