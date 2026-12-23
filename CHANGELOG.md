@@ -14,9 +14,12 @@ SaaS dont Limpidia est issu (en anglais).
 - Mascotte : le bout d'encre de l'accueil vient expliquer chaque case quand on touche son « ? ». Une situation de la vie
   courante, puis ce que la case change et où trouver le chiffre (`lib/fiscal/explications.ts`, `components/mascotte.tsx`).
   Elle remplace les textes d'aide permanents du formulaire et accompagne aussi le guide.
-- Liste « À reporter » : les cases du dossier à recopier sur la déclaration en ligne.
-- Paiement unique par saison avec Stripe (`lib/paiement.ts`, page `/saison`, table `achat`, migration `0004`) : ouvre la création de
-  comparaisons et la liste « À reporter ». Éteint tant que les variables `STRIPE_*` sont vides. Page « Conditions de vente ».
+- Page « Déclaration » : les cases du dossier à recopier sur la déclaration en ligne.
+- Paiement unique par saison avec Stripe (`lib/paiement.ts`, page `/tarifs`, table `achat`, migration `0004`) : ouvre la création de
+  comparaisons et la page « Déclaration ». Éteint tant que les variables `STRIPE_*` sont vides. Page « Conditions de vente ».
+- Formules « Gratuit » et « Plus » : page Tarifs publique, section sur l'accueil, formule visible dans le menu du compte. Une
+  fonction réservée montre un aperçu tiré du dossier du membre à côté de la formule (`lib/fiscal/idees.ts`).
+- Navigation par sections (Mon dossier, Comparaisons, Déclaration) et menu du compte : formule, compte, utilisateurs, thème, déconnexion.
 - `SIGNUP_ALLOWED_EMAILS=*` ouvre les inscriptions à tous.
 - Accueil : inscrits, clients et prix sous le héros, puis trois scènes à manipuler (dossier gardé sous clé, comparaison,
   remplissage automatique annoncé pour bientôt). Une seule mascotte les joue, de section en section, et entre par le bord de la page.

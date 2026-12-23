@@ -34,6 +34,21 @@ export function ThemeToggle() {
   );
 }
 
+// Les trois choix côte à côte, dans le menu du compte
+export function ThemeChoix() {
+  const pref = usePref();
+  return (
+    <span role="group" aria-label="Thème" className="flex gap-1">
+      {order.map((t) => (
+        <button key={t} type="button" aria-pressed={pref === t} aria-label={`Thème ${labels[t]}`} title={`Thème ${labels[t]}`}
+          className="btn btn-quiet size-9 px-0 text-muted aria-pressed:border-(--accent) aria-pressed:text-foreground" onClick={() => setThemePref(t)}>
+          <ThemeIcon pref={t} />
+        </button>
+      ))}
+    </span>
+  );
+}
+
 // In dev, React Strict Mode remounts <html> and wipes the attribute set by the inline
 // script; re-apply before paint. No-op in production (same value).
 export function ThemeSync() {

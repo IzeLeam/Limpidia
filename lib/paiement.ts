@@ -1,4 +1,5 @@
 // Paiement unique par saison fiscale, par Stripe Checkout. Le dossier et son calcul restent gratuits.
+import { cache } from "react";
 import { and, eq } from "drizzle-orm";
 import Stripe from "stripe";
 import { db } from "@/db";
@@ -22,8 +23,15 @@ export const paiementActif = !!(cle && PRIX_ID && SECRET_WEBHOOK)
 
 export const stripe = new Stripe(cle || "sk_absente", { timeout: 5_000, maxNetworkRetries: 1 });
 
-export async function aAcces(userId: string) {
-  return !paiementActif || (await db.$count(achat, and(eq(achat.userId, userId), eq(achat.saison, SAISON)))) > 0;
+// cache : l'en-tête et la page posent la même question pendant un même rendu
+export const aAcces = cache(async (userId: string) =>
+  !paiementActif || (await db.$count(achat, and(eq(achat.userId, userId), eq(achat.saison, SAISON)))) > 0);
+
+// Ce qu'une page doit savoir pour ouvrir une fonction ou proposer Plus. prix : seulement s'il reste à payer ou à présenter.
+export type Offre = { acces: boolean; prix: string | null };
+export async function lireOffre(userId?: string): Promise<Offre> {
+  const acces = !!userId && (await aAcces(userId));
+  return { acces, prix: paiementActif ? await lirePrix() : null };
 }
 
 // Appelée par le webhook et par la page de retour, dans n'importe quel ordre. false : pas payé, ou remboursé.
@@ -41,11 +49,16 @@ export async function enregistrerAchat(id: string) {
 }
 
 // Prix affiché, lu chez Stripe pour ne jamais différer du montant débité. null : Stripe ne répond pas.
+// Gardé dix minutes : il s'affiche sur l'accueil et dans l'outil, sans attendre Stripe à chaque page.
+let prixLu = { texte: null as string | null, le: 0 };
 export async function lirePrix() {
+  if (prixLu.texte && Date.now() - prixLu.le < 600_000) return prixLu.texte;
   try {
     const p = await stripe.prices.retrieve(PRIX_ID);
-    return p.unit_amount === null ? null
-      : new Intl.NumberFormat("fr-FR", { style: "currency", currency: p.currency }).format(p.unit_amount / 100);
+    if (p.unit_amount === null) return null;
+    const texte = new Intl.NumberFormat("fr-FR", { style: "currency", currency: p.currency, trailingZeroDisplay: "stripIfInteger" }).format(p.unit_amount / 100);
+    prixLu = { texte, le: Date.now() };
+    return texte;
   } catch (e) {
     console.error("Stripe : prix illisible", e);
     return null;

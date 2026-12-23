@@ -28,7 +28,7 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 - Données chiffrées dans le navigateur (de bout en bout), illisibles pour le serveur ; jamais partagées.
 - Le moteur de calcul tourne aussi dans le navigateur : la landing peut faire un calcul de démonstration en direct, sans compte et sans rien envoyer (validé par l'auteur).
 - Simulation indicative, sans valeur d'avis d'imposition.
-- Dossier et calcul gratuits. Un paiement unique par saison, sans abonnement, ouvre les comparaisons et la liste « À reporter » ; éteint tant que Stripe n'est pas configuré.
+- Dossier et calcul gratuits. Un paiement unique par saison, sans abonnement, ouvre la formule Plus : les comparaisons et la page « Déclaration » ; éteint tant que Stripe n'est pas configuré.
 
 ## Brand Commitments
 

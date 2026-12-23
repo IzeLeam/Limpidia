@@ -4,12 +4,16 @@ import { MAX_COMPARAISONS } from "@/lib/limites";
 import { ecarts, eur, nettoyer, nettoyerPartiel, valider, vierge, type Saisie } from "@/lib/fiscal/formulaire";
 import { contexteComparaison, contexteDossier, dechiffrer } from "@/lib/coffre";
 import { useDechiffre } from "@/components/coffre";
-import { Verrou } from "@/components/verrou";
+import type { Offre } from "@/lib/paiement";
+import { apercuIdees } from "@/lib/fiscal/idees";
+import { Acheter } from "@/components/acheter";
+import { FormulePlus } from "@/components/formule-plus";
+import { Reserve } from "./reserve";
 import { NouvelleComparaison } from "./nouvelle-comparaison";
 import { ecartTotal, signe } from "./resultat";
 
 // Dossier et comparaisons chiffrés passés par la page serveur : ouverts et calculés dans le navigateur
-export function ListeComparaisons({ dossier, comparaisons, acces }: { dossier: string | null; comparaisons: { id: string; donnees: string }[]; acces: boolean }) {
+export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: string | null; comparaisons: { id: string; donnees: string }[]; offre: Offre }) {
   const ouvertes = useDechiffre(comparaisons, async (dek, userId) => {
     const base = dossier ? nettoyer(await dechiffrer(dek, dossier, contexteDossier(userId))) : vierge();
     const liste = await Promise.all(comparaisons.map(async (c) => {
@@ -35,18 +39,23 @@ export function ListeComparaisons({ dossier, comparaisons, acces }: { dossier: s
   return (
     <>
       {!dossier && (
-        <p className="mt-4 text-[15px]">
+        <p className="mb-6 text-[17px]">
           Votre dossier est encore vide : <Link href="/dossier" className="lien">remplissez-le d&apos;abord</Link>.
         </p>
       )}
 
-      <div className="mt-10 border-t border-rule pt-8">
-        {!acces
-          ? <Verrou>Créer une comparaison demande de débloquer la saison. Votre dossier et son calcul restent gratuits.</Verrou>
-          : comparaisons.length < MAX_COMPARAISONS
-          ? <NouvelleComparaison suggestions={comparaisons.length === 0} />
-          : <p className="text-sm text-muted">Limite de {MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une pour en créer d&apos;autres.</p>}
-      </div>
+      {!offre.acces ? (
+        <div className="mise-en-page">
+          <Apercu base={base} />
+          <FormulePlus titre="Comparez avec Plus" prix={offre.prix}><Acheter /></FormulePlus>
+        </div>
+      ) : (
+        <div className="border-t border-rule pt-8">
+          {comparaisons.length < MAX_COMPARAISONS
+            ? <NouvelleComparaison suggestions={comparaisons.length === 0} />
+            : <p className="text-sm text-muted">Limite de {MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une pour en créer d&apos;autres.</p>}
+        </div>
+      )}
 
       {lignes.length > 0 && (
         <div className="mt-12 overflow-x-auto">
@@ -83,5 +92,22 @@ export function ListeComparaisons({ dossier, comparaisons, acces }: { dossier: s
         </div>
       )}
     </>
+  );
+}
+
+// Sans Plus : une idée chiffrée pour de vrai sur le dossier du membre, les autres réservées
+function Apercu({ base }: { base: Saisie }) {
+  return (
+    <section aria-labelledby="et-si">
+      <h2 id="et-si" className="titre mb-3 text-[22px]">Et si, sur votre dossier…</h2>
+      <ul className="lignes-apercu">
+        {apercuIdees(base).map((i) => (
+          <li key={i.libelle}>
+            <span>{i.libelle}</span>
+            {i.effet === null ? <Reserve /> : <span className={`chiffre ${i.effet < 0 ? "favorable" : "defavorable"}`}>{signe(i.effet)} d’impôt</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

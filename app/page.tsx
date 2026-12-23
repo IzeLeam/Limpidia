@@ -5,9 +5,10 @@ import { db } from "@/db";
 import { achat } from "@/db/app-schema";
 import { user } from "@/db/schema";
 import { inscriptionsOuvertes } from "@/lib/inscriptions";
-import { SAISON } from "@/lib/paiement";
+import { SAISON, lireOffre, paiementActif } from "@/lib/paiement";
 import { palier } from "@/lib/palier";
 import { SiteHeader } from "@/components/site-header";
+import { Formules } from "@/components/formules";
 import { PiedDePage } from "@/components/pied-de-page";
 import { AppelFinal } from "@/components/accueil/appel-final";
 import { CalculDirect } from "@/components/accueil/calcul-direct";
@@ -34,7 +35,7 @@ async function effectifs() {
 
 export default async function Accueil() {
   if (await getSession()) redirect("/dossier");
-  const comptes = await effectifs();
+  const [comptes, { prix }] = await Promise.all([effectifs(), lireOffre()]);
   return (
     <>
       <SiteHeader />
@@ -82,6 +83,13 @@ export default async function Accueil() {
           <Tete id="remplir" texte="Le site des impôts," suite="rempli pour vous.">Un clic sur l’extension, et votre dossier se reporte tout seul. Bientôt disponible.</Tete>
           <Remplissage />
         </section>
+
+        {paiementActif && (
+          <section className="cadre volee" aria-labelledby="tarifs">
+            <Tete id="tarifs" texte="Gratuit pour calculer," suite="Plus pour décider.">Un seul paiement par saison. Aucun abonnement.</Tete>
+            <Formules prix={prix} membre={null} niveau="h3" />
+          </section>
+        )}
 
         <section className="bande cloture" aria-labelledby="commencer">
           {/* eslint-disable-next-line @next/next/no-img-element -- décor vectoriel */}

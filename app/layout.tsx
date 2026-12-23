@@ -5,6 +5,7 @@ import "./commandes.css";
 import "./mascotte.css";
 import "./simulateur.css";
 import "./guide.css";
+import "./tarifs.css";
 import { themeScript } from "@/lib/theme";
 import { siteConfig } from "@/site.config";
 import { ThemeSync } from "@/components/theme-toggle";

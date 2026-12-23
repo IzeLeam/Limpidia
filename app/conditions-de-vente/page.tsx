@@ -15,7 +15,7 @@ export default function ConditionsDeVente() {
       <p>{editeur ? <>{name} est vendu par {editeur}.</> : "Aucune vente n’est ouverte pour l’instant."} {adresse && <>Contact : {adresse}</>}</p>
 
       <h2>Ce que vous achetez</h2>
-      <p>L’accès, pour une saison fiscale, aux comparaisons et à la liste des cases à reporter sur la déclaration en ligne. La saison {SAISON} concerne la déclaration faite en {SAISON}. L’accès dure jusqu’au passage du site à la saison suivante, à la fin de l’année {SAISON}. Les comparaisons déjà créées restent lisibles ensuite.</p>
+      <p>La formule Plus : l’accès, pour une saison fiscale, aux comparaisons et à la liste des cases à reporter sur la déclaration en ligne. La saison {SAISON} concerne la déclaration faite en {SAISON}. L’accès dure jusqu’au passage du site à la saison suivante, à la fin de l’année {SAISON}. Les comparaisons déjà créées restent lisibles ensuite.</p>
       <p>Le dossier et son calcul sont gratuits, avec ou sans achat.</p>
 
       <h2>Prix et paiement</h2>

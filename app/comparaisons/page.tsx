@@ -1,30 +1,33 @@
+import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { aMotDePasse, lireCle, lireDossier, listerComparaisons } from "@/lib/dossiers";
-import { aAcces } from "@/lib/paiement";
+import { SAISON, lireOffre } from "@/lib/paiement";
 import { SiteHeader } from "@/components/site-header";
+import { EntetePage } from "@/components/entete-page";
 import { Coffre } from "@/components/coffre";
 import { ListeComparaisons } from "@/components/simulateur/liste-comparaisons";
 
 export const metadata = { title: "Comparaisons" };
 
-export default async function PageComparaisons() {
+export default async function PageComparaisons({ searchParams }: PageProps<"/comparaisons">) {
   const { user } = await requireSession();
-  const [cle, hasPassword, dossier, comparaisons, acces] = await Promise.all([
-    lireCle(user.id), aMotDePasse(user.id), lireDossier(user.id), listerComparaisons(user.id), aAcces(user.id),
+  const [cle, hasPassword, dossier, comparaisons, offre] = await Promise.all([
+    lireCle(user.id), aMotDePasse(user.id), lireDossier(user.id), listerComparaisons(user.id), lireOffre(user.id),
   ]);
+  const { merci } = await searchParams; // retour d'un paiement confirmé
 
   return (
     <>
       <SiteHeader user={user} />
       <main className="simu cadre flex-1 pt-6 pb-24">
-        <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Comparaisons</h1>
-        {comparaisons.length === 0 && (
-          <p className="mt-3 max-w-[72ch] text-[17px] text-muted">
-            Et si vous faisiez un don, ou rattachiez un enfant ? L&apos;écart s&apos;affiche, votre dossier ne change pas.
+        {merci && offre.acces && (
+          <p role="status" className="mb-8 border-y border-rule py-4 text-[17px]">
+            <strong className="font-semibold">Merci, Plus est ouvert pour la saison {SAISON}.</strong> Créez une comparaison, ou préparez votre <Link href="/declaration" className="lien">déclaration</Link>.
           </p>
         )}
+        <EntetePage titre="Comparaisons" texte="Changez une case et voyez l’écart. Votre dossier, lui, ne bouge pas." />
         <Coffre userId={user.id} cle={cle} hasPassword={hasPassword}>
-          <ListeComparaisons dossier={dossier} comparaisons={comparaisons} acces={acces} />
+          <ListeComparaisons dossier={dossier} comparaisons={comparaisons} offre={offre} />
         </Coffre>
       </main>
     </>

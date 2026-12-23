@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
 import { ENTIERS, eur, lire, type Resultat, type Saisie, type Validation } from "@/lib/fiscal/formulaire";
 import {
   QUESTIONS, accorder, codesDe, effets, lignesListe, parcours, remplie, reponse, vider,
@@ -347,6 +348,7 @@ function Fin({ r, annee, provisoire, preleve, manque, aller, fermer }: {
 
       <div className="guide-actions">
         <button type="button" className="btn btn-primary" onClick={fermer}>Ouvrir mon dossier</button>
+        {r && <Link href="/comparaisons" className="btn" onClick={fermer}>Tester une idée</Link>}
       </div>
     </>
   );

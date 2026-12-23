@@ -75,7 +75,7 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
         </div>
         <div className="flex items-center gap-5">
           <Statut etat={etat} erreur={erreur} />
-          <button type="button" className="btn text-danger hover:border-danger" onClick={supprimer}>Supprimer</button>
+          <button type="button" className="btn btn-quiet px-3 text-danger" onClick={supprimer}>Supprimer</button>
         </div>
         {suppression && <p role="alert" className="w-full text-sm text-danger">{suppression}</p>}
       </div>

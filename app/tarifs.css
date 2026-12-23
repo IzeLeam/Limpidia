@@ -1,0 +1,45 @@
+/* Formules (accueil, page Tarifs) et formule Plus à la place d'une fonction réservée */
+.formules { display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .formules { grid-template-columns: 1fr 1.15fr; gap: clamp(1.5rem, 4vw, 4rem); } }
+.formule { display: flex; flex-direction: column; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
+.formule > .titre { font-size: 1.75rem; }
+.formule .prix { margin-top: 1.25rem; color: var(--muted); }
+.formule .prix .chiffre { margin-right: 0.25rem; font-size: clamp(2.75rem, 4vw, 3.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--foreground); }
+.points { display: grid; gap: 0.75rem; margin-top: 1.5rem; font-size: 1.0625rem; line-height: 1.4; }
+.points li { display: flex; gap: 0.75rem; }
+.points svg { flex: none; width: 16px; height: 16px; margin-top: 0.25em; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.formule .action { margin-top: 2rem; }
+.formule .action .btn { height: 3rem; padding-inline: 1.75rem; font-size: 1rem; }
+.formule .actuelle { display: flex; align-items: center; height: 3rem; font-weight: 600; }
+.formule .note { margin-top: 1rem; font-size: 0.875rem; line-height: 1.45; max-width: 60ch; }
+.formule .note a { text-decoration: underline; border-radius: 2px; }
+/* Plus : bande Encre fixe dans les deux thèmes, comme l'accueil */
+.formule.plus { padding: 1.75rem clamp(1.25rem, 2.5vw, 2.5rem) 2rem; border: 1px solid rgb(181 113 66 / 0.55); border-radius: 3px; background: #0b3026; color: #fcf7ed; }
+.formule.plus :is(.prix, .note) { color: #a6c6aa; }
+.formule.plus .prix .chiffre, .formule.plus .note a { color: #fcf7ed; }
+.formule.plus .points svg { stroke: #d4936a; }
+.formule.plus .btn { background: #fcf7ed; border-color: #fcf7ed; color: #0b3026; }
+.formule.plus .btn:hover { background: #a6c6aa; border-color: #a6c6aa; }
+.formule.plus .erreur { margin-top: 0.75rem; font-size: 0.875rem; }
+
+.questions { margin-top: clamp(3rem, 8vh, 5rem); }
+.questions h2 { font-size: 1.75rem; }
+.questions dl { display: grid; gap: 0 clamp(1.5rem, 4vw, 4rem); margin-top: 1.25rem; }
+@media (min-width: 900px) { .questions dl { grid-template-columns: 1fr 1fr; } }
+.questions dl div { padding-block: 1.25rem; border-top: 1px solid var(--rule); }
+.questions dt { font-weight: 600; }
+.questions dd { margin-top: 0.25rem; max-width: 58ch; color: var(--muted); }
+
+/* Fonction réservée : ce qu'on y verrait à gauche, la formule à droite */
+.lignes-apercu { border-top: 1px solid var(--rule); }
+.lignes-apercu li { display: flex; align-items: center; gap: 16px; min-height: 52px; padding-block: 10px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.lignes-apercu li > :last-child { margin-left: auto; white-space: nowrap; }
+.lignes-apercu .chiffre { font-size: 20px; font-weight: 500; }
+.lignes-apercu .reserve { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+
+/* Sous le relevé du dossier : les étapes suivantes */
+.suite-dossier { margin-top: 28px; border-top: 1px solid var(--rule); }
+.suite-dossier a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding-inline: 4px; border-bottom: 1px solid var(--line); font-weight: 600; transition: background-color 150ms; }
+.suite-dossier a:hover { background: var(--accent-wash); }
+.suite-dossier a:focus-visible { outline: 2px solid var(--sage); outline-offset: 1px; }
+.suite-dossier svg:last-child { width: 12px; height: 12px; margin-left: auto; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

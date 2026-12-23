@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const r = await lireRequete(req);
   if (r instanceof Response) return r;
   if (!paiementActif) return reponse(404, "Le paiement n'est pas ouvert.");
-  if (await aAcces(r.userId)) return reponse(409, "Cette saison est déjà débloquée.");
+  if (await aAcces(r.userId)) return reponse(409, "Vous avez déjà Plus pour cette saison.");
   const [{ email }] = await db.select({ email: user.email }).from(user).where(eq(user.id, r.userId));
   const site = process.env.BETTER_AUTH_URL;
   try {
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       locale: siteConfig.lang as "fr",
       allow_promotion_codes: true,
       success_url: `${site}/api/paiement?session={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${site}/saison`,
+      cancel_url: `${site}/tarifs`,
     });
     return Response.json({ url: session.url });
   } catch (e) {
@@ -41,5 +41,5 @@ export async function GET(req: Request) {
   } catch (e) {
     console.error("Stripe : session de retour illisible", e);
   }
-  redirect(paye ? "/comparaisons" : "/saison?attente=1");
+  redirect(paye ? "/comparaisons?merci=1" : "/tarifs?attente=1");
 }

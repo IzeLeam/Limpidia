@@ -49,7 +49,7 @@ Simulation indicative, sans valeur d'avis d'imposition.
 ## Sécurité et données personnelles
 
 - **Sur invitation** : seules les adresses autorisées côté serveur créent un compte, par e-mail comme par Google (ou tout le monde, selon la configuration).
-- **Paiement facultatif** : une saison se débloque en une fois par Stripe, sans abonnement ; aucune donnée bancaire ne passe par le site.
+- **Paiement facultatif** : la formule Plus s'achète en une fois par Stripe pour une saison, sans abonnement ; aucune donnée bancaire ne passe par le site.
 - **Chiffrement de bout en bout** : dossiers et comparaisons sont chiffrés dans le navigateur (AES-256-GCM) avec une clé que seul le membre peut ouvrir, par son mot de passe ou un kit de secours (Argon2id). Le serveur, l'administrateur et les sauvegardes ne voient que des blocs chiffrés.
 - **API cloisonnée** : session obligatoire, même origine, corps limités à 64 Ko, chaque requête filtrée par l'utilisateur de la session.
 - **Comptes** : vérification de l'adresse par code à 6 chiffres, mots de passe de 12 caractères et score zxcvbn de 3 au moins vérifiés côté serveur, limitation de débit, Cloudflare Turnstile en option, suppression du compte en libre-service (données supprimées en cascade).

@@ -3,11 +3,12 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { oublier } from "@/lib/coffre-navigateur";
 
-export function SignOutButton() {
+export function SignOutButton({ className }: { className: string }) {
   const router = useRouter();
   return (
     <button
-      className="btn btn-quiet h-10 px-3 font-medium text-muted hover:text-foreground"
+      type="button"
+      className={className}
       onClick={async () => {
         await oublier(); // la clé des données ouverte dans ce navigateur
         await authClient.signOut();

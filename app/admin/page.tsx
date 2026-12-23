@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { requireSession } from "@/lib/session";
 import { auth } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
+import { EntetePage } from "@/components/entete-page";
 import { AdminUserActions } from "@/components/admin-user-actions";
 
 const PAGE_SIZE = 50;
@@ -27,9 +28,8 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
     <>
       <SiteHeader user={user} />
       <main className="cadre flex-1 pt-6 pb-24">
-        <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">Utilisateurs</h1>
-        <p className="mt-3 text-[15px] text-muted">{total} compte{total > 1 ? "s" : ""}. Qui peut s&apos;inscrire se règle dans la variable SIGNUP_ALLOWED_EMAILS du serveur.</p>
-        <div className="mt-10 overflow-x-auto border-t border-rule">
+        <EntetePage titre="Utilisateurs" texte={`${total} compte${total > 1 ? "s" : ""}. Qui peut s’inscrire se règle dans la variable SIGNUP_ALLOWED_EMAILS du serveur.`} />
+        <div className="overflow-x-auto border-t border-rule">
           <table className="w-full text-left text-[15px]">
             <thead>
               <tr className="border-b border-rule text-muted">

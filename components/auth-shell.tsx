@@ -1,4 +1,4 @@
-import { Logo } from "@/components/site-header";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 // Connexion et mots de passe : panneau Encre de la charte à gauche (grands écrans), formulaire à droite

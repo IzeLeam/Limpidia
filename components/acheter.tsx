@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 // Mène à la page de paiement Stripe ; aucune donnée bancaire ne passe par le site
-export function Acheter({ prix }: { prix: string }) {
+export function Acheter() {
   const [pending, setPending] = useState(false);
   const [erreur, setErreur] = useState("");
 
@@ -18,8 +18,8 @@ export function Acheter({ prix }: { prix: string }) {
 
   return (
     <>
-      <button type="button" className="btn btn-primary" disabled={pending} onClick={payer}>Payer {prix}</button>
-      {erreur && <p role="alert" className="mt-3 text-sm text-danger">{erreur}</p>}
+      <button type="button" className="btn" disabled={pending} onClick={payer}>Passer à Plus</button>
+      {erreur && <p role="alert" className="erreur">{erreur}</p>}
     </>
   );
 }

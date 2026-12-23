@@ -1,0 +1,84 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { aReporter, lire, nettoyer, valider, type LigneReport, type Saisie } from "@/lib/fiscal/formulaire";
+import { contexteDossier, dechiffrer } from "@/lib/coffre";
+import type { Offre } from "@/lib/paiement";
+import { useDechiffre } from "@/components/coffre";
+import { Acheter } from "@/components/acheter";
+import { FormulePlus } from "@/components/formule-plus";
+import { Reserve } from "./reserve";
+
+// Le dossier chiffré passé par la page serveur, ouvert dans le navigateur
+export function DeclarationChiffree({ donnees, offre }: { donnees: string | null; offre: Offre }) {
+  const ouvert = useDechiffre(donnees, async (dek, userId) => ({ s: donnees ? nettoyer(await dechiffrer(dek, donnees, contexteDossier(userId))) : null }));
+  return ouvert ? <Declaration s={ouvert.s} offre={offre} /> : null;
+}
+
+const APERCU = 3;
+
+function Declaration({ s, offre }: { s: Saisie | null; offre: Offre }) {
+  const lignes = useMemo(() => (s ? aReporter(s, valider(s).ignores) : []), [s]);
+  const [faites, setFaites] = useState<string[]>([]);
+  const horsCases = !!s && ["autresRevenus", "autresReductions", "autresCredits"].some((k) => lire(s[k]) > 0);
+  const vide = <p className="vide">Aucune case remplie pour l’instant. <Link href="/dossier" className="lien">Remplir mon dossier</Link></p>;
+
+  if (!offre.acces) {
+    const reste = lignes.length - APERCU;
+    return (
+      <div className="mise-en-page">
+        <div>
+          {lignes.length === 0 ? vide : (
+            <ul className="lignes-apercu">
+              {lignes.slice(0, APERCU).map((l) => (
+                <li key={l.code}><span><span className="code">{l.code}</span>{l.rubrique}</span><span className="chiffre">{l.valeur}</span></li>
+              ))}
+              {reste > 0 && <li><span>{reste > 1 ? `Et ${reste} autres cases` : "Et une autre case"}</span><Reserve /></li>}
+            </ul>
+          )}
+        </div>
+        <FormulePlus titre="Déclarez avec Plus" prix={offre.prix}><Acheter /></FormulePlus>
+      </div>
+    );
+  }
+
+  if (lignes.length === 0) return vide;
+  return (
+    <div className="mise-en-page">
+      <div>
+        {lignes.map((l, i) => (
+          <div key={l.code}>
+            {l.rubrique !== lignes[i - 1]?.rubrique && <h2 className={`titre mb-2 text-[22px] ${i ? "mt-8" : ""}`}>{l.rubrique}</h2>}
+            <LigneCase l={l} faite={faites.includes(l.code)}
+              cocher={(oui) => setFaites((f) => (oui ? [...f, l.code] : f.filter((c) => c !== l.code)))} />
+          </div>
+        ))}
+        {horsCases && <p className="mention">Les montants saisis hors formulaire (autres revenus, réductions ou crédits) n’ont pas de case ici : reportez-les dans celles qui leur correspondent.</p>}
+      </div>
+      <section className="releve" aria-label="Avancement">
+        <div className="chapeau" aria-live="polite">
+          <div className="net">{faites.length} / {lignes.length}</div>
+          <div className="etiquette">{faites.length > 1 ? "cases reportées" : "case reportée"}</div>
+        </div>
+        <p className="mt-5">Vérifiez les montants déjà pré-remplis, saisissez les autres.</p>
+        <a href="https://www.impots.gouv.fr/" target="_blank" rel="noreferrer" className="btn mt-5">Ouvrir impots.gouv.fr</a>
+      </section>
+    </div>
+  );
+}
+
+function LigneCase({ l, faite, cocher }: { l: LigneReport; faite: boolean; cocher: (oui: boolean) => void }) {
+  return (
+    <label className="flex min-h-11 items-center gap-3 border-b border-line py-2">
+      <input type="checkbox" className="size-[17px] accent-primary" checked={faite} onChange={(e) => cocher(e.target.checked)} />
+      <span className="code">{l.code}</span>
+      <span className="chiffre ml-auto text-[18px]">{l.valeur}</span>
+      {l.valeur !== "cochée" && (
+        <button type="button" className="retablir" aria-label={`Copier le montant de la case ${l.code}`}
+          onClick={(e) => { e.preventDefault(); navigator.clipboard?.writeText(l.valeur); }}>
+          Copier
+        </button>
+      )}
+    </label>
+  );
+}
