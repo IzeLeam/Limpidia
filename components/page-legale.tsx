@@ -1,0 +1,17 @@
+import { getSession } from "@/lib/session";
+import { SiteHeader } from "@/components/site-header";
+import { PiedDePage } from "@/components/pied-de-page";
+
+export async function PageLegale({ titre, children }: { titre: string; children: React.ReactNode }) {
+  const session = await getSession();
+  return (
+    <>
+      <SiteHeader user={session?.user} />
+      <main className="cadre flex-1 pt-10 pb-24">
+        <h1 className="titre text-[clamp(2.25rem,3.4vw,3rem)]">{titre}</h1>
+        <div className="legal">{children}</div>
+      </main>
+      <PiedDePage />
+    </>
+  );
+}

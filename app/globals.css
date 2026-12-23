@@ -182,6 +182,24 @@ a {
   aspect-ratio: 1699 / 1535;
 }
 
+/* Pied de page Encre (accueil, pages légales), sous un filet cuivre */
+.pied { background: #0b3026; color: #a6c6aa; border-top: 1px solid rgb(181 113 66 / 0.55); font-size: 0.9375rem; }
+.pied .cadre { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding-block: 2rem; }
+.pied .marque { height: 26px; color: #fcf7ed; }
+.pied nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.pied a { padding-block: 0.4rem; color: #fcf7ed; text-decoration: underline; text-decoration-color: rgb(181 113 66 / 0.9); text-underline-offset: 4px; border-radius: 2px; }
+.pied a:hover { text-decoration-color: currentColor; }
+.pied a:focus-visible { outline: 2px solid #a6c6aa; outline-offset: 2px; }
+.pied p { flex: 0 1 60ch; font-size: 0.875rem; }
+@media (min-width: 640px) { .pied nav { margin-left: auto; } }
+
+/* Pages légales */
+.legal { max-width: 68ch; font-size: 1.0625rem; line-height: 1.6; }
+.legal h2 { margin-top: 2.5rem; font-family: var(--font-newsreader), Georgia, serif; font-size: 1.5rem; font-weight: 450; line-height: 1.2; }
+.legal p { margin-top: 0.75rem; text-wrap: pretty; }
+.legal a { font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.legal a:hover { text-decoration-color: currentColor; }
+
 /* Filigrane : ruban guilloché de la charte, tracé de gauche à droite à l'arrivée */
 .filigrane {
   pointer-events: none;

@@ -15,6 +15,7 @@ SaaS dont Limpidia est issu (en anglais).
   courante, puis ce que la case change et où trouver le chiffre (`lib/fiscal/explications.ts`, `components/mascotte.tsx`).
   Elle remplace les textes d'aide permanents du formulaire et accompagne aussi le guide.
 - Liste « À reporter » : les cases du dossier à recopier sur la déclaration en ligne.
+- Pages « Mentions légales » et « Confidentialité », liées depuis le pied de page. Éditeur et contact se règlent dans `site.config.ts`.
 
 ### Modifié
 
