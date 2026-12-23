@@ -48,6 +48,7 @@ export function LoginForm({
   providers,
   mailEnabled,
   captchaSiteKey,
+  ouvert,
   notice: initialNotice,
 }: {
   next: string;
@@ -55,6 +56,7 @@ export function LoginForm({
   providers: SocialProvider[];
   mailEnabled: boolean;
   captchaSiteKey: string;
+  ouvert: boolean;
   notice?: Notice;
 }) {
   const router = useRouter();
@@ -296,7 +298,7 @@ export function LoginForm({
 
       {step === "sign-up" && (
         <>
-          <AuthHeading title="Créer votre compte" subtitle="Inscription réservée aux adresses invitées." />
+          <AuthHeading title="Créer votre compte" subtitle={ouvert ? "Le dossier et son calcul sont gratuits." : "Inscription réservée aux adresses invitées."} />
           <form onSubmit={onSignUp} className="space-y-3">
             {emailRow}
             <div className="grid grid-cols-2 gap-3">

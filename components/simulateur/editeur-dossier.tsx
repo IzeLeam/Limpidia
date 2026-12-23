@@ -4,6 +4,7 @@ import Link from "next/link";
 import { aReporter, eur, lire, nettoyer, valider, vierge, type Saisie, type Valeur } from "@/lib/fiscal/formulaire";
 import { chiffrer, contexteDossier, dechiffrer } from "@/lib/coffre";
 import { useCoffre, useDechiffre } from "@/components/coffre";
+import { Verrou } from "@/components/verrou";
 import { Formulaire } from "./formulaire";
 import { Releve } from "./resultat";
 import { Statut, useEnregistrement } from "./enregistrement";
@@ -11,14 +12,14 @@ import { Guide, lireGuide, noterGuide } from "./guide";
 import { Picto } from "@/components/pictos";
 
 // Le dossier chiffré passé par la page serveur, ouvert dans le navigateur (null : rien d'enregistré)
-export function DossierChiffre({ donnees }: { donnees: string | null }) {
+export function DossierChiffre({ donnees, acces }: { donnees: string | null; acces: boolean }) {
   // nettoyer : un dossier enregistré avant l'ajout d'une case la reçoit à sa valeur par défaut
   const initial = useDechiffre(donnees, async (dek, userId) =>
     donnees ? nettoyer(await dechiffrer(dek, donnees, contexteDossier(userId))) : vierge());
-  return initial ? <EditeurDossier initial={initial} neuf={!donnees} /> : null;
+  return initial ? <EditeurDossier initial={initial} neuf={!donnees} acces={acces} /> : null;
 }
 
-function EditeurDossier({ initial, neuf }: { initial: Saisie; neuf: boolean }) {
+function EditeurDossier({ initial, neuf, acces }: { initial: Saisie; neuf: boolean; acces: boolean }) {
   const { dek, userId } = useCoffre();
   const [valeurs, setValeurs] = useState(initial);
   const validation = useMemo(() => valider(valeurs), [valeurs]);
@@ -55,7 +56,9 @@ function EditeurDossier({ initial, neuf }: { initial: Saisie; neuf: boolean }) {
         <aside><Formulaire valeurs={valeurs} changer={changer} validation={validation} /></aside>
         <section className="releve" id="releve" aria-label="Résultat">
           {report
-            ? <AReporter s={valeurs} ignores={validation.ignores} />
+            ? acces
+              ? <AReporter s={valeurs} ignores={validation.ignores} />
+              : <Verrou>La liste des cases à recopier sur impots.gouv.fr demande de débloquer la saison.</Verrou>
             : validation.resultat
               ? <Releve r={validation.resultat} s={valeurs} />
               : <p className="vide">Le calcul reprendra une fois les champs signalés corrigés.</p>}

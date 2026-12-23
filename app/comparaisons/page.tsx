@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/session";
 import { aMotDePasse, lireCle, lireDossier, listerComparaisons } from "@/lib/dossiers";
+import { aAcces } from "@/lib/paiement";
 import { SiteHeader } from "@/components/site-header";
 import { Coffre } from "@/components/coffre";
 import { ListeComparaisons } from "@/components/simulateur/liste-comparaisons";
@@ -8,8 +9,8 @@ export const metadata = { title: "Comparaisons" };
 
 export default async function PageComparaisons() {
   const { user } = await requireSession();
-  const [cle, hasPassword, dossier, comparaisons] = await Promise.all([
-    lireCle(user.id), aMotDePasse(user.id), lireDossier(user.id), listerComparaisons(user.id),
+  const [cle, hasPassword, dossier, comparaisons, acces] = await Promise.all([
+    lireCle(user.id), aMotDePasse(user.id), lireDossier(user.id), listerComparaisons(user.id), aAcces(user.id),
   ]);
 
   return (
@@ -23,7 +24,7 @@ export default async function PageComparaisons() {
           </p>
         )}
         <Coffre userId={user.id} cle={cle} hasPassword={hasPassword}>
-          <ListeComparaisons dossier={dossier} comparaisons={comparaisons} />
+          <ListeComparaisons dossier={dossier} comparaisons={comparaisons} acces={acces} />
         </Coffre>
       </main>
     </>

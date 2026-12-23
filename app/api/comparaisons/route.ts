@@ -1,4 +1,5 @@
 import { lireRequete, reponse } from "@/lib/api";
+import { aAcces } from "@/lib/paiement";
 import { MAX_COMPARAISONS, blocValide, creerComparaison } from "@/lib/dossiers";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -8,6 +9,7 @@ export async function POST(req: Request) {
   if (r instanceof Response) return r;
   const { id, donnees } = r.corps;
   if (typeof id !== "string" || !UUID.test(id) || !blocValide(donnees)) return reponse(400, "Requête invalide.");
+  if (!(await aAcces(r.userId))) return reponse(402, "Débloquez la saison pour créer une comparaison.");
   const resultat = await creerComparaison(r.userId, id, donnees);
   if (resultat === "limite") return reponse(409, `Limite de ${MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une.`);
   if (resultat === "existe") return reponse(409, "Création impossible. Réessayez.");

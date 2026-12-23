@@ -9,4 +9,5 @@ test("seules les adresses listées peuvent s'inscrire ; liste vide = fermé", ()
   assert.equal(inscriptionAutorisee("eve@exemple.fr", liste), false);
   assert.equal(inscriptionAutorisee("alice@exemple.fr", ""), false);
   assert.equal(inscriptionAutorisee("", liste), false);
+  assert.equal(inscriptionAutorisee("eve@exemple.fr", "*"), true);
 });

@@ -2,7 +2,10 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { subscription, user } from "@/db/schema";
+import { achat } from "@/db/app-schema";
+import { user } from "@/db/schema";
+import { inscriptionsOuvertes } from "@/lib/inscriptions";
+import { SAISON } from "@/lib/paiement";
 import { palier } from "@/lib/palier";
 import { SiteHeader } from "@/components/site-header";
 import { PiedDePage } from "@/components/pied-de-page";
@@ -19,10 +22,10 @@ import "./accueil.css";
 // Vrais effectifs, arrondis vers le bas, chacun masqué tant qu'il est sous 10. Base injoignable : l'accueil s'affiche sans eux.
 async function effectifs() {
   try {
-    const [inscrits, abonnes] = await Promise.all([db.$count(user), db.$count(subscription, eq(subscription.status, "active"))]);
+    const [inscrits, clients] = await Promise.all([db.$count(user), db.$count(achat, eq(achat.saison, SAISON))]);
     return [
       { nombre: palier(inscrits), libelle: "inscrits" },
-      { nombre: palier(abonnes), libelle: "abonnés" },
+      { nombre: palier(clients), libelle: "clients cette saison" },
     ].filter((c) => c.nombre > 0);
   } catch {
     return [];
@@ -54,7 +57,7 @@ export default async function Accueil() {
                 {c.libelle}
               </li>
             ))}
-            <li className="entre" style={{ "--i": comptes.length } as React.CSSProperties}><span className="chiffre">0 €</span>pour l’utiliser</li>
+            <li className="entre" style={{ "--i": comptes.length } as React.CSSProperties}><span className="chiffre">0 €</span>pour calculer votre impôt</li>
           </ul>
         </section>
 
@@ -85,7 +88,7 @@ export default async function Accueil() {
           <img src="/filigrane.svg" alt="" className="filigrane" />
           <div className="cadre">
             <TitreLeve id="commencer" texte="Votre impôt," suite="enfin limpide." />
-            <AppelFinal />
+            <AppelFinal ouvert={inscriptionsOuvertes()} />
           </div>
         </section>
       </main>

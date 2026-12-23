@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { requireSession } from "@/lib/session";
 import { auth } from "@/lib/auth";
+import { SAISON, aAcces, paiementActif } from "@/lib/paiement";
 import { SiteHeader } from "@/components/site-header";
 import { ChangePasswordForm, DeleteAccount } from "@/components/account-settings";
 import { Picto } from "@/components/pictos";
@@ -15,6 +16,7 @@ export default async function Compte() {
     { label: "Nom", value: user.name },
     { label: "Adresse e-mail", value: user.email },
     { label: "Rôle", value: user.role === "admin" ? "Administrateur" : "Membre" },
+    ...(paiementActif ? [{ label: `Saison ${SAISON}`, value: (await aAcces(user.id)) ? "Débloquée" : "Dossier gratuit" }] : []),
   ];
   return (
     <>

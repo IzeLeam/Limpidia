@@ -4,11 +4,12 @@ import { MAX_COMPARAISONS } from "@/lib/limites";
 import { ecarts, eur, nettoyer, nettoyerPartiel, valider, vierge, type Saisie } from "@/lib/fiscal/formulaire";
 import { contexteComparaison, contexteDossier, dechiffrer } from "@/lib/coffre";
 import { useDechiffre } from "@/components/coffre";
+import { Verrou } from "@/components/verrou";
 import { NouvelleComparaison } from "./nouvelle-comparaison";
 import { ecartTotal, signe } from "./resultat";
 
 // Dossier et comparaisons chiffrés passés par la page serveur : ouverts et calculés dans le navigateur
-export function ListeComparaisons({ dossier, comparaisons }: { dossier: string | null; comparaisons: { id: string; donnees: string }[] }) {
+export function ListeComparaisons({ dossier, comparaisons, acces }: { dossier: string | null; comparaisons: { id: string; donnees: string }[]; acces: boolean }) {
   const ouvertes = useDechiffre(comparaisons, async (dek, userId) => {
     const base = dossier ? nettoyer(await dechiffrer(dek, dossier, contexteDossier(userId))) : vierge();
     const liste = await Promise.all(comparaisons.map(async (c) => {
@@ -40,7 +41,9 @@ export function ListeComparaisons({ dossier, comparaisons }: { dossier: string |
       )}
 
       <div className="mt-10 border-t border-rule pt-8">
-        {comparaisons.length < MAX_COMPARAISONS
+        {!acces
+          ? <Verrou>Créer une comparaison demande de débloquer la saison. Votre dossier et son calcul restent gratuits.</Verrou>
+          : comparaisons.length < MAX_COMPARAISONS
           ? <NouvelleComparaison suggestions={comparaisons.length === 0} />
           : <p className="text-sm text-muted">Limite de {MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une pour en créer d&apos;autres.</p>}
       </div>

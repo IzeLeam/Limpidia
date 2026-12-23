@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { paiementActif } from "@/lib/paiement";
 
 // Pied de page Encre de l'accueil et des pages légales
 export function PiedDePage() {
@@ -10,6 +11,7 @@ export function PiedDePage() {
         <nav aria-label="Informations légales">
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/confidentialite">Confidentialité</Link>
+          {paiementActif && <Link href="/conditions-de-vente">Conditions de vente</Link>}
         </nav>
       </div>
     </footer>

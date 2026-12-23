@@ -1,6 +1,7 @@
 import { LoginForm } from "@/components/login-form";
 import { AuthShell } from "@/components/auth-shell";
 import { enabledProviders, turnstileSiteKey } from "@/lib/auth";
+import { inscriptionsOuvertes } from "@/lib/inscriptions";
 import { mailEnabled } from "@/lib/mail";
 import { safeNext } from "@/lib/safe-next";
 import { authErrorMessage } from "@/lib/auth-errors";
@@ -21,6 +22,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         initialEmail={typeof email === "string" ? email.slice(0, 200) : ""}
         providers={enabledProviders}
         mailEnabled={mailEnabled}
+        ouvert={inscriptionsOuvertes()}
         captchaSiteKey={turnstileSiteKey}
         notice={notice}
       />

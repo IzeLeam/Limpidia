@@ -348,7 +348,7 @@ Deux aplats Encre rythment l'accueil : le chiffrement, puis la clôture avec le 
 
 ### Scènes de l'accueil (signature)
 Sous le héros, chaque section tient en un titre de deux temps (le second en italique, Cuivre texte ou Sauge), une ou deux phrases à droite, et une scène en pleine largeur que le visiteur peut manipuler. Les sections sont serrées : clamp(3rem, 8vh, 5rem) en haut et en bas. Dans l'ordre :
-- **Trois chiffres** (`.preuves`), centrés, sans filet, juste sous le premier écran : inscrits, abonnés, 0 €. Vrais effectifs lus en base, arrondis vers le bas (`lib/palier.ts` : 158 donne « 150+ », 12 « 10+ », chacun masqué sous 10). Ils comptent depuis zéro en 1,4 s.
+- **Trois chiffres** (`.preuves`), centrés, sans filet, juste sous le premier écran : inscrits, clients de la saison, 0 €. Vrais effectifs lus en base, arrondis vers le bas (`lib/palier.ts` : 158 donne « 150+ », 12 « 10+ », chacun masqué sous 10). Ils comptent depuis zéro en 1,4 s.
 - **Dossier sous clé** (bande Encre) : un seul bloc et un cadenas cuivre à faire glisser. À sa gauche, « Votre navigateur », le papier et ses valeurs réglables ; à sa droite, « Notre serveur », le même dossier réellement chiffré (AES-256-GCM dans le navigateur). Chaque valeur modifiée verdit sa ligne et affiche « Enregistré » pendant 2,2 s, et sa ligne chiffrée se réécrit.
 - **Comparaison** : des idées à cocher (« Et si… »), et l'impôt du dossier au-dessus de l'impôt avec ces changements, à la même échelle. L'écart est rouge s'il dépasse, vert s'il se retire. Les montants viennent du moteur.
 - **Remplissage** : un navigateur ordinaire (onglet, adresse, extension) dont la page se remplit seule. Ni logo ni marque de l'administration dans la page.
