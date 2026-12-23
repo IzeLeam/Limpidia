@@ -1,72 +1,95 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { subscription, user } from "@/db/schema";
+import { palier } from "@/lib/palier";
 import { SiteHeader } from "@/components/site-header";
+import { PiedDePage } from "@/components/pied-de-page";
+import { AppelFinal } from "@/components/accueil/appel-final";
 import { CalculDirect } from "@/components/accueil/calcul-direct";
-import { Picto } from "@/components/pictos";
+import { Comparaison } from "@/components/accueil/comparaison";
+import { Compte } from "@/components/accueil/compte";
+import { DossierSousCle } from "@/components/accueil/dossier-sous-cle";
+import { Tete, TitreLeve } from "@/components/accueil/leve";
+import { Regie } from "@/components/accueil/regie";
+import { Remplissage } from "@/components/accueil/remplissage";
 import "./accueil.css";
 
-const faits = [
-  {
-    picto: "dossier",
-    titre: "Votre dossier",
-    texte: "Salaires, retraites, loyers, dons, garde d’enfants : toutes les cases de la déclaration, expliquées une par une.",
-  },
-  {
-    picto: "variantes",
-    titre: "Vos comparaisons",
-    texte: "Rattacher un enfant, faire un don : l’écart se chiffre ligne par ligne, sans toucher au dossier.",
-  },
-  {
-    picto: "securite",
-    titre: "Vos données",
-    texte: "Chiffrées dans votre navigateur : personne d’autre ne peut les lire, pas même nous. Supprimer le compte efface tout.",
-  },
-] as const;
+// Vrais effectifs, arrondis vers le bas, chacun masqué tant qu'il est sous 10. Base injoignable : l'accueil s'affiche sans eux.
+async function effectifs() {
+  try {
+    const [inscrits, abonnes] = await Promise.all([db.$count(user), db.$count(subscription, eq(subscription.status, "active"))]);
+    return [
+      { nombre: palier(inscrits), libelle: "inscrits" },
+      { nombre: palier(abonnes), libelle: "abonnés" },
+    ].filter((c) => c.nombre > 0);
+  } catch {
+    return [];
+  }
+}
 
 export default async function Accueil() {
   if (await getSession()) redirect("/dossier");
+  const comptes = await effectifs();
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 overflow-x-clip">
+      <main className="accueil flex-1 overflow-x-clip">
+        <Regie />
         <section className="cadre accueil-hero" aria-labelledby="accroche">
-          <div className="ouverture">
-            <h1 id="accroche" className="titre">Chaque euro s’explique.</h1>
-            <p className="lede">
-              Limpidia calcule votre impôt sur le revenu avec les règles du simulateur officiel, et vous montre d’où vient chaque euro.
-            </p>
+          <div className="premier-ecran">
+            <div className="ouverture">
+              <h1 id="accroche" className="titre">Chaque euro s’explique.</h1>
+              <p className="lede">
+                Limpidia calcule votre impôt sur le revenu avec les règles du simulateur officiel, et vous montre d’où vient chaque euro.
+              </p>
+            </div>
+            <CalculDirect />
           </div>
-          <CalculDirect />
+          <ul className="preuves">
+            {comptes.map((c, i) => (
+              <li key={c.libelle} className="entre" style={{ "--i": i } as React.CSSProperties}>
+                <span className="chiffre"><Compte valeur={c.nombre} />+</span>
+                {c.libelle}
+              </li>
+            ))}
+            <li className="entre" style={{ "--i": comptes.length } as React.CSSProperties}><span className="chiffre">0 €</span>pour l’utiliser</li>
+          </ul>
         </section>
 
-        <section className="bande" aria-labelledby="dossier">
+        <section className="bande" aria-labelledby="garde">
+          <div className="cadre">
+            <Tete id="garde" texte="Votre dossier," suite="gardé sous clé.">Chaque valeur s’enregistre aussitôt, chiffrée dans votre navigateur. Faites glisser le cadenas.</Tete>
+            <DossierSousCle />
+          </div>
+        </section>
+
+        <section className="cadre volee" aria-labelledby="comparer">
+          <Tete id="comparer" texte="Comparez avant" suite="de décider.">Cochez une idée et voyez ce qu’elle change sur votre impôt. Votre dossier, lui, ne bouge pas.</Tete>
+          <Comparaison />
+        </section>
+
+        <div className="ruban">
           {/* eslint-disable-next-line @next/next/no-img-element -- décor vectoriel */}
           <img src="/filigrane.svg" alt="" className="filigrane" />
-          <div className="cadre bande-grille">
-            <div>
-              <h2 id="dossier" className="titre">Un dossier qui n’appartient <em>qu’à vous.</em></h2>
-              <div className="cta">
-                <Link href="/login" className="btn">Se connecter</Link>
-                <span>Gratuit, sur invitation.</span>
-              </div>
-            </div>
-            <ul className="faits">
-              {faits.map((f) => (
-                <li key={f.titre}>
-                  <Picto nom={f.picto} />
-                  <h3 className="titre">{f.titre}</h3>
-                  <p>{f.texte}</p>
-                </li>
-              ))}
-            </ul>
+        </div>
+
+        <section className="cadre volee" aria-labelledby="remplir">
+          <Tete id="remplir" texte="Le site des impôts," suite="rempli pour vous.">Un clic sur l’extension, et votre dossier se reporte tout seul. Bientôt disponible.</Tete>
+          <Remplissage />
+        </section>
+
+        <section className="bande cloture" aria-labelledby="commencer">
+          {/* eslint-disable-next-line @next/next/no-img-element -- décor vectoriel */}
+          <img src="/filigrane.svg" alt="" className="filigrane" />
+          <div className="cadre">
+            <TitreLeve id="commencer" texte="Votre impôt," suite="enfin limpide." />
+            <AppelFinal />
           </div>
-          <footer className="cadre bande-pied">
-            <span className="marque" role="img" aria-label="Limpidia" />
-            <p>Simulation indicative, sans valeur d’avis d’imposition. Limpidia applique les règles du simulateur officiel ; ce n’est pas l’administration fiscale.</p>
-          </footer>
         </section>
       </main>
+      <PiedDePage />
     </>
   );
 }

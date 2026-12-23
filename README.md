@@ -94,7 +94,7 @@ Mise en production, variables d'environnement, e-mail, OAuth et administration :
 
 ```text
 app/                  pages (accueil, dossier, comparaisons, compte, admin, connexion) et routes API
-components/accueil/   calcul en direct de la page d'accueil et sa démonstration
+components/accueil/   scènes de la page d'accueil et leur mascotte (regie.tsx)
 components/simulateur/ formulaire, relevé, comparaisons, enregistrement automatique
 lib/fiscal/           moteur de calcul, paramètres par millésime, modèle du formulaire
 lib/                  authentification, chiffrement, accès aux dossiers, e-mails

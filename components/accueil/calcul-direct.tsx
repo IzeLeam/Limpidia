@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import Link from "next/link";
 import { ANNEES, eur, parametres, valider, vierge, type Resultat } from "@/lib/fiscal/formulaire";
 import { nombre } from "@/components/simulateur/resultat";
 import { Compteur } from "@/components/compteur";
 import { Defilant } from "@/components/defilant";
-import { Corps } from "@/components/mascotte";
+import { useScene, type Acteur } from "@/components/accueil/regie";
 
 // Dernier millésime voté : la démonstration ne montre pas de paramètres provisoires
 const ANNEE = ANNEES.find((a) => !parametres(a).provisoire) ?? ANNEES[0];
@@ -50,11 +50,10 @@ export function CalculDirect() {
   const avec = useMemo(() => (variante ? calculer(foyer, VARIANTES[variante].cases(foyer)) : null), [foyer, variante]);
   const r = avec ?? base;
   const ecart = base && avec ? Math.round(avec.impotNet) - Math.round(base.impotNet) : 0;
-  const { zone, main, demo } = useDemo(foyer, setFoyer, setVariante);
+  const { zone, demo } = useDemo(foyer, setFoyer, setVariante);
 
   return (
     <div className="calcul-direct" ref={zone}>
-      <span className="mascotte main-demo" ref={main} aria-hidden><Corps /></span>
       <p className="phrase titre">
         Avec{" "}
         <ChampMontant valeur={foyer.salaires} changer={(v) => setFoyer((f) => ({ ...f, salaires: v }))} />{" "}
@@ -105,160 +104,56 @@ export function CalculDirect() {
   );
 }
 
-// Démonstration : une main discrète vient jouer avec les paramètres, un geste toutes les quelques secondes,
-// pour que le visiteur comprenne qu'il peut le faire. Elle s'arrête dès qu'il touche vraiment une commande
-// (clic, toucher, touche) et reprend après 60 s sans contact ; jamais avec « réduire les animations ».
-const DEBUT = 2500;
+// Démonstration : la mascotte vient jouer avec les paramètres, un geste toutes les quelques secondes,
+// pour que le visiteur comprenne qu'il peut le faire (entrées, sorties et pauses : regie.tsx).
 const PAUSE = 4500;
 const PAUSE_ECART = 5500;
-const REPRISE = 60_000;
-const DEPLACE = 850;
 const GLISSE = 1600;
 const POUCE = 16;
 
-type Point = [number, number];
-
 function useDemo(foyer: Foyer, setFoyer: Dispatch<SetStateAction<Foyer>>, setVariante: Dispatch<SetStateAction<Variante | null>>) {
   const zone = useRef<HTMLDivElement>(null);
-  const main = useRef<HTMLSpanElement>(null);
-  const salaire = useRef(foyer.salaires);
-  const [demo, setDemo] = useState(false);
-  useEffect(() => { salaire.current = foyer.salaires; }, [foyer.salaires]);
+  const tour = useRef(0);
 
-  useEffect(() => {
-    const el = zone.current, doigt = main.current;
-    if (!el || !doigt || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let minuteur = 0, flane = 0, glisse = 0, i = 0, visible = true;
-    let ici: Point = [0, 0];
-    // Au repos, entre deux gestes, elle suit la souris du visiteur des yeux
-    let libre = false, souris: [number, number] | null = null;
-
-    // Positions relatives au calculateur
-    const centre = (selecteur: string): Point => {
-      const r = el.querySelector(selecteur)!.getBoundingClientRect(), z = el.getBoundingClientRect();
-      return [r.left - z.left + r.width / 2, r.top - z.top + r.height / 2];
-    };
-    const pouce = (v: number): Point => {
-      const r = el.querySelector(".curseur")!.getBoundingClientRect(), z = el.getBoundingClientRect();
+  const salaires = (cible: number) => async (a: Acteur) => {
+    const curseur = zone.current!.querySelector(".curseur")!, de = foyer.salaires;
+    const pouce = (v: number): [number, number] => {
+      const r = curseur.getBoundingClientRect();
       const f = Math.min(1, Math.max(0, (v - SMIC) / (PLAFOND - SMIC)));
-      return [r.left - z.left + POUCE / 2 + f * (r.width - POUCE), r.top - z.top + r.height / 2];
+      return [r.left + POUCE / 2 + f * (r.width - POUCE), r.top + r.height / 2];
     };
-    // La position est sur le conteneur, l'appui sur le bout : les deux transformations ne se marchent jamais dessus
-    const poser = ([x, y]: Point, duree: number, courbe = "cubic-bezier(0.45, 0, 0.2, 1)") => {
-      ici = [x, y];
-      doigt.style.transition = duree ? `transform ${duree}ms ${courbe}, opacity 400ms` : "opacity 400ms";
-      doigt.style.transform = `translate(${x}px, ${y}px)`;
-    };
-    const appuyer = (selecteur: string) => {
-      doigt.querySelector(".bout")?.animate([{ transform: "scale(1)" }, { transform: "scale(0.72)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
-      doigt.querySelector(".onde")?.animate([{ transform: "scale(0.6)", opacity: 0.7 }, { transform: "scale(2.4)", opacity: 0 }], { duration: 700, easing: "ease-out" });
-      el.querySelector(selecteur)?.animate([{ backgroundColor: lavis, offset: 0 }], { duration: 1600, easing: "ease-out" });
-    };
+    await a.va(() => pouce(de));
+    a.appuie(".glissiere");
+    await a.glisse(GLISSE, (p) => {
+      const brut = de + (cible - de) * p, v = Math.round(brut / 1000) * 1000;
+      setFoyer((f) => (f.salaires === v ? f : { ...f, salaires: v }));
+      return pouce(brut);
+    });
+    await a.attends(300);
+    a.flane(".etape.total");
+    await a.attends(PAUSE - GLISSE - 300);
+  };
+  const clic = (selecteur: string, geste: () => void, pause = PAUSE, souligne = selecteur) => async (a: Acteur) => {
+    await a.va(selecteur);
+    a.appuie(souligne);
+    geste();
+    await a.attends(450);
+    a.flane(".etape.total");
+    await a.attends(pause - 450);
+  };
+  const enfants = (d: 1 | -1) => clic(`[aria-label="${d > 0 ? "Ajouter" : "Retirer"} un enfant à charge"]`,
+    () => setFoyer((f) => ({ ...f, enfants: Math.min(MAX_ENFANTS, Math.max(0, f.enfants + d)) })), PAUSE, ".compteur output");
+  const couple = (c: boolean) => clic(`[data-situation="${c ? "couple" : "seul"}"]`, () => setFoyer((f) => ({ ...f, couple: c })));
+  const variante = (v: Variante, choisie: boolean) => clic(`[data-variante="${v}"]`, () => setVariante(choisie ? v : null), choisie ? PAUSE_ECART : PAUSE);
 
-    const glisser = (cible: number) => {
-      const de = salaire.current, t0 = performance.now();
-      const pas = (t: number) => {
-        const p = Math.min(1, (t - t0) / GLISSE);
-        const brut = de + (cible - de) * (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
-        const v = Math.round(brut / 1000) * 1000;
-        setFoyer((f) => (f.salaires === v ? f : { ...f, salaires: v }));
-        poser(pouce(brut), 0);
-        if (p < 1) glisse = requestAnimationFrame(pas);
-      };
-      glisse = requestAnimationFrame(pas);
-    };
-    const enfants = (d: number) => setFoyer((f) => ({ ...f, enfants: Math.min(MAX_ENFANTS, Math.max(0, f.enfants + d)) }));
-    const couple = (c: boolean) => setFoyer((f) => ({ ...f, couple: c }));
-    const plus = '[aria-label="Ajouter un enfant à charge"]', moins = '[aria-label="Retirer un enfant à charge"]';
-    // [où va la main, ce qui se souligne d'un lavis, geste, temps avant le suivant]
-    const scenes: [() => Point, string, () => void, number][] = [
-      [() => pouce(salaire.current), ".glissiere", () => glisser(58000), PAUSE],
-      [() => centre('[data-situation="couple"]'), '[data-situation="couple"]', () => couple(true), PAUSE],
-      [() => centre(plus), ".compteur output", () => enfants(1), PAUSE],
-      [() => centre('[data-variante="don"]'), '[data-variante="don"]', () => setVariante("don"), PAUSE_ECART],
-      [() => centre('[data-variante="don"]'), '[data-variante="don"]', () => setVariante(null), PAUSE],
-      [() => centre(plus), ".compteur output", () => enfants(1), PAUSE],
-      [() => pouce(salaire.current), ".glissiere", () => glisser(31000), PAUSE],
-      [() => centre('[data-situation="seul"]'), '[data-situation="seul"]', () => couple(false), PAUSE],
-      [() => centre('[data-variante="domicile"]'), '[data-variante="domicile"]', () => setVariante("domicile"), PAUSE_ECART],
-      [() => centre('[data-variante="domicile"]'), '[data-variante="domicile"]', () => setVariante(null), PAUSE],
-      [() => centre(moins), ".compteur output", () => enfants(-1), PAUSE],
-      [() => centre(moins), ".compteur output", () => enfants(-1), PAUSE],
-      [() => pouce(salaire.current), ".glissiere", () => glisser(42000), PAUSE],
+  const demo = useScene(zone, (a) => {
+    const gestes = [
+      salaires(58000), couple(true), enfants(1), variante("don", true), variante("don", false), enfants(1), salaires(31000),
+      couple(false), variante("domicile", true), variante("domicile", false), enfants(-1), enfants(-1), salaires(42000),
     ];
-    // Après le clic, la main s'écarte un peu, comme une vraie main qui se relâche
-    const flaner = () => {
-      const angle = (Math.random() * 150 - 30) * (Math.PI / 180), d = 28 + Math.random() * 32;
-      poser([ici[0] + Math.cos(angle) * d, ici[1] + Math.sin(angle) * d], 1400, "cubic-bezier(0.45, 0, 0.55, 1)");
-      regarder(centre(".etape.total"));
-      flane = window.setTimeout(() => { libre = true; suivreSouris(); }, 1700);
-    };
-    const suivreSouris = () => {
-      if (!libre || !souris) return;
-      const z = el.getBoundingClientRect();
-      regarder([souris[0] - z.left, souris[1] - z.top]);
-    };
-    const bouge = (e: PointerEvent) => { souris = [e.clientX, e.clientY]; suivreSouris(); };
-    // Les yeux regardent où la bulle va, puis le résultat qu'elle vient de changer
-    const yeux = doigt.querySelector<HTMLElement>(".yeux")!;
-    const regarder = ([x, y]: Point) => {
-      const dx = x - ici[0], dy = y - ici[1], n = Math.hypot(dx, dy) || 1;
-      yeux.style.translate = `${(dx / n) * 3}px ${(dy / n) * 3}px`;
-    };
-    const lavis = getComputedStyle(el).getPropertyValue("--accent-wash").trim() || "transparent";
-
-    const suivant = () => {
-      if (document.hidden || !visible) { minuteur = window.setTimeout(suivant, 1000); return; }
-      const [vers, souligne, geste, attente] = scenes[i++ % scenes.length];
-      setDemo(true);
-      const apparait = doigt.style.opacity !== "1";
-      if (apparait) { const [x, y] = vers(); poser([x + 40, y + 60], 0); }
-      // Laisse le navigateur placer la main avant de la faire glisser (et apparaître)
-      requestAnimationFrame(() => {
-        doigt.style.opacity = "1";
-        const cible = vers();
-        libre = false;
-        regarder(cible);
-        // Elle regarde d'abord, puis y va
-        minuteur = window.setTimeout(() => {
-          poser(cible, DEPLACE);
-          minuteur = window.setTimeout(() => {
-            appuyer(souligne);
-            geste();
-            flane = window.setTimeout(flaner, souligne === ".glissiere" ? GLISSE + 300 : 450);
-            minuteur = window.setTimeout(suivant, attente);
-          }, DEPLACE + 120);
-        }, apparait ? 0 : 380);
-      });
-    };
-    const arreter = () => {
-      libre = false;
-      clearTimeout(minuteur);
-      clearTimeout(flane);
-      cancelAnimationFrame(glisse);
-      doigt.style.opacity = "0";
-      setDemo(false);
-      minuteur = window.setTimeout(suivant, REPRISE);
-    };
-    // Seul un vrai contact avec une commande arrête la démo ; survoler la page ne compte pas
-    const contact = (e: Event) => { if ((e.target as Element).closest?.("button, input, a")) arreter(); };
-
-    const obs = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-    obs.observe(el);
-    for (const t of ["pointerdown", "keydown", "touchstart"]) el.addEventListener(t, contact, { passive: true });
-    window.addEventListener("pointermove", bouge, { passive: true });
-    minuteur = window.setTimeout(suivant, DEBUT);
-    return () => {
-      window.removeEventListener("pointermove", bouge);
-      clearTimeout(minuteur);
-      clearTimeout(flane);
-      cancelAnimationFrame(glisse);
-      obs.disconnect();
-      for (const t of ["pointerdown", "keydown", "touchstart"]) el.removeEventListener(t, contact);
-    };
-  }, [setFoyer, setVariante]);
-
-  return { zone, main, demo };
+    return gestes[tour.current++ % gestes.length](a);
+  });
+  return { zone, demo };
 }
 
 // Le montant garde la largeur de sa plus longue valeur (la phrase ne bouge jamais) et se règle en glissant son soulignement

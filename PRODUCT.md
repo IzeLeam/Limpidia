@@ -39,6 +39,8 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 
 ## Evidence on Hand
 
+L'accueil annonce l'extension de remplissage du site des impôts comme « bientôt disponible » : elle n'existe pas encore. Les nombres d'inscrits et d'abonnés sont lus en base, arrondis vers le bas et masqués sous 10 ; une note des membres viendra quand il y aura de vrais avis.
+
 Aucun témoignage, chiffre d'usage ni presse : n'en inventer aucun. Preuves disponibles : le moteur de calcul lui-même (testé, règles sourcées dans `docs/regles-de-calcul.md`), le relevé détaillé, les comparaisons.
 
 ## Product Principles
