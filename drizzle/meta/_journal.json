@@ -36,6 +36,20 @@
       "when": 1798023250467,
       "tag": "0004_achats",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798046001701,
+      "tag": "0005_soutien_retractation",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798069028362,
+      "tag": "0006_commande_session",
+      "breakpoints": true
     }
   ]
 }

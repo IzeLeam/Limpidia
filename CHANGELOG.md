@@ -8,6 +8,7 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Ajouté
 
+- Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
 - E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut (`lib/courriel.ts`).
 - Identité du vendeur dans les pages légales ; son adresse et son téléphone restent dans `.env` (`lib/vendeur.ts`).
 - « Donner mon avis » dans le menu du compte : le message arrive par e-mail à `CONTACT_MAIL_TO`.

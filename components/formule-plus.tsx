@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ANNEES } from "@/lib/fiscal/formulaire";
-import { MAX_COMPARAISONS } from "@/lib/limites";
+import { MAX_COMPARAISONS, PLACES_SOUTIEN } from "@/lib/limites";
+import type { Offre } from "@/lib/paiement";
 
 export function Points({ liste }: { liste: string[] }) {
   return (
@@ -16,14 +17,19 @@ export function Points({ liste }: { liste: string[] }) {
 }
 
 // La formule payante, la même partout : page Tarifs, accueil, et à la place d'une fonction réservée.
-// children : le bouton. prix null : Stripe ne répond pas.
-export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", prix, children }: {
-  titre?: string; niveau?: "h2" | "h3"; prix: string | null; children: React.ReactNode;
+// children : le bouton. Pas de prix : Stripe ne répond pas.
+export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", offre: { prix, soutien }, children }: {
+  titre?: string; niveau?: "h2" | "h3"; offre: Offre; children: React.ReactNode;
 }) {
   return (
     <section className="formule plus" aria-label={titre}>
       <Titre className="titre">{titre}</Titre>
-      {prix && <p className="prix"><span className="chiffre">{prix}</span> <span className="inline-block">pour la saison {ANNEES[0]}</span></p>}
+      {prix && <p className="prix"><span className="chiffre">{soutien?.prix ?? prix}</span> <span className="inline-block">pour la saison {ANNEES[0]}</span></p>}
+      {prix && soutien && (
+        <p className="lancement">
+          Prix de lancement pour les {PLACES_SOUTIEN} premiers, puis {prix}. Il reste {soutien.restantes} place{soutien.restantes > 1 ? "s" : ""}.
+        </p>
+      )}
       <Points liste={[
         "Tout ce qui est gratuit",
         `Jusqu’à ${MAX_COMPARAISONS} comparaisons, avec l’écart ligne par ligne`,

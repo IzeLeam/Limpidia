@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { inscriptionsOuvertes } from "@/lib/inscriptions";
+import type { Offre } from "@/lib/paiement";
 import { Acheter } from "@/components/acheter";
 import { FormulePlus, Points } from "@/components/formule-plus";
 
 // Les deux formules côte à côte. membre : null pour un visiteur.
-export function Formules({ prix, membre, niveau }: { prix: string | null; membre: { plus: boolean } | null; niveau: "h2" | "h3" }) {
+export function Formules({ offre, membre, niveau }: { offre: Offre; membre: { plus: boolean } | null; niveau: "h2" | "h3" }) {
   const Titre = niveau;
   const actuelle = <p className="actuelle">Votre formule</p>;
   return (
@@ -21,8 +22,8 @@ export function Formules({ prix, membre, niveau }: { prix: string | null; membre
           {!membre ? <Link href="/login" className="btn">{inscriptionsOuvertes() ? "Commencer gratuitement" : "Se connecter"}</Link> : !membre.plus && actuelle}
         </div>
       </section>
-      <FormulePlus niveau={niveau} prix={prix}>
-        {!membre ? <Link href="/login?next=/tarifs" className="btn">Choisir Plus</Link> : membre.plus ? actuelle : <Acheter />}
+      <FormulePlus niveau={niveau} offre={offre}>
+        {!membre ? <Link href="/login?next=/tarifs" className="btn">Choisir Plus</Link> : membre.plus ? actuelle : <Acheter soutien={!!offre.soutien} />}
       </FormulePlus>
     </div>
   );

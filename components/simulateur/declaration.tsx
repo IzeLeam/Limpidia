@@ -37,7 +37,7 @@ function Declaration({ s, offre }: { s: Saisie | null; offre: Offre }) {
             </ul>
           )}
         </div>
-        <FormulePlus titre="Déclarez avec Plus" prix={offre.prix}><Acheter /></FormulePlus>
+        <FormulePlus titre="Déclarez avec Plus" offre={offre}><Acheter soutien={!!offre.soutien} /></FormulePlus>
       </div>
     );
   }

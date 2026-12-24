@@ -19,7 +19,7 @@ export default async function PageTarifs({ searchParams }: PageProps<"/tarifs">)
   // La session d'abord : sans elle, la page serait figée à la construction, où les clés Stripe sont absentes
   const user = (await getSession())?.user;
   if (!paiementActif) redirect("/");
-  const { acces, prix } = await lireOffre(user?.id);
+  const offre = await lireOffre(user?.id), { acces } = offre;
   // attente : revenu de Stripe avant que le paiement soit confirmé. Pas de bouton, pour ne pas payer deux fois.
   const attente = !!(await searchParams).attente && !!user && !acces;
   return (
@@ -36,7 +36,7 @@ export default async function PageTarifs({ searchParams }: PageProps<"/tarifs">)
         ) : (
           <>
             <EntetePage titre="Tarifs" texte="Calculer votre impôt est gratuit. Plus vous aide à décider et à déclarer." />
-            <Formules prix={prix} membre={user ? { plus: acces } : null} niveau="h2" />
+            <Formules offre={offre} membre={user ? { plus: acces } : null} niveau="h2" />
             <section className="questions" aria-labelledby="questions">
               <h2 id="questions" className="titre">Questions</h2>
               <dl>

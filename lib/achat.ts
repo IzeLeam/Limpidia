@@ -9,5 +9,6 @@ type Session = Pick<Stripe.Checkout.Session, "status" | "payment_status" | "meta
 export function achatPaye({ status, payment_status, metadata, payment_intent: p }: Session) {
   const { userId, saison } = metadata ?? {};
   if (status !== "complete" || payment_status === "unpaid" || p?.latest_charge?.refunded || !userId || !saison) return null;
-  return { userId, saison, paiement: p?.id ?? null };
+  // Un accès offert par code n'occupe pas de place au prix de lancement
+  return { userId, saison, paiement: p?.id ?? null, soutien: metadata?.soutien === "1" && !!p };
 }

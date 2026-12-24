@@ -1,9 +1,7 @@
 import type Stripe from "stripe";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { achat } from "@/db/app-schema";
 import { reponse } from "@/lib/api";
-import { SECRET_WEBHOOK, enregistrerAchat, paiementActif, stripe } from "@/lib/paiement";
+import { annulerCommande } from "@/lib/commandes";
+import { SECRET_WEBHOOK, enregistrerAchat, fermerAchat, paiementActif, stripe } from "@/lib/paiement";
 
 // Appelé par Stripe, sans session : seule la signature fait foi. Une erreur (base ou Stripe) renvoie 500, et Stripe réessaie.
 export async function POST(req: Request) {
@@ -19,10 +17,15 @@ export async function POST(req: Request) {
     case "checkout.session.async_payment_succeeded":
       await enregistrerAchat(evenement.data.object.id);
       break;
+    case "checkout.session.async_payment_failed": {
+      const { userId, saison } = evenement.data.object.metadata ?? {};
+      if (userId && saison) await annulerCommande(userId, saison);
+      break;
+    }
     case "charge.refunded": {
       // `refunded` : remboursement total. Un geste partiel laisse l'accès ouvert.
       const { refunded, payment_intent } = evenement.data.object;
-      if (refunded && typeof payment_intent === "string") await db.delete(achat).where(eq(achat.paiement, payment_intent));
+      if (refunded && typeof payment_intent === "string") await fermerAchat(payment_intent);
     }
   }
   return reponse(200);

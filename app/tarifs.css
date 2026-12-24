@@ -4,6 +4,7 @@
 .formule { display: flex; flex-direction: column; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
 .formule > .titre { font-size: 1.75rem; }
 .formule .prix { margin-top: 1.25rem; color: var(--muted); }
+.formule .lancement { margin-top: 0.5rem; font-weight: 600; }
 .formule .prix .chiffre { margin-right: 0.25rem; font-size: clamp(2.75rem, 4vw, 3.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--foreground); }
 .points { display: grid; gap: 0.75rem; margin-top: 1.5rem; font-size: 1.0625rem; line-height: 1.4; }
 .points li { display: flex; gap: 0.75rem; }

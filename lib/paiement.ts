@@ -6,11 +6,14 @@ import { db } from "@/db";
 import { achat } from "@/db/app-schema";
 import { user } from "@/db/schema";
 import { achatPaye } from "@/lib/achat";
+import { type Commande, annulerCommande, commandesDepassees, effacerCommande, garderCommande, placesRestantes } from "@/lib/commandes";
 import { ANNEES } from "@/lib/fiscal/formulaire";
 import { vendeur } from "@/lib/vendeur";
 
 const cle = process.env.STRIPE_SECRET_KEY ?? "";
 export const PRIX_ID = process.env.STRIPE_PRO_PRICE_ID ?? "";
+// Prix de lancement, réservé aux premiers acheteurs. Vide : pas d'offre.
+export const PRIX_SOUTIEN_ID = process.env.STRIPE_SOUTIEN_PRICE_ID ?? "";
 export const SECRET_WEBHOOK = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 
 // La saison en vente : la plus récente du moteur de calcul
@@ -24,14 +27,22 @@ export const paiementActif = !!(cle && PRIX_ID && SECRET_WEBHOOK)
 export const stripe = new Stripe(cle || "sk_absente", { timeout: 5_000, maxNetworkRetries: 1 });
 
 // cache : l'en-tête et la page posent la même question pendant un même rendu
-export const aAcces = cache(async (userId: string) =>
-  !paiementActif || (await db.$count(achat, and(eq(achat.userId, userId), eq(achat.saison, SAISON)))) > 0);
+export const lireAchat = cache(async (userId: string) =>
+  (await db.select().from(achat).where(and(eq(achat.userId, userId), eq(achat.saison, SAISON))))[0]);
+export async function aAcces(userId: string) {
+  if (!paiementActif) return true;
+  const a = await lireAchat(userId);
+  return !!a && !a.retracteLe;
+}
 
-// Ce qu'une page doit savoir pour ouvrir une fonction ou proposer Plus. prix : seulement s'il reste à payer ou à présenter.
-export type Offre = { acces: boolean; prix: string | null };
+// Ce qu'une page doit savoir pour ouvrir une fonction ou proposer Plus. soutien : prix de lancement, tant qu'il reste des places.
+export type Offre = { acces: boolean; prix: string | null; soutien: { prix: string; restantes: number } | null };
 export async function lireOffre(userId?: string): Promise<Offre> {
   const acces = !!userId && (await aAcces(userId));
-  return { acces, prix: paiementActif ? await lirePrix() : null };
+  if (!paiementActif) return { acces, prix: null, soutien: null };
+  if (PRIX_SOUTIEN_ID) void solderCommandes(); // sans attendre : la page suivante aura le compte à jour
+  const [prix, prixSoutien, restantes] = await Promise.all([lirePrix(PRIX_ID), PRIX_SOUTIEN_ID ? lirePrix(PRIX_SOUTIEN_ID) : null, PRIX_SOUTIEN_ID ? placesRestantes(SAISON, userId) : 0]);
+  return { acces, prix, soutien: prixSoutien && restantes > 0 ? { prix: prixSoutien, restantes } : null };
 }
 
 // Appelée par le webhook et par la page de retour, dans n'importe quel ordre. false : pas payé, ou remboursé.
@@ -39,25 +50,72 @@ export async function lireOffre(userId?: string): Promise<Offre> {
 export async function enregistrerAchat(id: string) {
   const session = await stripe.checkout.sessions.retrieve(id, { expand: ["payment_intent.latest_charge"] });
   const a = achatPaye(session as Parameters<typeof achatPaye>[0]);
-  if (!a) return false;
-  if (!(await db.$count(user, eq(user.id, a.userId)))) {
+  if (!a) {
+    const { userId, saison } = session.metadata ?? {};
+    if (userId && saison && session.status === "complete" && session.payment_status === "unpaid") await garderCommande(userId, saison);
+    return false;
+  }
+  const [membre] = await db.select({ email: user.email }).from(user).where(eq(user.id, a.userId));
+  if (!membre) {
     console.error(`Stripe : ${id} payée par un compte supprimé, à rembourser`);
     return false;
   }
-  await db.insert(achat).values(a).onConflictDoNothing();
+  const [neuf] = await db.insert(achat).values(a).onConflictDoNothing().returning();
+  if (!a.paiement) return true;
+  if (neuf) return true;
+  // Saison déjà payée autrement : ce paiement est un doublon, il est rendu aussitôt
+  const [deja] = await db.select({ paiement: achat.paiement }).from(achat).where(and(eq(achat.userId, a.userId), eq(achat.saison, a.saison)));
+  if (deja && deja.paiement !== a.paiement) await rembourser(a.paiement);
   return true;
 }
 
+// Ferme la page Stripe d'une commande si elle est encore ouverte, et rend la place si elle n'a pas été payée.
+// C'est Stripe qui tranche, pas notre horloge : un paiement de dernière minute, ou un webhook perdu, garde sa place.
+export async function solderCommande(c: Commande) {
+  if (c.session) {
+    let s = await stripe.checkout.sessions.retrieve(c.session);
+    if (s.status === "open") s = await stripe.checkout.sessions.expire(c.session);
+    // « unpaid » : virement en route, enregistrerAchat garde la place
+    if (s.status === "complete" && ((await enregistrerAchat(c.session)) || s.payment_status === "unpaid")) return;
+  }
+  await effacerCommande(c.id);
+}
+
+// Un seul passage à la fois, même si plusieurs pages le demandent
+let solde: Promise<void> | null = null;
+export const solderCommandes = () => (solde ??= (async () => {
+  try {
+    for (const c of await commandesDepassees(SAISON)) await solderCommande(c);
+  } catch (e) {
+    console.error("Stripe : places en attente non vérifiées, elles restent prises", e);
+  } finally {
+    solde = null;
+  }
+})());
+
+// Rejouable sans risque : la même clé ne rembourse qu'une fois
+const rembourser = (paiement: string) => stripe.refunds.create({ payment_intent: paiement }, { idempotencyKey: `remboursement-${paiement}` });
+
+// Remboursé en totalité : l'accès se ferme, la place se libère et une nouvelle page de paiement pourra s'ouvrir
+export async function fermerAchat(paiement: string) {
+  const [a] = await db.delete(achat).where(eq(achat.paiement, paiement)).returning();
+  if (a) await annulerCommande(a.userId, a.saison);
+}
+
+const montant = (centimes: number, devise: string) =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise, trailingZeroDisplay: "stripIfInteger" }).format(centimes / 100);
+
 // Prix affiché, lu chez Stripe pour ne jamais différer du montant débité. null : Stripe ne répond pas.
 // Gardé dix minutes : il s'affiche sur l'accueil et dans l'outil, sans attendre Stripe à chaque page.
-let prixLu = { texte: null as string | null, le: 0 };
-export async function lirePrix() {
-  if (prixLu.texte && Date.now() - prixLu.le < 600_000) return prixLu.texte;
+const prixLus = new Map<string, { texte: string; le: number }>();
+async function lirePrix(id: string) {
+  const lu = prixLus.get(id);
+  if (lu && Date.now() - lu.le < 600_000) return lu.texte;
   try {
-    const p = await stripe.prices.retrieve(PRIX_ID);
+    const p = await stripe.prices.retrieve(id);
     if (p.unit_amount === null) return null;
-    const texte = new Intl.NumberFormat("fr-FR", { style: "currency", currency: p.currency, trailingZeroDisplay: "stripIfInteger" }).format(p.unit_amount / 100);
-    prixLu = { texte, le: Date.now() };
+    const texte = montant(p.unit_amount, p.currency);
+    prixLus.set(id, { texte, le: Date.now() });
     return texte;
   } catch (e) {
     console.error("Stripe : prix illisible", e);

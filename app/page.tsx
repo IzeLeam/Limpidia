@@ -35,7 +35,7 @@ async function effectifs() {
 
 export default async function Accueil() {
   if (await getSession()) redirect("/dossier");
-  const [comptes, { prix }] = await Promise.all([effectifs(), lireOffre()]);
+  const [comptes, offre] = await Promise.all([effectifs(), lireOffre()]);
   return (
     <>
       <SiteHeader />
@@ -87,7 +87,7 @@ export default async function Accueil() {
         {paiementActif && (
           <section className="cadre volee" aria-labelledby="tarifs">
             <Tete id="tarifs" texte="Gratuit pour calculer," suite="Plus pour décider.">Un seul paiement par saison. Aucun abonnement.</Tete>
-            <Formules prix={prix} membre={null} niveau="h3" />
+            <Formules offre={offre} membre={null} niveau="h3" />
           </section>
         )}
 

@@ -47,7 +47,7 @@ export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: s
       {!offre.acces ? (
         <div className="mise-en-page">
           <Apercu base={base} />
-          <FormulePlus titre="Comparez avec Plus" prix={offre.prix}><Acheter /></FormulePlus>
+          <FormulePlus titre="Comparez avec Plus" offre={offre}><Acheter soutien={!!offre.soutien} /></FormulePlus>
         </div>
       ) : (
         <div className="border-t border-rule pt-8">
