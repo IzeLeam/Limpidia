@@ -27,6 +27,8 @@ const appName = siteConfig.name;
 // Le nom du site plutôt que « noreply » dans la boîte de réception
 const from = expediteur.includes("<") ? expediteur : { name: appName, address: expediteur };
 const site = env.BETTER_AUTH_URL ?? "";
+// L'adresse en clair : « répondez à cet e-mail » contredit un expéditeur noreply
+const question = vendeur.contact ? [`Une question ? Écrivez à ${vendeur.contact}.`] : [];
 
 // Tous les e-mails aux clients partent d'ici, sans attendre : le temps de réponse ne doit pas révéler si un compte
 // existe (Better Auth). Un échec est noté dans le journal. vente : adresse du vendeur et copie à CONTACT_MAIL_TO.
@@ -75,7 +77,7 @@ export function confirmerAchat(to: string, a: { saison: string; paiement: string
       { bouton: "Ouvrir mes comparaisons", url: `${site}/comparaisons` },
       `Vous changez d’avis ? Vous pouvez renoncer à cet achat pendant ${RETRACTATION_JOURS} jours, sans donner de raison. Vous êtes remboursé en totalité.`,
       { lien: "Renoncer à mon achat", url: `${site}/retractation` },
-      "Une question ? Répondez à cet e-mail.",
+      ...question,
     ],
     raison: `Vous recevez cet e-mail parce que vous avez acheté la formule Plus sur ${appName}. Gardez-le : il contient votre contrat.`,
     conditions: conditionsDeVente(a.saison, prixSoutien),
@@ -103,7 +105,7 @@ export function accuserRetractation(to: string, a: { saison: string; paiement: s
         ? "Le remboursement arrivera sur le moyen de paiement utilisé, sous 14 jours au plus."
         : "Le remboursement est lancé. Il arrive sur le moyen de paiement utilisé, le plus souvent en quelques jours, et sous 14 jours au plus.",
       "La formule Plus est fermée. Votre dossier et vos comparaisons restent dans votre compte.",
-      "Une question ? Répondez à cet e-mail.",
+      ...question,
     ],
     raison: `Vous recevez cet e-mail parce que vous avez renoncé à un achat sur ${appName}.`,
   }, true);
