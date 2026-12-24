@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aReporter, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
+import { ANNEES, aReporter, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
 
 test("un dossier vierge se calcule sans erreur, impôt nul", () => {
   const v = valider(vierge());
@@ -62,4 +62,10 @@ test("2027 : scolarité sans objet ; exception des retraités réservée aux rev
   const v2026 = valider({ ...s, annee: "2026" });
   assert.equal(v2026.ignores.has("7EC"), false);
   assert.equal(v2026.ignores.has("nonImposable2025"), true);
+});
+
+// Les conditions de vente promettent la saison N jusqu'au 31 décembre N inclus, et l'accès suit le millésime le plus récent :
+// en ajouter un plus tôt fermerait Plus aux clients. 2027, première saison vendue, n'en a coupé aucun.
+test("un nouveau millésime n'ouvre pas avant le 1er janvier de son année", () => {
+  assert.ok(ANNEES[0] === "2027" || Date.now() >= Date.parse(`${ANNEES[0]}-01-01T00:00:00+01:00`), `${ANNEES[0]} ouvre trop tôt`);
 });

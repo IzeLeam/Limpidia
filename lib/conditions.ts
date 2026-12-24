@@ -21,8 +21,17 @@ export const conditionsDeVente = (saison: string, prixSoutien: boolean): Section
   {
     titre: "Ce que vous achetez",
     textes: [
-      `La formule Plus : l’accès, pour une saison fiscale, aux comparaisons et à la liste des cases à reporter sur la déclaration en ligne. La saison ${saison} concerne la déclaration faite en ${saison}. L’accès dure jusqu’au passage du site à la saison suivante, à la fin de l’année ${saison}. Les comparaisons déjà créées restent lisibles ensuite.`,
+      `La formule Plus : l’accès, pour la saison ${saison}, aux comparaisons et à la liste des cases à reporter sur la déclaration en ligne.`,
       "Le dossier et son calcul sont gratuits, avec ou sans achat. Il suffit d’un navigateur à jour et d’une connexion à internet.",
+    ],
+  },
+  {
+    id: "saison",
+    titre: `La saison ${saison}`,
+    textes: [
+      `La saison ${saison} va du 1er janvier au 31 décembre ${saison} inclus. Elle porte sur la déclaration faite en ${saison}, celle des revenus de ${+saison - 1}, et couvre toute la campagne : la déclaration au printemps, l’avis d’impôt en été, puis la correction en ligne sur impots.gouv.fr. L’administration fixe ces dates chaque année ; en 2026, la correction en ligne a fermé le 30 novembre.`,
+      `Votre accès s’ouvre dès le paiement, même avant le 1er janvier, et dure jusqu’au 31 décembre ${saison} inclus.`,
+      `Ensuite, les comparaisons déjà créées restent lisibles, mais vous ne pouvez plus en créer et la liste des cases se referme. Une erreur peut encore être signalée à l’administration par une réclamation, en principe jusqu’au 31 décembre ${+saison + 2} : Plus ne couvre pas cette période.`,
     ],
   },
   {

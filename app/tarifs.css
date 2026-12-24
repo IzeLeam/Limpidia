@@ -25,6 +25,7 @@ body:has(.bandeau) { --bandeau: 45px; }
 .formule .action .btn { height: 3rem; padding-inline: 1.75rem; font-size: 1rem; }
 .formule .actuelle { display: flex; align-items: center; height: 3rem; font-weight: 600; }
 .formule .note { margin-top: 1rem; font-size: 0.875rem; line-height: 1.45; max-width: 60ch; text-wrap: pretty; }
+.formule .note + .note { margin-top: 0.5rem; }
 .formule .note a { text-decoration: underline; border-radius: 2px; }
 /* Plus : bande Encre fixe dans les deux thèmes, comme l'accueil */
 .formule.plus { padding: 1.75rem clamp(1.25rem, 2.5vw, 2.5rem) 2rem; border: 1px solid rgb(181 113 66 / 0.55); border-radius: 3px; background: #0b3026; color: #fcf7ed; }

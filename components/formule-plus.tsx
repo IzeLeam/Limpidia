@@ -34,7 +34,7 @@ export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", offre: { pri
         <p className="prix">
           {soutien && <><span className="sr-only">Au lieu de </span><s className="chiffre">{prix}</s>{" "}</>}
           <span className="chiffre">{soutien?.prix ?? prix}</span>{" "}
-          <span className="inline-block">pour la saison {ANNEES[0]}</span>
+          <span className="inline-block">pour la saison {ANNEES[0]}*</span>
         </p>
       )}
       {prix && soutien && <p className="places">Il reste {soutien.restantes} place{soutien.restantes > 1 ? "s" : ""} à ce prix, puis {prix}.</p>}
@@ -46,6 +46,9 @@ export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", offre: { pri
       <div className="action">{prix ? children : <p role="alert">Le paiement ne répond pas. Réessayez dans un instant.</p>}</div>
       <p className="note">
         Un seul paiement, sans abonnement. Remboursé pendant {RETRACTATION_JOURS} jours, depuis votre compte. En payant, vous acceptez les <Link href="/conditions-de-vente">conditions de vente</Link>.
+      </p>
+      <p className="note">
+        * Du 1er janvier au 31 décembre {ANNEES[0]}, ouvert dès l’achat. <Link href="/conditions-de-vente#saison">Dates de la saison</Link>
       </p>
     </section>
   );

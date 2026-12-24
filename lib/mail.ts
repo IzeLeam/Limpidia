@@ -68,7 +68,7 @@ export function confirmerAchat(to: string, a: { saison: string; paiement: string
     apercu: `Formule Plus, saison ${a.saison} : ${prix} payés le ${date(a.createdAt)}.`,
     titre: "Merci pour votre achat",
     corps: [
-      `La formule Plus est ouverte sur votre compte jusqu’à la fin de l’année ${a.saison}.`,
+      `La formule Plus est ouverte sur votre compte jusqu’au 31 décembre ${a.saison} inclus.`,
       {
         lignes: [["Date", `${date(a.createdAt)} à ${heure(a.createdAt)}`], ["Référence", a.paiement ?? ""], [`Formule Plus, saison ${a.saison}`, prix]],
         total: ["Total payé", prix],

@@ -1,6 +1,6 @@
 // Modèle unique des e-mails : le HTML et le texte brut sortent des mêmes données, et toute valeur est échappée ici.
 // Tableaux et styles en ligne : c'est ce que lisent Outlook et Gmail. Aucune image, aucun script, aucun suivi d'ouverture.
-export type Section = { titre: string; textes: string[] };
+export type Section = { titre: string; textes: string[]; id?: string }; // id : ancre sur la page
 type Bloc = string | { code: string } | { bouton: string; url: string } | { lien: string; url: string } | { lignes: [string, string][]; total?: [string, string] };
 export type Courriel = {
   apercu: string; // ce que la boîte de réception montre après l'objet
