@@ -35,7 +35,7 @@ async function effectifs() {
 
 export default async function Accueil() {
   if (await getSession()) redirect("/dossier");
-  const [comptes, offre] = await Promise.all([effectifs(), lireOffre()]);
+  const [comptes, offre] = await Promise.all([effectifs(), lireOffre(undefined)]);
   return (
     <>
       <SiteHeader />

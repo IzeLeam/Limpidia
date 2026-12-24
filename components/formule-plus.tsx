@@ -3,6 +3,9 @@ import { ANNEES } from "@/lib/fiscal/formulaire";
 import { MAX_COMPARAISONS, PLACES_SOUTIEN, RETRACTATION_JOURS } from "@/lib/limites";
 import type { Offre } from "@/lib/paiement";
 
+// Le bouton d'achat porte la remise, le même pour un visiteur et un membre
+export const PasserAPlus = ({ remise }: { remise?: number }) => <>Passer à Plus{remise && <span className="remise">−{remise} %</span>}</>;
+
 export function Points({ liste }: { liste: string[] }) {
   return (
     <ul className="points">
@@ -23,13 +26,18 @@ export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", offre: { pri
 }) {
   return (
     <section className="formule plus" aria-label={titre}>
-      <Titre className="titre">{titre}</Titre>
-      {prix && <p className="prix"><span className="chiffre">{soutien?.prix ?? prix}</span> <span className="inline-block">pour la saison {ANNEES[0]}</span></p>}
-      {prix && soutien && (
-        <p className="lancement">
-          Prix de lancement pour les {PLACES_SOUTIEN} premiers, puis {prix}. Il reste {soutien.restantes} place{soutien.restantes > 1 ? "s" : ""}.
+      <div className="entete">
+        <Titre className="titre">{titre}</Titre>
+        {soutien && <span className="etiquette">Offre des {PLACES_SOUTIEN} premiers</span>}
+      </div>
+      {prix && (
+        <p className="prix">
+          {soutien && <><span className="sr-only">Au lieu de </span><s className="chiffre">{prix}</s>{" "}</>}
+          <span className="chiffre">{soutien?.prix ?? prix}</span>{" "}
+          <span className="inline-block">pour la saison {ANNEES[0]}</span>
         </p>
       )}
+      {prix && soutien && <p className="places">Il reste {soutien.restantes} place{soutien.restantes > 1 ? "s" : ""} à ce prix, puis {prix}.</p>}
       <Points liste={[
         "Tout ce qui est gratuit",
         `Jusqu’à ${MAX_COMPARAISONS} comparaisons, avec l’écart ligne par ligne`,

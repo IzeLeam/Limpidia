@@ -5,14 +5,17 @@ import { MenuCompte } from "@/components/menu-compte";
 import { NavMembre } from "@/components/nav-membre";
 import { avisActifs } from "@/lib/mail";
 import { inscriptionsOuvertes } from "@/lib/inscriptions";
-import { aAcces, paiementActif } from "@/lib/paiement";
+import { lireOffre, paiementActif } from "@/lib/paiement";
+import { Bandeau } from "@/components/bandeau";
 import { Commencer } from "@/components/commencer";
 
-// En-tête courant : logotype, sections, filet cuivre de la charte, puis la formule et le menu du compte
+// En-tête courant : offre de lancement, puis logotype, sections, filet cuivre de la charte, puis la formule et le menu du compte
 export async function SiteHeader({ user }: { user?: { id: string; name: string; email: string; role?: string | null } | null }) {
-  const ouvert = inscriptionsOuvertes();
-  const formule = !user || !paiementActif ? null : (await aAcces(user.id)) ? "Plus" : "Gratuit";
+  const offre = await lireOffre(user?.id), ouvert = inscriptionsOuvertes();
+  const formule = !user || !paiementActif ? null : offre.acces ? "Plus" : "Gratuit";
   return (
+    <>
+    {paiementActif && <Bandeau offre={offre} />}
     <header className="cadre flex flex-wrap items-center gap-x-3 gap-y-3 pt-5 pb-4 sm:gap-x-6 sm:pt-6 lg:gap-x-8">
       <Logo />
       {user && <NavMembre />}
@@ -33,5 +36,6 @@ export async function SiteHeader({ user }: { user?: { id: string; name: string; 
         )}
       </div>
     </header>
+    </>
   );
 }

@@ -35,7 +35,7 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 - Nom : **Limpidia** (de « limpide »). Signature : « Chaque euro s'explique. »
 - Charte graphique fournie (`docs/charte-graphique.webp`) : logotype à L calligraphique, monogramme L à trois traits (« les trois traits du L évoquent les étapes du calcul »), filigrane de lignes ondulées, palette Encre #0B3026, Ivoire #FCF7ED, Sauge #A6C6AA, Cuivre #B57142, Nuit #081F1A, typographies Newsreader et Source Sans 3, pictogrammes au trait (Dossier, Calcul, Variantes, Sécurité).
 - Ton : professionnel, français, sobre ; calme et rigoureux. Les chiffres sont les personnages principaux.
-- Interdits : esthétique « IA » (dégradés néon, halos, blobs, 3D générique ; aucune mascotte hormis le bout d'encre de l'accueil, qui explique les cases), imagerie administrative (Marianne, drapeau, bâtiments officiels), fausse urgence, faux compteurs, promesses d'économie chiffrées inventées.
+- Interdits : esthétique « IA » (dégradés néon, halos, blobs, 3D générique ; aucune mascotte hormis le bout d'encre de l'accueil, qui explique les cases), imagerie administrative (Marianne, drapeau, bâtiments officiels), fausse urgence (le nombre de places de l'offre de lancement est le vrai, lu en base), faux compteurs, promesses d'économie chiffrées inventées.
 
 ## Evidence on Hand
 

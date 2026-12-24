@@ -3,7 +3,7 @@ import { inscriptionsOuvertes } from "@/lib/inscriptions";
 import type { Offre } from "@/lib/paiement";
 import { Acheter } from "@/components/acheter";
 import { Commencer } from "@/components/commencer";
-import { FormulePlus, Points } from "@/components/formule-plus";
+import { FormulePlus, Points, PasserAPlus } from "@/components/formule-plus";
 
 // Les deux formules côte à côte. membre : null pour un visiteur.
 export function Formules({ offre, membre, niveau }: { offre: Offre; membre: { plus: boolean } | null; niveau: "h2" | "h3" }) {
@@ -24,7 +24,7 @@ export function Formules({ offre, membre, niveau }: { offre: Offre; membre: { pl
         </div>
       </section>
       <FormulePlus niveau={niveau} offre={offre}>
-        {!membre ? <Link href={`/login?next=/tarifs${inscriptionsOuvertes() ? "&creer=1" : ""}`} className="btn">Passer à Plus</Link> : membre.plus ? actuelle : <Acheter soutien={!!offre.soutien} />}
+        {!membre ? <Link href={`/login?next=/tarifs${inscriptionsOuvertes() ? "&creer=1" : ""}`} className="btn"><PasserAPlus remise={offre.soutien?.remise} /></Link> : membre.plus ? actuelle : <Acheter remise={offre.soutien?.remise} />}
       </FormulePlus>
     </div>
   );

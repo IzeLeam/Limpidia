@@ -26,10 +26,10 @@
   padding-bottom: clamp(2.5rem, 6vh, 4rem);
 }
 /* Le héros occupe l'écran ; ses trois chiffres montent au premier défilement */
-.premier-ecran { min-height: calc(100svh - 84px - clamp(2rem, 5vh, 4rem)); padding-bottom: 2.5rem; }
+.premier-ecran { min-height: calc(100svh - 84px - var(--bandeau, 0px) - clamp(2rem, 5vh, 4rem)); padding-bottom: 2.5rem; }
 /* Au bord bas de l'écran, sous la ligne où les blocs se lèvent (88 %) : présents, mais encore cachés à l'arrivée */
 @media (prefers-reduced-motion: no-preference) {
-  .premier-ecran { min-height: calc(91svh - 84px - clamp(2rem, 5vh, 4rem)); padding-bottom: 1.25rem; }
+  .premier-ecran { min-height: calc(91svh - 84px - var(--bandeau, 0px) - clamp(2rem, 5vh, 4rem)); padding-bottom: 1.25rem; }
 }
 .preuves { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem clamp(2rem, 10vw, 9rem); }
 .preuves li { display: grid; justify-items: center; gap: 0.35rem; color: var(--muted); }

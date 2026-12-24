@@ -37,15 +37,18 @@ export async function aAcces(userId: string) {
   return !!a && !a.retracteLe;
 }
 
-// Ce qu'une page doit savoir pour ouvrir une fonction ou proposer Plus. soutien : prix de lancement, tant qu'il reste des places.
-export type Offre = { acces: boolean; prix: string | null; soutien: { prix: string; restantes: number } | null };
-export async function lireOffre(userId?: string): Promise<Offre> {
+// Ce qu'une page doit savoir pour ouvrir une fonction ou proposer Plus. soutien : prix de lancement, pour qui n'a pas Plus, tant qu'il reste des places.
+// remise : en %, arrondie vers le bas pour ne jamais annoncer plus que la vraie.
+export type Offre = { acces: boolean; prix: string | null; soutien: { prix: string; restantes: number; remise: number } | null };
+// cache : le bandeau et la page affichent le même nombre de places
+export const lireOffre = cache(async (userId: string | undefined): Promise<Offre> => {
   const acces = !!userId && (await aAcces(userId));
   if (!paiementActif) return { acces, prix: null, soutien: null };
   if (PRIX_SOUTIEN_ID) void solderCommandes(); // sans attendre : la page suivante aura le compte à jour
   const [prix, prixSoutien, restantes] = await Promise.all([lirePrix(PRIX_ID), PRIX_SOUTIEN_ID ? lirePrix(PRIX_SOUTIEN_ID) : null, PRIX_SOUTIEN_ID ? placesRestantes(SAISON, userId) : 0]);
-  return { acces, prix, soutien: prixSoutien && restantes > 0 ? { prix: prixSoutien, restantes } : null };
-}
+  const remise = prix && prixSoutien ? Math.floor((1 - prixSoutien.centimes / prix.centimes) * 100) : 0;
+  return { acces, prix: prix?.texte ?? null, soutien: !acces && prixSoutien && remise > 0 && restantes > 0 ? { prix: prixSoutien.texte, restantes, remise } : null };
+});
 
 // Appelée par le webhook et par la page de retour, dans n'importe quel ordre. false : pas payé, ou remboursé.
 // L'état est toujours relu chez Stripe : un vieux message ou un vieux lien de retour ne rouvre rien.
@@ -134,17 +137,17 @@ const montant = (centimes: number, devise: string) =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise, trailingZeroDisplay: "stripIfInteger" }).format(centimes / 100);
 
 // Prix affiché, lu chez Stripe pour ne jamais différer du montant débité. null : Stripe ne répond pas.
-// Gardé dix minutes : il s'affiche sur l'accueil et dans l'outil, sans attendre Stripe à chaque page.
-const prixLus = new Map<string, { texte: string; le: number }>();
+// Gardé en mémoire : il s'affiche sur toutes les pages, et le montant d'un prix Stripe ne change jamais (nouveau montant, nouvel identifiant).
+const prixLus = new Map<string, { texte: string; centimes: number }>();
 async function lirePrix(id: string) {
   const lu = prixLus.get(id);
-  if (lu && Date.now() - lu.le < 600_000) return lu.texte;
+  if (lu) return lu;
   try {
     const p = await stripe.prices.retrieve(id);
     if (p.unit_amount === null) return null;
-    const texte = montant(p.unit_amount, p.currency);
-    prixLus.set(id, { texte, le: Date.now() });
-    return texte;
+    const prix = { texte: montant(p.unit_amount, p.currency), centimes: p.unit_amount };
+    prixLus.set(id, prix);
+    return prix;
   } catch (e) {
     console.error("Stripe : prix illisible", e);
     return null;

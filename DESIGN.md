@@ -314,7 +314,8 @@ Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, dans `com
 ### Formules
 
 - **Côte à côte** : « Gratuit » ouvert sous un filet cuivre, « Plus » en bloc Encre dans les deux thèmes, bouton Ivoire. Prix en Newsreader, lu chez Stripe. Trois points au plus par formule.
-- **Boutons d'appel** : chacun dit ce qu'on obtient. « Commencer gratuitement » (en-tête, formule gratuite), « Créer mon dossier gratuit » (sous la démonstration), « Calculer mon impôt » (clôture), « Passer à Plus » (carte Plus). « Se connecter » ne sert qu'à qui a déjà un compte.
+- **Offre de lancement** : tant qu'il reste des places, un bandeau Encre de 44px en haut des pages de qui n'a pas Plus (`components/bandeau.tsx`), et sur la carte Plus : l'étiquette « Offre des 50 premiers » à côté du titre, l'ancien prix barré à gauche, à demi effacé et un peu plus petit, le prix payé à la même taille que le « 0 € », puis le nombre de places qui restent et le prix d'après. La remise est dans le bouton. Le nombre est toujours le vrai. Pas de jauge ni de compte à rebours.
+- **Boutons d'appel** : chacun dit ce qu'on obtient. « Commencer gratuitement » (en-tête, formule gratuite), « Créer mon dossier gratuit » (sous la démonstration), « Calculer mon impôt » (clôture), « Passer à Plus », avec la remise (carte Plus). « Se connecter » ne sert qu'à qui a déjà un compte.
 - **Fonction réservée** : jamais une page vide avec un bouton. À gauche, un aperçu calculé sur le dossier du membre, le reste marqué « Avec Plus » ; à droite, le bloc Plus et l'achat en un clic. Pas de fenêtre surgissante, pas de compte à rebours, pas de gain promis.
 
 ### Phrase-calculateur (signature)

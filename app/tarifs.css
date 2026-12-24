@@ -1,10 +1,22 @@
+/* Offre de lancement, tout en haut : bande Encre fixe dans les deux thèmes */
+.bandeau { background: #0b3026; color: #fcf7ed; border-bottom: 1px solid rgb(181 113 66 / 0.55); font-size: 15px; }
+.bandeau a { display: flex; align-items: center; justify-content: center; gap: 0.25rem 1.25rem; min-height: 44px; padding-block: 0.5rem; line-height: 1.3; }
+.bandeau strong { font-size: 1.125em; }
+.bandeau s { color: #d9e6d8; text-decoration-thickness: 1px; }
+.bandeau .reste { flex: none; color: #a6c6aa; font-weight: 600; }
+.bandeau .profiter { font-weight: 600; text-decoration: underline; text-decoration-color: #d4936a; text-underline-offset: 4px; }
+.bandeau a:hover .profiter { text-decoration-color: currentColor; }
+.bandeau a:focus-visible { outline: 2px solid var(--sage); outline-offset: -4px; }
+@media (max-width: 767px) { .bandeau .large { display: none; } }
+@media (max-width: 379px) { .bandeau { font-size: 13.5px; } .bandeau a { column-gap: 0.75rem; } }
+body:has(.bandeau) { --bandeau: 45px; }
+
 /* Formules (accueil, page Tarifs) et formule Plus à la place d'une fonction réservée */
 .formules { display: grid; gap: 1.5rem; }
 @media (min-width: 900px) { .formules { grid-template-columns: 1fr 1.15fr; gap: clamp(1.5rem, 4vw, 4rem); } }
 .formule { display: flex; flex-direction: column; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
 .formule > .titre { font-size: 1.75rem; }
 .formule .prix { margin-top: 1.25rem; color: var(--muted); }
-.formule .lancement { margin-top: 0.5rem; font-weight: 600; }
 .formule .prix .chiffre { margin-right: 0.25rem; font-size: clamp(2.75rem, 4vw, 3.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--foreground); }
 .points { display: grid; gap: 0.75rem; margin-top: 1.5rem; font-size: 1.0625rem; line-height: 1.4; }
 .points li { display: flex; gap: 0.75rem; }
@@ -12,12 +24,20 @@
 .formule .action { margin-top: 2rem; }
 .formule .action .btn { height: 3rem; padding-inline: 1.75rem; font-size: 1rem; }
 .formule .actuelle { display: flex; align-items: center; height: 3rem; font-weight: 600; }
-.formule .note { margin-top: 1rem; font-size: 0.875rem; line-height: 1.45; max-width: 60ch; }
+.formule .note { margin-top: 1rem; font-size: 0.875rem; line-height: 1.45; max-width: 60ch; text-wrap: pretty; }
 .formule .note a { text-decoration: underline; border-radius: 2px; }
 /* Plus : bande Encre fixe dans les deux thèmes, comme l'accueil */
 .formule.plus { padding: 1.75rem clamp(1.25rem, 2.5vw, 2.5rem) 2rem; border: 1px solid rgb(181 113 66 / 0.55); border-radius: 3px; background: #0b3026; color: #fcf7ed; }
 .formule.plus :is(.prix, .note) { color: #a6c6aa; }
 .formule.plus .prix .chiffre, .formule.plus .note a { color: #fcf7ed; }
+/* Prix de lancement : la raison à côté du titre, l'ancien prix en retrait, la remise dans le bouton */
+.formule .entete { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; }
+.formule .entete .titre { font-size: 1.75rem; }
+.formule .etiquette { padding: 0.1875rem 0.625rem; border-radius: 3px; background: rgb(166 198 170 / 0.18); color: #d9e6d8; font-size: 0.875rem; font-weight: 600; }
+.formule.plus .prix s.chiffre { margin-right: 0.625rem; font-size: clamp(2.25rem, 3.3vw, 2.875rem); color: rgb(252 247 237 / 0.5); text-decoration-thickness: 2px; }
+.formule .places { margin-top: 0.75rem; font-weight: 600; }
+.formule.plus .action .btn { width: 100%; }
+.formule.plus .btn .remise { padding: 0.125rem 0.5rem; border-radius: 3px; background: #0b3026; color: #fcf7ed; font-size: 0.875rem; font-weight: 700; }
 .formule.plus .points svg { stroke: #d4936a; }
 .formule.plus .btn { background: #fcf7ed; border-color: #fcf7ed; color: #0b3026; }
 .formule.plus .btn:hover { background: #a6c6aa; border-color: #a6c6aa; }
