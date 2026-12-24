@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageLegale } from "@/components/page-legale";
 import { enabledProviders } from "@/lib/auth";
+import { avisActifs } from "@/lib/mail";
 import { paiementActif } from "@/lib/paiement";
 import { siteConfig } from "@/site.config";
 
@@ -21,6 +22,8 @@ export default function Confidentialite() {
 
       {paiementActif && <p>Si vous passez à Plus, Stripe encaisse le paiement et reçoit votre adresse e-mail et vos données bancaires. Nous gardons seulement la saison, la date et la référence du paiement. Stripe et nous conservons les pièces comptables le temps exigé par la loi, même après la suppression du compte.</p>}
 
+      {avisActifs && <p>Si vous donnez votre avis, votre message et votre adresse arrivent dans notre messagerie, hébergée par Google. Le site n’en garde pas de copie, et nous l’y effaçons au bout d’un an.</p>}
+
       <h2>Durée</h2>
       <p>Vos données restent tant que votre compte existe. Le supprimer, depuis la page <Link href="/compte">Compte</Link>, efface aussitôt le compte, le dossier et les comparaisons. Un compte dont l’adresse n’est jamais confirmée est effacé après sept jours. Le journal technique du serveur (adresse IP, page demandée, navigateur) est gardé une quinzaine de jours, pour repérer les attaques.</p>
 
@@ -28,7 +31,7 @@ export default function Confidentialite() {
       <p>Un seul type de cookie, nécessaire à la connexion. Votre navigateur retient aussi le thème choisi, votre avancée dans le questionnaire et la clé de votre dossier. Aucun de ces éléments ne sert à vous suivre.</p>
 
       <h2>Qui y a accès</h2>
-      <p>Le site et ses e-mails sont hébergés par OVH SAS, une société française. Vos données ne sont transmises à personne d’autre{paiementActif && ", sauf à Stripe pour un paiement"}. Seule exception : l’adresse IP d’une attaque contre le site peut être signalée à CrowdSec, le service qui protège le serveur.</p>
+      <p>Le site et ses e-mails sont hébergés par OVH SAS, une société française. Vos données ne sont transmises à personne d’autre{paiementActif && ", sauf à Stripe pour un paiement"}{avisActifs && ", et à Google pour les avis que vous envoyez"}. Seule exception : l’adresse IP d’une attaque contre le site peut être signalée à CrowdSec, le service qui protège le serveur.</p>
 
       <h2>Vos droits</h2>
       <p>Vous pouvez consulter, corriger, récupérer ou effacer vos données, et vous opposer à leur usage. {contact ? <>Écrivez à <a href={`mailto:${contact}`}>{contact}</a>.</> : "Votre dossier se corrige à tout moment, et supprimer votre compte efface tout."} En cas de désaccord, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>

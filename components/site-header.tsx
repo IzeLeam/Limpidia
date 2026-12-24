@@ -3,6 +3,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuCompte } from "@/components/menu-compte";
 import { NavMembre } from "@/components/nav-membre";
+import { avisActifs } from "@/lib/mail";
 import { aAcces, paiementActif } from "@/lib/paiement";
 
 // En-tête courant : logotype, sections, filet cuivre de la charte, puis la formule et le menu du compte
@@ -17,7 +18,7 @@ export async function SiteHeader({ user }: { user?: { id: string; name: string; 
         {user ? (
           <>
             {formule === "Gratuit" && <Link href="/tarifs" className="btn hidden h-10 px-4 md:inline-flex">Passer à Plus</Link>}
-            <MenuCompte nom={user.name} email={user.email} admin={user.role === "admin"} formule={formule} />
+            <MenuCompte nom={user.name} email={user.email} admin={user.role === "admin"} formule={formule} avis={avisActifs} />
           </>
         ) : (
           <>

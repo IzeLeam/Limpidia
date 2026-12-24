@@ -7,6 +7,7 @@ const protectedRoutes: Record<string, string | undefined> = {
   "/dossier": undefined,
   "/comparaisons": undefined,
   "/compte": undefined,
+  "/avis": undefined,
   "/declaration": undefined,
   "/admin": "admin",
 };
@@ -38,5 +39,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dossier/:path*", "/comparaisons/:path*", "/compte/:path*", "/declaration", "/admin/:path*", "/login"],
+  matcher: ["/dossier/:path*", "/comparaisons/:path*", "/compte/:path*", "/declaration", "/avis", "/admin/:path*", "/login"],
 };

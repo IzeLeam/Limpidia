@@ -8,7 +8,7 @@ const LIGNE = "flex h-11 w-full cursor-pointer items-center rounded-[3px] px-3 t
 
 // Tout ce qui touche à la personne : sa formule, son compte, l'apparence, la déconnexion.
 // formule : null quand le paiement est éteint.
-export function MenuCompte({ nom, email, admin, formule }: { nom: string; email: string; admin: boolean; formule: "Gratuit" | "Plus" | null }) {
+export function MenuCompte({ nom, email, admin, formule, avis }: { nom: string; email: string; admin: boolean; formule: "Gratuit" | "Plus" | null; avis: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
@@ -57,6 +57,7 @@ export function MenuCompte({ nom, email, admin, formule }: { nom: string; email:
           )}
           <div className="border-t border-line py-2">
             <Link href="/compte" className={LIGNE} onClick={fermer}>Mon compte</Link>
+            {avis && <Link href="/avis" className={LIGNE} onClick={fermer}>Donner mon avis</Link>}
             {admin && <Link href="/admin" className={LIGNE} onClick={fermer}>Utilisateurs</Link>}
           </div>
           <div className="flex items-center justify-between border-t border-line px-3 py-2 text-[15px]">Thème<ThemeChoix /></div>

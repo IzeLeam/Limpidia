@@ -26,6 +26,15 @@ async function send(to: string, subject: string, text: string, html: string) {
   await transporter.sendMail({ from, to, subject, text, html });
 }
 
+// Avis des membres : actifs quand SMTP et l'adresse de réception sont renseignés. Texte brut, on répond directement au membre.
+const avisVers = env.CONTACT_MAIL_TO;
+export const avisActifs = mailEnabled && !!avisVers;
+
+export async function envoyerAvis(membre: string, message: string) {
+  if (!transporter || !avisVers) throw new Error("Avis non configurés");
+  await transporter.sendMail({ from, to: avisVers, replyTo: { name: "", address: membre }, subject: `Avis d'un membre · ${appName}`, text: `${message}\n\n${membre}` });
+}
+
 // Better Auth recommends not awaiting sends: response time must not reveal whether an
 // account exists. Failures are logged; the user can retry (sign in again / request a new link).
 function sendInBackground(to: string, subject: string, text: string, html: string) {
