@@ -1,8 +1,8 @@
 "use client";
 import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import Link from "next/link";
 import { ANNEES, eur, parametres, valider, vierge, type Resultat } from "@/lib/fiscal/formulaire";
 import { nombre } from "@/components/simulateur/resultat";
+import { Commencer } from "@/components/commencer";
 import { Compteur } from "@/components/compteur";
 import { Defilant } from "@/components/defilant";
 import { useScene, type Acteur } from "@/components/accueil/regie";
@@ -43,7 +43,7 @@ const PLAFOND = 150000;
 // Accord français : singulier sous 2 (« 1,5 part »)
 const pluriel = (n: number, mot: string) => `${nombre(n)} ${mot}${n >= 2 ? "s" : ""}`;
 
-export function CalculDirect() {
+export function CalculDirect({ ouvert }: { ouvert: boolean }) {
   const [foyer, setFoyer] = useState<Foyer>({ couple: false, enfants: 0, salaires: 42000 });
   const [variante, setVariante] = useState<Variante | null>(null);
   const base = useMemo(() => calculer(foyer), [foyer]);
@@ -97,7 +97,7 @@ export function CalculDirect() {
           ))}
         </div>
         <div className="appel">
-          <Link href="/login" className="btn btn-primary h-12 px-7 text-base">Se connecter</Link>
+          <Commencer ouvert={ouvert} className="btn-primary h-12 px-7 text-base">Créer mon dossier gratuit</Commencer>
         </div>
       </div>
     </div>

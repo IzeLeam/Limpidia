@@ -11,7 +11,7 @@ export const metadata = { title: "Connexion" };
 // one page for sign-in and sign-up: the email decides (components/login-form.tsx)
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, reset, email, error } = await searchParams;
+  const { next, reset, email, error, creer } = await searchParams;
   // error : retour d'une connexion Google ou GitHub refusée (adresse non invitée, par exemple)
   const notice = typeof error === "string" ? { tone: "error" as const, text: authErrorMessage({ code: error }) }
     : reset ? { tone: "info" as const, text: "Mot de passe modifié. Connectez-vous avec le nouveau." } : undefined;
@@ -25,6 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         ouvert={inscriptionsOuvertes()}
         captchaSiteKey={turnstileSiteKey}
         notice={notice}
+        creer={!!creer}
       />
     </AuthShell>
   );

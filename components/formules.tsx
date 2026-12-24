@@ -2,6 +2,7 @@ import Link from "next/link";
 import { inscriptionsOuvertes } from "@/lib/inscriptions";
 import type { Offre } from "@/lib/paiement";
 import { Acheter } from "@/components/acheter";
+import { Commencer } from "@/components/commencer";
 import { FormulePlus, Points } from "@/components/formule-plus";
 
 // Les deux formules côte à côte. membre : null pour un visiteur.
@@ -19,11 +20,11 @@ export function Formules({ offre, membre, niveau }: { offre: Offre; membre: { pl
           "Vos données chiffrées dans votre navigateur",
         ]} />
         <div className="action">
-          {!membre ? <Link href="/login" className="btn">{inscriptionsOuvertes() ? "Commencer gratuitement" : "Se connecter"}</Link> : !membre.plus && actuelle}
+          {!membre ? <Commencer ouvert={inscriptionsOuvertes()}>Commencer gratuitement</Commencer> : !membre.plus && actuelle}
         </div>
       </section>
       <FormulePlus niveau={niveau} offre={offre}>
-        {!membre ? <Link href="/login?next=/tarifs" className="btn">Choisir Plus</Link> : membre.plus ? actuelle : <Acheter soutien={!!offre.soutien} />}
+        {!membre ? <Link href={`/login?next=/tarifs${inscriptionsOuvertes() ? "&creer=1" : ""}`} className="btn">Passer à Plus</Link> : membre.plus ? actuelle : <Acheter soutien={!!offre.soutien} />}
       </FormulePlus>
     </div>
   );

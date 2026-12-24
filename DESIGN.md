@@ -306,7 +306,7 @@ Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, dans `com
 
 ### Navigation
 - **Trois places, une par nature** : une section de l'outil va dans l'en-tête (`nav-membre.tsx`), l'action d'une page à droite de son titre (`entete-page.tsx`), ce qui touche à la personne dans le menu du compte (`menu-compte.tsx`). Jusqu'à six sections ; au-delà, une colonne à gauche.
-- **En-tête** (`SiteHeader`) : logotype de 30px de haut, sections, puis un filet cuivre de 1px qui s'étend jusqu'aux actions, comme l'en-tête de la charte. Le visiteur voit « Tarifs », le bouton de thème et « Se connecter » en primaire de 40px ; le membre voit « Passer à Plus » s'il ne l'a pas, et son initiale cerclée de cuivre. Sur mobile, les sections passent sous le logotype.
+- **En-tête** (`SiteHeader`) : logotype de 30px de haut, sections, puis un filet cuivre de 1px qui s'étend jusqu'aux actions, comme l'en-tête de la charte. Le visiteur voit « Tarifs » (dès 640px), le bouton de thème, « Se connecter » en discret et « Commencer gratuitement » en primaire de 40px ; le membre voit « Passer à Plus » s'il ne l'a pas, et son initiale cerclée de cuivre. Sur mobile, les sections passent sous le logotype.
 - **Menu du compte** : 288px, fond Papier, contour Bord de champ, sans ombre. Nom et adresse, formule, compte, thème en trois icônes, déconnexion en dernier. Échap, clic ou focus dehors le ferment.
 - **Liens membres** : 15px en Gris encre, qui passent en Encre au survol. Le lien de la page courante est en Encre 600, souligné de 2px en cuivre avec un décalage de 7px.
 - **Liens de texte** (`.lien`) : en 600, soulignés d'un Filet cuivre de 1px décalé de 4px. Au survol, le soulignement passe en Encre.
@@ -314,6 +314,7 @@ Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, dans `com
 ### Formules
 
 - **Côte à côte** : « Gratuit » ouvert sous un filet cuivre, « Plus » en bloc Encre dans les deux thèmes, bouton Ivoire. Prix en Newsreader, lu chez Stripe. Trois points au plus par formule.
+- **Boutons d'appel** : chacun dit ce qu'on obtient. « Commencer gratuitement » (en-tête, formule gratuite), « Créer mon dossier gratuit » (sous la démonstration), « Calculer mon impôt » (clôture), « Passer à Plus » (carte Plus). « Se connecter » ne sert qu'à qui a déjà un compte.
 - **Fonction réservée** : jamais une page vide avec un bouton. À gauche, un aperçu calculé sur le dossier du membre, le reste marqué « Avec Plus » ; à droite, le bloc Plus et l'achat en un clic. Pas de fenêtre surgissante, pas de compte à rebours, pas de gain promis.
 
 ### Phrase-calculateur (signature)

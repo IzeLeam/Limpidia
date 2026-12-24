@@ -49,6 +49,7 @@ export function LoginForm({
   mailEnabled,
   captchaSiteKey,
   ouvert,
+  creer,
   notice: initialNotice,
 }: {
   next: string;
@@ -57,6 +58,7 @@ export function LoginForm({
   mailEnabled: boolean;
   captchaSiteKey: string;
   ouvert: boolean;
+  creer: boolean; // venu d'un bouton « Commencer » : seul le titre change, l'adresse décide
   notice?: Notice;
 }) {
   const router = useRouter();
@@ -232,7 +234,7 @@ export function LoginForm({
     <>
       {step === "email" && (
         <>
-          <AuthHeading title="Se connecter" />
+          <AuthHeading title={creer ? "Créer votre compte" : "Se connecter"} />
           {providers.length > 0 && (
             <>
               <div className="grid gap-3">

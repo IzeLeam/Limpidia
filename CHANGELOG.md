@@ -21,6 +21,7 @@ SaaS dont Limpidia est issu (en anglais).
   fonction réservée montre un aperçu tiré du dossier du membre à côté de la formule (`lib/fiscal/idees.ts`).
 - Navigation par sections (Mon dossier, Comparaisons, Déclaration) et menu du compte : formule, compte, utilisateurs, thème, déconnexion.
 - Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
+- Boutons d'appel réécrits : chacun dit ce qu'on obtient (`components/commencer.tsx`).
 - Rétractation en ligne (`/retractation`) avec remboursement automatique, et confirmations d'achat et de rétractation par e-mail.
 - E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut (`lib/courriel.ts`) : code, mot de passe, achat, rétractation.
 - Identité du vendeur, garantie légale, médiateur et formulaire de rétractation dans les pages légales (`lib/conditions.ts`, `lib/vendeur.ts`).

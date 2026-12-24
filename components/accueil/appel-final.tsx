@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import Link from "next/link";
+import { Commencer } from "@/components/commencer";
 import { useScene } from "@/components/accueil/regie";
 
 export function AppelFinal({ ouvert }: { ouvert: boolean }) {
@@ -14,7 +14,7 @@ export function AppelFinal({ ouvert }: { ouvert: boolean }) {
   });
   return (
     <div className="cta" ref={zone}>
-      <Link href="/login" className="btn">Se connecter</Link>
+      <Commencer ouvert={ouvert}>Calculer mon impôt</Commencer>
       <span>{ouvert ? "Dossier et calcul gratuits." : "Dossier et calcul gratuits, sur invitation."}</span>
     </div>
   );

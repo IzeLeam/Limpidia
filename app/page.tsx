@@ -49,7 +49,7 @@ export default async function Accueil() {
                 Limpidia estime votre impôt sur le revenu et vous montre d’où vient chaque euro.
               </p>
             </div>
-            <CalculDirect />
+            <CalculDirect ouvert={inscriptionsOuvertes()} />
           </div>
           <ul className="preuves">
             {comptes.map((c, i) => (

@@ -4,10 +4,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuCompte } from "@/components/menu-compte";
 import { NavMembre } from "@/components/nav-membre";
 import { avisActifs } from "@/lib/mail";
+import { inscriptionsOuvertes } from "@/lib/inscriptions";
 import { aAcces, paiementActif } from "@/lib/paiement";
+import { Commencer } from "@/components/commencer";
 
 // En-tête courant : logotype, sections, filet cuivre de la charte, puis la formule et le menu du compte
 export async function SiteHeader({ user }: { user?: { id: string; name: string; email: string; role?: string | null } | null }) {
+  const ouvert = inscriptionsOuvertes();
   const formule = !user || !paiementActif ? null : (await aAcces(user.id)) ? "Plus" : "Gratuit";
   return (
     <header className="cadre flex flex-wrap items-center gap-x-3 gap-y-3 pt-5 pb-4 sm:gap-x-6 sm:pt-6 lg:gap-x-8">
@@ -22,9 +25,10 @@ export async function SiteHeader({ user }: { user?: { id: string; name: string; 
           </>
         ) : (
           <>
-            {paiementActif && <Link href="/tarifs" className="btn btn-quiet h-10 px-3 font-medium">Tarifs</Link>}
+            {paiementActif && <Link href="/tarifs" className="btn btn-quiet hidden h-10 px-3 font-medium sm:inline-flex">Tarifs</Link>}
             <span className="hidden sm:contents"><ThemeToggle /></span>
-            <Link href="/login" className="btn btn-primary h-10 px-4">Se connecter</Link>
+            {ouvert && <Link href="/login" className="btn btn-quiet h-10 px-3 font-medium">Se connecter</Link>}
+            <Commencer ouvert={ouvert} className="btn-primary h-10 px-4"><span>Commencer<span className="hidden sm:inline"> gratuitement</span></span></Commencer>
           </>
         )}
       </div>
