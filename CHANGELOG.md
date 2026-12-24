@@ -8,6 +8,7 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Ajouté
 
+- Identité du vendeur dans les pages légales ; son adresse et son téléphone restent dans `.env` (`lib/vendeur.ts`).
 - « Donner mon avis » dans le menu du compte : le message arrive par e-mail à `CONTACT_MAIL_TO`.
 - Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
   à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se

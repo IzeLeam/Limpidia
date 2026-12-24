@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# coordonnées du vendeur, à ne pas publier dans le dépôt
+/infos-legales.md
+*.sw?

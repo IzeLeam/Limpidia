@@ -46,7 +46,7 @@ export default async function Accueil() {
             <div className="ouverture">
               <h1 id="accroche" className="titre">Chaque euro s’explique.</h1>
               <p className="lede">
-                Limpidia calcule votre impôt sur le revenu avec les règles du simulateur officiel, et vous montre d’où vient chaque euro.
+                Limpidia estime votre impôt sur le revenu et vous montre d’où vient chaque euro.
               </p>
             </div>
             <CalculDirect />

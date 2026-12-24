@@ -7,7 +7,7 @@ import { achat } from "@/db/app-schema";
 import { user } from "@/db/schema";
 import { achatPaye } from "@/lib/achat";
 import { ANNEES } from "@/lib/fiscal/formulaire";
-import { siteConfig } from "@/site.config";
+import { vendeur } from "@/lib/vendeur";
 
 const cle = process.env.STRIPE_SECRET_KEY ?? "";
 export const PRIX_ID = process.env.STRIPE_PRO_PRICE_ID ?? "";
@@ -17,9 +17,9 @@ export const SECRET_WEBHOOK = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 export const SAISON = ANNEES[0];
 
 // Sans les trois valeurs Stripe, rien n'est payant et tout reste ouvert.
-// Avec une clé réelle, il faut aussi un vendeur identifié : vendre anonymement est interdit.
+// Avec une clé réelle, il faut aussi toutes les mentions obligatoires du vendeur (lib/vendeur.ts).
 export const paiementActif = !!(cle && PRIX_ID && SECRET_WEBHOOK)
-  && (cle.includes("_test_") || !!(siteConfig.editeur && siteConfig.contact));
+  && (cle.includes("_test_") || vendeur.complet);
 
 export const stripe = new Stripe(cle || "sk_absente", { timeout: 5_000, maxNetworkRetries: 1 });
 

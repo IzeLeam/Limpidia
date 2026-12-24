@@ -4,14 +4,16 @@ import { PageLegale } from "@/components/page-legale";
 import { enabledProviders } from "@/lib/auth";
 import { avisActifs } from "@/lib/mail";
 import { paiementActif } from "@/lib/paiement";
+import { vendeur } from "@/lib/vendeur";
 import { siteConfig } from "@/site.config";
 
 export const metadata: Metadata = { title: "Confidentialité" };
 
 export default function Confidentialite() {
-  const { contact } = siteConfig;
+  const { contact } = vendeur;
   return (
     <PageLegale titre="Confidentialité">
+      {vendeur.nom && <p>Le responsable de vos données est l’éditeur du site, nommé dans les <Link href="/mentions-legales">mentions légales</Link>.</p>}
       <h2>Vos données fiscales</h2>
       <p>Votre dossier et vos comparaisons sont chiffrés dans votre navigateur avant d’être envoyés. Le serveur n’enregistre que la version chiffrée. La clé y est aussi, mais verrouillée par votre mot de passe, votre phrase de chiffrement ou votre kit de secours, que nous ne gardons pas. Si vous les perdez tous, personne ne peut rouvrir votre dossier.</p>
       <p>La démonstration de l’accueil calcule dans votre navigateur et n’envoie rien.</p>
@@ -31,7 +33,7 @@ export default function Confidentialite() {
       <p>Un seul type de cookie, nécessaire à la connexion. Votre navigateur retient aussi le thème choisi, votre avancée dans le questionnaire et la clé de votre dossier. Aucun de ces éléments ne sert à vous suivre.</p>
 
       <h2>Qui y a accès</h2>
-      <p>Le site et ses e-mails sont hébergés par OVH SAS, une société française. Vos données ne sont transmises à personne d’autre{paiementActif && ", sauf à Stripe pour un paiement"}{avisActifs && ", et à Google pour les avis que vous envoyez"}. Seule exception : l’adresse IP d’une attaque contre le site peut être signalée à CrowdSec, le service qui protège le serveur.</p>
+      <p>Le site et ses e-mails sont hébergés par OVH SAS, une société française. Vos données ne sont transmises à personne d’autre{paiementActif && ", sauf à Stripe pour un paiement"}{avisActifs && ", et à Google, qui héberge notre messagerie : elle reçoit vos avis"}. Seule exception : l’adresse IP d’une attaque contre le site peut être signalée à CrowdSec, le service qui protège le serveur.</p>
 
       <h2>Vos droits</h2>
       <p>Vous pouvez consulter, corriger, récupérer ou effacer vos données, et vous opposer à leur usage. {contact ? <>Écrivez à <a href={`mailto:${contact}`}>{contact}</a>.</> : "Votre dossier se corrige à tout moment, et supprimer votre compte efface tout."} En cas de désaccord, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
