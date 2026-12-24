@@ -13,6 +13,7 @@ export function PiedDePage() {
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/confidentialite">Confidentialité</Link>
           {paiementActif && <Link href="/conditions-de-vente">Conditions de vente</Link>}
+          {paiementActif && <Link href="/retractation">Renoncer à un achat</Link>}
         </nav>
       </div>
     </footer>

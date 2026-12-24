@@ -1,12 +1,14 @@
 // Paiement unique par saison fiscale, par Stripe Checkout. Le dossier et son calcul restent gratuits.
 import { cache } from "react";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import Stripe from "stripe";
 import { db } from "@/db";
 import { achat } from "@/db/app-schema";
 import { user } from "@/db/schema";
 import { achatPaye } from "@/lib/achat";
 import { type Commande, annulerCommande, commandesDepassees, effacerCommande, garderCommande, placesRestantes } from "@/lib/commandes";
+import { RETRACTATION_JOURS } from "@/lib/limites";
+import { accuserRetractation, confirmerAchat } from "@/lib/mail";
 import { ANNEES } from "@/lib/fiscal/formulaire";
 import { vendeur } from "@/lib/vendeur";
 
@@ -62,7 +64,10 @@ export async function enregistrerAchat(id: string) {
   }
   const [neuf] = await db.insert(achat).values(a).onConflictDoNothing().returning();
   if (!a.paiement) return true;
-  if (neuf) return true;
+  if (neuf) {
+    if (session.amount_total !== null && session.currency) confirmerAchat(membre.email, neuf, montant(session.amount_total, session.currency), !!PRIX_SOUTIEN_ID);
+    return true;
+  }
   // Saison déjà payée autrement : ce paiement est un doublon, il est rendu aussitôt
   const [deja] = await db.select({ paiement: achat.paiement }).from(achat).where(and(eq(achat.userId, a.userId), eq(achat.saison, a.saison)));
   if (deja && deja.paiement !== a.paiement) await rembourser(a.paiement);
@@ -100,6 +105,29 @@ const rembourser = (paiement: string) => stripe.refunds.create({ payment_intent:
 export async function fermerAchat(paiement: string) {
   const [a] = await db.delete(achat).where(eq(achat.paiement, paiement)).returning();
   if (a) await annulerCommande(a.userId, a.saison);
+}
+
+// Trois jours de plus que le délai annoncé : la loi le reporte quand il finit un week-end ou un jour férié
+export const retractable = (a: { paiement: string | null; createdAt: Date } | undefined) =>
+  !!a?.paiement && Date.now() < a.createdAt.getTime() + (RETRACTATION_JOURS + 3) * 86_400_000;
+
+// La rétractation compte dès la demande, même si Stripe ne répond pas : elle est notée et confirmée avant le remboursement.
+export async function seRetracter(userId: string): Promise<{ le: Date; rembourse: boolean } | null> {
+  const [a] = await db.update(achat).set({ retracteLe: new Date() })
+    .where(and(eq(achat.userId, userId), eq(achat.saison, SAISON), isNotNull(achat.paiement), isNull(achat.retracteLe), gt(achat.createdAt, new Date(Date.now() - (RETRACTATION_JOURS + 3) * 86_400_000))))
+    .returning();
+  if (!a?.paiement || !a.retracteLe) return null;
+  const [{ email }] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId));
+  let rembourse = true;
+  try {
+    await rembourser(a.paiement);
+    await fermerAchat(a.paiement);
+  } catch (e) {
+    rembourse = false;
+    console.error(`Stripe : rétractation à rembourser à la main, ${a.paiement}`, e);
+  }
+  accuserRetractation(email, a, a.retracteLe, rembourse ? null : a.paiement);
+  return { le: a.retracteLe, rembourse };
 }
 
 const montant = (centimes: number, devise: string) =>

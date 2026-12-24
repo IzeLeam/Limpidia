@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ANNEES } from "@/lib/fiscal/formulaire";
-import { MAX_COMPARAISONS, PLACES_SOUTIEN } from "@/lib/limites";
+import { MAX_COMPARAISONS, PLACES_SOUTIEN, RETRACTATION_JOURS } from "@/lib/limites";
 import type { Offre } from "@/lib/paiement";
 
 export function Points({ liste }: { liste: string[] }) {
@@ -37,7 +37,7 @@ export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", offre: { pri
       ]} />
       <div className="action">{prix ? children : <p role="alert">Le paiement ne répond pas. Réessayez dans un instant.</p>}</div>
       <p className="note">
-        Un seul paiement, sans abonnement. Remboursé sur demande pendant 14 jours. En payant, vous acceptez les <Link href="/conditions-de-vente">conditions de vente</Link>.
+        Un seul paiement, sans abonnement. Remboursé pendant {RETRACTATION_JOURS} jours, depuis votre compte. En payant, vous acceptez les <Link href="/conditions-de-vente">conditions de vente</Link>.
       </p>
     </section>
   );

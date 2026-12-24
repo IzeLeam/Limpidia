@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { requireSession } from "@/lib/session";
 import { auth } from "@/lib/auth";
-import { SAISON, aAcces, paiementActif } from "@/lib/paiement";
+import { SAISON, aAcces, lireAchat, paiementActif, retractable } from "@/lib/paiement";
 import { SiteHeader } from "@/components/site-header";
 import { EntetePage } from "@/components/entete-page";
 import { ChangePasswordForm, DeleteAccount } from "@/components/account-settings";
@@ -19,7 +19,7 @@ export default async function Compte() {
     { label: "Adresse e-mail", value: user.email },
     { label: "Rôle", value: user.role === "admin" ? "Administrateur" : "Membre" },
   ];
-  const plus = await aAcces(user.id);
+  const [plus, achat] = await Promise.all([aAcces(user.id), lireAchat(user.id)]);
   return (
     <>
       <SiteHeader user={user} />
@@ -46,6 +46,7 @@ export default async function Compte() {
                 <p className="text-[15px] text-muted">
                   {plus ? `Ouverte pour la saison ${SAISON}. Rien n’est reconduit.` : "Votre dossier et son calcul. Plus ajoute les comparaisons et la déclaration case par case."}
                 </p>
+                {plus && retractable(achat) && <Link href="/retractation" className="btn mt-5">Renoncer au contrat ici</Link>}
                 {!plus && <Link href="/tarifs" className="btn btn-primary mt-5">Passer à Plus</Link>}
               </section>
             )}

@@ -8,10 +8,6 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Ajouté
 
-- Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
-- E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut (`lib/courriel.ts`).
-- Identité du vendeur dans les pages légales ; son adresse et son téléphone restent dans `.env` (`lib/vendeur.ts`).
-- « Donner mon avis » dans le menu du compte : le message arrive par e-mail à `CONTACT_MAIL_TO`.
 - Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
   à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se
   reprend à tout moment (« Remplir avec le guide »). Il écrit dans les cases du dossier (`lib/fiscal/guide.ts`).
@@ -24,6 +20,11 @@ SaaS dont Limpidia est issu (en anglais).
 - Formules « Gratuit » et « Plus » : page Tarifs publique, section sur l'accueil, formule visible dans le menu du compte. Une
   fonction réservée montre un aperçu tiré du dossier du membre à côté de la formule (`lib/fiscal/idees.ts`).
 - Navigation par sections (Mon dossier, Comparaisons, Déclaration) et menu du compte : formule, compte, utilisateurs, thème, déconnexion.
+- Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
+- Rétractation en ligne (`/retractation`) avec remboursement automatique, et confirmations d'achat et de rétractation par e-mail.
+- E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut (`lib/courriel.ts`) : code, mot de passe, achat, rétractation.
+- Identité du vendeur, garantie légale, médiateur et formulaire de rétractation dans les pages légales (`lib/conditions.ts`, `lib/vendeur.ts`).
+- « Donner mon avis » dans le menu du compte : le message arrive par e-mail à `CONTACT_MAIL_TO`.
 - `SIGNUP_ALLOWED_EMAILS=*` ouvre les inscriptions à tous.
 - Accueil : inscrits, clients et prix sous le héros, puis trois scènes à manipuler (dossier gardé sous clé, comparaison,
   remplissage automatique annoncé pour bientôt). Une seule mascotte les joue, de section en section, et entre par le bord de la page.
