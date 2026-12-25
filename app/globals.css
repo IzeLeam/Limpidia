@@ -198,7 +198,7 @@ a {
 @media (min-width: 640px) { .pied nav { margin-left: auto; } }
 
 /* Pages légales */
-.legal { max-width: 68ch; font-size: 1.0625rem; line-height: 1.6; }
+.legal { max-width: 50rem; margin-inline: auto; font-size: 1.125rem; line-height: 1.6; }
 .legal section { scroll-margin-top: 1.5rem; }
 .legal h2 { margin-top: 2.5rem; font-family: var(--font-newsreader), Georgia, serif; font-size: 1.5rem; font-weight: 450; line-height: 1.2; }
 .legal p { margin-top: 0.75rem; text-wrap: pretty; }
