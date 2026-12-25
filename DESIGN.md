@@ -252,6 +252,8 @@ La largeur de page est l'utilitaire `cadre` : 100 % jusqu'à 1680px, centré, av
 - **Simulateur** (dossier, comparaison) : la saisie d'abord. Une grille formulaire minmax(0, 1fr) et relevé clamp(320px, 27vw, 420px), séparés par clamp(44px, 4.5vw, 80px). À partir de 1100px, les cases du formulaire vont par deux, champs alignés d'une colonne à l'autre. Le relevé est collant (top 24px). Sous 920px, tout passe en une colonne et une barre d'impôt Encre se colle en bas de l'écran.
 - **Pages membres** : H1, lede éventuel, puis des sections ouvertes sous un filet cuivre (`border-top 1px` en Filet cuivre, `padding-top 20px`). Le Compte les répartit sur deux colonnes à partir de 1024px (espacement 64px / 48px).
 - **Connexion** : à partir de 1024px, une grille 5fr / 6fr, avec le panneau Encre à gauche et le formulaire à droite sur 24rem au plus.
+- **Pages légales** : une colonne centrée de 50rem, titre compris, texte de 18px.
+- **Téléphone** : rien n'élargit la page (`overflow-x: clip` sur `html` et `body`, `hidden` pour les Safari d'avant iOS 16). Une entrée animée glisse de moins que la marge. Dans le guide, le bandeau de l'offre disparaît.
 - **Rythme** : 16px entre les champs, 22px en haut d'une section du formulaire, 8px dans les grilles de cases. Les marges de section s'expriment en clamp() sur la hauteur de la fenêtre.
 - **Points de rupture observés** : 640px (`sm`, en-tête), 900px (l'équation devient un relevé vertical), 920px (le simulateur passe en une colonne), 1024px (grilles à deux colonnes), 1100px (cases du formulaire par deux).
 
@@ -306,8 +308,8 @@ Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, dans `com
 
 ### Navigation
 - **Trois places, une par nature** : une section de l'outil va dans l'en-tête (`nav-membre.tsx`), l'action d'une page à droite de son titre (`entete-page.tsx`), ce qui touche à la personne dans le menu du compte (`menu-compte.tsx`). Jusqu'à six sections ; au-delà, une colonne à gauche.
-- **En-tête** (`SiteHeader`) : logotype de 30px de haut, sections, puis un filet cuivre de 1px qui s'étend jusqu'aux actions, comme l'en-tête de la charte. Le visiteur voit « Tarifs » (dès 640px), le bouton de thème, « Se connecter » en discret et « Commencer gratuitement » en primaire de 40px ; le membre voit « Passer à Plus » s'il ne l'a pas, et son initiale cerclée de cuivre. Sur mobile, les sections passent sous le logotype.
-- **Menu du compte** : 288px, fond Papier, contour Bord de champ, sans ombre. Nom et adresse, formule, compte, thème en trois icônes, déconnexion en dernier. Échap, clic ou focus dehors le ferment.
+- **En-tête** (`SiteHeader`) : logotype de 30px de haut, sections, puis un filet cuivre de 1px qui s'étend jusqu'aux actions, comme l'en-tête de la charte. Le visiteur voit « Tarifs » (dès 640px), le bouton de thème, « Se connecter » en discret et « Commencer gratuitement » en primaire de 40px ; le membre voit « Passer à Plus » s'il ne l'a pas, et son initiale cerclée de cuivre. Sur téléphone, il tient sur une ligne : les sections passent dans le menu, et « Se connecter » s'écrit « Connexion ».
+- **Menu du compte** : 288px, fond Papier, contour Bord de champ, angles de 6px, sans ombre. Il s'ouvre et se ferme en 200 ms (fondu, légère montée). Sur téléphone, le bouton devient un burger et le menu commence par les sections. Nom et adresse, formule, compte, thème en trois icônes, déconnexion en dernier. Échap, clic ou focus dehors le ferment.
 - **Liens membres** : 15px en Gris encre, qui passent en Encre au survol. Le lien de la page courante est en Encre 600, souligné de 2px en cuivre avec un décalage de 7px.
 - **Liens de texte** (`.lien`) : en 600, soulignés d'un Filet cuivre de 1px décalé de 4px. Au survol, le soulignement passe en Encre.
 

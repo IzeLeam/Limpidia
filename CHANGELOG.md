@@ -23,6 +23,7 @@ SaaS dont Limpidia est issu (en anglais).
 - Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
 - Boutons d'appel réécrits : chacun dit ce qu'on obtient (`components/commencer.tsx`).
 - Bandeau de l'offre de lancement, prix barré, remise et places restantes (`components/bandeau.tsx`).
+- Téléphone : en-tête sur une ligne avec un menu burger, plus aucun défilement horizontal. Guide : la réponse déjà au dossier est marquée. Pages légales centrées et plus larges.
 - Saison définie dans les conditions de vente : du 1er janvier au 31 décembre.
 - Rétractation en ligne (`/retractation`) avec remboursement automatique, et confirmations d'achat et de rétractation par e-mail.
 - E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut (`lib/courriel.ts`) : code, mot de passe, achat, rétractation.

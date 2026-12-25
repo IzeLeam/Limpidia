@@ -222,10 +222,12 @@
 
 .guide-barre { display: none; }
 @media (max-width: 920px) {
-  .guide { min-height: calc(100dvh - 190px); }
+  .guide { min-height: calc(100dvh - 100px); }
   .guide-tete { flex-wrap: wrap; gap: 8px 12px; }
   .guide-rail { order: 3; flex: 1 0 100%; gap: 4px; margin: 4px 0 20px; }
   .guide-statut { margin-left: auto; }
+  .guide-scene { --de: 8px; } /* avec le flou, moins que la marge : la page ne s'élargit pas pendant l'entrée */
+  .guide-scene[data-recule] { --de: -8px; }
   .guide-corps { flex: 1; grid-template-columns: minmax(0, 1fr); padding-block: 1.75rem 2.5rem; }
   .guide-releve { position: static; display: none; }
   .guide-releve[data-fin] { display: block; }
@@ -246,7 +248,11 @@
   }
   .guide-barre strong { font-size: 26px; font-weight: 500; line-height: 1; }
 }
+/* Téléphone : la question d'abord, l'offre attend la sortie du guide */
+@media (max-width: 639px) { body:has(.guide) .bandeau { display: none; } }
 @media (max-width: 480px) {
+  /* Le point seul : le mot change de longueur et ferait sauter « Finir plus tard » à la ligne. Une erreur garde son texte. */
+  .guide-statut [role="status"]:not(.text-danger) { font-size: 0; }
   .guide-options { grid-template-columns: 1fr; gap: 8px; margin-top: 1.5rem; }
   .guide-options button { min-height: 56px; padding: 10px 16px; }
   .guide-actions .btn-primary { flex: 1 0 100%; }

@@ -99,6 +99,10 @@
 }
 
 @layer base {
+/* Rien n'élargit la page : décors et entrées animées dépassent du cadre. Sur les deux, sinon « body » transmet le sien à la fenêtre */
+html, body { overflow-x: clip; }
+/* Safari avant iOS 16 ignore « clip ». Pas sur « body » : les barres collées en bas ne tiendraient plus */
+@supports not (overflow: clip) { html, .accueil { overflow-x: hidden; } }
 body {
   background: var(--background);
   color: var(--foreground);
