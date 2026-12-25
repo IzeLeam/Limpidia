@@ -179,10 +179,10 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
 
               {q.options && (
                 <div className="guide-options">
-                  {q.options.map((o) => {
-                    const prise = choix[q.id] ? choix[q.id] === o.id : remplie(s, q) && reponse(s, q) === o.label;
-                    return <button key={o.id} type="button" aria-pressed={prise} onClick={() => choisir(o)}><span>{o.label}</span></button>;
-                  })}
+                  {/* La réponse du dossier est déjà marquée ; la toucher la confirme et avance, comme les autres */}
+                  {q.options.map((o) => (
+                    <button key={o.id} type="button" aria-pressed={reponse(s, q, choix) === o.label} onClick={() => choisir(o)}><span>{o.label}</span></button>
+                  ))}
                 </div>
               )}
               {noteChoisie && <p className="guide-note" role="status">{noteChoisie}</p>}
