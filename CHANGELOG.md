@@ -23,6 +23,7 @@ SaaS dont Limpidia est issu (en anglais).
 - Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
 - Boutons d'appel réécrits : chacun dit ce qu'on obtient (`components/commencer.tsx`).
 - Bandeau de l'offre de lancement, prix barré, remise et places restantes (`components/bandeau.tsx`).
+- Turnstile : format compact sur les petits écrans, message quand un bloqueur l'empêche de charger, thème du site ; la page Confidentialité cite Cloudflare dès que les clés sont en place.
 - Téléphone : en-tête sur une ligne avec un menu burger, plus aucun défilement horizontal. Guide : la réponse déjà au dossier est marquée. Pages légales centrées et plus larges.
 - Saison définie dans les conditions de vente : du 1er janvier au 31 décembre.
 - Rétractation en ligne (`/retractation`) avec remboursement automatique, et confirmations d'achat et de rétractation par e-mail.

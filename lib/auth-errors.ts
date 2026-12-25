@@ -14,6 +14,9 @@ const messages: Record<string, string> = {
   TOO_MANY_ATTEMPTS: "Trop de codes erronés. Demandez-en un nouveau.",
   CREDENTIAL_ACCOUNT_NOT_FOUND: "Ce compte n'utilise pas de mot de passe.",
   SIGNUP_CLOSED: "Cette adresse n'est pas invitée. Demandez à l'administrateur de l'ajouter.",
+  MISSING_RESPONSE: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
+  VERIFICATION_FAILED: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
+  UNKNOWN_ERROR: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
   NAME_REQUIRED: "Le prénom et le nom sont obligatoires.",
 };
 

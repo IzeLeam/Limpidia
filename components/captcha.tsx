@@ -27,7 +27,10 @@ function loadScript() {
       document.head.appendChild(script);
     }
     script.addEventListener("load", () => resolve());
-    script.addEventListener("error", () => reject(new Error("Turnstile failed to load")));
+    script.addEventListener("error", () => {
+      script.remove(); // sinon la page suivante attendrait un script déjà en échec
+      reject(new Error("Turnstile failed to load"));
+    });
   });
 }
 
@@ -36,6 +39,7 @@ export function useCaptcha(siteKey: string) {
   const ref = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const [token, setToken] = useState("");
+  const [bloque, setBloque] = useState(false);
 
   useEffect(() => {
     if (!siteKey) return;
@@ -44,11 +48,13 @@ export function useCaptcha(siteKey: string) {
       if (cancelled || !ref.current || !window.turnstile) return;
       widgetId.current = window.turnstile.render(ref.current, {
         sitekey: siteKey,
+        theme: document.documentElement.dataset.theme,
+        size: ref.current.offsetWidth < 300 ? "compact" : "flexible", // le format normal exige 300px
         callback: (t: string) => setToken(t),
         "expired-callback": () => setToken(""),
         "error-callback": () => setToken(""),
       });
-    });
+    }).catch(() => !cancelled && setBloque(true));
     return () => {
       cancelled = true;
       if (widgetId.current) window.turnstile?.remove(widgetId.current);
@@ -62,7 +68,9 @@ export function useCaptcha(siteKey: string) {
   }, []);
 
   return {
-    widget: siteKey ? <div ref={ref} className="min-h-[65px]" /> : null,
+    widget: !siteKey ? null : bloque ? (
+      <p role="alert" className="text-sm text-danger">Le contrôle anti-robot ne se charge pas. Autorisez challenges.cloudflare.com dans votre bloqueur de publicités, puis rechargez la page.</p>
+    ) : <div ref={ref} className="min-h-[65px]" />,
     ready: !siteKey || !!token,
     fetchOptions: siteKey ? { headers: { "x-captcha-response": token } } : undefined,
     reset,
