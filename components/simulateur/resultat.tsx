@@ -104,10 +104,12 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
   ];
 
   const sociaux: Ligne[] = [
-    ["Revenus fonciers nets", eur(r.foncierNet)],
-    ["CSG et CRDS (9,7 %)", eur(r.psCsgCrds), "detail"],
+    r.foncierNet > 0 && ["Revenus fonciers nets", eur(r.foncierNet)],
+    r.psBaseMobiliers > 0 && ["Plus-values et rentes viagères", eur(r.psBaseMobiliers)],
+    r.psCsgCrds > 0 && ["CSG et CRDS (9,7 %)", eur(r.psCsgCrds), "detail"],
+    r.psCsgCrdsMobiliers > 0 && ["CSG et CRDS (11,1 %)", eur(r.psCsgCrdsMobiliers), "detail"],
     ["Prélèvement de solidarité (7,5 %)", eur(r.psSolidarite), "detail"],
-    r.prelevementsSociaux === 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psCsgCrds + r.psSolidarite)],
+    r.prelevementsSociaux === 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psTotal)],
     ["Prélèvements sociaux", eur(r.prelevementsSociaux), r.psDejaPayes > 0 ? "sous-total" : "total"],
     r.psDejaPayes > 0 && ["Acomptes déjà payés, nets des régularisations", moins(r.psDejaPayes)],
     r.psDejaPayes > 0 && [r.soldePs >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.soldePs)), "total"],
@@ -119,7 +121,7 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.reductionsCalculees > r.reductions && `Réductions d'impôt non utilisées : ${eur(r.reductionsCalculees - r.reductions)} (elles ne sont pas remboursables).`,
     r.donsReportables > 0 && `Dons reportables sur les cinq années suivantes : ${eur(r.donsReportables)}.`,
     r.deficitRcmReportable > 0 && `Déficit de capitaux mobiliers reportable : ${eur(r.deficitRcmReportable)}.`,
-    r.prelevementsSociaux > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${eur(r.csgDeductibleSuivante)}.`,
+    r.csgDeductibleSuivante > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${eur(r.csgDeductibleSuivante)}.`,
     r.deficitReportable > 0 && `Déficit foncier reportable sur les années suivantes : ${eur(r.deficitReportable)}.`,
     r.optionRcmUtile && `Capitaux mobiliers : ${s["2OP"] ? "au prélèvement forfaitaire" : "avec l'option pour le barème"}, l'impôt serait de ${eur(autreOption)}. `
       + (Math.round(ecartRcm) === 0 ? "Les deux régimes sont équivalents."
@@ -137,7 +139,7 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
       {mentions.map((m) => <p key={m} className="mention">{m}</p>)}
 
       {prelevements && <><h2>Paiement</h2><Tableau lignes={paiement} /></>}
-      {(r.foncierNet > 0 || r.psDejaPayes > 0) && <><h2>Prélèvements sociaux</h2><Tableau lignes={sociaux} /></>}
+      {(r.psTotal > 0 || r.psDejaPayes > 0) && <><h2>Prélèvements sociaux</h2><Tableau lignes={sociaux} /></>}
 
       <h2>Barème appliqué à une part</h2>
       {r.tranches.length ? (

@@ -22,7 +22,7 @@ Chaque case officielle y est rattachée à sa règle, à ses paramètres et à s
 | Code source officiel du calcul (langage M, DGFiP) | Règle exacte de chaque case. Dernière version publiée : `sources2025m_3_11` (revenus 2025). Fichiers `chap-*.m` par chapitre, `tgvI.m` pour les variables. | <https://gitlab.adullact.net/dgfip/impots-nationaux-revenu-patrimoine-particuliers/calculette-ir> |
 | Brochure pratique IR (DGFiP) | Explications, montants par année, aide-mémoire | <https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_integral/Brochure-IR-2026.pdf> |
 | Algorithme de l'avis d'impôt (open data DGFiP) | Ordre des lignes de l'avis, libellés des résultats | <https://www.impots.gouv.fr/sites/default/files/media/8_transverse/open_data/ir_ifi/algorithme_ir.pdf> |
-| Simulateur officiel 2027 | Inventaire des cases et des libellés uniquement. **Pas de tests automatisés contre lui** (décision du 7 décembre 2026). | URL ci-dessus |
+| Simulateur officiel 2027 | Inventaire des cases et des libellés ; quelques comparaisons lancées à la main sur des foyers inventés (décision du 26 décembre 2026). Jamais appelé par l'application ni par les tests. | URL ci-dessus |
 | CGI (Légifrance), BOFiP | Texte de loi et doctrine en cas de doute | <https://www.legifrance.gouv.fr>, <https://bofip.impots.gouv.fr> |
 | Loi de finances 2027 | Paramètres 2027, provisoires jusqu'à la promulgation | [Texte définitif n° 413](https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf) |
 
@@ -208,7 +208,7 @@ Pour les revenus 2026, le code M n'est pas encore publié. On part donc du code 
 
 ## 6. Décisions et questions ouvertes
 
-Tranchées le 7 décembre 2026 : millésime cible 2027 (revenus 2026) ; pas de tests contre le simulateur officiel. Le 8 décembre 2026 : fonciers au réel saisis par les seules cases 4BA à 4BD.
+Tranchées le 7 décembre 2026 : millésime cible 2027 (revenus 2026) ; pas de tests contre le simulateur officiel (assoupli le 26 décembre 2026). Le 8 décembre 2026 : fonciers au réel saisis par les seules cases 4BA à 4BD.
 
 1. **Prélèvements sociaux, CEHR et CDHR** : tranché le 8 décembre 2026, prélèvements sociaux sur les revenus fonciers seulement ; le reste du lot 7 n'est pas prévu.
 2. **Cases P3** (non-résidents, impatriés, monuments historiques, Loc'Avantages…) : toutes les intégrer, ou s'arrêter aux P1 et P2 ?

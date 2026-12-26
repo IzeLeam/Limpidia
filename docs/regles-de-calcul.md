@@ -26,7 +26,7 @@ Paramètres chiffrés : `lib/fiscal/config.js`. Logique : `lib/fiscal/impot.js`.
 | 7 | Mise en recouvrement | Impôt avant crédits < 61 € → non recouvré |
 | 8 | Crédits d'impôt | Remboursables (voir ci-dessous). Après crédit, recouvrement seulement si l'impôt est ≥ 12 €. |
 | 9 | Paiement | Solde = impôt net − PAS déjà payé − acompte 12,8 % sur les RCM + avance de janvier |
-| 10 | Prélèvements sociaux sur les fonciers | 17,2 % du revenu foncier net (4BC compris) : arr(9,7 % CSG + CRDS) + arr(7,5 % solidarité), non recouvrés sous 61 € (code M : `RDRFPS`, `CSGCTD`, `MPSOL`, `SEUIL_61`). La hausse de CSG de la LFSS 2026 ne vise pas les fonciers. Acomptes 8HX / 8IX déduits, nets des régularisations 8HZ / 8IZ, par déclarant (`SOMPASPS`) ; avec des acomptes, pas de seuil. CSG déductible l'an prochain (6DE) : 6,8 % |
+| 10 | Prélèvements sociaux | 17,2 % du revenu foncier net (4BC compris) : arr(9,7 % CSG + CRDS) + arr(7,5 % solidarité), non recouvrés sous 61 € (code M : `RDRFPS`, `CSGCTD`, `MPSOL`, `SEUIL_61`). La hausse de CSG de la LFSS 2026 ne vise pas les fonciers. Acomptes 8HX / 8IX déduits, nets des régularisations 8HZ / 8IZ, par déclarant (`SOMPASPS`) ; sous 61 €, ils sont rendus en entier. Plus-values 3VG et rentes viagères 1AW à 1DW : 11,1 % CSG + CRDS et 7,5 % solidarité (LFSS 2026). CSG déductible l'an prochain (6DE) : 6,8 % des revenus imposés au barème |
 
 ## Capitaux mobiliers et plus-values (lot 3)
 
@@ -73,10 +73,10 @@ Crédits, remboursables :
 
 **Plafonnement global des niches** (CGI art. 200-0 A, code M `AVPLAF13A`) : Loc'Avantages imputé + crédit emploi à domicile + crédit garde, au-delà de 10 000 €, est repris dans l'impôt avant crédits.
 
-**Revenu fiscal de référence** (code M : `REVKIRE`) : revenu net imposable + revenus exonérés retenus pour le taux effectif + quart des revenus exceptionnels (`QUOKIRE` ; le montant total ne sert qu'à la CEHR) + bases du PFU (capitaux mobiliers après abattement assurance-vie, plus-values 3VG) + produits déjà soumis au prélèvement libératoire (2DH, 2XX, 2VM) + part exonérée des impatriés (2DM) + pensions en capital nettes + épargne retraite déduite + part exonérée des heures supplémentaires, de la prime de partage et des pourboires, nette de sa quote-part d'abattement (`XHSUP`, `XPRIM`, `XPOUR`).
+**Revenu fiscal de référence** (code M : `REVKIRE`) : revenu net imposable + revenus exonérés retenus pour le taux effectif + quart des revenus exceptionnels (`QUOKIRE` ; le montant total ne sert qu'à la CEHR) + abattement de 40 % sur les dividendes au barème + bases du PFU (capitaux mobiliers après abattement assurance-vie, plus-values 3VG) + produits déjà soumis au prélèvement libératoire (2DH, 2XX, 2VM) + part exonérée des impatriés (2DM) + pensions en capital nettes + épargne retraite déduite + part exonérée des heures supplémentaires, de la prime de partage et des pourboires, nette de sa quote-part d'abattement (`XHSUP`, `XPRIM`, `XPOUR`).
 
 **Taux de prélèvement à la source du foyer** (BOI-IR-PAS-20-20-10), appliqué à partir de septembre :
-impôt après décote × (revenus nets dans le champ du PAS ÷ total des revenus nets) ÷ revenus dans le champ du PAS (salaires avant abattement, fonciers nets). Il est de 0 % si le foyer n'est pas imposable.
+impôt après décote × (revenus nets dans le champ du PAS ÷ total des revenus nets) ÷ revenus dans le champ du PAS (salaires avant abattement, pensions alimentaires et fonciers nets). Il est de 0 % si le foyer n'est pas imposable.
 
 ## Parts et plafonnement du quotient familial (lot 1)
 
@@ -139,7 +139,7 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 
 ## Simplifications connues
 
-- Prélèvements sociaux calculés sur les seuls revenus fonciers : ceux des capitaux mobiliers sont prélevés à la source par l'établissement payeur.
+- Prélèvements sociaux des intérêts, dividendes et assurances-vie non calculés : l'établissement payeur les a déjà prélevés. Le simulateur officiel les ajoute tant que les cases 2BH, 2CG… sont vides ; avec 2BH rempli, il trouve le même solde que nous.
 - CSG déductible non prise en compte (elle joue l'année suivante).
 - Chambord (2027) : plafond de 1 000 € distinct de celui de 7UD et arrondi séparé, lus dans la loi ; le code M 2026 n'est pas publié.
 - Dons pour l'hôtel de ville de Limoges (LF 2027 art. 8 : 75 % jusqu'à 1 000 €, versements du 23.10.2026 au 30.4.2027) : pas de case connue, non repris ; à saisir dans « Autres réductions d'impôt ».
@@ -160,4 +160,9 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 - Cases 1HK à 1HQ (fin de perception de pensions en 2027) non gérées : elles ne jouent que sur les acomptes.
 - Années de naissance des enfants (0F0…) non saisies : elles ne jouent que sur des réductions non encore couvertes.
 - Capitaux mobiliers : cases sans effet dans le code M 2025 non reprises (2UU, 2TU à 2TY, 2VQ à 2VU, 3VH) ; bases des prélèvements sociaux (2CG, 2BH, 2DF, 2DG, 2DI) renvoyées au lot 7. Pas d'abattement pour durée de détention sur 3VG (case 3SG absente du modèle simplifié).
-- Hors périmètre : CEHR/CDHR.
+- Hors périmètre : contributions sur les hauts revenus (CEHR, CDHR), dues au-delà de 250 000 € de revenu fiscal de référence (500 000 € pour un couple). Sans elles, l'impôt affiché est trop bas.
+
+## Comparaison avec le simulateur officiel (26 décembre 2026)
+
+Foyers inventés, envoyés un par un au simulateur officiel. Les réponses 2026 sont gardées dans `lib/fiscal/officiel-2026.json` et vérifiées à chaque passage des tests.
+Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là.
