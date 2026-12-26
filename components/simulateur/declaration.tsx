@@ -7,12 +7,13 @@ import type { Offre } from "@/lib/paiement";
 import { useDechiffre } from "@/components/coffre";
 import { Acheter } from "@/components/acheter";
 import { FormulePlus } from "@/components/formule-plus";
+import { EnvoiOfficiel } from "./envoi-officiel";
 import { Reserve } from "./reserve";
 
 // Le dossier chiffré passé par la page serveur, ouvert dans le navigateur
-export function DeclarationChiffree({ donnees, offre }: { donnees: string | null; offre: Offre }) {
+export function DeclarationChiffree({ donnees, offre, admin }: { donnees: string | null; offre: Offre; admin: boolean }) {
   const ouvert = useDechiffre(donnees, async (dek, userId) => ({ s: donnees ? nettoyer(await dechiffrer(dek, donnees, contexteDossier(userId))) : null }));
-  return ouvert ? <Declaration s={ouvert.s} offre={offre} /> : null;
+  return ouvert ? <><Declaration s={ouvert.s} offre={offre} />{admin && ouvert.s && <EnvoiOfficiel s={ouvert.s} />}</> : null;
 }
 
 const APERCU = 3;

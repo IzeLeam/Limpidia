@@ -17,7 +17,7 @@ export default async function PageDeclaration() {
       <main className="simu cadre flex-1 pt-6 pb-24">
         <EntetePage titre="Déclaration" texte="Les cases de votre dossier, à recopier sur impots.gouv.fr." />
         <Coffre userId={user.id} cle={cle} hasPassword={hasPassword}>
-          <DeclarationChiffree donnees={dossier} offre={offre} />
+          <DeclarationChiffree donnees={dossier} offre={offre} admin={user.role === "admin"} />
         </Coffre>
       </main>
     </>

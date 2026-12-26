@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ANNEES, aReporter, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
+import { ANNEES, aReporter, champsOfficiels, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
 
 test("un dossier vierge se calcule sans erreur, impôt nul", () => {
   const v = valider(vierge());
@@ -52,6 +52,14 @@ test("aReporter : cases remplies et utiles, arrondies, dans l'ordre des rubrique
   const lignes = aReporter(s, valider(s).ignores);
   assert.deepEqual(lignes.map((l) => [l.code, l.valeur]), [["0CF", "2"], ["1AJ", "42000"], ["2OP", "cochée"], ["0XX", "8000"], ["7UF", "151"]]);
   assert.equal(lignes[3].rubrique, "Revenus exceptionnels");
+});
+
+test("champsOfficiels : noms et valeurs du formulaire officiel, cases sans objet écartées", () => {
+  const s = { ...vierge(), situation: "C", residence: "G", "0DA": "1985", "1AJ": "42 000,4", "1BJ": "1000", "2OP": true, "6NS": "900", "6PS": "4000", autresCredits: "50" };
+  assert.deepEqual(champsOfficiels(s, valider(s).ignores), [
+    ["pre_situation_famille", "C"], ["pre_situation_residence", "G"],
+    ["0DA", "1985"], ["1AJ", "42000"], ["2OP", "1"], ["6NS", "900"], ["APS", "4000"],
+  ]);
 });
 
 test("2027 : scolarité sans objet ; exception des retraités réservée aux revenus 2026", () => {

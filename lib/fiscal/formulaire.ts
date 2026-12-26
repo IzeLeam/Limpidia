@@ -229,3 +229,11 @@ export function aReporter(s: Saisie, ignores: Set<string>): LigneReport[] {
     .filter((l) => l.valeur !== "0" && l.valeur !== "NaN")
     .sort((a, b) => ORDRE.indexOf(a.rubrique) - ORDRE.indexOf(b.rubrique));
 }
+
+// Le dossier sous la forme attendue par le simulateur officiel, modèle simplifié ou complet (mêmes noms de cases).
+export const champsOfficiels = (s: Saisie, ignores: Set<string>): [string, string][] => [
+  ["pre_situation_famille", String(s.situation)],
+  ["pre_situation_residence", String(s.residence)],
+  // Plafonds d'épargne retraite : le site nomme APS la case affichée 6PS
+  ...aReporter(s, ignores).map(({ code, valeur }): [string, string] => [code.replace(/^6P(?=[STU]$)/, "AP"), valeur === "cochée" ? "1" : valeur]),
+];
