@@ -3,6 +3,7 @@
 Millésimes disponibles : **2026** (revenus 2025, paramètres définitifs) et **2027** (revenus 2026, loi de finances pour 2027 adoptée le 18 décembre 2026, provisoire jusqu'à sa promulgation).
 Sources : *Brochure pratique IR 2026* (DGFiP), code source officiel du calcul (langage M, `sources2025m_3_11`), [texte définitif n° 413 de la loi de finances pour 2027](https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf) (« LF 2027 », considéré comme adopté le 18 décembre 2026 ; numéros d'articles de ce texte).
 La saisie utilise les codes de cases du simulateur officiel (1AJ, 7UF…) ; voir `docs/plan-simulation-officielle.md`.
+Version publique, à garder d'accord avec ce fichier : `app/comment-on-calcule/page.tsx` (ses montants viennent de `config.js`, son texte non).
 Paramètres chiffrés : `lib/fiscal/config.js`. Logique : `lib/fiscal/impot.js`. Tests : `lib/fiscal/impot.test.js`.
 
 ## Ordre du calcul
@@ -165,4 +166,4 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 ## Comparaison avec le simulateur officiel (26 décembre 2026)
 
 Foyers inventés, envoyés un par un au simulateur officiel. Les réponses 2026 sont gardées dans `lib/fiscal/officiel-2026.json` et vérifiées à chaque passage des tests.
-Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là.
+Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là, puis retirer `officielEnRetard` de `config.js` et mettre à jour la page « Comment on calcule ».

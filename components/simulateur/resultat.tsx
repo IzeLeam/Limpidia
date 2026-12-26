@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reperes } from "./reperes";
 import { eur, lire, type Resultat, type Saisie } from "@/lib/fiscal/formulaire";
 
 const fmtPct = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -184,6 +185,7 @@ export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
         <div><dt>Parts</dt><dd>{nombre(r.parts)}</dd></div>
         <div><dt>Taux de prélèvement</dt><dd>{pct(r.tauxPAS)}</dd></div>
       </dl>
+      <Reperes r={r} className="mention" />
       <details className="releve-complet">
         <summary>Détail du calcul</summary>
         <Detail r={r} s={s} />

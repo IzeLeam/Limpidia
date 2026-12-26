@@ -10,6 +10,7 @@ export function PiedDePage() {
         <p>Simulation indicative, sans valeur d’avis d’imposition. Limpidia n’est pas l’administration fiscale, et ses résultats peuvent différer du simulateur officiel.</p>
         <nav aria-label="Informations légales">
           {paiementActif && <Link href="/tarifs">Tarifs</Link>}
+          <Link href="/comment-on-calcule">Comment on calcule</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/confidentialite">Confidentialité</Link>
           {paiementActif && <Link href="/conditions-de-vente">Conditions de vente</Link>}

@@ -9,6 +9,7 @@ import {
 import { Compteur } from "@/components/compteur";
 import { Defilant } from "@/components/defilant";
 import { Mascotte } from "@/components/mascotte";
+import { Reperes } from "./reperes";
 
 // Où en est le guide, par membre et sur cet appareil. Seul le numéro de l'étape est gardé, en clair : une question
 // tirée de la liste (dons, syndicat…) est notée « liste » pour ne rien dire des réponses, qui restent chiffrées.
@@ -331,6 +332,7 @@ function Fin({ r, annee, provisoire, preleve, manque, aller, fermer }: {
           {preleve && <p className={r.solde < 0 ? "favorable" : undefined}><strong>{solde(r)}</strong></p>}
           {r.prelevementsSociaux > 0 && <p>S&apos;y ajoutent {eur(r.prelevementsSociaux)} de prélèvements sociaux sur vos loyers et placements.</p>}
           {provisoire && <p className="guide-prudence">{provisoire}</p>}
+          <Reperes r={r} className="guide-prudence" />
         </div>
       ) : <p className="guide-aide">Un montant du dossier est à corriger avant de pouvoir calculer l&apos;impôt. Il y est signalé.</p>}
 

@@ -23,6 +23,7 @@ export default function MentionsLegales() {
 
       <h2>Valeur des calculs</h2>
       <p>Les montants affichés sont des estimations. Ils n’ont pas la valeur d’un avis d’imposition et ne remplacent pas votre déclaration. {siteConfig.name} n’est ni l’administration fiscale, ni un conseiller fiscal, et n’a aucun lien avec elle.</p>
+      <p>Les règles suivies, leurs sources et les cas non couverts sont dans la page <Link href="/comment-on-calcule">Comment on calcule</Link>.</p>
 
       <h2>Données personnelles</h2>
       <p>Ce que le site garde, et pourquoi, est décrit dans la page <Link href="/confidentialite">Confidentialité</Link>.</p>

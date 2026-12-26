@@ -63,7 +63,12 @@ export const conditionsDeVente = (saison: string, prixSoutien: boolean): Section
   },
   {
     titre: "Valeur des calculs",
-    textes: ["Les montants calculés sont des estimations, décrites dans les [mentions légales](/mentions-legales). Vous restez responsable de votre déclaration."],
+    textes: [
+      `${name} estime votre impôt à partir de vos réponses et des textes officiels. Le résultat n’est ni un avis d’impôt, ni un conseil fiscal personnalisé. Seule l’administration fixe le montant dû.`,
+      `La page [Comment on calcule](/comment-on-calcule) présente les règles suivies, leurs sources, les montants encore à confirmer et les situations non couvertes. Lisez-la avant d’acheter, surtout si vous êtes indépendant, si vous louez en meublé ou si vous avez de très hauts revenus.`,
+      "Le simulateur de l’administration peut afficher un autre montant, notamment quand il n’applique pas encore les règles de l’année.",
+      `Vous restez responsable de votre déclaration : relisez chaque case avant de la signer.${courriel && ` Si un calcul vous semble faux, écrivez à ${courriel} : nous le vérifions et corrigeons toute erreur confirmée.`} Ces précisions ne réduisent aucun de vos droits, dont la garantie légale de conformité ci-dessus.`,
+    ],
   },
   {
     titre: "Litige",
