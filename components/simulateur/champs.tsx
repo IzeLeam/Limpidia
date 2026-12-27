@@ -23,6 +23,7 @@ function useChamp(code: string) {
     retablir: () => base && changer(code, base[code]),
     desactive,
     erreur: desactive ? undefined : validation.erreurs[code],
+    notice: desactive ? undefined : validation.notices[code],
     modifie: base !== undefined && base[code] !== valeurs[code],
     valeurBase: base?.[code],
   };
@@ -42,8 +43,8 @@ function Origine({ champ }: { champ: ReturnType<typeof useChamp> }) {
   );
 }
 
-function Erreur({ code, message }: { code: string; message?: string }) {
-  return message ? <p className="err" id={`e-${code}`}>{message}</p> : null;
+function Erreur({ code, champ: { erreur, notice } }: { code: string; champ: ReturnType<typeof useChamp> }) {
+  return erreur ? <p className="err" id={`e-${code}`}>{erreur}</p> : <Alerte>{notice}</Alerte>;
 }
 
 // Le libellé d'une case et son « ? » : la mascotte vient s'y poser, sa bulle s'ouvre par-dessus la page
@@ -73,9 +74,9 @@ function Entree({ code, entier, label, maxLength, placeholder }: { code: string;
       inputMode={entier ? "numeric" : "decimal"}
       autoComplete="off"
       value={String(c.valeur ?? "")}
-      onChange={(e) => c.changer(e.target.value)}
       onFocus={(e) => e.target.select()}
       onBlur={(e) => emptyIfZero(e.target.value) !== e.target.value && c.changer("")}
+      onChange={(e) => c.changer(e.target.value)}
       disabled={c.desactive}
       maxLength={maxLength ?? 32}
       placeholder={placeholder}
@@ -93,7 +94,7 @@ export function Montant({ code, children, entier }: { code: string; children: Re
     <div className={`champ${c.modifie ? " modifie" : ""}`}>
       <AvecAide code={code}><label htmlFor={code}><Code code={code} />{children}</label></AvecAide>
       {entier ? <Entree code={code} entier /> : <div className="montant"><Entree code={code} /><span>€</span></div>}
-      <Erreur code={code} message={c.erreur} />
+      <Erreur code={code} champ={c} />
       <Origine champ={c} />
     </div>
   );
@@ -119,7 +120,7 @@ function CelluleNommee({ code, sousLabel, annee }: { code: string; sousLabel: Re
       {annee
         ? <Entree code={code} entier maxLength={4} placeholder="aaaa" />
         : <div className="montant"><Entree code={code} /><span>€</span></div>}
-      <Erreur code={code} message={c.erreur} />
+      <Erreur code={code} champ={c} />
       <Origine champ={c} />
     </div>
   );
@@ -135,6 +136,7 @@ export function Case({ code, children }: { code: string; children: ReactNode }) 
           <span><Code code={code} />{children}</span>
         </label>
       </AvecAide>
+      <Alerte>{c.notice}</Alerte>
       {c.modifie && <Origine champ={c} />}
     </>
   );
@@ -201,7 +203,7 @@ function Cellule({ code, nom, type }: { code: string; nom: string; type?: TypeCe
       {type === "annee"
         ? <Entree code={code} entier maxLength={4} placeholder="aaaa" label={nom} />
         : <Entree code={code} entier={type === "entier"} label={nom} />}
-      <Erreur code={code} message={c.erreur} />
+      <Erreur code={code} champ={c} />
     </div>
   );
 }

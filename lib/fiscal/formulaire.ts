@@ -154,6 +154,7 @@ export function valider(s: Saisie) {
   const couple = s.situation === "M" || s.situation === "O";
   const aCharge = personnesACharge(s);
   const ignores = new Set([
+    ...(s.situation === "V" ? [] : ["0AG"]), // war widows only, refused otherwise
     ...(couple ? CASES_SEUL : [...Object.values(MEMBRES[1]), ...CASES_COUPLE]),
     // Colonnes des personnes à charge ouvertes selon leur nombre (enfants, alternée, invalides, rattachés)
     ...MEMBRES.slice(2).filter((_, j) => aCharge <= j).flatMap((m) => Object.values(m)),
@@ -204,6 +205,27 @@ export function valider(s: Saisie) {
   if (nb("0CG") > enfants) signaler("0CG", "Ne peut dépasser le nombre d'enfants à charge (0CF).");
   if (nb("0CI") > nb("0CH")) signaler("0CI", "Ne peut dépasser le nombre d'enfants en résidence alternée (0CH).");
 
+  // Answers the official site refuses: shown on the box, the estimate goes on
+  const notices: Record<string, string> = {};
+  const notice = (codes: string[], when: boolean, text: string) => {
+    if (when) for (const k of codes) if (!ignores.has(k) && (v[k] > 0 || cases[k])) notices[k] ??= text;
+  };
+  notice(["7DR", "7DL", "7DQ", "7DG"], !(nb("7DB") > 0), "Remplissez aussi vos dépenses (7DB) : sans elles, cette case est refusée.");
+  notice(["7DL"], nb("7DL") > 9, "Neuf ascendants au plus.");
+  notice(["7WN", "7WO"], !(nb("7WN") > 0 && nb("7WO") > 0), "Les cases 7WN et 7WO vont ensemble : remplissez les deux.");
+  notice(["7WN"], nb("7WN") > nb("7WO"), "Ne peut dépasser le total décidé (7WO).");
+  notice(["7WM"], !(nb("7WN") > 0) || nb("7WM") < nb("7WN"), "À remplir avec les sommes versées (7WN), et au moins égale à elles.");
+  notice(["7WP"], nb("7WN") + nb("7WO") > 0, `Ne se cumule pas avec les versements de ${p.revenus} (7WN et 7WO).`);
+  notice(["7WP"], nb("7WP") > 30500, `Au plus ${eur(30500)}.`);
+  notice(["6QR"], !["6PS", "6PT"].every((k) => nb(k) > 0), "Remplissez les plafonds des deux déclarants (6PS et 6PT).");
+  notice(["4EA"], nb("4BE") > 0, "Ne se cumule pas avec le micro-foncier (4BE).");
+  notice(["4EB"], nb("4BA") + nb("4BB") + nb("4BC") > 0, "Ne se cumule pas avec le régime réel (4BA à 4BC).");
+  notice(RENTES_CI, true, "Le simulateur officiel ne calcule pas ces rentes : notre montant reste à vérifier.");
+  for (const m of MEMBRES) {
+    const wages = ["salaires", "particuliers", "auteurs", "chomage", "salairesEtrangersCI", "salairesEtrangers"].map((k) => nb(m[k]));
+    notice([m.fraisReels], wages.every((x) => x === 0), "Remplissez aussi les salaires correspondants.");
+  }
+
   const sansPlafond = [["6RS", "6NS", "6PS"], ["6RT", "6NT", "6PT"], ["6RU", "6NU", "6PU"]]
     .some(([a, b, plaf]) => !cases["6QW"] && !ignores.has(plaf) && v[a] + v[b] > 0 && !(v[plaf] > 0));
   const etrangers = totalEtrangers(s, ignores);
@@ -230,7 +252,7 @@ export function valider(s: Saisie) {
   const ok = Object.keys(erreurs).length === 0;
   const pourCalcul = { ...v, ...cases, situation: s.situation, residence: s.residence };
   return {
-    p, ignores, erreurs, textes, ok,
+    p, ignores, erreurs, notices, textes, ok,
     entetesDeficitsRcm: DEFICITS_RCM.map((_, i) => String(p.revenus - 6 + i)),
     entetesPertesPrets: PERTES_PRETS.map((_, i) => String(p.revenus - 4 + i)),
     entetesPertesAssuranceVie: PERTES_ASSURANCE_VIE.map((_, i) => String(p.revenus - 5 + i)),

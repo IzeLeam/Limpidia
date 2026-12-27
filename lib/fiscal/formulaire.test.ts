@@ -107,3 +107,18 @@ test("2027 : scolarité sans objet ; exception des retraités réservée aux rev
 test("un nouveau millésime n'ouvre pas avant le 1er janvier de son année", () => {
   assert.ok(ANNEES[0] === "2027" || Date.now() >= Date.parse(`${ANNEES[0]}-01-01T00:00:00+01:00`), `${ANNEES[0]} ouvre trop tôt`);
 });
+
+test("answers the official site refuses get a notice, without stopping the estimate", () => {
+  const notices = (x: object) => { const v = valider({ ...vierge(), ...x }); assert.ok(v.resultat); return Object.keys(v.notices); };
+  assert.deepEqual(notices({ "1AJ": "30000", "7DB": "500", "7DR": "100", "1AK": "4000" }), []);
+  assert.deepEqual(notices({ "7DR": "100" }), ["7DR"]);
+  assert.deepEqual(notices({ "7WN": "900", "7WO": "800" }), ["7WN"]);
+  assert.deepEqual(notices({ "7WN": "900" }), ["7WN"]);
+  assert.deepEqual(notices({ "1AK": "4000" }), ["1AK"]);
+  assert.deepEqual(notices({ "1AR": "1000" }), ["1AR"]);
+});
+
+test("war widows' extra share: widowed households only", () => {
+  const parts = (situation: string) => valider({ ...vierge(), situation, "0DA": "1940", "0AG": true }).resultat?.parts;
+  assert.deepEqual([parts("V"), parts("C")], [1.5, 1]);
+});

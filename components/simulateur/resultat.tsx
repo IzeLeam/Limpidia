@@ -86,17 +86,18 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.plafonnementNiches > 0 && ["Plafonnement global des avantages fiscaux (10 000 €)", plus(r.plafonnementNiches)],
     r.pfu > 0 && [`Prélèvement forfaitaire unique sur ${eur(r.basePfu)} de capitaux mobiliers et plus-values`, plus(r.pfu)],
     r.prelevementPensionsCapital > 0 && ["Prélèvement de 7,5 % sur pensions en capital", plus(r.prelevementPensionsCapital)],
-    r.creditValeursEtrangeres > 0 && ["Crédit d'impôt sur valeurs étrangères", moins(r.creditValeursEtrangeres)],
     r.cehr > 0 && ["Contribution exceptionnelle sur les hauts revenus", plus(r.cehr)],
     r.cdhr > 0 && ["Contribution différentielle sur les hauts revenus", plus(r.cdhr)],
     lire(s["8TF"]) > 0 && ["Reprise de réductions ou de crédits d'impôt", plus(lire(s["8TF"]))],
-    r.nonRecouvre && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.impotAvantCreditsBrut)],
+    r.creditValeursEtrangeres > 0 && ["Crédit d'impôt sur valeurs étrangères", moins(r.creditValeursEtrangeres)],
+    r.creditHautsRevenus > 0 && ["Crédit de contributions sur revenus étrangers", moins(r.creditHautsRevenus)],
     r.credits > 0 && ["Crédits d'impôt", moins(r.credits)],
     ...([
       ["Cotisations syndicales", r.creditSyndicats], ["Emploi d'un salarié à domicile", r.creditEmploi], ["Frais de garde des jeunes enfants", r.creditGarde],
       ["Travaux de prévention des risques technologiques", r.creditPprt], ["Restitution du prélèvement libératoire sur assurance-vie", r.creditAssuranceVie],
       ["Autres crédits", autresCredits],
     ] as [string, number][]).map(([lib, x]): Ligne => x > 0 && [lib, eur(x), "detail"]),
+    r.nonRecouvre > 0 && ["Trop faible pour être réclamé", moins(r.nonRecouvre)],
     [r.impotNet < 0 ? "Restitution (crédits supérieurs à l'impôt)" : "Impôt sur le revenu net", eur(Math.abs(r.impotNet)), "total"],
   ];
 
