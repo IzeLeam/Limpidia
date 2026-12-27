@@ -2,11 +2,9 @@
 
 .accueil { position: relative; }
 
-/* La mascotte attend hors de la page ; elle garde partout la même taille */
-.main-demo { position: absolute; top: 0; left: 0; z-index: 5; margin: -15px 0 0 -15px; transform: translateX(-100vw); }
-/* Dans la bande, elle passe du papier à l'Encre : Sauge presque pleine, lisible sur les deux */
-.main-demo.sur-encre .bout::before { background: rgb(166 198 170 / 0.88); border-color: #2e6b4a; }
-.main-demo.sur-encre .yeux i { background: #0b3026; }
+/* Dans la bande, la mascotte passe du papier à l'Encre : Sauge presque pleine, lisible sur les deux */
+.mascotte.sur-encre .bout::before { background: rgb(166 198 170 / 0.88); border-color: #2e6b4a; }
+.mascotte.sur-encre .yeux i { background: #0b3026; }
 
 /* Textes qui montent de derrière un cache ; sans script ou sans animations, ils sont simplement là */
 .accueil { --sortie: cubic-bezier(0.16, 1, 0.3, 1); }

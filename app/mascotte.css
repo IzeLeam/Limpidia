@@ -30,9 +30,9 @@
 }
 @keyframes cligne { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
 
-/* Elle se balade dans la page ; hors de l'écran, à gauche, tant qu'elle n'est pas entrée */
+/* Elle se déplace dans la page (son parent positionné), par son centre ; hors de l'écran tant qu'elle n'est pas entrée */
+.mascotte.volante { position: absolute; top: 0; left: 0; z-index: 5; margin: -15px 0 0 -15px; transform: translateX(-100vw); }
 .simu form { position: relative; }
-.mascotte.baladeuse { position: absolute; top: 0; left: 0; z-index: 4; translate: -100vw 0; }
 
 /* Le « ? » d'une case : la mascotte vient se poser dessus, sa bulle s'ouvre par-dessus la page, sans rien déplacer */
 .simu .avec-aide { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
