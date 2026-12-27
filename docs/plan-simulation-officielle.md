@@ -65,7 +65,7 @@ Légende du statut actuel de l'app : ✅ fait · ◐ partiel · ✗ à faire. Pr
 | 0AL, 0AN | Cases L et N : enfant élevé seul | Demi-part plafonnée à 1 079 € (2025). N exclut la demi-part si l'on ne vit pas seul | 195-1 a, b, e | ✅ | P2 |
 | 0AP, 0AF | Invalidité d'un déclarant | Demi-part chacun, plafond 1 807 € + complément 1 801 € | 195-1 c, d | ✅ | P2 |
 | 0AW, 0AS, 0AG | Anciens combattants, veuve de guerre | Demi-part, conditions d'âge | 195-1 f, 195-6 | ✅ | P3 |
-| 0CF + années 0F0–0F5 | Enfants mineurs à charge | Parts faites ; années de naissance non saisies (utiles pour la scolarité) | 194, 196 | ◐ | P1 |
+| 0CF + années 0F0–0F5 | Enfants mineurs à charge | Parts faites ; années de naissance saisies, sans effet sur l'impôt | 194, 196 | ✅ | P1 |
 | 0CG + 0G0–0G2 | Enfants invalides | Demi-part supplémentaire chacun | 195-2 | ✅ | P2 |
 | 0CH, 0CI + années | Résidence alternée | Quart de part ; plafond QF divisé par 2 | 194 I | ✅ | P1 |
 | 0CR + années | Personne invalide vivant sous le toit | Part + demi-part invalidité | 196 A bis | ✅ | P3 |
@@ -98,7 +98,7 @@ Légende du statut actuel de l'app : ✅ fait · ◐ partiel · ✗ à faire. Pr
 | 1AZ–1DZ | Pensions d'invalidité | Comme les pensions | | ✅ | P2 |
 | 1AO–1DO | Pensions alimentaires perçues | Comme les pensions (abattement 10 %) | | ✅ | P2 |
 | 1AL, 1AM… | Pensions étrangères | Comme 1AF / 1AG | | ✅ | P3 |
-| 1HK… | Fin de perception en 2027 | Effet sur les acomptes PAS uniquement | | ✗ | P3 |
+| 1HK… | Fin de perception en 2027 | Saisies ; effet sur les acomptes PAS uniquement | | ✅ | P3 |
 | 1AW–1DW | Rentes viagères à titre onéreux | Fraction imposable selon l'âge d'entrée en jouissance (70 / 50 / 40 / 30 %) | 158-6 | ✅ | P2 |
 | 1AR–1DR | Rentes étrangères | Même fraction selon l'âge ; pas de crédit automatique dans le code M 2025 | | ✅ | P3 |
 
@@ -116,7 +116,7 @@ Légende du statut actuel de l'app : ✅ fait · ◐ partiel · ✗ à faire. Pr
 | 2CA | Frais déductibles | Seulement avec l'option ; l'excédent forme un déficit reportable | | ✅ | P3 |
 | 2AA–2AR | Déficits RCM antérieurs | Imputés avec l'option, du plus ancien au plus récent ; 2AA non imputé est perdu | | ✅ | P3 |
 | 2DM | Impatriés | Part exonérée, ajoutée au RFR | 155 B | ✅ | P3 |
-| 2CG, 2BH, 2DF, 2DG, 2DI | Bases des prélèvements sociaux | Seulement si les prélèvements sociaux sont calculés (lot 7) ; 2BH ouvre la CSG déductible | | ✗ | P2 |
+| 2CG, 2BH, 2DF, 2DG, 2DI | Bases des prélèvements sociaux | Le reste non prélevé est ajouté si l'une des cases est remplie ; 2BH et 2DF ouvrent la CSG déductible avec 2OP | | ✅ | P2 |
 | 2AB | Crédits d'impôt étrangers | Imputé sur l'impôt, PFU compris, non remboursable (`CIRCMAVFT`) | | ✅ | P3 |
 | 2CK | Acompte de 12,8 % déjà versé | Crédit remboursable | | ✅ | — |
 
@@ -136,7 +136,7 @@ Légende du statut actuel de l'app : ✅ fait · ◐ partiel · ✗ à faire. Pr
 
 Autres paramètres 2027 de la loi de finances (art. 2) : abattement par enfant marié rattaché 7 006 € (art. 196 B) et plafonds spécifiques du QF 1 103 €, 1 841 € et 2 055 € (art. 197 I 2), intégrés au lot 1 ; sous-plafond de 1 000 € pour l'abattement sur les pensions de retraite (art. 7), intégré au lot 2. Restent pour le lot 7 : grilles du taux neutre de PAS (art. 204 H).
 | 4EA, 4EB | Revenus exonérés retenus pour le taux effectif | Taux effectif ; 4EB après abattement de 30 % | | ✅ | P3 |
-| 4BN | Fin des revenus fonciers | Acomptes PAS uniquement, sans effet sur l'impôt ni sur le taux : non reprise (lot 7) | | ✗ | P3 |
+| 4BN | Fin des revenus fonciers | Acomptes PAS uniquement, sans effet sur l'impôt ni sur le taux : saisie | | ✅ | P3 |
 
 ### 4.7 Revenus exceptionnels
 
@@ -152,7 +152,7 @@ Autres paramètres 2027 de la loi de finances (art. 2) : abattement par enfant m
 | 6GI, 6GJ, 6EL, 6EM | Pensions alimentaires aux enfants majeurs | 6GI, 6GJ majorées de 25 % ; plafond par enfant 6 855 € (7 006 € en 2027) ; code M : RPALE | 156-II-2° | ✅ | P2 |
 | 6GP, 6GU | Autres pensions alimentaires | 6GP majorée de 25 % (décision avant 2006), 6GU sans plafond ; code M : TOTPA | 156-II-2° | ✅ | P2 |
 | 6DG, 6DD | Monuments historiques, déductions diverses | Déduction directe | | ✅ | P3 |
-| 6RS–6RU, 6NS–6NU, 6PS–6PU (APS…), 6QR, 6QW, 6OS–6OU, 6QS–6QU | Épargne retraite (PER, PERP…) | Dans la limite du plafond saisi (6PS…) ; mutualisation entre conjoints (6QR). 6QW, 6OS…, 6QS… non gérées (6OS et 6QS : plafond de l'année suivante seulement) | 163 quatervicies | ◐ | P1 |
+| 6RS–6RU, 6NS–6NU, 6PS–6PU (APS…), 6QR, 6QW, 6OS–6OU, 6QS–6QU | Épargne retraite (PER, PERP…) | Dans la limite du plafond saisi (6PS…) ; mutualisation entre conjoints (6QR). 6QW : quatre fois le plafond de l'année ; 6OS…, 6QS… réduisent le plafond de l'année suivante, affiché | 163 quatervicies | ✅ | P1 |
 
 ### 4.9 Réductions et crédits d'impôt
 
@@ -180,13 +180,13 @@ Autres paramètres 2027 de la loi de finances (art. 2) : abattement par enfant m
 
 | Cases | Objet | Règle | Statut | Prio |
 |---|---|---|---|---|
-| 8UT | Plus-values en report non expiré | Entrent dans le RFR | ✗ | P3 |
-| 8TF | Reprises de réductions ou crédits | Ajout à l'impôt | ✗ | P3 |
+| 8UT | Plus-values en report non expiré | Saisies ; sans effet sur le RFR du simulateur officiel | ✅ | P3 |
+| 8TF | Reprises de réductions ou crédits | Ajout à l'impôt | ✅ | P3 |
 | 8TI, 8TK | Revenus étrangers : taux effectif, crédit égal | 8TI : taux effectif et RFR (le code M ne l'applique pas lui-même) ; 8TK supposée égale aux revenus 1AF, 1AL, 4BK, 4BL | ✅ | P3 |
 | 8EA | Avance de réductions et crédits | Ajoutée au solde | ✅ | — |
-| 8HV / 8IV, 8HW / 8IW | Retenues et acomptes d'IR, par déclarant | Déduits du solde | ◐ (un seul champ foyer) | P1 |
+| 8HV / 8IV, 8HW / 8IW | Retenues et acomptes d'IR, par déclarant | Déduits du solde | ✅ | P1 |
 | 8HX / 8IX, 8HZ / 8IZ | Acomptes de prélèvements sociaux, régularisations | Solde des prélèvements sociaux (sur les revenus fonciers) | ✅ | P2 |
-| 8HY / 8IY | Régularisations d'impôt sur le revenu obtenues | À reporter dans 8HV, déjà net | ✗ | P2 |
+| 8HY / 8IY | Régularisations d'impôt sur le revenu obtenues | Ajoutées au solde | ✅ | P2 |
 
 ## 5. Lots réalisés et points restants
 
@@ -210,6 +210,6 @@ Pour les revenus 2026, le code M n'est pas encore publié. On part donc du code 
 
 Tranchées le 7 décembre 2026 : millésime cible 2027 (revenus 2026) ; pas de tests contre le simulateur officiel (assoupli le 26 décembre 2026). Le 8 décembre 2026 : fonciers au réel saisis par les seules cases 4BA à 4BD.
 
-1. **Prélèvements sociaux, CEHR et CDHR** : tranché le 8 décembre 2026, prélèvements sociaux sur les revenus fonciers seulement ; le reste du lot 7 n'est pas prévu.
+1. **Prélèvements sociaux, CEHR et CDHR** : tranché le 8 décembre 2026, prélèvements sociaux sur les revenus fonciers seulement. Revu le 27 décembre 2026 : toutes les cases visibles du modèle simplifié sont saisies, CEHR et CDHR calculées. Reste : taux de prélèvement individualisés, lissage de la CEHR.
 2. **Cases P3** (non-résidents, impatriés, monuments historiques, Loc'Avantages…) : toutes les intégrer, ou s'arrêter aux P1 et P2 ?
 3. **Format du CSV** : en-tête et quelques lignes anonymisées, pour le lot 8.

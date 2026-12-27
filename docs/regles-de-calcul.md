@@ -15,7 +15,7 @@ Paramètres chiffrés : `lib/fiscal/config.js`. Logique : `lib/fiscal/impot.js`.
 | 1 | Rentes viagères à titre onéreux | Fraction imposable selon l'âge d'entrée en jouissance : 70 % avant 50 ans, 50 % de 50 à 59, 40 % de 60 à 69, 30 % ensuite |
 | 1 | Capitaux mobiliers, plus-values | Par défaut PFU, hors barème. Option 2OP : revenus et plus-values au barème. L'option vaut pour tout le foyer et n'est plus irrévocable (LF 2026, art. 126). Détail ci-dessous |
 | 1 | Revenus fonciers | Micro-foncier (4BE ≤ 15 000 €) : abattement 30 %, puis déficits antérieurs 4BD. Réel, résultats de la déclaration 2044 : 4BA − 4BB − 4BC − 4BD, dans cet ordre ; l'excédent de 4BC s'impute sur le revenu global. Micro et réel ne se cumulent pas (code M chap-83) |
-| 2 | Charges déductibles | Imputées dans cet ordre, chacune dans la limite du revenu restant : CSG déductible (6DE) ; pensions alimentaires aux enfants majeurs (6GI, 6GJ majorées de 25 %, 6EL, 6EM ; plafond de 6 855 € par enfant, montant de l'art. 196 B) ; autres pensions alimentaires (6GP majorée de 25 %, 6GU), sans plafond ; déductions diverses (6DD) et monuments historiques (6DG) ; épargne retraite (6RS + 6NS… dans la limite du plafond de l'avis 6PS…, plafond du conjoint mutualisable avec 6QR) |
+| 2 | Charges déductibles | Imputées dans cet ordre, chacune dans la limite du revenu restant : CSG déductible (6DE, plus 6,8 % de 2BH + 2DF avec l'option 2OP, dans la limite des revenus de placement : `DDCSG`) ; pensions alimentaires aux enfants majeurs (6GI, 6GJ majorées de 25 %, 6EL, 6EM ; plafond de 6 855 € par enfant, montant de l'art. 196 B) ; autres pensions alimentaires (6GP majorée de 25 %, 6GU), sans plafond ; déductions diverses (6DD) et monuments historiques (6DG) ; épargne retraite (6RS + 6NS… dans la limite du plafond de l'avis 6PS…, plafond du conjoint mutualisable avec 6QR ; avec 6QW, quatre fois le plafond de l'année à la place de 6PS… : `PERPPLAFIMPV`) |
 | 2 | Revenu net imposable | Revenus nets − déficit foncier imputable − charges déductibles − abattement personnes âgées ou invalides (seuils appréciés après les charges) − abattement enfants mariés rattachés (0DN × 6 855 €) |
 | 3–4 | Barème, quotient familial | Barème 0 / 11 / 30 / 41 / 45 %. Parts et plafonnement transcrits du code M (voir ci-dessous) |
 | 4 | Revenus exceptionnels (0XX) | Quotient 4 : 4 × (impôt sur revenu + ⌊0XX ÷ 4⌋ − impôt sur revenu), chaque impôt avec plafonnement du quotient familial, arrondi à l'euro (`RPQ4`, `IQUOTOT1`, `IPQ1001`) |
@@ -23,11 +23,12 @@ Paramètres chiffrés : `lib/fiscal/config.js`. Logique : `lib/fiscal/impot.js`.
 | 4 bis | Réduction outre-mer | Résidence I : 30 % de l'impôt brut, max 2 450 € ; G : 40 %, max 4 050 €. Avant la décote |
 | 5 | Décote | Forfait (897 € seul, 1 483 € couple en 2026) − 45,25 % de l'impôt brut, arrondie, limitée à l'impôt |
 | 6 | Réductions d'impôt | Imputées dans l'ordre du code M, chacune dans la limite de l'impôt restant, non remboursables (voir ci-dessous). |
-| 7 | Taux proportionnels | + PFU 12,8 % / 7,5 % sur les capitaux mobiliers et plus-values, un seul arrondi (`ITP`) ; − crédit sur valeurs étrangères (2AB, limité à l'impôt) ; + 7,5 % sur les pensions en capital (1AT…) après abattement de 10 %, les personnes à charge ensemble ; + reprise du plafonnement global des niches |
+| 7 | Taux proportionnels | + PFU 12,8 % / 7,5 % sur les capitaux mobiliers et plus-values, un seul arrondi (`ITP`) ; − crédit sur valeurs étrangères (2AB, limité à l'impôt) ; + 7,5 % sur les pensions en capital (1AT…) après abattement de 10 %, les personnes à charge ensemble ; + reprise du plafonnement global des niches ; + reprises de réductions (8TF) |
+| 7 | Hauts revenus | CEHR : 3 % du RFR de 250 000 à 500 000 €, 4 % au-delà, seuils doublés pour un couple ; revenus exceptionnels en entier (`REVKIREHR`). CDHR : 20 % du RFR (hors 2DM), limité à 82,5 % de la part au-delà de 250 000 € jusqu'à 330 000 €, moins l'impôt recalculé, 12 500 € pour un couple et 1 500 € par personne à charge (`COTCDH`, `IMPCDHR`). L'impôt recalculé reprend Loc'Avantages, PPRT, les crédits étrangers et ajoute la CEHR (`CDHRRICI`) |
 | 7 | Mise en recouvrement | Impôt avant crédits < 61 € → non recouvré |
 | 8 | Crédits d'impôt | Remboursables (voir ci-dessous). Après crédit, recouvrement seulement si l'impôt est ≥ 12 €. |
-| 9 | Paiement | Solde = impôt net − PAS déjà payé − acompte 12,8 % sur les RCM + avance de janvier |
-| 10 | Prélèvements sociaux | 17,2 % du revenu foncier net (4BC compris) : arr(9,7 % CSG + CRDS) + arr(7,5 % solidarité), non recouvrés sous 61 € (code M : `RDRFPS`, `CSGCTD`, `MPSOL`, `SEUIL_61`). La hausse de CSG de la LFSS 2026 ne vise pas les fonciers. Acomptes 8HX / 8IX déduits, nets des régularisations 8HZ / 8IZ, par déclarant (`SOMPASPS`) ; sous 61 €, ils sont rendus en entier. Plus-values 3VG et rentes viagères 1AW à 1DW : 11,1 % CSG + CRDS et 7,5 % solidarité (LFSS 2026). CSG déductible l'an prochain (6DE) : 6,8 % des revenus imposés au barème |
+| 9 | Paiement | Solde = impôt net − retenues (8HV, 8IV) − acomptes (8HW, 8IW) + sommes rendues (8HY, 8IY) − acompte 12,8 % sur les RCM + avance de janvier |
+| 10 | Prélèvements sociaux | 17,2 % du revenu foncier net (4BC compris) : arr(9,7 % CSG + CRDS) + arr(7,5 % solidarité), non recouvrés sous 61 € (code M : `RDRFPS`, `CSGCTD`, `MPSOL`, `SEUIL_61`). La hausse de CSG de la LFSS 2026 ne vise pas les fonciers. Acomptes 8HX / 8IX déduits, nets des régularisations 8HZ / 8IZ, par déclarant (`SOMPASPS`) ; sous 61 €, ils sont rendus en entier. Plus-values 3VG et rentes viagères 1AW à 1DW : 11,1 % CSG + CRDS et 7,5 % solidarité (LFSS 2026). CSG déductible l'an prochain (6DE) : 6,8 % des revenus imposés au barème. Placements : dès qu'une des cases 2BH, 2CG, 2DF ou 2DG est remplie, le reste est ajouté à 18,6 % (`RDRCM1`) ; sans aucune, on suppose que la banque a tout prélevé. 2DI : CSG et CRDS seulement. Loyers étrangers avec crédit (4BK, 4BL) : crédit de 17,2 % (`8SGAUTO`) |
 
 ## Capitaux mobiliers et plus-values (lot 3)
 
@@ -140,8 +141,8 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 
 ## Simplifications connues
 
-- Prélèvements sociaux des intérêts, dividendes et assurances-vie non calculés : l'établissement payeur les a déjà prélevés. Le simulateur officiel les ajoute tant que les cases 2BH, 2CG… sont vides ; avec 2BH rempli, il trouve le même solde que nous.
-- CSG déductible non prise en compte (elle joue l'année suivante).
+- Prélèvements sociaux des placements : si 2BH, 2CG, 2DF et 2DG sont vides, on suppose que tout est prélevé, alors que le simulateur officiel ajoute 18,6 %.
+- CEHR sans le lissage de l'art. 223 sexies II : il demande le RFR des deux années précédentes. Acompte de CDHR de décembre non saisi (case absente du modèle simplifié).
 - Chambord (2027) : plafond de 1 000 € distinct de celui de 7UD et arrondi séparé, lus dans la loi ; le code M 2026 n'est pas publié.
 - Dons pour l'hôtel de ville de Limoges (LF 2027 art. 8 : 75 % jusqu'à 1 000 €, versements du 23.10.2026 au 30.4.2027) : pas de case connue, non repris ; à saisir dans « Autres réductions d'impôt ».
 - Indemnités journalières (LF 2027 art. 2, I-C et D) : celles d'une affection de longue durée deviennent imposables à 50 %, celles d'accident du travail en totalité. La case 1AJ reçoit le montant imposable, sans calcul de l'application.
@@ -151,19 +152,17 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 - Travaux PPRT : dépenses des années antérieures non saisies, le plafond de 20 000 € est entier.
 - Reports de prestation compensatoire et de dons pour l'année suivante : seul l'excédent de dons est affiché.
 - Bornes de recharge (7ZQ à 7ZT) et équipements d'aide aux personnes (7WI à 7WK) : rubriques sans case dans le simulateur 2027, non reprises.
-- Revenus fonciers : la limite de 10 700 € (21 400 € pour certains travaux de rénovation énergétique) s'applique dans la déclaration 2044 ; 4BC est repris tel quel, comme dans le code M. Déficits restant à reporter affichés sans l'expiration des plus anciens. Case 4BN (fin de perception) non reprise : elle ne joue que sur les acomptes.
+- Revenus fonciers : la limite de 10 700 € (21 400 € pour certains travaux de rénovation énergétique) s'applique dans la déclaration 2044 ; 4BC est repris tel quel, comme dans le code M. Déficits restant à reporter affichés sans l'expiration des plus anciens.
 - Taux effectif : les revenus exonérés sont ajoutés au revenu imposable, alors que le code M recalcule tout le revenu ; l'écart n'apparaît que si un abattement dépend du revenu (personnes âgées). La case 8TI n'est pas appliquée par le code M lui-même (traitement administratif) : on applique la règle légale.
 - Taux de PAS : l'impôt dû sur les revenus exceptionnels n'en est pas encore retiré (lot 7).
 - « Autres revenus » traités comme hors champ du PAS.
-- Crédit égal à l'impôt français : on suppose la case 8TK remplie du total des cases 1AF et 1AL, comme le demande la notice (sans elle, le code M n'accorde pas le crédit). Les rentes 1AR n'y entrent pas, comme dans le code M 2025.
-- Épargne retraite : cases 6QW (nouveaux résidents), 6OS à 6OU et 6QS à 6QU non gérées ; les deux dernières séries ne servent qu'au plafond de l'année suivante. Sans plafond saisi en 6PS…, aucune déduction, comme dans le simulateur officiel.
+- Crédit égal à l'impôt français : l'administration exige en 8TK le total exact de 1AF…, 1AL…, 4BK et 4BL. Laissée vide, elle est reportée pour l'utilisateur (`aReporter`) ; le calcul accorde toujours le crédit. Pour les loyers, sa base ignore les déficits antérieurs (`REGCIAUTO`). Les rentes 1AR n'y entrent pas, comme dans le code M 2025.
+- Épargne retraite : le plafond affiché pour l'an prochain est celui qu'ouvrent les revenus de l'année (moins 6OS…, 6QS…) ; le simulateur officiel y ajoute la part non utilisée de 6PS…, sans tenir compte de son expiration. Sans plafond saisi en 6PS…, aucune déduction, comme dans le simulateur officiel.
 - Pensions alimentaires : plafond doublé pour un enfant majeur marié ou chargé de famille non géré (cases absentes du modèle simplifié).
-- Cases 1HK à 1HQ (fin de perception de pensions en 2027) non gérées : elles ne jouent que sur les acomptes.
-- Années de naissance des enfants (0F0…) non saisies : elles ne jouent que sur des réductions non encore couvertes.
-- Capitaux mobiliers : cases sans effet dans le code M 2025 non reprises (2UU, 2TU à 2TY, 2VQ à 2VU, 3VH) ; bases des prélèvements sociaux (2CG, 2BH, 2DF, 2DG, 2DI) renvoyées au lot 7. Pas d'abattement pour durée de détention sur 3VG (case 3SG absente du modèle simplifié).
-- Hors périmètre : contributions sur les hauts revenus (CEHR, CDHR), dues au-delà de 250 000 € de revenu fiscal de référence (500 000 € pour un couple). Sans elles, l'impôt affiché est trop bas.
+- Cases saisies et reportées, sans effet sur l'impôt affiché (vérifié sur le simulateur officiel) : naissances des personnes à charge (0F0…), 1HK à 1HQ, 4BN, 2UU, 2TU à 2TY, 2VQ à 2VU, 3VH, 8UT.
+- Capitaux mobiliers : pas d'abattement pour durée de détention sur 3VG (case 3SG absente du modèle simplifié).
 
-## Comparaison avec le simulateur officiel (26 décembre 2026)
+## Comparaison avec le simulateur officiel (26 et 27 décembre 2026)
 
 Foyers inventés, envoyés un par un au simulateur officiel. Les réponses 2026 sont gardées dans `lib/fiscal/officiel-2026.json` et vérifiées à chaque passage des tests.
 Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là, puis retirer `officielEnRetard` de `config.js` et mettre à jour la page « Comment on calcule ».
