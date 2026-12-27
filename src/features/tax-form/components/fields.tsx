@@ -2,13 +2,9 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import { SpeechBubble } from "@/features/mascot/components/speech-bubble";
-import type { Explanation } from "@/features/tax-form/explanations";
-import {
-  emptyIfZero,
-  type Answers,
-  type Validation,
-  type AnswerValue,
-} from "@/features/tax-form/model";
+import { emptyIfZero, type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { type Explanation } from "@/features/tax-form/explanations/explanation";
+import { type Validation } from "@/features/tax-form/validation";
 import { cn } from "@/lib/cn";
 
 // Valeurs, validation et, pour une comparaison, le dossier de base (les cases qui en diffèrent sont signalées).

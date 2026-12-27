@@ -1,4 +1,5 @@
-import { sanitizePartialAnswers, type Answers } from "@/features/tax-form/model";
+import { type Answers } from "@/features/tax-form/answers";
+import { sanitizePartialAnswers } from "@/features/tax-form/stored-answers";
 
 /** What a member's browser encrypts for one comparison. */
 export type StoredScenario = { name: string; changes: Answers };

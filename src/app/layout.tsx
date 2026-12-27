@@ -6,7 +6,6 @@ import { Newsreader, Source_Sans_3 } from "next/font/google";
 
 import "@/features/mascot/mascot.css";
 import "@/features/tax-form/tax-form.css";
-import "@/features/guide/guide.css";
 import "@/features/billing/billing.css";
 import { ThemeSync } from "@/components/layout/theme-toggle";
 import { siteConfig } from "@/config/site";

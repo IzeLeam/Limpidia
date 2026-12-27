@@ -6,15 +6,15 @@ import { useCallback, useMemo, useState } from "react";
 import { AutosaveIndicator, useAutosave } from "@/components/autosave";
 import { NAME_MAX_LENGTH } from "@/config/limits";
 import { readStoredScenario } from "@/features/scenarios/stored-scenario";
-import { TaxForm } from "@/features/tax-form/components/tax-form";
 import {
   changedAnswers,
-  sanitizeAnswers,
-  validateAnswers,
   blankAnswers,
   type Answers,
   type AnswerValue,
-} from "@/features/tax-form/model";
+} from "@/features/tax-form/answers";
+import { TaxForm } from "@/features/tax-form/components/tax-form";
+import { sanitizeAnswers } from "@/features/tax-form/stored-answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import {
   Detail,
   ScenarioTable,

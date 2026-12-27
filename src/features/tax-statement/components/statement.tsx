@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { parseAmount, type TaxResult, type Answers } from "@/features/tax-form/model";
+import { type TaxResult } from "@/features/tax-engine/compute-tax";
+import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { cn } from "@/lib/cn";
 import { formatEuros, formatNumber, formatPercent } from "@/lib/format";
 

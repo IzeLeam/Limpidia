@@ -6,14 +6,10 @@ import type { Offer } from "@/features/billing/billing";
 import { CheckoutButton } from "@/features/billing/components/checkout-button";
 import { BlurredRows, PlusOnly } from "@/features/billing/components/plus-only";
 import { PlusPlan } from "@/features/billing/components/plus-plan";
-import {
-  declarationLines,
-  parseAmount,
-  sanitizeAnswers,
-  validateAnswers,
-  type DeclarationLine,
-  type Answers,
-} from "@/features/tax-form/model";
+import { parseAmount, type Answers } from "@/features/tax-form/answers";
+import { declarationLines, type DeclarationLine } from "@/features/tax-form/declaration-lines";
+import { sanitizeAnswers } from "@/features/tax-form/stored-answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { useDecrypted } from "@/features/vault/components/vault-gate";
 import { taxFileContext, decrypt } from "@/features/vault/crypto";
 

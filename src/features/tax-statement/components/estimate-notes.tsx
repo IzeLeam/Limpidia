@@ -1,7 +1,7 @@
 import Link from "next/link";
 
+import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { TAX_PARAMETERS } from "@/features/tax-engine/parameters";
-import { type TaxResult } from "@/features/tax-form/model";
 import { formatEuros } from "@/lib/format";
 
 // Sous le résultat : les contributions sur les hauts revenus, et pourquoi le simulateur officiel peut différer

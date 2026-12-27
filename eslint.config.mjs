@@ -18,6 +18,8 @@ export default defineConfig([
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
       "max-lines-per-function": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
       "import/no-cycle": "error",
+      // "./x" in the same folder or below, "@/x" everywhere else
+      "no-restricted-imports": ["error", { patterns: ["../*"] }],
       "import/no-duplicates": ["error", { "prefer-inline": true }],
       "import/order": [
         "error",

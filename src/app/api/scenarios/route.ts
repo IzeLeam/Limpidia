@@ -7,15 +7,15 @@ import { errorResponse } from "@/lib/api-response";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export async function POST(req: Request) {
-  const r = await readMemberRequest(req);
-  if (r instanceof Response) return r;
-  const { id, ciphertext } = r.body;
+export async function POST(request: Request) {
+  const member = await readMemberRequest(request);
+  if (member instanceof Response) return member;
+  const { id, ciphertext } = member.body;
   if (typeof id !== "string" || !UUID.test(id) || !isCiphertext(ciphertext))
     return errorResponse(400, "Requête invalide.");
-  if (!(await hasPlusAccess(r.userId)))
+  if (!(await hasPlusAccess(member.userId)))
     return errorResponse(402, "Passez à Plus pour créer une comparaison.");
-  const result = await createScenario(r.userId, id, ciphertext);
+  const result = await createScenario(member.userId, id, ciphertext);
   if (result === "limit-reached")
     return errorResponse(
       409,

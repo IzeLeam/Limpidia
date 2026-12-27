@@ -1,5 +1,5 @@
 {
-  "smic seul": {
+  "single minimum wage": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -15,7 +15,7 @@
       "withholdingRate": 0
     }
   },
-  "decote seul": {
+  "single low income discount": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -31,7 +31,7 @@
       "withholdingRate": 1.3
     }
   },
-  "cadre seul": {
+  "single executive": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -47,7 +47,7 @@
       "withholdingRate": 16.4
     }
   },
-  "haut salaire seul": {
+  "single high wage": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -63,7 +63,7 @@
       "withholdingRate": 30
     }
   },
-  "couple 2 enfants garde dons": {
+  "couple with 2 children, childcare and gifts": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -87,7 +87,7 @@
       "withholdingRate": 4.7
     }
   },
-  "couple 3 enfants plafond QF": {
+  "couple with 3 children, capped shares": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -106,7 +106,7 @@
       "withholdingRate": 11.4
     }
   },
-  "parent isole T": {
+  "single parent, box T": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -125,7 +125,7 @@
       "withholdingRate": 1.1
     }
   },
-  "garde alternee": {
+  "shared custody": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -144,7 +144,7 @@
       "withholdingRate": 4.1
     }
   },
-  "veuf enfant": {
+  "widowed with a child": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -161,7 +161,7 @@
       "withholdingRate": 0
     }
   },
-  "retraites ages": {
+  "elderly pensioners": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -179,7 +179,7 @@
       "withholdingRate": 0
     }
   },
-  "retraite seul aise": {
+  "single well-off pensioner": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -196,7 +196,7 @@
       "withholdingRate": 14.2
     }
   },
-  "couple retraite plafond": {
+  "retired couple, capped allowance": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -215,7 +215,7 @@
       "withholdingRate": 10.6
     }
   },
-  "invalide case P": {
+  "disabled, box P": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -233,7 +233,7 @@
       "withholdingRate": 0
     }
   },
-  "frais reels chomage": {
+  "actual expenses and unemployment": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -251,7 +251,7 @@
       "withholdingRate": 5.3
     }
   },
-  "heures sup ppv": {
+  "overtime and value sharing bonus": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -269,7 +269,7 @@
       "withholdingRate": 4.6
     }
   },
-  "micro foncier": {
+  "rents, flat allowance": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -286,7 +286,7 @@
       "withholdingRate": 10.8
     }
   },
-  "foncier reel": {
+  "rents, actual costs": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -306,7 +306,7 @@
       "withholdingRate": 11.8
     }
   },
-  "deficit foncier": {
+  "rental loss": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -326,7 +326,7 @@
       "withholdingRate": 9
     }
   },
-  "dividendes PFU": {
+  "dividends, flat tax": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -345,7 +345,7 @@
       "withholdingRate": 13.2
     }
   },
-  "dividendes bareme": {
+  "dividends, tax scale": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -365,7 +365,7 @@
       "withholdingRate": 5.3
     }
   },
-  "assurance vie": {
+  "life insurance": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -386,7 +386,7 @@
       "withholdingRate": 5.6
     }
   },
-  "plus value": {
+  "capital gain": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -403,7 +403,7 @@
       "withholdingRate": 11.7
     }
   },
-  "PER": {
+  "retirement plan": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -421,7 +421,7 @@
       "withholdingRate": 15
     }
   },
-  "PER mutualise": {
+  "retirement plan, pooled caps": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -444,7 +444,7 @@
       "withholdingRate": 11.2
     }
   },
-  "pension versee majeur": {
+  "alimony to an adult child": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -464,7 +464,7 @@
       "withholdingRate": 6.3
     }
   },
-  "enfant majeur rattache": {
+  "adult child in the household": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -485,7 +485,7 @@
       "withholdingRate": 6.8
     }
   },
-  "enfants maries": {
+  "married children": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -504,7 +504,7 @@
       "withholdingRate": 7.1
     }
   },
-  "domicile plafond niches": {
+  "home help, tax breaks cap": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -526,7 +526,7 @@
       "withholdingRate": 15.4
     }
   },
-  "dons gros": {
+  "large gifts": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -545,7 +545,7 @@
       "withholdingRate": 9.8
     }
   },
-  "syndicat ehpad": {
+  "union dues and nursing home": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -563,7 +563,7 @@
       "withholdingRate": 8.9
     }
   },
-  "guadeloupe": {
+  "Guadeloupe": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -579,7 +579,7 @@
       "withholdingRate": 8.2
     }
   },
-  "guyane couple": {
+  "couple in Guyane": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "G",
@@ -598,7 +598,7 @@
       "withholdingRate": 5.8
     }
   },
-  "pension capital": {
+  "lump sum pension": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -615,7 +615,7 @@
       "withholdingRate": 0
     }
   },
-  "rente viagere": {
+  "life annuity": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -632,7 +632,7 @@
       "withholdingRate": 2.8
     }
   },
-  "scolarite": {
+  "schooling": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -654,7 +654,7 @@
       "withholdingRate": 4.2
     }
   },
-  "enfant invalide": {
+  "disabled child": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -674,7 +674,7 @@
       "withholdingRate": 6
     }
   },
-  "invalide au foyer": {
+  "disabled person in the household": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -691,7 +691,7 @@
       "withholdingRate": 3.4
     }
   },
-  "case L": {
+  "box L": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -708,7 +708,7 @@
       "withholdingRate": 8
     }
   },
-  "combattant W": {
+  "veteran, box W": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -725,7 +725,7 @@
       "withholdingRate": 5.1
     }
   },
-  "deux invalides": {
+  "two disabled declarants": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -745,7 +745,7 @@
       "withholdingRate": 5.1
     }
   },
-  "rente survie": {
+  "survivor annuity": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -765,7 +765,7 @@
       "withholdingRate": 5.3
     }
   },
-  "prestation compensatoire": {
+  "compensatory allowance": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -783,7 +783,7 @@
       "withholdingRate": 15.5
     }
   },
-  "loc avantages": {
+  "Loc'Avantages lease": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -801,7 +801,7 @@
       "withholdingRate": 17
     }
   },
-  "pprt": {
+  "risk prevention works": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -818,7 +818,7 @@
       "withholdingRate": 9.8
     }
   },
-  "rcm divers bareme": {
+  "various investment income, tax scale": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -840,7 +840,7 @@
       "withholdingRate": 11
     }
   },
-  "rcm divers pfu": {
+  "various investment income, flat tax": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -860,7 +860,7 @@
       "withholdingRate": 9.8
     }
   },
-  "assurance vie 2DH": {
+  "life insurance, 2DH": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -877,7 +877,7 @@
       "withholdingRate": 5.2
     }
   },
-  "assurance vie 2VN": {
+  "life insurance, 2VN": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -896,7 +896,7 @@
       "withholdingRate": 6.3
     }
   },
-  "csg deductible": {
+  "deductible CSG": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -914,7 +914,7 @@
       "withholdingRate": 12.4
     }
   },
-  "pensions avant 2006": {
+  "alimony set before 2006": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -932,7 +932,7 @@
       "withholdingRate": 9.5
     }
   },
-  "taux effectif foncier": {
+  "effective rate on foreign rents": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -949,7 +949,7 @@
       "withholdingRate": 9.3
     }
   },
-  "gros deficit foncier": {
+  "large rental loss": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -967,7 +967,7 @@
       "withholdingRate": 6.8
     }
   },
-  "domicile invalide": {
+  "home help, disabled": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -986,7 +986,7 @@
       "withholdingRate": 9.8
     }
   },
-  "domicile premiere annee": {
+  "home help, first year": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1004,7 +1004,7 @@
       "withholdingRate": 15.5
     }
   },
-  "domicile ascendant": {
+  "home help for a parent": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1022,7 +1022,7 @@
       "withholdingRate": 15.5
     }
   },
-  "reports dons": {
+  "gifts carried forward": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1042,7 +1042,7 @@
       "withholdingRate": 9.8
     }
   },
-  "chambord": {
+  "Chambord": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1061,7 +1061,7 @@
       "withholdingRate": 9.8
     }
   },
-  "acomptes PS": {
+  "social levy instalments": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1080,7 +1080,7 @@
       "withholdingRate": 13.8
     }
   },
-  "avance credits": {
+  "advance on credits": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1098,7 +1098,7 @@
       "withholdingRate": 9.8
     }
   },
-  "PER capital": {
+  "retirement plan paid as a lump sum": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1115,7 +1115,7 @@
       "withholdingRate": 5
     }
   },
-  "assistante maternelle": {
+  "childminder": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1132,7 +1132,7 @@
       "withholdingRate": 1.4
     }
   },
-  "syndicat couple": {
+  "union dues, couple": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1152,7 +1152,7 @@
       "withholdingRate": 5.4
     }
   },
-  "plus value bareme": {
+  "capital gain, tax scale": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1170,7 +1170,7 @@
       "withholdingRate": 3.6
     }
   },
-  "retenues et acomptes": {
+  "withheld tax and instalments": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1197,7 +1197,7 @@
       "cdhr": 0
     }
   },
-  "reprise de credit": {
+  "credit clawed back": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1219,7 +1219,7 @@
       "withholdingRate": 13.2
     }
   },
-  "reprise sans impot": {
+  "clawback without tax": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1240,7 +1240,7 @@
       "withholdingRate": 0
     }
   },
-  "interets preleves au pfu": {
+  "interest with levies paid, flat tax": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1264,7 +1264,7 @@
       "withholdingRate": 13.2
     }
   },
-  "interets preleves au bareme": {
+  "interest with levies paid, tax scale": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1289,7 +1289,7 @@
       "withholdingRate": 13.8
     }
   },
-  "interets preleves en partie": {
+  "interest with levies partly paid": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1314,7 +1314,7 @@
       "withholdingRate": 13.9
     }
   },
-  "interets 2DF 2DG 2DI": {
+  "interest, 2DF 2DG 2DI": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1338,7 +1338,7 @@
       "withholdingRate": 13.2
     }
   },
-  "assurance vie prelevee": {
+  "life insurance with levies paid": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1363,7 +1363,7 @@
       "withholdingRate": 14.4
     }
   },
-  "assurance vie bareme prelevee": {
+  "life insurance with levies paid, tax scale": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1389,7 +1389,7 @@
       "cdhr": 0
     }
   },
-  "impatrie placements": {
+  "newcomer to France, investments": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1412,7 +1412,7 @@
       "withholdingRate": 13.2
     }
   },
-  "PER et plafond": {
+  "retirement plan and cap": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1438,7 +1438,7 @@
       "cdhr": 0
     }
   },
-  "PER nouvel arrivant": {
+  "retirement plan, newcomer": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1462,7 +1462,7 @@
       "cdhr": 0
     }
   },
-  "PER arrivant couple mutualise": {
+  "retirement plan, newcomer couple, pooled caps": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1487,7 +1487,7 @@
       "cdhr": 0
     }
   },
-  "PER heures sup": {
+  "retirement plan and overtime": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1511,7 +1511,7 @@
       "withholdingRate": 13.5
     }
   },
-  "PER plafond haut": {
+  "retirement plan, high cap": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1534,7 +1534,7 @@
       "withholdingRate": 25.9
     }
   },
-  "salaire etranger": {
+  "foreign wage": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1556,7 +1556,7 @@
       "withholdingRate": 14
     }
   },
-  "pension etrangere": {
+  "foreign pension": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1578,7 +1578,7 @@
       "withholdingRate": 2
     }
   },
-  "loyers etrangers": {
+  "foreign rents": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1601,7 +1601,7 @@
       "withholdingRate": 14.5
     }
   },
-  "loyers etrangers reels": {
+  "foreign rents, actual costs": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1625,7 +1625,7 @@
       "withholdingRate": 15.2
     }
   },
-  "loyer et salaire etrangers": {
+  "foreign rent and wage": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1649,7 +1649,7 @@
       "withholdingRate": 15.1
     }
   },
-  "naissances": {
+  "birth years": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1683,7 +1683,7 @@
       "cdhr": 0
     }
   },
-  "fin de loyers": {
+  "end of rents": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1707,7 +1707,7 @@
       "withholdingRate": 15.1
     }
   },
-  "fin de pension": {
+  "end of pension": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1729,7 +1729,7 @@
       "withholdingRate": 6.2
     }
   },
-  "hauts salaires": {
+  "high wages": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1749,7 +1749,7 @@
       "withholdingRate": 35
     }
   },
-  "tres hauts salaires": {
+  "very high wages": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1770,7 +1770,7 @@
       "cdhr": 0
     }
   },
-  "plus value 300k": {
+  "capital gain of 300k": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1791,7 +1791,7 @@
       "withholdingRate": 13.2
     }
   },
-  "dividendes 280k": {
+  "dividends of 280k": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1812,7 +1812,7 @@
       "withholdingRate": 0
     }
   },
-  "dividendes couple": {
+  "dividends, couple": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1835,7 +1835,7 @@
       "cdhr": 11665
     }
   },
-  "dividendes enfants": {
+  "dividends and children": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1858,7 +1858,7 @@
       "cdhr": 27400
     }
   },
-  "dividendes et dons": {
+  "dividends and gifts": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1882,7 +1882,7 @@
       "withholdingRate": 19.3
     }
   },
-  "dividendes et emploi": {
+  "dividends and home help": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1906,7 +1906,7 @@
       "withholdingRate": 19.3
     }
   },
-  "dividendes et niches": {
+  "dividends and tax breaks": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -1934,7 +1934,7 @@
       "cdhr": 45566
     }
   },
-  "dividendes outre mer": {
+  "dividends overseas": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -1956,7 +1956,7 @@
       "withholdingRate": 16.6
     }
   },
-  "dividendes etrangers": {
+  "foreign dividends": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -1978,7 +1978,7 @@
       "withholdingRate": 9.8
     }
   },
-  "impatrie haut": {
+  "newcomer to France, high income": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2001,7 +2001,7 @@
       "withholdingRate": 20.7
     }
   },
-  "loyers etrangers deficit": {
+  "foreign rents, loss": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2025,7 +2025,7 @@
       "withholdingRate": 13.5
     }
   },
-  "loyers etrangers micro deficit": {
+  "foreign rents, flat allowance and loss": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2049,7 +2049,7 @@
       "withholdingRate": 13.9
     }
   },
-  "retraite et placements": {
+  "pension and investments": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -2076,7 +2076,7 @@
       "cdhr": 0
     }
   },
-  "proprietaire complet": {
+  "landlord with everything": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -2109,7 +2109,7 @@
       "cdhr": 0
     }
   },
-  "haut quotient et veuf": {
+  "high income per share, widowed": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -2132,7 +2132,7 @@
       "withholdingRate": 31.1
     }
   },
-  "seuil hauts revenus": {
+  "high income threshold": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2152,7 +2152,7 @@
       "withholdingRate": 0
     }
   },
-  "decote CDHR": {
+  "CDHR taper": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2172,7 +2172,7 @@
       "withholdingRate": 0
     }
   },
-  "PER haut revenu": {
+  "retirement plan, high income": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2195,7 +2195,7 @@
       "withholdingRate": 30.8
     }
   },
-  "hauts dividendes au bareme": {
+  "high dividends, tax scale": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2217,7 +2217,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-1": {
+  "random 4-1": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -2246,7 +2246,7 @@
       "withholdingRate": 4.2
     }
   },
-  "hasard 4-2": {
+  "random 4-2": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "I",
@@ -2275,7 +2275,7 @@
       "withholdingRate": 6.2
     }
   },
-  "hasard 4-3": {
+  "random 4-3": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -2305,7 +2305,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-4": {
+  "random 4-4": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2337,7 +2337,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-5": {
+  "random 4-5": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -2368,7 +2368,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-6": {
+  "random 4-6": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -2400,7 +2400,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-7": {
+  "random 4-7": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -2430,7 +2430,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-8": {
+  "random 4-8": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -2461,7 +2461,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-9": {
+  "random 4-9": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -2489,7 +2489,7 @@
       "withholdingRate": 7.9
     }
   },
-  "hasard 4-10": {
+  "random 4-10": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "I",
@@ -2520,7 +2520,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-11": {
+  "random 4-11": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2552,7 +2552,7 @@
       "withholdingRate": 12
     }
   },
-  "hasard 4-12": {
+  "random 4-12": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -2582,7 +2582,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-13": {
+  "random 4-13": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2611,7 +2611,7 @@
       "withholdingRate": 10.3
     }
   },
-  "hasard 4-14": {
+  "random 4-14": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -2640,7 +2640,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-15": {
+  "random 4-15": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2667,7 +2667,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-16": {
+  "random 4-16": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -2696,7 +2696,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-17": {
+  "random 4-17": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -2724,7 +2724,7 @@
       "withholdingRate": 14.2
     }
   },
-  "hasard 4-18": {
+  "random 4-18": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -2755,7 +2755,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-19": {
+  "random 4-19": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -2784,7 +2784,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-20": {
+  "random 4-20": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -2816,7 +2816,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-21": {
+  "random 4-21": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "I",
@@ -2847,7 +2847,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-22": {
+  "random 4-22": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -2876,7 +2876,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-23": {
+  "random 4-23": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -2905,7 +2905,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-24": {
+  "random 4-24": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -2931,7 +2931,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-25": {
+  "random 4-25": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -2963,7 +2963,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-26": {
+  "random 4-26": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "I",
@@ -2997,7 +2997,7 @@
       "withholdingRate": 34.7
     }
   },
-  "hasard 4-27": {
+  "random 4-27": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3026,7 +3026,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-28": {
+  "random 4-28": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3056,7 +3056,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-29": {
+  "random 4-29": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3085,7 +3085,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-30": {
+  "random 4-30": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -3116,7 +3116,7 @@
       "withholdingRate": 11.8
     }
   },
-  "hasard 4-31": {
+  "random 4-31": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3143,7 +3143,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-32": {
+  "random 4-32": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -3178,7 +3178,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-33": {
+  "random 4-33": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -3214,7 +3214,7 @@
       "withholdingRate": 1.8
     }
   },
-  "hasard 4-34": {
+  "random 4-34": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "I",
@@ -3246,7 +3246,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-35": {
+  "random 4-35": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -3277,7 +3277,7 @@
       "withholdingRate": 13.6
     }
   },
-  "hasard 4-36": {
+  "random 4-36": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -3305,7 +3305,7 @@
       "withholdingRate": 10.9
     }
   },
-  "hasard 4-37": {
+  "random 4-37": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3337,7 +3337,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-38": {
+  "random 4-38": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3371,7 +3371,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-39": {
+  "random 4-39": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3398,7 +3398,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-40": {
+  "random 4-40": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3425,7 +3425,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-41": {
+  "random 4-41": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -3455,7 +3455,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-42": {
+  "random 4-42": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "G",
@@ -3482,7 +3482,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-43": {
+  "random 4-43": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -3510,7 +3510,7 @@
       "withholdingRate": 5.9
     }
   },
-  "hasard 4-44": {
+  "random 4-44": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3541,7 +3541,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-45": {
+  "random 4-45": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -3570,7 +3570,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 4-46": {
+  "random 4-46": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3598,7 +3598,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-47": {
+  "random 4-47": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3629,7 +3629,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-48": {
+  "random 4-48": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3661,7 +3661,7 @@
       "cdhr": 0
     }
   },
-  "hasard 4-49": {
+  "random 4-49": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -3692,7 +3692,7 @@
       "withholdingRate": 4.8
     }
   },
-  "hasard 4-50": {
+  "random 4-50": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -3723,7 +3723,7 @@
       "withholdingRate": 11.4
     }
   },
-  "hasard 5-1": {
+  "random 5-1": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -3751,7 +3751,7 @@
       "withholdingRate": 21.5
     }
   },
-  "hasard 5-2": {
+  "random 5-2": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -3779,7 +3779,7 @@
       "withholdingRate": 7.5
     }
   },
-  "hasard 5-3": {
+  "random 5-3": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -3810,7 +3810,7 @@
       "withholdingRate": 40
     }
   },
-  "hasard 5-4": {
+  "random 5-4": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3843,7 +3843,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-5": {
+  "random 5-5": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -3873,7 +3873,7 @@
       "withholdingRate": 1.5
     }
   },
-  "hasard 5-6": {
+  "random 5-6": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3903,7 +3903,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-7": {
+  "random 5-7": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "I",
@@ -3930,7 +3930,7 @@
       "withholdingRate": 6.7
     }
   },
-  "hasard 5-8": {
+  "random 5-8": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -3964,7 +3964,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-9": {
+  "random 5-9": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -3993,7 +3993,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-10": {
+  "random 5-10": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -4022,7 +4022,7 @@
       "withholdingRate": 10.9
     }
   },
-  "hasard 5-11": {
+  "random 5-11": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4052,7 +4052,7 @@
       "withholdingRate": 38.9
     }
   },
-  "hasard 5-12": {
+  "random 5-12": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -4080,7 +4080,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 5-13": {
+  "random 5-13": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -4109,7 +4109,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-14": {
+  "random 5-14": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "G",
@@ -4140,7 +4140,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-15": {
+  "random 5-15": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -4174,7 +4174,7 @@
       "withholdingRate": 0.3
     }
   },
-  "hasard 5-16": {
+  "random 5-16": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -4206,7 +4206,7 @@
       "withholdingRate": 5
     }
   },
-  "hasard 5-17": {
+  "random 5-17": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -4236,7 +4236,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 5-18": {
+  "random 5-18": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -4269,7 +4269,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-19": {
+  "random 5-19": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -4298,7 +4298,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-20": {
+  "random 5-20": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4328,7 +4328,7 @@
       "withholdingRate": 6.2
     }
   },
-  "hasard 5-21": {
+  "random 5-21": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -4359,7 +4359,7 @@
       "withholdingRate": 8.6
     }
   },
-  "hasard 5-22": {
+  "random 5-22": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4388,7 +4388,7 @@
       "withholdingRate": 7.8
     }
   },
-  "hasard 5-23": {
+  "random 5-23": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -4419,7 +4419,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-24": {
+  "random 5-24": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -4451,7 +4451,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-25": {
+  "random 5-25": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -4478,7 +4478,7 @@
       "withholdingRate": 8.2
     }
   },
-  "hasard 5-26": {
+  "random 5-26": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -4512,7 +4512,7 @@
       "withholdingRate": 4.8
     }
   },
-  "hasard 5-27": {
+  "random 5-27": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -4540,7 +4540,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-28": {
+  "random 5-28": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4567,7 +4567,7 @@
       "withholdingRate": 11.8
     }
   },
-  "hasard 5-29": {
+  "random 5-29": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "I",
@@ -4601,7 +4601,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-30": {
+  "random 5-30": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4630,7 +4630,7 @@
       "withholdingRate": 13.7
     }
   },
-  "hasard 5-31": {
+  "random 5-31": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -4663,7 +4663,7 @@
       "cdhr": 0
     }
   },
-  "hasard 5-32": {
+  "random 5-32": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -4693,7 +4693,7 @@
       "withholdingRate": 8.7
     }
   },
-  "hasard 5-33": {
+  "random 5-33": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -4722,7 +4722,7 @@
       "withholdingRate": 5.4
     }
   },
-  "hasard 5-34": {
+  "random 5-34": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "M",
@@ -4750,7 +4750,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 5-35": {
+  "random 5-35": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "G",
@@ -4779,7 +4779,7 @@
       "withholdingRate": 39.5
     }
   },
-  "hasard 6-1": {
+  "random 6-1": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -4808,7 +4808,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-2": {
+  "random 6-2": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -4839,7 +4839,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-3": {
+  "random 6-3": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "I",
@@ -4871,7 +4871,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-4": {
+  "random 6-4": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -4899,7 +4899,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-5": {
+  "random 6-5": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4928,7 +4928,7 @@
       "withholdingRate": 9.3
     }
   },
-  "hasard 6-6": {
+  "random 6-6": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -4958,7 +4958,7 @@
       "withholdingRate": 38.3
     }
   },
-  "hasard 6-7": {
+  "random 6-7": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "G",
@@ -4988,7 +4988,7 @@
       "withholdingRate": 5.3
     }
   },
-  "hasard 6-8": {
+  "random 6-8": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "G",
@@ -5022,7 +5022,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-9": {
+  "random 6-9": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -5052,7 +5052,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-10": {
+  "random 6-10": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -5083,7 +5083,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-11": {
+  "random 6-11": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -5113,7 +5113,7 @@
       "withholdingRate": 0.4
     }
   },
-  "hasard 6-12": {
+  "random 6-12": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -5141,7 +5141,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-13": {
+  "random 6-13": {
     "fields": {
       "pre_situation_famille": "V",
       "pre_situation_residence": "I",
@@ -5172,7 +5172,7 @@
       "withholdingRate": 38
     }
   },
-  "hasard 6-14": {
+  "random 6-14": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -5203,7 +5203,7 @@
       "withholdingRate": 4.1
     }
   },
-  "hasard 6-15": {
+  "random 6-15": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "I",
@@ -5235,7 +5235,7 @@
       "withholdingRate": 14.1
     }
   },
-  "hasard 6-16": {
+  "random 6-16": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -5266,7 +5266,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-17": {
+  "random 6-17": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -5294,7 +5294,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-18": {
+  "random 6-18": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "G",
@@ -5328,7 +5328,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-19": {
+  "random 6-19": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -5354,7 +5354,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-20": {
+  "random 6-20": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "I",
@@ -5387,7 +5387,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-21": {
+  "random 6-21": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",
@@ -5418,7 +5418,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-22": {
+  "random 6-22": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "G",
@@ -5445,7 +5445,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-23": {
+  "random 6-23": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -5475,7 +5475,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-24": {
+  "random 6-24": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -5508,7 +5508,7 @@
       "withholdingRate": 0
     }
   },
-  "hasard 6-25": {
+  "random 6-25": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -5536,7 +5536,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-26": {
+  "random 6-26": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -5561,7 +5561,7 @@
       "withholdingRate": 9
     }
   },
-  "hasard 6-27": {
+  "random 6-27": {
     "fields": {
       "pre_situation_famille": "M",
       "pre_situation_residence": "M",
@@ -5590,7 +5590,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-28": {
+  "random 6-28": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "G",
@@ -5619,7 +5619,7 @@
       "withholdingRate": 37
     }
   },
-  "hasard 6-29": {
+  "random 6-29": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -5652,7 +5652,7 @@
       "cdhr": 0
     }
   },
-  "hasard 6-30": {
+  "random 6-30": {
     "fields": {
       "pre_situation_famille": "C",
       "pre_situation_residence": "M",
@@ -5683,7 +5683,7 @@
       "withholdingRate": 5.8
     }
   },
-  "nouvel arrivant, enfant rattaché avec un enfant": {
+  "newcomer, child in the household with a child": {
     "fields": {
       "pre_situation_famille": "O",
       "pre_situation_residence": "M",
@@ -5711,7 +5711,7 @@
       "totalBalance": 2708
     }
   },
-  "pension étrangère avec crédit et hauts revenus": {
+  "foreign pension with a credit and high income": {
     "fields": {
       "pre_situation_famille": "D",
       "pre_situation_residence": "M",

@@ -6,9 +6,9 @@ import { isSignUpOpen } from "@/features/auth/sign-up-access";
 import { getOffer, billingEnabled } from "@/features/billing/billing";
 import { LaunchOfferBanner } from "@/features/billing/components/launch-offer-banner";
 import { feedbackEnabled } from "@/features/feedback/emails";
-import { GetStartedLink } from "@/features/navigation/components/get-started-link";
 
 import { AccountMenu } from "./account-menu";
+import { GetStartedLink } from "./get-started-link";
 import { MemberNav } from "./member-nav";
 
 // En-tête courant : offre de lancement, puis logotype, sections, filet cuivre de la charte, puis la formule et le menu du compte

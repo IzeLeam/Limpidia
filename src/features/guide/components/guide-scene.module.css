@@ -1,0 +1,41 @@
+.scene {
+  --enter-from: 36px;
+  max-width: 720px;
+  animation: enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.scene.goingBack {
+  --enter-from: -36px;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter-from));
+    filter: blur(3px);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2.25rem;
+}
+
+@media (max-width: 920px) {
+  /* With the blur, less than the page margin: the page does not widen during the entrance */
+  .scene {
+    --enter-from: 8px;
+  }
+  .scene.goingBack {
+    --enter-from: -8px;
+  }
+}
+@media (max-width: 480px) {
+  .actions > * {
+    flex: 1;
+  }
+  .actions > :first-child {
+    flex: 1 0 100%;
+  }
+}

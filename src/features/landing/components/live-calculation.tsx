@@ -5,13 +5,10 @@ import { AnimatedAmount } from "@/components/ui/animated-amount";
 import { RangeSlider } from "@/components/ui/range-slider";
 import { Stepper } from "@/components/ui/stepper";
 import { GetStartedLink } from "@/features/navigation/components/get-started-link";
-import {
-  TAX_YEARS,
-  getTaxParameters,
-  validateAnswers,
-  blankAnswers,
-  type TaxResult,
-} from "@/features/tax-form/model";
+import { type TaxResult } from "@/features/tax-engine/compute-tax";
+import { TAX_YEARS, getTaxParameters } from "@/features/tax-engine/tax-years";
+import { blankAnswers } from "@/features/tax-form/answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { cn } from "@/lib/cn";
 import { formatEuros, formatNumber } from "@/lib/format";
 
@@ -390,7 +387,11 @@ function TaxBands({ incomePerShare }: { incomePerShare: number }) {
     <span className="tranches" aria-hidden>
       {BRACKETS.map(([lower, upper, rate]) => {
         const plein =
-          incomePerShare <= lower ? 0 : upper === Infinity ? 1 : Math.min(1, (incomePerShare - lower) / (upper - lower));
+          incomePerShare <= lower
+            ? 0
+            : upper === Infinity
+              ? 1
+              : Math.min(1, (incomePerShare - lower) / (upper - lower));
         const currentQuestion = incomePerShare >= lower && incomePerShare < upper;
         return (
           <span

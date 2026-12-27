@@ -1,0 +1,14 @@
+.statement {
+  position: sticky;
+  top: 32px;
+}
+/* One column: the statement waits for the summary */
+@media (max-width: 920px) {
+  .statement {
+    position: static;
+    display: none;
+  }
+  .statement.final {
+    display: block;
+  }
+}

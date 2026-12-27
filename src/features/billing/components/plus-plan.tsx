@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { MAX_SCENARIOS, EARLY_SUPPORTER_SEATS, WITHDRAWAL_DAYS } from "@/config/limits";
 import type { Offer } from "@/features/billing/billing";
-import { TAX_YEARS } from "@/features/tax-form/model";
+import { TAX_YEARS } from "@/features/tax-engine/tax-years";
 
 // Le bouton d'achat porte la remise, le même pour un visiteur et un membre
 export const UpgradeLabel = ({ discount }: { discount?: number }) => (

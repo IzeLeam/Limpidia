@@ -2,33 +2,37 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { WanderingMascot } from "@/features/mascot/components/mascot";
-import { explanations } from "@/features/tax-form/explanations";
+import {
+  RESIDENCES,
+  FAMILY_STATUSES,
+  parseAmount,
+  type Answers,
+  type AnswerValue,
+} from "@/features/tax-form/answers";
 import {
   INVESTMENT_LOSS_BOXES,
   PENSION_END_BOXES,
   CHILDCARE_BOXES,
   SHARED_CHILDCARE_BOXES,
-  PAYMENT_ROWS,
-  PENSION_ROWS,
-  RETIREMENT_ROWS,
-  WAGE_ROWS,
   OLD_LEASE_BOXES,
   NEW_LEASE_BOXES,
-  DEPENDANT_BIRTH_YEARS,
   LIFE_INSURANCE_LOSS_BOXES,
   LOAN_LOSS_BOXES,
   ANNUITY_BOXES,
   ANNUITY_CREDIT_BOXES,
   DONATION_CARRY_BOXES,
-  RESIDENCES,
-  FAMILY_STATUSES,
   UNION_DUES_BOXES,
+} from "@/features/tax-form/boxes";
+import { explanations } from "@/features/tax-form/explanations";
+import {
+  PAYMENT_ROWS,
+  PENSION_ROWS,
+  RETIREMENT_ROWS,
+  WAGE_ROWS,
+  DEPENDANT_BIRTH_YEARS,
   rowCodes,
-  parseAmount,
-  type Answers,
-  type Validation,
-  type AnswerValue,
-} from "@/features/tax-form/model";
+} from "@/features/tax-form/grid-rows";
+import { type Validation } from "@/features/tax-form/validation";
 
 import {
   Alerte,
@@ -200,7 +204,11 @@ export function TaxForm({
 
         <Section num={2} title="Traitements et salaires" isOpen>
           <Grid
-            rows={WAGE_ROWS.map(([vaultKey, lib, type]) => [lib, rowCodes(vaultKey), type])}
+            rows={WAGE_ROWS.map(([vaultKey, lib, type]) => [
+              lib,
+              rowCodes(vaultKey),
+              type && "case",
+            ])}
             columns={MEMBERS}
           />
           <AmountBox code="otherIncome">
@@ -331,7 +339,7 @@ export function TaxForm({
             <AmountBox code="2DI">
               Revenus soumis au seul prélèvement de solidarité, à soumettre à la CSG et à la CRDS
             </AmountBox>
-            <Alerte>{t.preleves}</Alerte>
+            <Alerte>{t.socialLevies}</Alerte>
           </SubSection>
           <SubSection title="Frais, déficits, crédits">
             <AmountBox code="2CA">Frais et charges déductibles</AmountBox>
@@ -442,7 +450,7 @@ export function TaxForm({
             <AmountBox code="7VA">
               Dons aux mêmes organismes établis dans l&apos;Union européenne
             </AmountBox>
-            <AmountBox code="7UQ">{t["l-7UQ"]}</AmountBox>
+            <AmountBox code="7UQ">{t.label7UQ}</AmountBox>
             <AmountBox code="7UF">
               Dons aux œuvres d&apos;intérêt général et d&apos;utilité publique
             </AmountBox>
@@ -525,10 +533,10 @@ export function TaxForm({
             </AmountBox>
           </SubSection>
           <SubSection title="Prestation compensatoire">
-            <AmountBox code="7WN">{t["l-7WN"]}</AmountBox>
+            <AmountBox code="7WN">{t.label7WN}</AmountBox>
             <AmountBox code="7WO">Montant total décidé par le jugement ou la convention</AmountBox>
             <AmountBox code="7WM">Capital versé en substitution d&apos;une rente</AmountBox>
-            <AmountBox code="7WP">{t["l-7WP"]}</AmountBox>
+            <AmountBox code="7WP">{t.label7WP}</AmountBox>
           </SubSection>
           <SubSection title="Loc'Avantages">
             <Grid

@@ -1,0 +1,21 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+/* The rail goes to a second line */
+@media (max-width: 920px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .status {
+    margin-left: auto;
+  }
+}
+/* Only the dot: the word changes length and would push « Finir plus tard » to the next line. An error keeps its text. */
+@media (max-width: 480px) {
+  .status [role="status"]:not(:global(.text-danger)) {
+    font-size: 0;
+  }
+}
