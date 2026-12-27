@@ -139,7 +139,7 @@ export function Coffre({ userId, cle: cleServeur, hasPassword, children }: {
   }
 
   async function repartirDeZero() {
-    if (!confirm("Supprimer définitivement votre dossier et vos comparaisons, illisibles sans votre ancien secret ni votre kit ?")) return;
+    if (!confirm("Supprimer définitivement votre dossier et vos comparaisons, illisibles sans votre ancien secret ni votre kit ?")) return;
     const rep = await fetch("/api/cle", { method: "DELETE" }).catch(() => null);
     if (!rep?.ok) return setErreur("Suppression impossible. Réessayez.");
     await oublier();
@@ -184,8 +184,8 @@ export function Coffre({ userId, cle: cleServeur, hasPassword, children }: {
           <h2 id="coffre-titre" className="titre text-[22px]">Protégez vos données</h2>
           <p className="text-[15px] text-muted">
             {hasPassword
-              ? "Vos données seront chiffrées dans votre navigateur avec votre mot de passe de connexion : personne d'autre ne peut les lire, pas même nous."
-              : "Choisissez une phrase de chiffrement : vos données seront chiffrées dans votre navigateur avec elle, et personne d'autre ne peut les lire, pas même nous. Elle vous sera demandée à chaque connexion."}
+              ? "Vos données seront chiffrées dans votre navigateur avec votre mot de passe de connexion : personne d'autre ne peut les lire, pas même nous."
+              : "Choisissez une phrase de chiffrement : vos données seront chiffrées dans votre navigateur avec elle, et personne d'autre ne peut les lire, pas même nous. Elle vous sera demandée à chaque connexion."}
           </p>
           {hasPassword ? champSecret("Mot de passe de connexion") : champsNouvellePhrase}
           {messageErreur}
@@ -196,7 +196,7 @@ export function Coffre({ userId, cle: cleServeur, hasPassword, children }: {
       {vue === "ouvrir" && (
         <form onSubmit={(e) => agir(e, deverrouiller)} className="space-y-3">
           <h2 id="coffre-titre" className="titre text-[22px]">Déverrouiller vos données</h2>
-          <p className="text-[15px] text-muted">Elles sont chiffrées dans votre navigateur : saisissez votre {secret} pour les ouvrir.</p>
+          <p className="text-[15px] text-muted">Elles sont chiffrées dans votre navigateur : saisissez votre {secret} pour les ouvrir.{hasPassword && " S'il a été réinitialisé après un oubli, il faut votre kit de secours."}</p>
           {champSecret(hasPassword ? "Mot de passe" : "Phrase de chiffrement")}
           {messageErreur}
           <div className="flex flex-wrap items-center gap-4">
@@ -211,7 +211,7 @@ export function Coffre({ userId, cle: cleServeur, hasPassword, children }: {
           <h2 id="coffre-titre" className="titre text-[22px]">Kit de secours</h2>
           <p className="text-[15px] text-muted">
             {hasPassword
-              ? "Saisissez votre kit de secours et votre mot de passe actuel : vos données seront de nouveau protégées par ce mot de passe."
+              ? "Saisissez votre kit de secours et votre mot de passe actuel : vos données seront de nouveau protégées par ce mot de passe."
               : "Saisissez votre kit de secours et choisissez une nouvelle phrase de chiffrement."}
           </p>
           <div className="space-y-1.5">
@@ -225,7 +225,7 @@ export function Coffre({ userId, cle: cleServeur, hasPassword, children }: {
             <button type="button" className={lien} onClick={() => { setErreur(""); setVue("ouvrir"); }}>Retour</button>
           </div>
           <p className="border-t border-rule pt-4 text-sm text-muted">
-            Ni {secret} ni kit ?{" "}
+            Ni {secret} ni kit ?{" "}
             <button type="button" className={`${lien} text-danger`} onClick={repartirDeZero}>Repartir de zéro</button>
             {" "}: votre dossier et vos comparaisons seront supprimés.
           </p>

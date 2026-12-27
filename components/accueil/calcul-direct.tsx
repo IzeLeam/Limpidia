@@ -14,9 +14,9 @@ const BAREME = parametres(ANNEE).bareme;
 type Foyer = { couple: boolean; enfants: number; salaires: number };
 
 const VARIANTES = {
-  don: { libelle: "un don de 500 € à une association", cases: (): Record<string, string> => ({ "7UF": "500" }) },
+  don: { libelle: "un don de 500 € à une association", cases: (): Record<string, string> => ({ "7UF": "500" }) },
   enfant: { libelle: "un enfant de plus", cases: (f: Foyer): Record<string, string> => ({ "0CF": String(f.enfants + 1) }) },
-  domicile: { libelle: "2 000 € d’aide à domicile", cases: (): Record<string, string> => ({ "7DB": "2000" }) },
+  domicile: { libelle: "2 000 € d’aide à domicile", cases: (): Record<string, string> => ({ "7DB": "2000" }) },
 };
 type Variante = keyof typeof VARIANTES;
 
@@ -71,7 +71,7 @@ export function CalculDirect({ ouvert }: { ouvert: boolean }) {
           <span className="mesure" aria-hidden>enfants</span>
           <span>{foyer.enfants >= 2 ? "enfants" : "enfant"}</span>
         </span>{" "}
-        à charge :
+        à charge :
       </p>
 
       <div className="equation-zone">
@@ -196,7 +196,7 @@ function etapes(r: Resultat): Etape[] {
   const net = Math.round(r.impotNet);
   return [
     { cle: "salaires", montant: Math.round(r.membres.reduce((t, m) => t + m.salairesBrut, 0)), libelle: "Salaires déclarés" },
-    { cle: "abattement", op: "−", montant: Math.round(r.membres.reduce((t, m) => t + m.deduction, 0)), libelle: "Abattement de 10 %" },
+    { cle: "abattement", op: "−", montant: Math.round(r.membres.reduce((t, m) => t + m.deduction, 0)), libelle: "Abattement de 10 %" },
     { cle: "rni", op: "=", montant: Math.round(r.rni), libelle: "Revenu net imposable" },
     { cle: "bareme", op: "→", montant: brut, libelle: `Barème, ${pluriel(r.parts, "part")}` },
     { cle: "allegements", op: "−", montant: brut - net, libelle: "Décote, réductions et crédits" },

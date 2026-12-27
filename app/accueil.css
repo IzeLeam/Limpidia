@@ -390,12 +390,12 @@
 .barres { display: grid; gap: 1.5rem; }
 .barres p:not(.verdict) { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
 .barres p .chiffre { font-size: clamp(1.75rem, 2.8vw, 2.5rem); font-weight: 500; line-height: 1; }
-.barre-impot { position: relative; height: 3.25rem; background: color-mix(in srgb, var(--foreground) 6%, transparent); overflow: clip; }
-.barre-impot > * { position: absolute; inset: 0; transform-origin: left; transition: transform 700ms var(--sortie), background-color 300ms; }
-.barre-impot i { background: var(--foreground); transform: scaleX(var(--base)); }
+.barre-ecart { position: relative; height: 3.25rem; background: color-mix(in srgb, var(--foreground) 6%, transparent); overflow: clip; }
+.barre-ecart > * { position: absolute; inset: 0; transform-origin: left; transition: transform 700ms var(--sortie), background-color 300ms; }
+.barre-ecart i { background: var(--foreground); transform: scaleX(var(--base)); }
 /* L'écart dépasse en rouge, ou se retire en vert du trait plein */
 .barre-avec b { background: var(--danger); transform: scaleX(var(--total)); z-index: -1; }
-.barre-avec .barre-impot { isolation: isolate; }
+.barre-avec .barre-ecart { isolation: isolate; }
 .barre-avec .favorable b { background: var(--favorable); opacity: 0.45; transform: scaleX(var(--base)); }
 .barre-avec .favorable i { transform: scaleX(var(--total)); }
 .barres .verdict { font-size: clamp(1.5rem, 2.2vw, 2rem); }

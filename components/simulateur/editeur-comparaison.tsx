@@ -50,7 +50,7 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
   const [suppression, setSuppression] = useState("");
 
   async function supprimer() {
-    if (!confirm(`Supprimer la comparaison « ${nom || nomInitial} » ?`)) return;
+    if (!confirm(`Supprimer la comparaison « ${nom || nomInitial} » ?`)) return;
     const rep = await fetch(`/api/comparaisons/${id}`, { method: "DELETE" }).catch(() => null);
     if (!rep?.ok) return setSuppression("Suppression impossible. Réessayez.");
     router.push("/comparaisons");
@@ -61,6 +61,7 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
   const rBase = validationBase.resultat;
   const rVariante = validation.resultat;
   const ecart = rBase && rVariante ? Math.round(ecartTotal(rBase, rVariante)) : 0;
+  const montant = ecart === 0 ? eur(0) : signe(ecart);
 
   return (
     <div className="simu">
@@ -84,17 +85,17 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
         <aside>
           <Formulaire valeurs={valeurs} changer={changer} validation={validation} base={base} />
         </aside>
-        <section className="releve" aria-label="Comparaison">
+        <section className="releve" id="releve" aria-label="Comparaison">
           {codes.length === 0 ? (
-            <p className="vide">Aucune case modifiée : la comparaison est identique au dossier.</p>
+            <p className="vide">Aucune case modifiée : la comparaison est identique au dossier.</p>
           ) : !rBase ? (
-            <p className="vide">Le dossier contient des erreurs : corrigez-le d&apos;abord.</p>
+            <p className="vide">Le dossier contient des erreurs : corrigez-le d&apos;abord.</p>
           ) : !rVariante ? (
             <p className="vide">Le calcul reprendra une fois les champs signalés corrigés.</p>
           ) : (
             <>
               <div className="chapeau" aria-live="polite">
-                <div className={`net ${ecart < 0 ? "favorable" : ecart > 0 ? "defavorable" : ""}`}>{ecart === 0 ? eur(0) : signe(ecart)}</div>
+                <div className={`net ${ecart < 0 ? "favorable" : ecart > 0 ? "defavorable" : ""}`}>{montant}</div>
                 <div className="etiquette">par rapport au dossier</div>
               </div>
               <TableauComparaison base={rBase} variante={rVariante} />
@@ -126,6 +127,15 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
           )}
         </section>
       </div>
+
+      {/* Small screens: the gap stays in view while typing, as in the tax file */}
+      {rBase && rVariante && codes.length > 0 && (
+        <a href="#releve" className="barre-impot">
+          <span>Écart avec le dossier</span>
+          <strong className="chiffre">{montant}</strong>
+          <span className="voir">Relevé</span>
+        </a>
+      )}
     </div>
   );
 }

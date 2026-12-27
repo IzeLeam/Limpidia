@@ -59,7 +59,7 @@ function Declaration({ s, offre }: { s: Saisie | null; offre: Offre }) {
               cocher={(oui) => setFaites((f) => (oui ? [...f, l.code] : f.filter((c) => c !== l.code)))} />
           </div>
         ))}
-        {horsCases && <p className="mention">Les montants saisis hors formulaire (autres revenus, réductions ou crédits) n’ont pas de case ici : reportez-les dans celles qui leur correspondent.</p>}
+        {horsCases && <p className="mention">Les montants saisis hors formulaire (autres revenus, réductions ou crédits) n’ont pas de case ici : reportez-les dans celles qui leur correspondent.</p>}
       </div>
       <section className="releve" aria-label="Avancement">
         <div className="chapeau" aria-live="polite">

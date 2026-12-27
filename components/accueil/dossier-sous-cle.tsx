@@ -35,7 +35,7 @@ export function DossierSousCle() {
     const { cle, libelle } = RANGS[i];
     setValeurs((l) => l.map((x, j) => (j === i ? v : x)));
     setSauve((s) => ({ cle, fois: s.fois + 1 }));
-    chiffrer(`${libelle} : ${v}`).then((c) => setChiffres((l) => l.map((x, j) => (j === i ? c : x))));
+    chiffrer(`${libelle} : ${v}`).then((c) => setChiffres((l) => l.map((x, j) => (j === i ? c : x))));
   };
   const changer = (i: number, sens: 1 | -1) => {
     const v = Math.min(RANGS[i].max, Math.max(0, valeurs[i] + sens * RANGS[i].pas));
