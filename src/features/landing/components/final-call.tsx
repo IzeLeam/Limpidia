@@ -1,6 +1,8 @@
 "use client";
 import { useRef } from "react";
-import { GetStartedLink } from "@/components/get-started-link";
+
+import { GetStartedLink } from "@/features/navigation/components/get-started-link";
+
 import { useScene } from "./mascot-director";
 
 export function FinalCall({ isOpen }: { isOpen: boolean }) {
@@ -15,7 +17,9 @@ export function FinalCall({ isOpen }: { isOpen: boolean }) {
   return (
     <div className="cta" ref={zone}>
       <GetStartedLink isOpen={isOpen}>Calculer mon impôt</GetStartedLink>
-      <span>{isOpen ? "Dossier et calcul gratuits." : "Dossier et calcul gratuits, sur invitation."}</span>
+      <span>
+        {isOpen ? "Dossier et calcul gratuits." : "Dossier et calcul gratuits, sur invitation."}
+      </span>
     </div>
   );
 }

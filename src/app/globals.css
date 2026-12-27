@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
-/* `dark:` utilities follow the resolved theme set by the inline script (lib/theme.ts).
-   Prefer tokens below over `dark:` so new pages get both themes for free. */
+/* Tokens and base rules only. A component is styled with utilities, or with a CSS Module beside it.
+
+   `dark:` utilities follow the resolved theme set by the inline script (lib/theme.ts).
+   Prefer the tokens below over `dark:`: they give both themes for free. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Charte Limpidia (docs/charte-graphique.webp) : Encre #0B3026, Ivoire #FCF7ED, Sauge #A6C6AA,
-   Cuivre #B57142, Nuit #081F1A. Les autres teintes en dérivent pour tenir les contrastes AA. */
+/* Brand palette (docs/charte-graphique.webp): ink #0B3026, ivory #FCF7ED, sage #A6C6AA, copper #B57142,
+   night #081F1A. The other shades derive from them to meet AA contrast. */
 :root {
   color-scheme: light;
   --background: #fcf7ed;
@@ -26,7 +28,7 @@
   --field-border: #cbbda7;
   --favorable: #2e6b4a;
   --danger: #b42318;
-  --filigrane-opacity: 0.9;
+  --watermark-opacity: 0.9;
 }
 
 /* Keep both dark blocks in sync. The media query covers the no-JS case
@@ -52,7 +54,7 @@
     --field-border: #2f5248;
     --favorable: #a6c6aa;
     --danger: #f0907f;
-    --filigrane-opacity: 0.4;
+    --watermark-opacity: 0.4;
   }
 }
 
@@ -76,7 +78,7 @@
   --field-border: #2f5248;
   --favorable: #a6c6aa;
   --danger: #f0907f;
-  --filigrane-opacity: 0.4;
+  --watermark-opacity: 0.4;
 }
 
 @theme inline {
@@ -87,7 +89,12 @@
   --color-line: var(--line);
   --color-rule: var(--rule);
   --color-accent: var(--accent-text);
+  --color-accent-wash: var(--accent-wash);
+  --color-copper: var(--accent);
   --color-sage: var(--sage);
+  --color-sage-wash: var(--sage-wash);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-primary-hover: var(--primary-hover);
@@ -99,33 +106,40 @@
 }
 
 @layer base {
-/* Rien n'élargit la page : décors et entrées animées dépassent du cadre. Sur les deux, sinon « body » transmet le sien à la fenêtre */
-html, body { overflow-x: clip; }
-/* Safari avant iOS 16 ignore « clip ». Pas sur « body » : les barres collées en bas ne tiendraient plus */
-@supports not (overflow: clip) { html, .accueil { overflow-x: hidden; } }
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-source), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  caret-color: var(--accent);
-  scrollbar-color: var(--field-border) var(--background);
+  /* Nothing widens the page: decorations and entrance animations overflow. On both, or body hands its own to the viewport */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  /* Safari before iOS 16 ignores clip. Not on body: bars stuck to the bottom would come loose */
+  @supports not (overflow: clip) {
+    html {
+      overflow-x: hidden;
+    }
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-source), system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    caret-color: var(--accent);
+    scrollbar-color: var(--field-border) var(--background);
+  }
+
+  ::selection {
+    background: var(--sage-wash);
+    color: var(--foreground);
+  }
+
+  a {
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
 }
 
-::selection {
-  background: var(--sage-wash);
-  color: var(--foreground);
-}
-
-a {
-  text-decoration-color: var(--rule);
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 1px;
-}
-}
-
-/* Largeur des pages : les éléments prennent la place, les textes gardent leur mesure */
+/* Page width: elements take the room, text keeps its measure */
 @utility page-container {
   width: 100%;
   max-width: 1680px;
@@ -133,7 +147,7 @@ a {
   padding-inline: clamp(1.25rem, 4vw, 4.5rem);
 }
 
-/* Titres et montants : Newsreader, chiffres alignés et de même chasse */
+/* Headings, and amounts with lining figures of equal width */
 @utility heading {
   font-family: var(--font-newsreader), Georgia, serif;
   font-weight: 450;
@@ -144,111 +158,6 @@ a {
 @utility numeral {
   font-family: var(--font-newsreader), Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-@layer components {
-  .btn {
-    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[3px] border border-(--field-border) bg-transparent px-5 text-[15px] font-semibold tracking-[0.01em] whitespace-nowrap transition-[background-color,border-color,color] duration-150 hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .btn-primary {
-    @apply border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover;
-  }
-  .btn-quiet {
-    @apply border-transparent hover:border-transparent hover:bg-(--accent-wash);
-  }
-  .input {
-    @apply h-11 w-full rounded-[3px] border border-(--field-border) bg-(--field) px-3 text-[15px] outline-none transition-colors duration-150 placeholder:text-muted focus:border-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage aria-invalid:border-danger;
-  }
-  select.input {
-    appearance: none;
-    padding-right: 2rem;
-    background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' fill='none' stroke='%23b57142' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 11px;
-  }
-  .text-link {
-    @apply font-semibold text-foreground underline decoration-rule underline-offset-4 transition-colors hover:decoration-foreground;
-  }
-}
-
-@layer components {
-/* Marque : logotype et monogramme vectorisés depuis la charte, teintés par la couleur du texte */
-.wordmark,
-.monogram {
-  display: inline-block;
-  background: currentColor;
-  mask: var(--forme) no-repeat center / contain;
-}
-.wordmark {
-  --forme: url(/marque.svg);
-  aspect-ratio: 3909 / 1141;
-}
-.monogram {
-  --forme: url(/monogramme.svg);
-  aspect-ratio: 1699 / 1535;
-}
-
-/* Pied de page Encre (accueil, pages légales), sous un filet cuivre */
-.pied { background: #0b3026; color: #a6c6aa; border-top: 1px solid rgb(181 113 66 / 0.55); font-size: 0.9375rem; }
-.pied .page-container { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding-block: 2rem; }
-.pied .wordmark { height: 26px; color: #fcf7ed; }
-.pied nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-.pied a { padding-block: 0.4rem; color: #fcf7ed; text-decoration: underline; text-decoration-color: rgb(181 113 66 / 0.9); text-underline-offset: 4px; border-radius: 2px; }
-.pied a:hover { text-decoration-color: currentColor; }
-.pied a:focus-visible { outline: 2px solid #a6c6aa; outline-offset: 2px; }
-.pied p { flex: 0 1 60ch; font-size: 0.875rem; }
-@media (min-width: 640px) { .pied nav { margin-left: auto; } }
-
-/* Pages légales */
-.legal { max-width: 50rem; margin-inline: auto; font-size: 1.125rem; line-height: 1.6; }
-.legal section { scroll-margin-top: 1.5rem; }
-.legal h2 { margin-top: 2.5rem; font-family: var(--font-newsreader), Georgia, serif; font-size: 1.5rem; font-weight: 450; line-height: 1.2; }
-.legal p { margin-top: 0.75rem; text-wrap: pretty; }
-.legal a { font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
-.legal a:hover { text-decoration-color: currentColor; }
-.legal h3 { margin-top: 2rem; font-weight: 600; }
-.legal h3 + ul { margin-top: 0.25rem; }
-.legal h3 + p { margin-top: 0.25rem; }
-.legal ul { margin-top: 0.75rem; padding-left: 1.25rem; list-style: disc; }
-.legal li { margin-top: 0.4rem; padding-left: 0.25rem; text-wrap: pretty; }
-.legal li::marker { color: var(--accent); }
-.legal .chapo { margin-top: 1rem; font-size: 1.25rem; }
-.legal .date { color: var(--muted); font-size: 1rem; }
-/* « En savoir plus » : détails pour les professionnels, repliés */
-.legal .precisions { margin-top: 0.75rem; font-size: 1rem; }
-.legal .precisions summary { display: flex; align-items: center; gap: 0.75rem; width: fit-content; min-height: 44px; font-weight: 600; color: var(--accent-text); cursor: pointer; list-style: none; border-radius: 2px; }
-.legal .precisions summary::-webkit-details-marker { display: none; }
-.legal .precisions summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; rotate: 45deg; translate: 0 -3px; }
-.legal .precisions[open] summary::after { rotate: 225deg; translate: 0 2px; }
-.legal .precisions summary:hover { color: var(--foreground); }
-.legal .precisions summary:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
-.legal .precisions[open] { padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
-.legal .precisions summary + * { margin-top: 0; }
-.legal .tableau { margin-top: 1.25rem; }
-.legal table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
-.legal caption { padding-bottom: 0.5rem; text-align: left; color: var(--muted); }
-.legal thead th { border-bottom: 1px solid var(--rule); font-weight: 600; vertical-align: bottom; }
-.legal tbody :is(th, td) { border-bottom: 1px solid var(--line); vertical-align: top; }
-.legal :is(th, td) { padding: 0.6rem 0 0.6rem 0.75rem; text-align: right; }
-.legal tbody th { font-weight: 400; }
-.legal :is(th, td):first-child { padding-left: 0; text-align: left; }
-.legal tbody small { display: block; color: var(--muted); font-size: 0.875rem; }
-.legal tbody em { font-style: normal; font-weight: 600; color: var(--accent-text); }
-@media (max-width: 479px) { .legal table { font-size: 0.9375rem; } .legal :is(th, td) { padding-left: 0.5rem; } }
-
-/* Filigrane : ruban guilloché de la charte, tracé de gauche à droite à l'arrivée */
-.watermark {
-  pointer-events: none;
-  user-select: none;
-  opacity: var(--filigrane-opacity);
-  animation: filigrane-trace 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes filigrane-trace {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+
 import type { PasswordCheck } from "@/features/auth/password";
 
 type Checker = typeof import("@/features/auth/password").checkPassword;
@@ -31,7 +32,9 @@ export function NewPasswordField({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium">
+        {label}
+      </label>
       {/* toggle sits after the input so Tab reaches the field first */}
       <div className="relative">
         <input
@@ -62,7 +65,11 @@ export function NewPasswordField({
           <span
             key={i}
             className={`h-1 flex-1 transition-colors ${
-              check && i < Math.max(check.score, 1) ? (check.ok ? "bg-favorable" : "bg-danger") : "bg-line"
+              check && i < Math.max(check.score, 1)
+                ? check.ok
+                  ? "bg-favorable"
+                  : "bg-danger"
+                : "bg-line"
             }`}
           />
         ))}
@@ -77,7 +84,16 @@ export function NewPasswordField({
 
 function EyeIcon({ off }: { off: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[18px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
       <circle cx="12" cy="12" r="3" />
       {off && <path d="m2 2 20 20" />}

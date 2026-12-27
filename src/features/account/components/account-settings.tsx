@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+
 import { authClient } from "@/features/auth/auth-client";
 import { authErrorMessage } from "@/features/auth/auth-errors";
 import { NewPasswordField } from "@/features/auth/components/password-field";
@@ -41,7 +42,8 @@ export function ChangePasswordForm() {
     const form = e.currentTarget;
     const f = new FormData(form);
     const newPassword = String(f.get("new"));
-    if (newPassword !== String(f.get("confirm"))) return setMessage({ tone: "error", text: "Les mots de passe ne correspondent pas." });
+    if (newPassword !== String(f.get("confirm")))
+      return setMessage({ tone: "error", text: "Les mots de passe ne correspondent pas." });
     setPending(true);
     setMessage(null);
     const error = await changePassword(String(f.get("current")), newPassword);
@@ -49,27 +51,53 @@ export function ChangePasswordForm() {
     if (error) return setMessage({ tone: "error", text: error });
     form.reset();
     setCleared(cleared + 1);
-    setMessage({ tone: "ok", text: "Mot de passe modifié. Vos autres sessions ont été déconnectées." });
+    setMessage({
+      tone: "ok",
+      text: "Mot de passe modifié. Vos autres sessions ont été déconnectées.",
+    });
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       <div className="space-y-1.5">
-        <label htmlFor="current" className="text-sm font-medium">Mot de passe actuel</label>
-        <input id="current" name="current" type="password" autoComplete="current-password" required className="input" />
+        <label htmlFor="current" className="text-sm font-medium">
+          Mot de passe actuel
+        </label>
+        <input
+          id="current"
+          name="current"
+          type="password"
+          autoComplete="current-password"
+          required
+          className="input"
+        />
       </div>
       {/* key remounts the controlled field when the form is cleared */}
       <NewPasswordField key={cleared} id="new" name="new" label="Nouveau mot de passe" />
       <div className="space-y-1.5">
-        <label htmlFor="confirm" className="text-sm font-medium">Confirmer le nouveau mot de passe</label>
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className="input" />
+        <label htmlFor="confirm" className="text-sm font-medium">
+          Confirmer le nouveau mot de passe
+        </label>
+        <input
+          id="confirm"
+          name="confirm"
+          type="password"
+          autoComplete="new-password"
+          required
+          className="input"
+        />
       </div>
       {message && (
-        <p role={message.tone === "error" ? "alert" : "status"} className={`text-sm ${message.tone === "error" ? "text-danger" : "text-muted"}`}>
+        <p
+          role={message.tone === "error" ? "alert" : "status"}
+          className={`text-sm ${message.tone === "error" ? "text-danger" : "text-muted"}`}
+        >
           {message.text}
         </p>
       )}
-      <button className="btn btn-primary" disabled={pending}>Modifier le mot de passe</button>
+      <button className="btn btn-primary" disabled={pending}>
+        Modifier le mot de passe
+      </button>
     </form>
   );
 }
@@ -88,7 +116,9 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
     e.preventDefault();
     setPending(true);
     setError("");
-    const password = hasPassword ? String(new FormData(e.currentTarget).get("password")) : undefined;
+    const password = hasPassword
+      ? String(new FormData(e.currentTarget).get("password"))
+      : undefined;
     const { error } = await authClient.deleteUser(password ? { password } : {});
     if (error) {
       setPending(false);
@@ -100,7 +130,11 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 
   if (!open) {
     return (
-      <button type="button" className="btn text-danger hover:border-danger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="btn text-danger hover:border-danger"
+        onClick={() => setOpen(true)}
+      >
         Supprimer le compte
       </button>
     );
@@ -108,25 +142,51 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <p className="text-sm text-muted">Votre compte, votre dossier et vos comparaisons sont supprimés définitivement.</p>
+      <p className="text-sm text-muted">
+        Votre compte, votre dossier et vos comparaisons sont supprimés définitivement.
+      </p>
       {hasPassword && (
         <div className="space-y-1.5">
-          <label htmlFor="delete-password" className="text-sm font-medium">Mot de passe</label>
-          <input id="delete-password" name="password" type="password" autoComplete="current-password" required className="input" />
+          <label htmlFor="delete-password" className="text-sm font-medium">
+            Mot de passe
+          </label>
+          <input
+            id="delete-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="input"
+          />
         </div>
       )}
       <div className="space-y-1.5">
         <label htmlFor="delete-word" className="text-sm font-medium">
           Tapez <strong className="font-semibold text-danger">{CONFIRM_WORD}</strong> pour confirmer
         </label>
-        <input id="delete-word" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" className="input" />
+        <input
+          id="delete-word"
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          autoComplete="off"
+          className="input"
+        />
       </div>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
       <div className="flex gap-2">
-        <button className="btn border-danger bg-danger text-background hover:border-danger hover:opacity-90" disabled={pending || word.trim().toLowerCase() !== CONFIRM_WORD}>
+        <button
+          className="btn border-danger bg-danger text-background hover:border-danger hover:opacity-90"
+          disabled={pending || word.trim().toLowerCase() !== CONFIRM_WORD}
+        >
           Supprimer définitivement
         </button>
-        <button type="button" className="btn" onClick={() => setOpen(false)}>Annuler</button>
+        <button type="button" className="btn" onClick={() => setOpen(false)}>
+          Annuler
+        </button>
       </div>
     </form>
   );

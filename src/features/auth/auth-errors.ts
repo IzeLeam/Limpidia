@@ -15,14 +15,19 @@ const messages: Record<string, string> = {
   CREDENTIAL_ACCOUNT_NOT_FOUND: "Ce compte n'utilise pas de mot de passe.",
   SIGNUP_CLOSED: "Cette adresse n'est pas invitée. Demandez à l'administrateur de l'ajouter.",
   MISSING_RESPONSE: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
-  VERIFICATION_FAILED: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
+  VERIFICATION_FAILED:
+    "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
   UNKNOWN_ERROR: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
   NAME_REQUIRED: "Le prénom et le nom sont obligatoires.",
 };
 
-export function authErrorMessage(error: { code?: string; message?: string; status?: number } | null | undefined) {
+export function authErrorMessage(
+  error: { code?: string; message?: string; status?: number } | null | undefined,
+) {
   if (!error) return "";
   // Better Auth rate-limits auth endpoints in production
   if (error.status === 429) return "Trop de tentatives. Patientez une minute puis réessayez.";
-  return (error.code && messages[error.code]) || error.message || "Une erreur est survenue. Réessayez.";
+  return (
+    (error.code && messages[error.code]) || error.message || "Une erreur est survenue. Réessayez."
+  );
 }

@@ -2,6 +2,7 @@ import { ZxcvbnFactory } from "@zxcvbn-ts/core";
 import * as common from "@zxcvbn-ts/language-common";
 import * as en from "@zxcvbn-ts/language-en";
 import * as fr from "@zxcvbn-ts/language-fr";
+
 import { siteConfig } from "@/config/site"; // relative: also loaded by node --test
 
 // Password policy, shared by the server hook (lib/auth.ts) and the strength meter.
@@ -19,7 +20,10 @@ const zxcvbn = new ZxcvbnFactory({
 export type PasswordCheck = { ok: boolean; score: number; message: string };
 
 // userInputs: what an attacker would try first (email, names, product name)
-export function checkPassword(password: string, userInputs: (string | undefined | null)[] = []): PasswordCheck {
+export function checkPassword(
+  password: string,
+  userInputs: (string | undefined | null)[] = [],
+): PasswordCheck {
   const inputs = [siteConfig.name, ...userInputs].filter((s): s is string => !!s);
   // email parts too: "camille.durand@acme.com" -> camille, durand, acme
   const words = inputs.flatMap((s) => [s, ...s.split(/[\s@._-]+/)]).filter((s) => s.length > 2);
@@ -31,7 +35,8 @@ export function checkPassword(password: string, userInputs: (string | undefined 
     return {
       ok: false,
       score,
-      message: feedback.warning || feedback.suggestions[0] || "Ce mot de passe est trop facile à deviner.",
+      message:
+        feedback.warning || feedback.suggestions[0] || "Ce mot de passe est trop facile à deviner.",
     };
   }
   return { ok: true, score, message: "" };

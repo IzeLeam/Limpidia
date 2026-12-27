@@ -1,0 +1,58 @@
+.stepper {
+  white-space: nowrap;
+}
+
+/* Sized in em: the stepper follows the text it sits in */
+.button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: middle;
+  border: 1px solid var(--field-border);
+  border-radius: 50%;
+  color: var(--accent-text);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    opacity 150ms;
+}
+.button:hover:not([aria-disabled="true"]) {
+  border-color: var(--foreground);
+  background: var(--accent-wash);
+}
+.button[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+/* A larger touch area than what is drawn */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: -0.35em;
+}
+.button:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+.button svg {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.value {
+  display: inline-block;
+  min-width: 1.1ch;
+  margin-inline: 0.22em;
+  padding: 0 0.08em;
+  text-align: center;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  border-bottom: 2px solid var(--accent);
+}

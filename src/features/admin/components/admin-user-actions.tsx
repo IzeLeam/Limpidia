@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+
 import { authClient } from "@/features/auth/auth-client";
 import { authErrorMessage } from "@/features/auth/auth-errors";
 
@@ -17,7 +18,9 @@ export function AdminUserActions({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function run(action: () => Promise<{ error: { code?: string; message?: string; status?: number } | null }>) {
+  async function run(
+    action: () => Promise<{ error: { code?: string; message?: string; status?: number } | null }>,
+  ) {
     setBusy(true);
     setError("");
     const { error } = await action();
@@ -44,7 +47,8 @@ export function AdminUserActions({
         className="btn h-8 px-3"
         disabled={busy || isSelf}
         onClick={() => {
-          if (confirm("Supprimer ce compte, son dossier et ses comparaisons ?")) run(() => authClient.admin.removeUser({ userId }));
+          if (confirm("Supprimer ce compte, son dossier et ses comparaisons ?"))
+            run(() => authClient.admin.removeUser({ userId }));
         }}
       >
         Supprimer

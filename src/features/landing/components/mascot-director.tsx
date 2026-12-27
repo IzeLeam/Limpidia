@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
+
 import { MascotBody } from "@/features/mascot/components/mascot";
 import { animateMascot, wait, play, type Point } from "@/features/mascot/motion";
 
@@ -33,11 +34,15 @@ const roles = new Map<HTMLElement, { play: Scene; onStage: (oui: boolean) => voi
 export function useScene(ref: RefObject<HTMLElement | null>, scene: Scene) {
   const [demo, setDemo] = useState(false);
   const latestScene = useRef(scene);
-  useEffect(() => { latestScene.current = scene; });
+  useEffect(() => {
+    latestScene.current = scene;
+  });
   useEffect(() => {
     const el = ref.current!;
     roles.set(el, { play: (a) => latestScene.current(a), onStage: setDemo });
-    return () => { roles.delete(el); };
+    return () => {
+      roles.delete(el);
+    };
   }, [ref]);
   return demo;
 }
@@ -46,11 +51,19 @@ export function useScene(ref: RefObject<HTMLElement | null>, scene: Scene) {
 // Sans script, ils restent visibles.
 function revealTexts(page: HTMLElement) {
   const texts = page.querySelectorAll<HTMLElement>(".leve, .entre, .ruban");
-  for (const t of texts) if (t.getBoundingClientRect().top < innerHeight * 0.88) t.classList.add("vu");
+  for (const t of texts)
+    if (t.getBoundingClientRect().top < innerHeight * 0.88) t.classList.add("vu");
   page.dataset.pret = "";
-  const observer = new IntersectionObserver((entrees) => {
-    for (const e of entrees) if (e.isIntersecting) { e.target.classList.add("vu"); observer.unobserve(e.target); }
-  }, { rootMargin: "0px 0px -12% 0px" });
+  const observer = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees)
+        if (e.isIntersecting) {
+          e.target.classList.add("vu");
+          observer.unobserve(e.target);
+        }
+    },
+    { rootMargin: "0px 0px -12% 0px" },
+  );
   for (const t of texts) observer.observe(t);
   return () => observer.disconnect();
 }
@@ -59,13 +72,15 @@ export function MascotDirector() {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = ref.current!, page = el.parentElement!;
+    const el = ref.current!,
+      page = el.parentElement!;
     const m = animateMascot(el, { pace: PACE, entryEdge: "droite" });
     const wash = getComputedStyle(page).getPropertyValue("--accent-wash").trim() || "transparent";
     let premiere = true;
     let active: HTMLElement | null = null;
     let inProgress: AbortController | null = null;
-    let startTimer = 0, resumeTimer = 0;
+    let startTimer = 0,
+      resumeTimer = 0;
 
     const actor = (scene: HTMLElement, signal: AbortSignal): Actor => {
       const point = (target: Target, [fx, fy]: Point = [0.5, 0.5]): Point => {
@@ -85,7 +100,11 @@ export function MascotDirector() {
         },
         press(highlight) {
           m.press();
-          if (highlight) scene.querySelector(highlight)?.animate([{ backgroundColor: wash, offset: 0 }], { duration: 1600, easing: "ease-out" });
+          if (highlight)
+            scene.querySelector(highlight)?.animate([{ backgroundColor: wash, offset: 0 }], {
+              duration: 1600,
+              easing: "ease-out",
+            });
         },
         follow: (ms, imageAt) => m.follow(ms, imageAt, signal),
         stroll: (gazeTarget) => m.stroll(point(gazeTarget)),
@@ -112,15 +131,19 @@ export function MascotDirector() {
     // La section active est celle qui croise le milieu de l'écran, ou la plus proche
     const select = () => {
       const row = innerHeight * 0.55;
-      let best: HTMLElement | null = null, difference = Infinity;
+      let best: HTMLElement | null = null,
+        difference = Infinity;
       for (const s of roles.keys()) {
         const r = s.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight) continue;
         const d = Math.max(r.top - row, row - r.bottom, 0);
-        if (d < difference) { best = s; difference = d; }
+        if (d < difference) {
+          best = s;
+          difference = d;
+        }
       }
       if (!best || best === active) return;
-      const scene = active = best;
+      const scene = (active = best);
       inProgress?.abort();
       clearTimeout(startTimer);
       // Le temps qu'un défilement rapide passe son chemin
@@ -135,7 +158,9 @@ export function MascotDirector() {
       clearTimeout(startTimer);
       clearTimeout(resumeTimer);
       m.exit();
-      resumeTimer = window.setTimeout(() => { if (active) launch(active); }, RESUME_DELAY_MS);
+      resumeTimer = window.setTimeout(() => {
+        if (active) launch(active);
+      }, RESUME_DELAY_MS);
     };
 
     const stopRevealing = revealTexts(page);
@@ -158,5 +183,9 @@ export function MascotDirector() {
       page.removeEventListener("keydown", contact);
     };
   }, []);
-  return <span className="mascotte volante" ref={ref} aria-hidden><MascotBody /></span>;
+  return (
+    <span className="mascotte volante" ref={ref} aria-hidden>
+      <MascotBody />
+    </span>
+  );
 }

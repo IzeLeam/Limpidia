@@ -1,10 +1,12 @@
-import { readRequest, answerText } from "@/features/auth/api-request";
-import { isCiphertext, saveTaxFile } from "@/features/vault/queries";
+import { readMemberRequest } from "@/features/auth/member-request";
+import { saveTaxFile } from "@/features/tax-file/queries";
+import { isCiphertext } from "@/features/vault/ciphertext";
+import { emptyResponse, errorResponse } from "@/lib/api-response";
 
 export async function PUT(req: Request) {
-  const r = await readRequest(req);
+  const r = await readMemberRequest(req);
   if (r instanceof Response) return r;
-  if (!isCiphertext(r.body.ciphertext)) return answerText(400, "Dossier manquant.");
+  if (!isCiphertext(r.body.ciphertext)) return errorResponse(400, "Dossier manquant.");
   await saveTaxFile(r.userId, r.body.ciphertext);
-  return answerText(204);
+  return emptyResponse(204);
 }

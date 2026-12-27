@@ -1,17 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import type { SocialProvider } from "@/features/auth/auth";
 import { authClient } from "@/features/auth/auth-client";
 import { authErrorMessage } from "@/features/auth/auth-errors";
-import type { SocialProvider } from "@/features/auth/auth";
+import { forgetKeys } from "@/features/vault/browser-key-store";
+import { RecoveryKit } from "@/features/vault/components/recovery-kit";
+import { unlockAfterSignIn } from "@/features/vault/components/vault-gate";
+
 import { AuthHeading } from "./auth-shell";
+import { CodeInput } from "./code-input";
 import { NewPasswordField } from "./password-field";
 import { useCaptcha } from "./use-captcha";
-import { CodeInput } from "./code-input";
-import { unlockAfterSignIn } from "@/features/vault/components/vault-gate";
-import { RecoveryKit } from "@/features/vault/components/recovery-kit";
-import { forgetKeys } from "@/features/vault/browser-key-store";
 
 const providerLabels: Record<SocialProvider, string> = { google: "Google", github: "GitHub" };
 
@@ -20,10 +22,22 @@ const providerLabels: Record<SocialProvider, string> = { google: "Google", githu
 const providerIcons: Record<SocialProvider, React.ReactNode> = {
   google: (
     <svg viewBox="0 0 48 48" className="size-[18px]" aria-hidden>
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
     </svg>
   ),
   github: (
@@ -49,7 +63,7 @@ export function LoginForm({
   mailEnabled,
   captchaSiteKey,
   isOpen,
-  createVault,
+  startWithSignUp,
   notice: initialNotice,
 }: {
   next: string;
@@ -58,7 +72,7 @@ export function LoginForm({
   mailEnabled: boolean;
   captchaSiteKey: string;
   isOpen: boolean;
-  createVault: boolean; // venu d'un bouton « Commencer » : seul le titre change, l'adresse décide
+  startWithSignUp: boolean; // venu d'un bouton « Commencer » : seul le titre change, l'adresse décide
   notice?: Notice;
 }) {
   const router = useRouter();
@@ -98,7 +112,9 @@ export function LoginForm({
   // En cas d'échec, la page membre la redemandera.
   async function finish() {
     setPending(true);
-    const newKit = passwordRef.current ? await unlockAfterSignIn(passwordRef.current).catch(() => null) : null;
+    const newKit = passwordRef.current
+      ? await unlockAfterSignIn(passwordRef.current).catch(() => null)
+      : null;
     passwordRef.current = "";
     setPending(false);
     if (newKit) {
@@ -120,7 +136,9 @@ export function LoginForm({
   const fail = (text: string) => setNotice({ tone: "error", text });
 
   // every call goes through here so the single-use captcha token is renewed after it
-  async function run<T extends { error: Parameters<typeof authErrorMessage>[0] }>(call: () => Promise<T>) {
+  async function run<T extends { error: Parameters<typeof authErrorMessage>[0] }>(
+    call: () => Promise<T>,
+  ) {
     setNotice(undefined);
     setPending(true);
     const result = await call();
@@ -133,7 +151,9 @@ export function LoginForm({
   async function onEmail(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const value = String(new FormData(e.currentTarget).get("email")).trim();
-    const { data, error } = await run(() => authClient.identify({ email: value, fetchOptions: captcha.fetchOptions }));
+    const { data, error } = await run(() =>
+      authClient.identify({ email: value, fetchOptions: captcha.fetchOptions }),
+    );
     if (error || !data) return;
     setEmail(value);
     setStep(data.next);
@@ -143,7 +163,9 @@ export function LoginForm({
     e.preventDefault();
     const password = String(new FormData(e.currentTarget).get("password"));
     passwordRef.current = password;
-    const { error } = await run(() => authClient.signIn.email({ email, password, fetchOptions: captcha.fetchOptions }));
+    const { error } = await run(() =>
+      authClient.signIn.email({ email, password, fetchOptions: captcha.fetchOptions }),
+    );
     // right password, unverified email: the server just sent a fresh code
     if (error?.code === "EMAIL_NOT_VERIFIED") {
       setNotice(undefined);
@@ -164,7 +186,11 @@ export function LoginForm({
 
   async function resendCode() {
     const { error } = await run(() =>
-      authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification", fetchOptions: captcha.fetchOptions }),
+      authClient.emailOtp.sendVerificationOtp({
+        email,
+        type: "email-verification",
+        fetchOptions: captcha.fetchOptions,
+      }),
     );
     if (error) return;
     setCodeRound((n) => n + 1);
@@ -197,7 +223,11 @@ export function LoginForm({
   async function social(provider: SocialProvider) {
     setNotice(undefined);
     setPending(true);
-    const { error } = await authClient.signIn.social({ provider, callbackURL: next, errorCallbackURL: "/login" });
+    const { error } = await authClient.signIn.social({
+      provider,
+      callbackURL: next,
+      errorCallbackURL: "/login",
+    });
     // on success the browser is already navigating to the provider
     if (error) {
       setPending(false);
@@ -234,12 +264,18 @@ export function LoginForm({
     <>
       {step === "email" && (
         <>
-          <AuthHeading title={createVault ? "Créer votre compte" : "Se connecter"} />
+          <AuthHeading title={startWithSignUp ? "Créer votre compte" : "Se connecter"} />
           {providers.length > 0 && (
             <>
               <div className="grid gap-3">
                 {providers.map((p) => (
-                  <button key={p} type="button" className="btn" disabled={pending} onClick={() => social(p)}>
+                  <button
+                    key={p}
+                    type="button"
+                    className="btn"
+                    disabled={pending}
+                    onClick={() => social(p)}
+                  >
                     {providerIcons[p]}
                     Continuer avec {providerLabels[p]}
                   </button>
@@ -254,7 +290,9 @@ export function LoginForm({
           )}
           <form onSubmit={onEmail} className="space-y-3">
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-sm font-medium">Adresse e-mail</label>
+              <label htmlFor="email" className="text-sm font-medium">
+                Adresse e-mail
+              </label>
               <input
                 id="email"
                 name="email"
@@ -268,7 +306,9 @@ export function LoginForm({
               />
             </div>
             {noticeEl}
-            <button disabled={disabled} className="btn btn-primary w-full">Continuer</button>
+            <button disabled={disabled} className="btn btn-primary w-full">
+              Continuer
+            </button>
           </form>
         </>
       )}
@@ -280,7 +320,9 @@ export function LoginForm({
             {emailRow}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-sm font-medium">Mot de passe</label>
+                <label htmlFor="password" className="text-sm font-medium">
+                  Mot de passe
+                </label>
                 {mailEnabled && (
                   <Link
                     href={`/forgot-password?email=${encodeURIComponent(email)}`}
@@ -290,22 +332,41 @@ export function LoginForm({
                   </Link>
                 )}
               </div>
-              <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus className="input" />
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                autoFocus
+                className="input"
+              />
             </div>
             {noticeEl}
-            <button disabled={disabled} className="btn btn-primary w-full">Se connecter</button>
+            <button disabled={disabled} className="btn btn-primary w-full">
+              Se connecter
+            </button>
           </form>
         </>
       )}
 
       {step === "sign-up" && (
         <>
-          <AuthHeading title="Créer votre compte" subtitle={isOpen ? "Le dossier et son calcul sont gratuits." : "Inscription réservée aux adresses invitées."} />
+          <AuthHeading
+            title="Créer votre compte"
+            subtitle={
+              isOpen
+                ? "Le dossier et son calcul sont gratuits."
+                : "Inscription réservée aux adresses invitées."
+            }
+          />
           <form onSubmit={onSignUp} className="space-y-3">
             {emailRow}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label htmlFor="firstName" className="text-sm font-medium">Prénom</label>
+                <label htmlFor="firstName" className="text-sm font-medium">
+                  Prénom
+                </label>
                 <input
                   id="firstName"
                   name="firstName"
@@ -318,7 +379,9 @@ export function LoginForm({
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="lastName" className="text-sm font-medium">Nom</label>
+                <label htmlFor="lastName" className="text-sm font-medium">
+                  Nom
+                </label>
                 <input
                   id="lastName"
                   name="lastName"
@@ -332,7 +395,9 @@ export function LoginForm({
             </div>
             <NewPasswordField userInputs={[email, names.first, names.last]} />
             {noticeEl}
-            <button disabled={disabled} className="btn btn-primary w-full">Créer le compte</button>
+            <button disabled={disabled} className="btn btn-primary w-full">
+              Créer le compte
+            </button>
           </form>
         </>
       )}
@@ -344,7 +409,9 @@ export function LoginForm({
             {/* key: a wrong or replaced code clears the boxes */}
             <CodeInput key={codeRound} disabled={pending} />
             {noticeEl}
-            <button disabled={pending} className="btn btn-primary w-full">Vérifier</button>
+            <button disabled={pending} className="btn btn-primary w-full">
+              Vérifier
+            </button>
           </form>
           <p className="text-center text-sm">
             <button
@@ -359,7 +426,15 @@ export function LoginForm({
         </>
       )}
 
-      {step === "kit" && <RecoveryKit kit={kit} onContinue={() => { router.push(next); router.refresh(); }} />}
+      {step === "kit" && (
+        <RecoveryKit
+          kit={kit}
+          onContinue={() => {
+            router.push(next);
+            router.refresh();
+          }}
+        />
+      )}
 
       {/* kept outside the steps so the widget survives step changes */}
       {captcha.widget}

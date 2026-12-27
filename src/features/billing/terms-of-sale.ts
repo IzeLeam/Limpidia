@@ -1,10 +1,10 @@
 // Conditions de vente : affichées sur le site et recopiées dans l'e-mail d'achat, car un lien vers une page qui peut
 // changer ne suffit pas comme preuve (art. L221-13 du code de la consommation).
 // La garantie et le formulaire reprennent les modèles officiels (annexes des art. D211-2 et R221-1) : ne pas les reformuler.
-import type { Section } from "@/lib/email/template";
 import { EARLY_SUPPORTER_SEATS, WITHDRAWAL_DAYS } from "@/config/limits";
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/config/site";
+import type { Section } from "@/lib/email/template";
 
 const { legalName, contact, address, phone, mediator } = seller;
 const { name, vat, mediatorSite } = siteConfig;
@@ -39,7 +39,11 @@ export const termsOfSale = (season: string, earlyPrice: boolean): Section[] => [
     texts: [
       `Le prix est affiché en euros, toutes taxes comprises, avant le paiement${vat && ` (${vat})`}. Il est réglé en une fois. Ce n’est pas un abonnement : rien n’est renouvelé ni prélevé ensuite. Le paiement passe par Stripe ; ${name} ne voit ni ne garde votre numéro de carte.`,
       "En payant, vous demandez que l’accès s’ouvre dès la confirmation du paiement, sans attendre la fin du délai de rétractation. Vous gardez ce droit en entier.",
-      ...(earlyPrice ? [`Le prix de lancement est réservé aux ${EARLY_SUPPORTER_SEATS} premiers achats de la saison ${season}. Il ne s’applique pas aux saisons suivantes.`] : []),
+      ...(earlyPrice
+        ? [
+            `Le prix de lancement est réservé aux ${EARLY_SUPPORTER_SEATS} premiers achats de la saison ${season}. Il ne s’applique pas aux saisons suivantes.`,
+          ]
+        : []),
     ],
   },
   {
@@ -76,18 +80,22 @@ export const termsOfSale = (season: string, earlyPrice: boolean): Section[] => [
       `Ces conditions suivent le droit français.${email && ` Écrivez d’abord à ${email}.`}${mediator && ` Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : ${mediator}, [${mediatorSite}](${mediatorSite}).`}`,
     ],
   },
-  ...(legalName ? [{
-    title: "Modèle de formulaire de rétractation",
-    texts: [
-      "À compléter et à renvoyer seulement si vous souhaitez vous rétracter du contrat sans passer par le site.",
-      `À l’attention de ${[legalName, address, contact].filter(Boolean).join(", ")} :`,
-      "Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la prestation de services ci-dessous :",
-      "Commandé le (*)/reçu le (*) :",
-      "Nom du (des) consommateur(s) :",
-      "Adresse du (des) consommateur(s) :",
-      "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
-      "Date :",
-      "(*) Rayez la mention inutile.",
-    ],
-  }] : []),
+  ...(legalName
+    ? [
+        {
+          title: "Modèle de formulaire de rétractation",
+          texts: [
+            "À compléter et à renvoyer seulement si vous souhaitez vous rétracter du contrat sans passer par le site.",
+            `À l’attention de ${[legalName, address, contact].filter(Boolean).join(", ")} :`,
+            "Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la prestation de services ci-dessous :",
+            "Commandé le (*)/reçu le (*) :",
+            "Nom du (des) consommateur(s) :",
+            "Adresse du (des) consommateur(s) :",
+            "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
+            "Date :",
+            "(*) Rayez la mention inutile.",
+          ],
+        },
+      ]
+    : []),
 ];

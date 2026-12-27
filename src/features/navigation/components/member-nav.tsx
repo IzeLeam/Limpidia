@@ -12,7 +12,10 @@ const SECTIONS = [
 
 export function useSections() {
   const pathname = usePathname();
-  return SECTIONS.map((l) => ({ ...l, active: pathname === l.href || pathname.startsWith(`${l.href}/`) }));
+  return SECTIONS.map((l) => ({
+    ...l,
+    active: pathname === l.href || pathname.startsWith(`${l.href}/`),
+  }));
 }
 
 // Sur téléphone, les sections sont dans le menu (menu-compte.tsx)

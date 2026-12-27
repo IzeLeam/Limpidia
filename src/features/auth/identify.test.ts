@@ -1,10 +1,17 @@
-import { test } from "vitest";
 import assert from "node:assert/strict";
+
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
+import { test } from "vitest";
+
 import { identify } from "./identify";
 
-const db: Record<string, Record<string, unknown>[]> = { user: [], session: [], account: [], verification: [] };
+const db: Record<string, Record<string, unknown>[]> = {
+  user: [],
+  session: [],
+  account: [],
+  verification: [],
+};
 const auth = betterAuth({
   baseURL: "http://localhost:3000",
   secret: "test-secret-test-secret-test-secret",
@@ -18,13 +25,19 @@ const call = (email: string, ip = "203.0.113.1") =>
   auth.handler(
     new Request("http://localhost:3000/api/auth/identify", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": ip, origin: "http://localhost:3000" },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": ip,
+        origin: "http://localhost:3000",
+      },
       body: JSON.stringify({ email }),
     }),
   );
 
 test("answers password for a known email and sign-up otherwise, nothing more", async () => {
-  await auth.api.signUpEmail({ body: { email: "known@example.com", password: "velvet orbit cactus lantern", name: "K" } });
+  await auth.api.signUpEmail({
+    body: { email: "known@example.com", password: "velvet orbit cactus lantern", name: "K" },
+  });
   const known = await call("Known@Example.com", "203.0.113.2");
   assert.equal(known.status, 200);
   assert.deepEqual(await known.json(), { next: "password" });

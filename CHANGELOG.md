@@ -10,34 +10,39 @@ SaaS dont Limpidia est issu (en anglais).
 
 - Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
   à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se
-  reprend à tout moment (« Remplir avec le guide »). Il écrit dans les cases du dossier (`lib/fiscal/guide.ts`).
+  reprend à tout moment (« Remplir avec le guide »). Il écrit dans les cases du dossier.
 - Mascotte : le bout d'encre de l'accueil vient expliquer chaque case quand on touche son « ? ». Une situation de la vie
-  courante, puis ce que la case change et où trouver le chiffre (`lib/fiscal/explications.ts`, `components/mascotte.tsx`).
+  courante, puis ce que la case change et où trouver le chiffre.
   Elle remplace les textes d'aide permanents du formulaire et accompagne aussi le guide.
 - Page « Déclaration » : les cases du dossier à recopier sur la déclaration en ligne.
-- Paiement unique par saison avec Stripe (`lib/paiement.ts`, page `/tarifs`, table `achat`, migration `0004`) : ouvre la création de
+- Paiement unique par saison avec Stripe (page `/tarifs`, table `purchase`) : ouvre la création de
   comparaisons et la page « Déclaration ». Éteint tant que les variables `STRIPE_*` sont vides. Page « Conditions de vente ».
 - Formules « Gratuit » et « Plus » : page Tarifs publique, section sur l'accueil, formule visible dans le menu du compte. Une
-  fonction réservée montre un aperçu tiré du dossier du membre à côté de la formule (`lib/fiscal/idees.ts`).
+  fonction réservée montre un aperçu tiré du dossier du membre à côté de la formule.
 - Navigation par sections (Mon dossier, Comparaisons, Déclaration) et menu du compte : formule, compte, utilisateurs, thème, déconnexion.
-- Prix de lancement pour les 50 premiers achats (`STRIPE_SOUTIEN_PRICE_ID`), places réservées pendant le paiement (`lib/commandes.ts`).
-- Boutons d'appel réécrits : chacun dit ce qu'on obtient (`components/commencer.tsx`).
-- Bandeau de l'offre de lancement, prix barré, remise et places restantes (`components/bandeau.tsx`).
+- Prix de lancement pour les 50 premiers achats (`STRIPE_EARLY_PRICE_ID`), places réservées pendant le paiement.
+- Boutons d'appel réécrits : chacun dit ce qu'on obtient.
+- Bandeau de l'offre de lancement, prix barré, remise et places restantes.
 - Turnstile : format compact sur les petits écrans, message quand un bloqueur l'empêche de charger, thème du site ; la page Confidentialité cite Cloudflare dès que les clés sont en place.
 - Confidentialité : la sauvegarde chiffrée de chaque nuit, son hébergeur et sa durée de garde.
 - Téléphone : en-tête sur une ligne avec un menu burger, plus aucun défilement horizontal. Guide : la réponse déjà au dossier est marquée. Pages légales centrées et plus larges.
 - Saison définie dans les conditions de vente : du 1er janvier au 31 décembre.
 - Rétractation en ligne (`/retractation`) avec remboursement automatique, et confirmations d'achat et de rétractation par e-mail.
-- E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut (`lib/courriel.ts`) : code, mot de passe, achat, rétractation.
-- Identité du vendeur, garantie légale, médiateur et formulaire de rétractation dans les pages légales (`lib/conditions.ts`, `lib/vendeur.ts`).
+- E-mails aux clients refaits sur un modèle unique, en HTML et en texte brut : code, mot de passe, achat, rétractation.
+- Identité du vendeur, garantie légale, médiateur et formulaire de rétractation dans les pages légales.
 - « Donner mon avis » dans le menu du compte : le message arrive par e-mail à `CONTACT_MAIL_TO`.
 - `SIGNUP_ALLOWED_EMAILS=*` ouvre les inscriptions à tous.
 - Accueil : inscrits, clients et prix sous le héros, puis trois scènes à manipuler (dossier gardé sous clé, comparaison,
   remplissage automatique annoncé pour bientôt). Une seule mascotte les joue, de section en section, et entre par le bord de la page.
-- Pages « Mentions légales » et « Confidentialité », liées depuis le pied de page. Éditeur et contact se règlent dans `site.config.ts`.
+- Pages « Mentions légales » et « Confidentialité », liées depuis le pied de page. Éditeur et contact se règlent dans `src/config/site.ts`.
 
 ### Modifié
 
+- Code réorganisé et passé en anglais : `src/`, un dossier par domaine, moteur de calcul en TypeScript avec une fonction par étape,
+  styles à côté de chaque composant. Prettier, ESLint et les tests tournent sur GitHub à chaque envoi. Voir `docs/architecture.md`.
+- API et base renommées en anglais ; la migration `0007` renomme les tables et colonnes sur place, sans perte. **À faire en mettant à
+  jour** : dans `.env`, `EDITEUR_ADRESSE` devient `SELLER_ADDRESS`, `EDITEUR_TELEPHONE` devient `SELLER_PHONE` et
+  `STRIPE_SOUTIEN_PRICE_ID` devient `STRIPE_EARLY_PRICE_ID` ; dans Stripe, le webhook va vers `/api/webhooks/stripe`.
 - Le dossier porte toujours sur la saison en cours : plus de choix d'année, y compris pour un dossier enregistré sur 2026.
 - Simulateur : le formulaire prend la place (cases par deux sur grand écran), le relevé se resserre et son détail se replie.
 - Guide : la progression montre un trait par question, avec le nom de l'étape en cours. Deux boutons seulement, « Continuer » et
@@ -52,18 +57,18 @@ SaaS dont Limpidia est issu (en anglais).
 - Chiffrement de bout en bout : dossiers et comparaisons sont chiffrés **dans le navigateur** avec une clé par
   membre, emballée par son mot de passe (ou une phrase de chiffrement pour un compte Google ; Argon2id) et par un
   kit de secours montré une fois. Le serveur ne stocke que des blocs chiffrés et ne peut plus les lire
-  (`lib/coffre.ts`, table `cle`). Les API reçoivent `donnees` chiffrées. Mot de passe oublié : il faut le kit,
+  (table `vault_key`). Les API ne reçoivent que des données chiffrées. Mot de passe oublié : il faut le kit,
   sinon « Repartir de zéro ».
 
 ### Retiré
 
 - Reprise des dossiers laissés dans le navigateur par l'ancienne version statique.
-- `DATA_ENCRYPTION_KEY` et le chiffrement côté serveur (`lib/chiffrement.ts`).
+- `DATA_ENCRYPTION_KEY` et le chiffrement côté serveur.
 
 ### Sécurité
 
 - Rôle admin limité à ce qu'utilise `/admin` (lister, changer un rôle, supprimer) : plus de prise
-  d'identité ni de changement du mot de passe ou de l'e-mail d'un membre (template 1.1.1, `lib/permissions.ts`).
+  d'identité ni de changement du mot de passe ou de l'e-mail d'un membre (template 1.1.1, `src/features/auth/permissions.ts`).
 - Jetons OAuth chiffrés en base avec `BETTER_AUTH_SECRET` ; les jetons déjà enregistrés restent lisibles.
 - Conteneurs sans gain de privilèges (`no-new-privileges`) ni capabilities Linux, sauf la base.
 
@@ -105,14 +110,14 @@ Limpidia : le template devient un simulateur de l'impôt sur le revenu.
 
 - Admins no longer have Better Auth's default admin permissions: they could
   impersonate a user or set their password or email, and so read their data.
-  Roles are now explicit (`lib/permissions.ts`, passed to `admin()` and
+  Roles are now explicit (`src/features/auth/permissions.ts`, passed to `admin()` and
   `adminClient()`): admin may only list users, change roles and delete accounts,
   which is what `/admin` uses.
 
 ### Upgrade notes
 
 - If your project calls other admin APIs (ban, revoke sessions, update a user…),
-  add the matching permission to `adminRole` in `lib/permissions.ts`.
+  add the matching permission to `adminRole` in `src/features/auth/permissions.ts`.
 
 ## [1.1.0] - 2026-12-10
 

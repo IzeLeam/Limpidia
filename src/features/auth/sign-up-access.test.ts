@@ -1,5 +1,7 @@
-import { test } from "vitest";
 import assert from "node:assert/strict";
+
+import { test } from "vitest";
+
 import { isSignUpAllowed } from "./sign-up-access";
 
 test("seules les adresses listées peuvent s'inscrire ; liste vide = fermé", () => {

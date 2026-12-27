@@ -1,0 +1,71 @@
+.bubble {
+  position: relative;
+  padding: 11px 15px 13px;
+  background: var(--sage-wash);
+  border-radius: 3px;
+  line-height: 1.45;
+  text-wrap: pretty;
+  animation: speak 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* The tail, towards the mascot on the left */
+.bubble::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  right: 100%;
+  border: 7px solid transparent;
+  border-left: 0;
+  border-right-color: var(--sage-wash);
+}
+.bubble strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+@keyframes speak {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Over the page, to the right of its positioned parent, without moving anything */
+.floating {
+  position: absolute;
+  z-index: 3;
+  top: -14px;
+  left: calc(100% + 14px);
+  width: 320px;
+  border: 1px solid var(--sage);
+  scroll-margin: 16px;
+  animation-delay: 300ms;
+}
+.floating::before {
+  width: 12px;
+  height: 12px;
+  margin-right: -6px;
+  rotate: 45deg;
+  background: var(--sage-wash);
+  border: 1px solid var(--sage);
+  border-top: 0;
+  border-right: 0;
+}
+/* One column: no room on the right, the bubble opens above */
+@media (max-width: 920px) {
+  .floating {
+    top: auto;
+    bottom: calc(100% + 12px);
+    left: auto;
+    right: 0;
+    width: min(340px, 100%);
+  }
+  .floating::before {
+    top: 100%;
+    right: 9px;
+    margin: -6px 0 0;
+    rotate: -45deg;
+  }
+}

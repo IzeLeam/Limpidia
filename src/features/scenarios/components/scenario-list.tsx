@@ -1,25 +1,49 @@
 "use client";
 import Link from "next/link";
+
 import { MAX_SCENARIOS } from "@/config/limits";
-import { changedAnswers, formatEuros, sanitizeAnswers, validateAnswers, blankAnswers, type Answers } from "@/features/tax-form/model";
-import { scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
-import { readStoredScenario } from "@/features/scenarios/stored-scenario";
-import { useDecrypted } from "@/features/vault/components/vault-gate";
 import type { Offer } from "@/features/billing/billing";
-import { previewIdeas } from "@/features/scenarios/ideas";
 import { CheckoutButton } from "@/features/billing/components/checkout-button";
-import { PlusPlan } from "@/features/billing/components/plus-plan";
 import { BlurredRows, PlusOnly } from "@/features/billing/components/plus-only";
-import { NewScenarioForm } from "./new-scenario-form";
+import { PlusPlan } from "@/features/billing/components/plus-plan";
+import { previewIdeas } from "@/features/scenarios/ideas";
+import { readStoredScenario } from "@/features/scenarios/stored-scenario";
+import {
+  changedAnswers,
+  sanitizeAnswers,
+  validateAnswers,
+  blankAnswers,
+  type Answers,
+} from "@/features/tax-form/model";
 import { totalDifference, formatSigned } from "@/features/tax-statement/components/statement";
+import { useDecrypted } from "@/features/vault/components/vault-gate";
+import { scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { formatEuros } from "@/lib/format";
+
+import { NewScenarioForm } from "./new-scenario-form";
 
 // Dossier et comparaisons chiffrés passés par la page serveur : ouverts et calculés dans le navigateur
-export function ScenarioList({ taxFile, scenarios, offer }: { taxFile: string | null; scenarios: { id: string; ciphertext: string }[]; offer: Offer }) {
+export function ScenarioList({
+  taxFile,
+  scenarios,
+  offer,
+}: {
+  taxFile: string | null;
+  scenarios: { id: string; ciphertext: string }[];
+  offer: Offer;
+}) {
   const openedList = useDecrypted(scenarios, async (dek, userId) => {
-    const base = taxFile ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId))) : blankAnswers();
-    const list = await Promise.all(scenarios.map(async (c) => {
-      return { id: c.id, ...readStoredScenario(await decrypt(dek, c.ciphertext, scenarioContext(userId, c.id))) };
-    }));
+    const base = taxFile
+      ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId)))
+      : blankAnswers();
+    const list = await Promise.all(
+      scenarios.map(async (c) => {
+        return {
+          id: c.id,
+          ...readStoredScenario(await decrypt(dek, c.ciphertext, scenarioContext(userId, c.id))),
+        };
+      }),
+    );
     return { base, list };
   });
   if (!openedList) return null;
@@ -40,20 +64,31 @@ export function ScenarioList({ taxFile, scenarios, offer }: { taxFile: string | 
     <>
       {!taxFile && (
         <p className="mb-6 text-[17px]">
-          Votre dossier est encore vide : <Link href="/dossier" className="text-link">remplissez-le d&apos;abord</Link>.
+          Votre dossier est encore vide :{" "}
+          <Link href="/dossier" className="text-link">
+            remplissez-le d&apos;abord
+          </Link>
+          .
         </p>
       )}
 
       {!offer.hasAccess ? (
         <div className="mise-en-page">
           <Preview base={base} />
-          <PlusPlan title="Comparez avec Plus" offer={offer}><CheckoutButton discount={offer.earlySupporter?.discount} /></PlusPlan>
+          <PlusPlan title="Comparez avec Plus" offer={offer}>
+            <CheckoutButton discount={offer.earlySupporter?.discount} />
+          </PlusPlan>
         </div>
       ) : (
         <div className="border-t border-rule pt-8">
-          {scenarios.length < MAX_SCENARIOS
-            ? <NewScenarioForm suggestions={scenarios.length === 0} />
-            : <p className="text-sm text-muted">Limite de {MAX_SCENARIOS} comparaisons atteinte : supprimez-en une pour en créer d&apos;autres.</p>}
+          {scenarios.length < MAX_SCENARIOS ? (
+            <NewScenarioForm suggestions={scenarios.length === 0} />
+          ) : (
+            <p className="text-sm text-muted">
+              Limite de {MAX_SCENARIOS} comparaisons atteinte : supprimez-en une pour en créer
+              d&apos;autres.
+            </p>
+          )}
         </div>
       )}
 
@@ -79,10 +114,16 @@ export function ScenarioList({ taxFile, scenarios, offer }: { taxFile: string | 
               )}
               {rows.map((l) => (
                 <tr key={l.id}>
-                  <td><Link href={`/comparaisons/${l.id}`} className="text-link">{l.name}</Link></td>
+                  <td>
+                    <Link href={`/comparaisons/${l.id}`} className="text-link">
+                      {l.name}
+                    </Link>
+                  </td>
                   <td className="m max-sm:hidden">{l.changedCount}</td>
                   <td className="m">{l.total === null ? "à corriger" : formatEuros(l.total)}</td>
-                  <td className={`m ${l.difference === null || l.difference === 0 ? "" : l.difference < 0 ? "favorable" : "defavorable"}`}>
+                  <td
+                    className={`m ${l.difference === null || l.difference === 0 ? "" : l.difference < 0 ? "favorable" : "defavorable"}`}
+                  >
                     {l.difference === null ? "—" : formatSigned(l.difference)}
                   </td>
                 </tr>
@@ -96,18 +137,33 @@ export function ScenarioList({ taxFile, scenarios, offer }: { taxFile: string | 
 }
 
 // Other changes a comparison can hold, blurred below the priced ideas
-const MORE_IDEAS = ["Se marier ou se pacser", "Accueillir un enfant", "Déclarer ses frais réels", "Louer un logement vide", "Faire garder son enfant", "Verser une pension alimentaire"];
+const MORE_IDEAS = [
+  "Se marier ou se pacser",
+  "Accueillir un enfant",
+  "Déclarer ses frais réels",
+  "Louer un logement vide",
+  "Faire garder son enfant",
+  "Verser une pension alimentaire",
+];
 
 // Sans Plus : une idée chiffrée pour de vrai sur le dossier du membre, les autres réservées
 function Preview({ base }: { base: Answers }) {
   return (
     <section aria-labelledby="et-si">
-      <h2 id="et-si" className="heading mb-3 text-[22px]">Et si, sur votre dossier…</h2>
+      <h2 id="et-si" className="mb-3 heading text-[22px]">
+        Et si, sur votre dossier…
+      </h2>
       <ul className="lignes-apercu">
         {previewIdeas(base).map((i) => (
           <li key={i.label}>
             <span>{i.label}</span>
-            {i.effect === null ? <PlusOnly /> : <span className={`numeral ${i.effect < 0 ? "favorable" : "defavorable"}`}>{formatSigned(i.effect)} d’impôt</span>}
+            {i.effect === null ? (
+              <PlusOnly />
+            ) : (
+              <span className={`numeral ${i.effect < 0 ? "favorable" : "defavorable"}`}>
+                {formatSigned(i.effect)} d’impôt
+              </span>
+            )}
           </li>
         ))}
         <BlurredRows labels={MORE_IDEAS} />

@@ -1,0 +1,68 @@
+/* Laid on the underline of its (positioned) parent: copper up to the thumb, a light rule after.
+   --filled is the part already covered. */
+.slider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--accent) var(--filled), var(--rule) 0);
+}
+.slider::-moz-range-track {
+  height: 2px;
+  background: var(--rule);
+}
+.slider::-moz-range-progress {
+  height: 2px;
+  background: var(--accent);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  transition:
+    transform 150ms,
+    background-color 150ms;
+}
+.slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  transition:
+    transform 150ms,
+    background-color 150ms;
+}
+.slider:hover::-webkit-slider-thumb,
+.slider:active::-webkit-slider-thumb {
+  background: var(--accent-wash);
+  transform: scale(1.25);
+}
+.slider:hover::-moz-range-thumb,
+.slider:active::-moz-range-thumb {
+  background: var(--accent-wash);
+  transform: scale(1.25);
+}
+.slider:focus-visible {
+  outline: none;
+}
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--sage);
+}
+.slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--sage);
+}

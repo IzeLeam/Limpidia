@@ -16,20 +16,30 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 const doux = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /** Durée d'un trajet : `allure` est le temps mis pour 400 px ; les plus courts et les plus longs s'en écartent peu */
-export const travelDuration = (distance: number, pace: number) => pace * clamp(0.63 + distance / 1080, 0.85, 1.7);
+export const travelDuration = (distance: number, pace: number) =>
+  pace * clamp(0.63 + distance / 1080, 0.85, 1.7);
 
 /** Pause qu'un arrêt interrompt */
-export const wait = (ms: number, signal: AbortSignal) => new Promise<void>((ok, non) => {
-  if (signal.aborted) return non(signal.reason);
-  const stop = () => { clearTimeout(t); non(signal.reason); };
-  const t = setTimeout(() => { signal.removeEventListener("abort", stop); ok(); }, ms);
-  signal.addEventListener("abort", stop, { once: true });
-});
+export const wait = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((ok, non) => {
+    if (signal.aborted) return non(signal.reason);
+    const stop = () => {
+      clearTimeout(t);
+      non(signal.reason);
+    };
+    const t = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      ok();
+    }, ms);
+    signal.addEventListener("abort", stop, { once: true });
+  });
 
 /** Joue une suite de gestes ; `abort()` sur le retour l'arrête là où elle en est */
 export function play(steps: (signal: AbortSignal) => Promise<void>) {
   const controller = new AbortController();
-  steps(controller.signal).catch((e) => { if (!controller.signal.aborted) throw e; });
+  steps(controller.signal).catch((e) => {
+    if (!controller.signal.aborted) throw e;
+  });
   return controller;
 }
 
@@ -43,11 +53,18 @@ export type Mascot = ReturnType<typeof animateMascot>;
  * Donne vie à l'élément. `allure` : durée d'un trajet de 400 px, en ms, à régler page par page (plus grand : plus calme).
  * `entree` : le bord par lequel elle arrive la première fois.
  */
-export function animateMascot(el: HTMLElement, { pace, entryEdge = "gauche" }: { pace: number; entryEdge?: "gauche" | "droite" }) {
-  const eyes = el.querySelector<HTMLElement>(".yeux")!, bout = el.querySelector(".bout")!, ripple = el.querySelector(".onde")!;
+export function animateMascot(
+  el: HTMLElement,
+  { pace, entryEdge = "gauche" }: { pace: number; entryEdge?: "gauche" | "droite" },
+) {
+  const eyes = el.querySelector<HTMLElement>(".yeux")!,
+    bout = el.querySelector(".bout")!,
+    ripple = el.querySelector(".onde")!;
   // « Réduire les animations » : elle se pose sans trajet et ne suit pas la souris
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let dehors = true, aDroite = entryEdge === "droite", idle = false;
+  let dehors = true,
+    aDroite = entryEdge === "droite",
+    idle = false;
   let veille: ReturnType<typeof setTimeout>;
 
   const stepId = (): Point => {
@@ -62,25 +79,42 @@ export function animateMascot(el: HTMLElement, { pace, entryEdge = "gauche" }: {
   // Deux courbes différentes en x et en y : le trajet s'arrondit, et finit sur sa lancée
   const moveTo = ([x, y]: Point, ms = 0) => {
     const [ox, oy] = origin();
-    el.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.45, 0, 0.2, 1), translate ${ms}ms cubic-bezier(0.25, 0.1, 0.1, 1)` : "none";
+    el.style.transition = ms
+      ? `transform ${ms}ms cubic-bezier(0.45, 0, 0.2, 1), translate ${ms}ms cubic-bezier(0.25, 0.1, 0.1, 1)`
+      : "none";
     el.style.transform = `translateX(${x - ox}px)`;
     el.style.translate = `0 ${y - oy}px`;
   };
 
   const lookAt = ([x, y]: Point) => {
-    const [x0, y0] = stepId(), dx = x - x0, dy = y - y0, n = Math.max(SIZE, Math.hypot(dx, dy));
+    const [x0, y0] = stepId(),
+      dx = x - x0,
+      dy = y - y0,
+      n = Math.max(SIZE, Math.hypot(dx, dy));
     eyes.style.translate = `${(dx / n) * 3}px ${(dy / n) * 3}px`;
   };
-  const followPointer = () => { if (idle && pointer) lookAt(pointer); };
-  const onPointerMove = (e: PointerEvent) => { pointer = [e.clientX, e.clientY]; followPointer(); };
+  const followPointer = () => {
+    if (idle && pointer) lookAt(pointer);
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    pointer = [e.clientX, e.clientY];
+    followPointer();
+  };
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("scroll", followPointer, { passive: true });
 
   // Pendant un geste, elle ignore la souris ; au repos, elle finit par la chercher, même immobile
-  const focusOnTask = () => { idle = false; clearTimeout(veille); };
+  const focusOnTask = () => {
+    idle = false;
+    clearTimeout(veille);
+  };
   const rest = () => {
     focusOnTask();
-    if (!calme) veille = setTimeout(() => { idle = true; followPointer(); }, ATTENTION_MS);
+    if (!calme)
+      veille = setTimeout(() => {
+        idle = true;
+        followPointer();
+      }, ATTENTION_MS);
   };
 
   // Où elle est quand un trajet commence : au bord de l'écran si on ne la voyait pas. Rend vrai si on la voyait.
@@ -89,7 +123,12 @@ export function animateMascot(el: HTMLElement, { pace, entryEdge = "gauche" }: {
     if (dehors) {
       dehors = false;
       const relais = lastExit && performance.now() - lastExit.at < 300 ? lastExit.place : null;
-      moveTo(relais ?? [aDroite ? document.documentElement.clientWidth + EXIT_MARGIN : -EXIT_MARGIN, y - 70]);
+      moveTo(
+        relais ?? [
+          aDroite ? document.documentElement.clientWidth + EXIT_MARGIN : -EXIT_MARGIN,
+          y - 70,
+        ],
+      );
       stepId(); // fige la place de départ avant la transition
       return !!relais;
     }
@@ -109,11 +148,16 @@ export function animateMascot(el: HTMLElement, { pace, entryEdge = "gauche" }: {
     /** Regarde la cible, puis y va d'un trait courbe ; une allure propre à ce trajet peut remplacer celle de la page */
     async goTo(target: Target, signal: AbortSignal, travelPace = pace) {
       focusOnTask();
-      if (calme) { dehors = false; return moveTo(target()); }
+      if (calme) {
+        dehors = false;
+        return moveTo(target());
+      }
       const visible = placer(target());
       lookAt(target());
       if (visible) await wait(GAZE_MS, signal);
-      const but = target(), [x, y] = stepId(), ms = travelDuration(Math.hypot(but[0] - x, but[1] - y), travelPace);
+      const but = target(),
+        [x, y] = stepId(),
+        ms = travelDuration(Math.hypot(but[0] - x, but[1] - y), travelPace);
       moveTo(but, ms);
       await wait(ms + 100, signal);
       rest();
@@ -123,39 +167,59 @@ export function animateMascot(el: HTMLElement, { pace, entryEdge = "gauche" }: {
     /** Appuie sur place */
     press() {
       if (calme) return;
-      bout.animate([{ transform: "scale(1)" }, { transform: "scale(0.72)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
-      ripple.animate([{ transform: "scale(0.6)", opacity: 0.7 }, { transform: "scale(2.4)", opacity: 0 }], { duration: 700, easing: "ease-out" });
+      bout.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(0.72)" }, { transform: "scale(1)" }],
+        { duration: 420, easing: "ease-out" },
+      );
+      ripple.animate(
+        [
+          { transform: "scale(0.6)", opacity: 0.7 },
+          { transform: "scale(2.4)", opacity: 0 },
+        ],
+        { duration: 700, easing: "ease-out" },
+      );
     },
     /** Suit un geste image par image : `image` reçoit l'avancée adoucie (0 à 1) et rend le point où se tenir */
-    follow: (ms: number, imageAt: (p: number) => Point, signal: AbortSignal) => new Promise<void>((ok, non) => {
-      focusOnTask();
-      const t0 = performance.now();
-      const pas = (t: number) => {
-        if (signal.aborted) return non(signal.reason);
-        const p = clamp((t - t0) / ms, 0, 1);
-        moveTo(imageAt(doux(p)));
-        if (p < 1) return requestAnimationFrame(pas);
-        rest();
-        ok();
-      };
-      requestAnimationFrame(pas);
-    }),
+    follow: (ms: number, imageAt: (p: number) => Point, signal: AbortSignal) =>
+      new Promise<void>((ok, non) => {
+        focusOnTask();
+        const t0 = performance.now();
+        const pas = (t: number) => {
+          if (signal.aborted) return non(signal.reason);
+          const p = clamp((t - t0) / ms, 0, 1);
+          moveTo(imageAt(doux(p)));
+          if (p < 1) return requestAnimationFrame(pas);
+          rest();
+          ok();
+        };
+        requestAnimationFrame(pas);
+      }),
     /** Se relâche après un geste : s'écarte un peu en regardant le résultat */
     stroll(result: Point) {
-      const [x, y] = stepId(), angle = (Math.random() * 150 - 30) * (Math.PI / 180), d = 28 + Math.random() * 32;
+      const [x, y] = stepId(),
+        angle = (Math.random() * 150 - 30) * (Math.PI / 180),
+        d = 28 + Math.random() * 32;
       moveTo([x + Math.cos(angle) * d, y + Math.sin(angle) * d], 1400);
       lookAt(result);
       rest();
     },
     /** Petit bond de satisfaction, sur place */
     hop() {
-      bout.animate([{ transform: "none", easing: "ease-out" }, { transform: "translateY(-16px)", easing: "ease-in" }, { transform: "none" }], { duration: 420 });
+      bout.animate(
+        [
+          { transform: "none", easing: "ease-out" },
+          { transform: "translateY(-16px)", easing: "ease-in" },
+          { transform: "none" },
+        ],
+        { duration: 420 },
+      );
     },
     /** S'en va par le bord le plus proche ; elle reviendra par là */
     exit() {
       focusOnTask();
       if (dehors) return;
-      const [x, y] = stepId(), screenWidth = document.documentElement.clientWidth;
+      const [x, y] = stepId(),
+        screenWidth = document.documentElement.clientWidth;
       aDroite = x > screenWidth / 2;
       const edge: Point = [aDroite ? screenWidth + EXIT_MARGIN : -EXIT_MARGIN, y - 40];
       lookAt(edge);

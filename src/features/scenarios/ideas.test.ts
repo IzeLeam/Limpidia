@@ -1,7 +1,10 @@
-import { test } from "vitest";
 import assert from "node:assert/strict";
-import { previewIdeas } from "./ideas";
+
+import { test } from "vitest";
+
 import { blankAnswers } from "@/features/tax-form/model";
+
+import { previewIdeas } from "./ideas";
 
 test("l'aperçu chiffre une seule idée, sur le dossier du membre", () => {
   const questionEffects = previewIdeas({ ...blankAnswers(), "1AJ": "42000" }).map((i) => i.effect);

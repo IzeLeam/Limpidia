@@ -1,6 +1,18 @@
 /* La mascotte : un rond d'encre translucide à deux yeux. Démonstration de l'accueil, explication des cases, guide. */
-.mascotte { position: relative; z-index: 3; flex: none; display: inline-block; width: 30px; height: 30px; pointer-events: none; }
-.mascotte span { position: absolute; inset: 0; border-radius: 50%; }
+.mascotte {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
+.mascotte span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
 /* Le disque respire seul : les yeux, posés sur des pixels entiers, restent identiques */
 .mascotte .bout::before {
   content: "";
@@ -11,9 +23,17 @@
   border: 1.5px solid color-mix(in srgb, var(--foreground) 55%, transparent);
   animation: respire 3.4s ease-in-out infinite;
 }
-.mascotte .onde { inset: -2px; border: 2px solid var(--accent); opacity: 0; }
+.mascotte .onde {
+  inset: -2px;
+  border: 2px solid var(--accent);
+  opacity: 0;
+}
 /* Un peu de vie : elle respire, cligne des yeux et regarde où elle va */
-@keyframes respire { 50% { scale: 1.07; } }
+@keyframes respire {
+  50% {
+    scale: 1.07;
+  }
+}
 .mascotte .yeux {
   display: flex;
   align-items: center;
@@ -28,14 +48,38 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--foreground) 75%, transparent);
 }
-@keyframes cligne { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
+@keyframes cligne {
+  0%,
+  93%,
+  100% {
+    scale: 1 1;
+  }
+  96% {
+    scale: 1 0.1;
+  }
+}
 
 /* Elle se déplace dans la page (son parent positionné), par son centre ; hors de l'écran tant qu'elle n'est pas entrée */
-.mascotte.volante { position: absolute; top: 0; left: 0; z-index: 5; margin: -15px 0 0 -15px; transform: translateX(-100vw); }
-.simu form { position: relative; }
+.mascotte.volante {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  margin: -15px 0 0 -15px;
+  transform: translateX(-100vw);
+}
+.simu form {
+  position: relative;
+}
 
 /* Le « ? » d'une case : la mascotte vient se poser dessus, sa bulle s'ouvre par-dessus la page, sans rien déplacer */
-.simu .avec-aide { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.simu .avec-aide {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
 .simu .appel-aide {
   flex: none;
   display: grid;
@@ -51,78 +95,49 @@
   cursor: pointer;
   transition: background-color 150ms;
 }
-.simu .case + .appel-aide { margin-top: 0; }
-.simu .appel-aide:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
-.simu .appel-aide[aria-expanded=true] { color: transparent; }
-
-/* Ce qu'elle dit : la situation vécue d'abord, en Newsreader, puis la réponse */
-.explication {
-  position: relative;
-  margin: 8px 0 12px;
-  padding: 11px 15px 13px;
-  background: var(--sage-wash);
-  border-radius: 3px;
-  font-size: 15px;
-  line-height: 1.45;
-  text-wrap: pretty;
-  animation: explique 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.simu .case + .appel-aide {
+  margin-top: 0;
 }
-.explication::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  right: 8px;
-  border: 7px solid transparent;
-  border-top: 0;
-  border-bottom-color: var(--sage-wash);
+.simu .appel-aide:hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
-.explication strong {
-  display: block;
-  margin-bottom: 3px;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.25;
-}
-@keyframes explique { from { opacity: 0; transform: translateY(-6px); } }
-
-/* Dans le formulaire, la bulle sort à droite de la mascotte, au-dessus du reste */
-.simu .explication {
-  position: absolute;
-  z-index: 3;
-  top: -14px;
-  left: calc(100% + 14px);
-  width: 320px;
-  margin: 0;
-  border: 1px solid var(--sage);
-  scroll-margin: 16px;
-  animation-delay: 300ms;
-}
-.simu .explication::before {
-  top: 17px;
-  right: 100%;
-  width: 12px;
-  height: 12px;
-  margin-right: -6px;
-  rotate: 45deg;
-  background: var(--sage-wash);
-  border: 1px solid var(--sage);
-  border-top: 0;
-  border-right: 0;
-}
-/* Une seule colonne : pas de place à droite, la bulle passe au-dessus de la case */
-@media (max-width: 920px) {
-  .simu .explication { top: auto; bottom: calc(100% + 12px); left: auto; right: 0; width: min(340px, 100%); }
-  .simu .explication::before { top: 100%; right: 9px; margin: -6px 0 0; rotate: -45deg; }
+.simu .appel-aide[aria-expanded="true"] {
+  color: transparent;
 }
 
 /* Dans le guide, elle se tient à gauche de ce qu'elle dit */
-.guide-mot { display: flex; align-items: flex-start; gap: 18px; margin-top: 1.5rem; max-width: 62ch; }
-.guide-mot .mascotte { margin-top: 9px; }
-.guide-mot .explication { flex: 0 1 auto; margin: 0; font-size: 1.0625rem; }
-.guide-mot .explication::before { top: 17px; right: 100%; border: 7px solid transparent; border-left: 0; border-right-color: var(--sage-wash); }
-.guide-mot summary { margin-top: 6px; width: fit-content; cursor: pointer; font-weight: 600; font-size: 15px; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; list-style: none; border-radius: 2px; }
-.guide-mot summary::-webkit-details-marker { display: none; }
-.guide-mot summary:hover { text-decoration-color: currentColor; }
-.guide-mot summary:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
-.guide-mot details p { margin-top: 4px; }
+.guide-mot {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 1.5rem;
+  max-width: 62ch;
+}
+.guide-mot .mascotte {
+  margin-top: 9px;
+}
+.guide-mot summary {
+  margin-top: 6px;
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+  list-style: none;
+  border-radius: 2px;
+}
+.guide-mot summary::-webkit-details-marker {
+  display: none;
+}
+.guide-mot summary:hover {
+  text-decoration-color: currentColor;
+}
+.guide-mot summary:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+.guide-mot details p {
+  margin-top: 4px;
+}

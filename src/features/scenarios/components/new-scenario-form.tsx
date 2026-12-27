@@ -1,9 +1,10 @@
 "use client";
-import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+
 import { NAME_MAX_LENGTH } from "@/config/limits";
-import { encrypt, scenarioContext } from "@/features/vault/crypto";
 import { useVault } from "@/features/vault/components/vault-gate";
+import { encrypt, scenarioContext } from "@/features/vault/crypto";
 
 const SUGGESTIONS = ["Rattacher un enfant", "Opter pour le barème", "Faire un don", "Frais réels"];
 
@@ -18,7 +19,9 @@ export function NewScenarioForm({ suggestions }: { suggestions?: boolean }) {
     e.preventDefault();
     setPending(true);
     setErreur("");
-    const name = String(new FormData(e.currentTarget).get("nom")).trim().slice(0, NAME_MAX_LENGTH) || "Comparaison";
+    const name =
+      String(new FormData(e.currentTarget).get("nom")).trim().slice(0, NAME_MAX_LENGTH) ||
+      "Comparaison";
     // l'id entre dans le contexte chiffré : il est choisi ici, avant de chiffrer
     const id = crypto.randomUUID();
     const ciphertext = await encrypt(dek, { name, changes: {} }, scenarioContext(userId, id));
@@ -37,10 +40,22 @@ export function NewScenarioForm({ suggestions }: { suggestions?: boolean }) {
 
   return (
     <form onSubmit={createVault} className="space-y-3">
-      <label htmlFor="nom" className="heading block text-[22px]">Nouvelle comparaison</label>
+      <label htmlFor="nom" className="block heading text-[22px]">
+        Nouvelle comparaison
+      </label>
       <div className="flex flex-wrap items-center gap-2">
-        <input ref={field} id="nom" name="nom" required maxLength={NAME_MAX_LENGTH} placeholder="Ex. : rattacher Léa au foyer" className="input w-full max-w-md" />
-        <button className="btn btn-primary" disabled={pending}>Créer</button>
+        <input
+          ref={field}
+          id="nom"
+          name="nom"
+          required
+          maxLength={NAME_MAX_LENGTH}
+          placeholder="Ex. : rattacher Léa au foyer"
+          className="input w-full max-w-md"
+        />
+        <button className="btn btn-primary" disabled={pending}>
+          Créer
+        </button>
       </div>
       {suggestions && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Exemples de comparaisons">
@@ -60,7 +75,11 @@ export function NewScenarioForm({ suggestions }: { suggestions?: boolean }) {
           ))}
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

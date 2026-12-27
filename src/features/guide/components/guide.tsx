@@ -1,15 +1,38 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { INTEGER_BOXES, emptyIfZero, formatEuros, parseAmount, type TaxResult, type Answers, type Validation } from "@/features/tax-form/model";
-import {
-  QUESTIONS, clearInvalidAnswers, questionCodes, questionEffects, checklistItems, activeQuestions, isAnswered, answerText, clearQuestion,
-  type Field, type Choices, type Option, type Question,
-} from "@/features/guide/questions";
-import { Stepper } from "@/components/ui/stepper";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+
 import { AnimatedAmount } from "@/components/ui/animated-amount";
+import { RangeSlider } from "@/components/ui/range-slider";
+import { Stepper } from "@/components/ui/stepper";
+import {
+  QUESTIONS,
+  clearInvalidAnswers,
+  questionCodes,
+  questionEffects,
+  checklistItems,
+  activeQuestions,
+  isAnswered,
+  answerText,
+  clearQuestion,
+  type Field,
+  type Choices,
+  type Option,
+  type Question,
+} from "@/features/guide/questions";
 import { Mascot } from "@/features/mascot/components/mascot";
+import { SpeechBubble } from "@/features/mascot/components/speech-bubble";
+import {
+  INTEGER_BOXES,
+  emptyIfZero,
+  parseAmount,
+  type TaxResult,
+  type Answers,
+  type Validation,
+} from "@/features/tax-form/model";
 import { EstimateNotes } from "@/features/tax-statement/components/estimate-notes";
+import { cn } from "@/lib/cn";
+import { formatEuros } from "@/lib/format";
 
 // Où en est le guide, par membre et sur cet appareil. Seul le numéro de l'étape est gardé, en clair : une question
 // tirée de la liste (dons, syndicat…) est notée « liste » pour ne rien dire des réponses, qui restent chiffrées.
@@ -23,7 +46,10 @@ export function readGuideProgress(userId: string): { isOpen: boolean; stepId: st
 }
 export function saveGuideProgress(userId: string, isOpen: boolean, stepId?: string) {
   try {
-    localStorage.setItem(guideStorageKey(userId), JSON.stringify({ isOpen, stepId: stepId ?? readGuideProgress(userId)?.stepId }));
+    localStorage.setItem(
+      guideStorageKey(userId),
+      JSON.stringify({ isOpen, stepId: stepId ?? readGuideProgress(userId)?.stepId }),
+    );
   } catch {
     // Stockage refusé par le navigateur : le guide repartira de la première question
   }
@@ -33,7 +59,14 @@ const END = "fin";
 const MAX_CHILDREN = 9;
 const MAX_WAGE = 120000;
 
-export function Guide({ s, onAnswersChange, validation, userId, statusIndicator, onClose }: {
+export function Guide({
+  s,
+  onAnswersChange,
+  validation,
+  userId,
+  statusIndicator,
+  onClose,
+}: {
   s: Answers;
   onAnswersChange: (s: Answers) => void;
   validation: Validation;
@@ -41,7 +74,9 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
   statusIndicator: ReactNode;
   onClose: () => void;
 }) {
-  const [checkedItems, setCoches] = useState(() => QUESTIONS.filter((q) => q.item && isAnswered(s, q)).map((q) => q.id));
+  const [checkedItems, setCoches] = useState(() =>
+    QUESTIONS.filter((q) => q.item && isAnswered(s, q)).map((q) => q.id),
+  );
   const [choices, setChoix] = useState<Choices>({});
   const [skipped, setPlusTard] = useState<string[]>([]);
   const questions = activeQuestions(s, checkedItems, choices);
@@ -54,14 +89,23 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
   const timer = useRef(0);
   const scene = useRef<HTMLFormElement>(null);
 
-  const index = stepId === END ? questions.length : Math.max(0, questions.findIndex((q) => q.id === stepId));
+  const index =
+    stepId === END
+      ? questions.length
+      : Math.max(
+          0,
+          questions.findIndex((q) => q.id === stepId),
+        );
   const q: Question | undefined = questions[index];
   // En nombre d'étapes. Celle en cours est entamée d'un cinquième : la progression n'est jamais vide, et n'est pleine qu'à la fin
   const pas = q ? index + 0.2 : questions.length;
   const r = validation.result;
   const hasError = !!q && questionCodes(q).some((c) => validation.errors[c]);
 
-  useEffect(() => saveGuideProgress(userId, true, q ? (q.item ? "liste" : q.id) : questions[0].id), [userId, q, questions]);
+  useEffect(
+    () => saveGuideProgress(userId, true, q ? (q.item ? "liste" : q.id) : questions[0].id),
+    [userId, q, questions],
+  );
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // À chaque question, le curseur se place dans le premier montant ; sur un écran tactile, le titre prend le focus
@@ -70,7 +114,9 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
   useEffect(() => {
     if (premiere.current === stepId) return;
     premiere.current = "";
-    const field = matchMedia("(pointer: fine)").matches && scene.current?.querySelector<HTMLInputElement>("input[inputmode]");
+    const field =
+      matchMedia("(pointer: fine)").matches &&
+      scene.current?.querySelector<HTMLInputElement>("input[inputmode]");
     (field || scene.current?.querySelector<HTMLElement>("h1"))?.focus({ preventScroll: true });
     scrollTo({ top: 0 });
   }, [stepId]);
@@ -102,7 +148,14 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
   const toggleItem = (x: Question, oui: boolean) => {
     if (oui) {
       setCoches((l) => [...l, x.id]);
-      onAnswersChange({ ...s, ...Object.fromEntries(questionCodes(x).filter((c) => c in uncheckedAnswers.current).map((c) => [c, uncheckedAnswers.current[c]])) });
+      onAnswersChange({
+        ...s,
+        ...Object.fromEntries(
+          questionCodes(x)
+            .filter((c) => c in uncheckedAnswers.current)
+            .map((c) => [c, uncheckedAnswers.current[c]]),
+        ),
+      });
     } else {
       // Décocher retire les montants du calcul, recocher les rend
       for (const c of questionCodes(x)) uncheckedAnswers.current[c] = s[c];
@@ -120,7 +173,9 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
     setPlusTard((l) => l.filter((id) => id !== q!.id));
   };
 
-  const vues = questions.filter((x, i) => x.id !== "liste" && (isAnswered(s, x) || (x.options && i < index)));
+  const vues = questions.filter(
+    (x, i) => x.id !== "liste" && (isAnswered(s, x) || (x.options && i < index)),
+  );
   const rows = questionEffects(s, vues).map((effect, i) => ({ q: vues[i], effect }));
   const visible = index > 0 || vues.some((x) => x.id !== "familyStatus"); // l'impôt s'affiche dès la question du salaire
   const selectedNote = q?.options?.find((o) => o.id === choices[q.id])?.note;
@@ -130,26 +185,46 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
       {/* Le ruban de la charte sert de progression : il se trace à mesure des réponses */}
       <div className="guide-ruban" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/filigrane.svg" alt="" />
+        <img src="/watermark.svg" alt="" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/filigrane.svg" alt="" className="trace" />
+        <img src="/watermark.svg" alt="" className="trace" />
       </div>
 
       <div className="guide-tete">
-        <button type="button" className="btn btn-quiet" disabled={index === 0} onClick={() => aller(questions[index - 1].id)}>
-          <svg viewBox="0 0 12 12" aria-hidden><path d="M7.5 2.5 4 6l3.5 3.5" /></svg>Retour
+        <button
+          type="button"
+          className="btn btn-quiet"
+          disabled={index === 0}
+          onClick={() => aller(questions[index - 1].id)}
+        >
+          <svg viewBox="0 0 12 12" aria-hidden>
+            <path d="M7.5 2.5 4 6l3.5 3.5" />
+          </svg>
+          Retour
         </button>
         {/* Un trait par question, pour compter ce qui reste ; seule l'étape en cours est nommée */}
-        <div className="guide-rail" style={{ "--pas": pas } as CSSProperties} role="progressbar" aria-label="Avancement du guide" aria-valuemin={0} aria-valuemax={questions.length}
-          aria-valuenow={index} aria-valuetext={q ? `Étape ${index + 1} sur ${questions.length} : ${q.name}` : "Terminé"}>
+        <div
+          className="guide-rail"
+          style={{ "--pas": pas } as CSSProperties}
+          role="progressbar"
+          aria-label="Avancement du guide"
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-valuenow={index}
+          aria-valuetext={q ? `Étape ${index + 1} sur ${questions.length} : ${q.name}` : "Terminé"}
+        >
           {questions.map((x, i) => (
             <span key={x.id} style={{ "--i": i } as CSSProperties}>
-              {i === index && <em data-droite={i >= questions.length / 2 || undefined}>{x.name}</em>}
+              {i === index && (
+                <em data-droite={i >= questions.length / 2 || undefined}>{x.name}</em>
+              )}
             </span>
           ))}
         </div>
         <span className="guide-statut">{statusIndicator}</span>
-        <button type="button" className="btn" onClick={onClose}>{q ? "Finir plus tard" : "Fermer"}</button>
+        <button type="button" className="btn" onClick={onClose}>
+          {q ? "Finir plus tard" : "Fermer"}
+        </button>
       </div>
 
       <div className="guide-corps">
@@ -160,21 +235,39 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
           data-recule={goingBack || undefined}
           noValidate
           autoComplete="off"
-          onSubmit={(e) => { e.preventDefault(); if (!hasError) advance(); }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!hasError) advance();
+          }}
           // Le titre a le focus quand rien n'est à taper : Entrée y fait avancer aussi
-          onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "H1" && q) { e.preventDefault(); advance(); } }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.target as HTMLElement).tagName === "H1" && q) {
+              e.preventDefault();
+              advance();
+            }
+          }}
         >
           {q ? (
             <>
-              <h1 tabIndex={-1}>{q.title({ incomeYear: validation.p.incomeYear, couple: s.familyStatus === "M" || s.familyStatus === "O" })}</h1>
+              <h1 tabIndex={-1}>
+                {q.title({
+                  incomeYear: validation.p.incomeYear,
+                  couple: s.familyStatus === "M" || s.familyStatus === "O",
+                })}
+              </h1>
               {/* La mascotte dit l'essentiel ; où trouver le chiffre vient à la demande */}
               {(q.help ?? q.where) && (
                 <div className="guide-mot">
                   <Mascot />
-                  <div className="explication">
+                  <SpeechBubble className="flex-initial text-[1.0625rem]">
                     <p>{q.help ?? q.where}</p>
-                    {q.help && q.where && <details><summary>Où trouver ce chiffre ?</summary><p>{q.where}</p></details>}
-                  </div>
+                    {q.help && q.where && (
+                      <details>
+                        <summary>Où trouver ce chiffre ?</summary>
+                        <p>{q.where}</p>
+                      </details>
+                    )}
+                  </SpeechBubble>
                 </div>
               )}
 
@@ -182,18 +275,35 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
                 <div className="guide-options">
                   {/* La réponse du dossier est déjà marquée ; la toucher la confirme et avance, comme les autres */}
                   {q.options.map((o) => (
-                    <button key={o.id} type="button" aria-pressed={answerText(s, q, choices) === o.label} onClick={() => select(o)}><span>{o.label}</span></button>
+                    <button
+                      key={o.id}
+                      type="button"
+                      aria-pressed={answerText(s, q, choices) === o.label}
+                      onClick={() => select(o)}
+                    >
+                      <span>{o.label}</span>
+                    </button>
                   ))}
                 </div>
               )}
-              {selectedNote && <p className="guide-note" role="status">{selectedNote}</p>}
+              {selectedNote && (
+                <p className="guide-note" role="status">
+                  {selectedNote}
+                </p>
+              )}
 
               {q.id === "liste" && (
                 <div className="guide-liste">
                   {checklistItems(s, choices).map((x) => (
                     <label key={x.id}>
-                      <input type="checkbox" checked={checkedItems.includes(x.id)} onChange={(e) => toggleItem(x, e.target.checked)} />
-                      <svg viewBox="0 0 20 20" aria-hidden><path d="m4.5 10.5 4 4 7.5-9" /></svg>
+                      <input
+                        type="checkbox"
+                        checked={checkedItems.includes(x.id)}
+                        onChange={(e) => toggleItem(x, e.target.checked)}
+                      />
+                      <svg viewBox="0 0 20 20" aria-hidden>
+                        <path d="m4.5 10.5 4 4 7.5-9" />
+                      </svg>
                       <span>{x.item}</span>
                       {isAnswered(s, x) && <em className="numeral">{answerText(s, x)}</em>}
                     </label>
@@ -203,41 +313,74 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
 
               {q.fields && (
                 <div className="guide-champs" data-seul={q.fields.length === 1 || undefined}>
-                  {q.fields.filter((c) => !c.when || c.when(s)).map((c) => (
-                    <GuideField key={c.code} field={c} value={String(s[c.code])} error={validation.errors[c.code]} slider={q.slider} onChange={(v) => onChange(c.code, v)} />
-                  ))}
+                  {q.fields
+                    .filter((c) => !c.when || c.when(s))
+                    .map((c) => (
+                      <GuideField
+                        key={c.code}
+                        field={c}
+                        value={String(s[c.code])}
+                        error={validation.errors[c.code]}
+                        slider={q.slider}
+                        onChange={(v) => onChange(c.code, v)}
+                      />
+                    ))}
                 </div>
               )}
               <div className="guide-actions">
-                <button type="submit" className="btn btn-primary" disabled={hasError}>Continuer</button>
-                <button type="button" className="btn" onClick={passer}>Passer</button>
+                <button type="submit" className="btn btn-primary" disabled={hasError}>
+                  Continuer
+                </button>
+                <button type="button" className="btn" onClick={passer}>
+                  Passer
+                </button>
               </div>
             </>
           ) : (
-            <Fin r={r} taxYear={String(s.taxYear)} provisional={validation.texts.taxYear} preleve={r !== null && r.withheldTax + r.instalmentsPaid > 0}
-              missing={questions.filter((x) => skipped.includes(x.id))} aller={aller} onClose={onClose} />
+            <Fin
+              r={r}
+              taxYear={String(s.taxYear)}
+              provisional={validation.texts.taxYear}
+              preleve={r !== null && r.withheldTax + r.instalmentsPaid > 0}
+              missing={questions.filter((x) => skipped.includes(x.id))}
+              aller={aller}
+              onClose={onClose}
+            />
           )}
         </form>
 
         <aside className="guide-releve" data-fin={!q || undefined} aria-label="Votre relevé">
-          {q && (visible ? (
-            <div className="guide-total" aria-live="polite">
-              {r ? (
-                <>
-                  <div className="net numeral"><AnimatedAmount value={Math.abs(r.netTax)} /></div>
-                  <p>{label(r)}</p>
-                  {r.withheldTax + r.instalmentsPaid > 0 && <p className="solde">{balance(r)}</p>}
-                </>
-              ) : <p>Le calcul reprendra une fois le montant corrigé.</p>}
-            </div>
-          ) : <p className="guide-attente">Votre relevé s&apos;écrira ici, réponse après réponse.</p>)}
+          {q &&
+            (visible ? (
+              <div className="guide-total" aria-live="polite">
+                {r ? (
+                  <>
+                    <div className="net numeral">
+                      <AnimatedAmount value={Math.abs(r.netTax)} />
+                    </div>
+                    <p>{label(r)}</p>
+                    {r.withheldTax + r.instalmentsPaid > 0 && <p className="solde">{balance(r)}</p>}
+                  </>
+                ) : (
+                  <p>Le calcul reprendra une fois le montant corrigé.</p>
+                )}
+              </div>
+            ) : (
+              <p className="guide-attente">
+                Votre relevé s&apos;écrira ici, réponse après réponse.
+              </p>
+            ))}
           {!q && <h2 className="heading">Ce qui compose ce montant</h2>}
           <ol>
             {rows.map(({ q: x, effect }) => (
               <li key={x.id} aria-current={x.id === stepId ? "step" : undefined}>
                 <button type="button" onClick={() => aller(x.id)} title="Modifier cette réponse">
                   <span>{x.name}</span>
-                  <span className={`effet numeral${effect && effect < 0 ? " favorable" : ""}`}>{effect ? `${effect < 0 ? "−" : "+"} ${formatEuros(Math.abs(effect))}` : effect === 0 && x.item && <small>sans effet</small>}</span>
+                  <span className={cn("effet numeral", effect && effect < 0 && "favorable")}>
+                    {effect
+                      ? `${effect < 0 ? "−" : "+"} ${formatEuros(Math.abs(effect))}`
+                      : effect === 0 && x.item && <small>sans effet</small>}
+                  </span>
                   <small>{answerText(s, x, choices)}</small>
                 </button>
               </li>
@@ -250,37 +393,71 @@ export function Guide({ s, onAnswersChange, validation, userId, statusIndicator,
       {q && visible && r && (
         <div className="guide-barre" aria-hidden>
           <span>{label(r)}</span>
-          <strong className="numeral"><AnimatedAmount value={Math.abs(r.netTax)} /></strong>
+          <strong className="numeral">
+            <AnimatedAmount value={Math.abs(r.netTax)} />
+          </strong>
         </div>
       )}
     </div>
   );
 }
 
-const label = (r: TaxResult) => (r.netTax < 0 ? "Crédits d'impôt restitués" : `Impôt ${r.taxYear} estimé`);
-const balance = (r: TaxResult) => (r.balance >= 0 ? `Reste à payer : ${formatEuros(r.balance)}` : `Remboursement attendu : ${formatEuros(-r.balance)}`);
+const label = (r: TaxResult) =>
+  r.netTax < 0 ? "Crédits d'impôt restitués" : `Impôt ${r.taxYear} estimé`;
+const balance = (r: TaxResult) =>
+  r.balance >= 0
+    ? `Reste à payer : ${formatEuros(r.balance)}`
+    : `Remboursement attendu : ${formatEuros(-r.balance)}`;
 
 // « 35000 » s'affiche « 35 000 » ; le curseur de texte garde sa place, comptée depuis la droite
 const gross = (t: string) => t.replace(/[^\d,.]/g, "");
 const grouper = (t: string) => t.replace(/^\d+/, (e) => e.replace(/\B(?=(\d{3})+$)/g, "\u202f"));
 
-function GuideField({ field, value, error, slider, onChange }: { field: Field; value: string; error?: string; slider?: boolean; onChange: (v: string) => void }) {
+function GuideField({
+  field,
+  value,
+  error,
+  slider,
+  onChange,
+}: {
+  field: Field;
+  value: string;
+  error?: string;
+  slider?: boolean;
+  onChange: (v: string) => void;
+}) {
   const id = `g-${field.code}`;
   const n = parseAmount(value) || 0;
-  const name = <>{field.label} <span className="code">case {field.code}</span></>;
+  const name = (
+    <>
+      {field.label} <span className="code">case {field.code}</span>
+    </>
+  );
   if (INTEGER_BOXES.includes(field.code)) {
     return (
       <div className="guide-champ guide-nombre">
         <span>{name}</span>
-        <Stepper value={n} max={MAX_CHILDREN} name={field.label} decrementLabel={`En retirer : ${field.label}`} incrementLabel={`En ajouter : ${field.label}`} onChange={(v) => onChange(emptyIfZero(String(v)))} />
-        {error && <p className="err" role="alert">{error}</p>}
+        <Stepper
+          value={n}
+          max={MAX_CHILDREN}
+          name={field.label}
+          decrementLabel={`En retirer : ${field.label}`}
+          incrementLabel={`En ajouter : ${field.label}`}
+          onChange={(v) => onChange(emptyIfZero(String(v)))}
+          className="compteur"
+        />
+        {error && (
+          <p className="err" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     );
   }
   return (
     <div className="guide-champ">
       <label htmlFor={id}>{name}</label>
-      <div className={`guide-montant${slider ? " glissiere" : ""}`}>
+      <div className={cn("guide-montant", slider && "glissiere")}>
         <input
           id={id}
           inputMode="decimal"
@@ -304,44 +481,94 @@ function GuideField({ field, value, error, slider, onChange }: { field: Field; v
             onChange(v);
           }}
         />
-        <span className="numeral" aria-hidden>€</span>
+        <span className="numeral" aria-hidden>
+          €
+        </span>
         {slider && (
-          <input type="range" className="curseur" aria-label={`${field.label}, au curseur`} min={0} max={MAX_WAGE} step={500}
-            value={Math.min(n, MAX_WAGE)} aria-valuetext={formatEuros(n)} onChange={(e) => onChange(emptyIfZero(e.target.value))}
-            style={{ "--rempli": `${Math.min(100, (n / MAX_WAGE) * 100)}%` } as CSSProperties} />
+          <RangeSlider
+            value={n}
+            max={MAX_WAGE}
+            step={500}
+            label={`${field.label}, au curseur`}
+            onChange={(v) => onChange(emptyIfZero(String(v)))}
+          />
         )}
       </div>
-      {error && <p className="err" id={`${id}-err`} role="alert">{error}</p>}
+      {error && (
+        <p className="err" id={`${id}-err`} role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-function Fin({ r, taxYear, provisional, preleve, missing, aller, onClose }: {
-  r: TaxResult | null; taxYear: string; provisional: string; preleve: boolean; missing: Question[]; aller: (id: string) => void; onClose: () => void;
+function Fin({
+  r,
+  taxYear,
+  provisional,
+  preleve,
+  missing,
+  aller,
+  onClose,
+}: {
+  r: TaxResult | null;
+  taxYear: string;
+  provisional: string;
+  preleve: boolean;
+  missing: Question[];
+  aller: (id: string) => void;
+  onClose: () => void;
 }) {
   return (
     <>
-      <h1 tabIndex={-1}>{r && r.netTax < 0 ? "On vous doit de l'argent" : r && Math.round(r.netTax) === 0 ? "Pas d'impôt sur le revenu" : "Voilà votre impôt"}</h1>
+      <h1 tabIndex={-1}>
+        {r && r.netTax < 0
+          ? "On vous doit de l'argent"
+          : r && Math.round(r.netTax) === 0
+            ? "Pas d'impôt sur le revenu"
+            : "Voilà votre impôt"}
+      </h1>
       {r ? (
         <div className="guide-resultat">
-          <div className="net numeral"><AnimatedAmount value={Math.abs(r.netTax)} from={0} /></div>
+          <div className="net numeral">
+            <AnimatedAmount value={Math.abs(r.netTax)} from={0} />
+          </div>
           <p>
-            {r.netTax < 0 ? `de crédits d'impôt restitués en ${taxYear}` : `d'impôt sur le revenu estimé pour ${taxYear}`}
-            {Math.round(r.netTax) > 0 && `, soit ${formatEuros(r.netTax / 12)} par mois en moyenne`}.
+            {r.netTax < 0
+              ? `de crédits d'impôt restitués en ${taxYear}`
+              : `d'impôt sur le revenu estimé pour ${taxYear}`}
+            {Math.round(r.netTax) > 0 && `, soit ${formatEuros(r.netTax / 12)} par mois en moyenne`}
+            .
           </p>
-          {preleve && <p className={r.balance < 0 ? "favorable" : undefined}><strong>{balance(r)}</strong></p>}
-          {r.socialLevies > 0 && <p>S&apos;y ajoutent {formatEuros(r.socialLevies)} de prélèvements sociaux sur vos loyers et placements.</p>}
+          {preleve && (
+            <p className={r.balance < 0 ? "favorable" : undefined}>
+              <strong>{balance(r)}</strong>
+            </p>
+          )}
+          {r.socialLevies > 0 && (
+            <p>
+              S&apos;y ajoutent {formatEuros(r.socialLevies)} de prélèvements sociaux sur vos loyers
+              et placements.
+            </p>
+          )}
           {provisional && <p className="guide-prudence">{provisional}</p>}
           <EstimateNotes r={r} className="guide-prudence" />
         </div>
-      ) : <p className="guide-aide">Un montant du dossier est à corriger avant de pouvoir calculer l&apos;impôt. Il y est signalé.</p>}
+      ) : (
+        <p className="guide-aide">
+          Un montant du dossier est à corriger avant de pouvoir calculer l&apos;impôt. Il y est
+          signalé.
+        </p>
+      )}
 
       {missing.length > 0 && (
         <div className="guide-manque">
           <h2 className="heading">À compléter quand vous aurez les chiffres</h2>
           {missing.map((x) => (
             <button key={x.id} type="button" onClick={() => aller(x.id)}>
-              <span>{x.name}</span><span className="text-link">Compléter</span>
+              <span>{x.name}</span>
+              <span className="text-link">Compléter</span>
               <small>{x.where}</small>
             </button>
           ))}
@@ -349,8 +576,14 @@ function Fin({ r, taxYear, provisional, preleve, missing, aller, onClose }: {
       )}
 
       <div className="guide-actions">
-        <button type="button" className="btn btn-primary" onClick={onClose}>Ouvrir mon dossier</button>
-        {r && <Link href="/comparaisons" className="btn" onClick={onClose}>Tester une idée</Link>}
+        <button type="button" className="btn btn-primary" onClick={onClose}>
+          Ouvrir mon dossier
+        </button>
+        {r && (
+          <Link href="/comparaisons" className="btn" onClick={onClose}>
+            Tester une idée
+          </Link>
+        )}
       </div>
     </>
   );

@@ -1,5 +1,7 @@
-import { test } from "vitest";
 import assert from "node:assert/strict";
+
+import { test } from "vitest";
+
 import { wait, travelDuration, play } from "./motion";
 
 test("l'allure est la durée d'un trajet de 400 px, bornée aux extrêmes", () => {
@@ -11,7 +13,10 @@ test("l'allure est la durée d'un trajet de 400 px, bornée aux extrêmes", () =
 
 test("arrêter une suite l'interrompt en pleine pause", async () => {
   let fini = false;
-  const suite = play(async (signal) => { await wait(20, signal); fini = true; });
+  const suite = play(async (signal) => {
+    await wait(20, signal);
+    fini = true;
+  });
   suite.abort();
   await new Promise((ok) => setTimeout(ok, 40));
   assert.equal(fini, false);
