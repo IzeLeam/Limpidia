@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+
 import { authClient } from "@/features/auth/auth-client";
 import { forgetKeys } from "@/features/vault/browser-key-store";
 

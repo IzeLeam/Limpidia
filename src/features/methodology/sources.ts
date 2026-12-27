@@ -6,7 +6,8 @@ export const SOURCES = {
   secu2026: "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452", // art. 12
   cgi: "https://www.legifrance.gouv.fr/codes/id/LEGITEXT000006069577",
   css: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051218166", // art. L136-6
-  brochure: "https://www.impots.gouv.fr/actualite/publication-de-la-brochure-pratique-impot-sur-le-revenu-2026",
+  brochure:
+    "https://www.impots.gouv.fr/actualite/publication-de-la-brochure-pratique-impot-sur-le-revenu-2026",
   code: "https://gitlab.adullact.net/dgfip/impots-nationaux-revenu-patrimoine-particuliers/calculette-ir",
   simulator: "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2027/index.htm",
   bofip: "https://bofip.impots.gouv.fr/",

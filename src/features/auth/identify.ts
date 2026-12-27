@@ -21,7 +21,9 @@ export const identify = () =>
         },
         async (ctx) => {
           // same normalization as sign-up and sign-in (the client trims)
-          const user = await ctx.context.internalAdapter.findUserByEmail(ctx.body.email.toLowerCase());
+          const user = await ctx.context.internalAdapter.findUserByEmail(
+            ctx.body.email.toLowerCase(),
+          );
           // nothing else (providers, verification, ban) leaks from here
           return ctx.json({ next: user ? ("password" as const) : ("sign-up" as const) });
         },

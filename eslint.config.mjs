@@ -43,8 +43,8 @@ export default defineConfig([
     },
   },
   {
-    files: ["**/*.test.{ts,tsx}"],
+    files: ["**/*.test.{js,ts,tsx}"],
     rules: { "max-lines": "off", "max-lines-per-function": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".claude/**"]),
 ]);

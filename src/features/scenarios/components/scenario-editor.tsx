@@ -1,31 +1,66 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { NAME_MAX_LENGTH } from "@/config/limits";
-import { changedAnswers, formatEuros, sanitizeAnswers, validateAnswers, blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/model";
-import { encrypt, scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
-import { readStoredScenario } from "@/features/scenarios/stored-scenario";
-import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
-import { TaxForm } from "@/features/tax-form/components/tax-form";
-import { Detail, ScenarioTable, totalDifference, formatSigned } from "@/features/tax-statement/components/statement";
-import { AutosaveIndicator, useAutosave } from "@/components/autosave";
+import { useCallback, useMemo, useState } from "react";
 
-const text = (v: AnswerValue | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
+import { AutosaveIndicator, useAutosave } from "@/components/autosave";
+import { NAME_MAX_LENGTH } from "@/config/limits";
+import { readStoredScenario } from "@/features/scenarios/stored-scenario";
+import { TaxForm } from "@/features/tax-form/components/tax-form";
+import {
+  changedAnswers,
+  sanitizeAnswers,
+  validateAnswers,
+  blankAnswers,
+  type Answers,
+  type AnswerValue,
+} from "@/features/tax-form/model";
+import {
+  Detail,
+  ScenarioTable,
+  totalDifference,
+  formatSigned,
+} from "@/features/tax-statement/components/statement";
+import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
+import { encrypt, scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { formatEuros } from "@/lib/format";
+
+const text = (v: AnswerValue | undefined) =>
+  typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide";
 
 // Dossier et comparaison chiffrés passés par la page serveur, ouverts dans le navigateur
-export function EncryptedScenario({ id, taxFile, ciphertext }: { id: string; taxFile: string | null; ciphertext: string }) {
+export function EncryptedScenario({
+  id,
+  taxFile,
+  ciphertext,
+}: {
+  id: string;
+  taxFile: string | null;
+  ciphertext: string;
+}) {
   const opened = useDecrypted(`${taxFile}|${ciphertext}`, async (dek, userId) => {
     const stored = readStoredScenario(await decrypt(dek, ciphertext, scenarioContext(userId, id)));
-    const base = taxFile ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId))) : blankAnswers();
+    const base = taxFile
+      ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId)))
+      : blankAnswers();
     return { base, ...stored };
   });
-  return opened
-    ? <ScenarioEditor id={id} initialName={opened.name} base={opened.base} initialChanges={opened.changes} />
-    : null;
+  return opened ? (
+    <ScenarioEditor
+      id={id}
+      initialName={opened.name}
+      base={opened.base}
+      initialChanges={opened.changes}
+    />
+  ) : null;
 }
 
-function ScenarioEditor({ id, initialName, base, initialChanges }: {
+function ScenarioEditor({
+  id,
+  initialName,
+  base,
+  initialChanges,
+}: {
   id: string;
   initialName: string;
   base: Answers;
@@ -35,19 +70,34 @@ function ScenarioEditor({ id, initialName, base, initialChanges }: {
   const { dek, userId } = useVault();
   const [name, setNom] = useState(initialName);
   // Seules les cases qui diffèrent du dossier sont gardées : revenir à la valeur du dossier efface la modification.
-  const [changes, setModifications] = useState(() => changedAnswers(base, { ...base, ...initialChanges }));
+  const [changes, setModifications] = useState(() =>
+    changedAnswers(base, { ...base, ...initialChanges }),
+  );
   const values = useMemo(() => ({ ...base, ...changes }), [base, changes]);
   const validationBase = useMemo(() => validateAnswers(base), [base]);
   const validation = useMemo(() => validateAnswers(values), [values]);
-  const onChange = useCallback((code: string, v: AnswerValue) => setModifications((m) => {
-    const reste = { ...m };
-    delete reste[code];
-    return base[code] === v ? reste : { ...reste, [code]: v };
-  }), [base]);
-  const { status, error } = useAutosave(`/api/scenarios/${id}`, "PATCH", { name, changes }, async (c) => ({
-    // nom vidé : on garde le précédent
-    ciphertext: await encrypt(dek, { name: c.name.trim().slice(0, NAME_MAX_LENGTH) || initialName, changes: c.changes }, scenarioContext(userId, id)),
-  }));
+  const onChange = useCallback(
+    (code: string, v: AnswerValue) =>
+      setModifications((m) => {
+        const reste = { ...m };
+        delete reste[code];
+        return base[code] === v ? reste : { ...reste, [code]: v };
+      }),
+    [base],
+  );
+  const { status, error } = useAutosave(
+    `/api/scenarios/${id}`,
+    "PATCH",
+    { name, changes },
+    async (c) => ({
+      // nom vidé : on garde le précédent
+      ciphertext: await encrypt(
+        dek,
+        { name: c.name.trim().slice(0, NAME_MAX_LENGTH) || initialName, changes: c.changes },
+        scenarioContext(userId, id),
+      ),
+    }),
+  );
   const [deleteError, setSuppression] = useState("");
 
   async function remove() {
@@ -67,19 +117,35 @@ function ScenarioEditor({ id, initialName, base, initialChanges }: {
   return (
     <div className="simu">
       <Link href="/comparaisons" className="retour">
-        <svg viewBox="0 0 12 12" aria-hidden><path d="M7.5 2.5 4 6l3.5 3.5" /></svg>
+        <svg viewBox="0 0 12 12" aria-hidden>
+          <path d="M7.5 2.5 4 6l3.5 3.5" />
+        </svg>
         Comparaisons
       </Link>
-      <div className="mb-8 mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="mt-4 mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="w-full max-w-3xl">
-          <label htmlFor="nom-comparaison" className="sr-only">Nom de la comparaison</label>
-          <input id="nom-comparaison" value={name} maxLength={NAME_MAX_LENGTH} onChange={(e) => setNom(e.target.value)} className="titre-editable" />
+          <label htmlFor="nom-comparaison" className="sr-only">
+            Nom de la comparaison
+          </label>
+          <input
+            id="nom-comparaison"
+            value={name}
+            maxLength={NAME_MAX_LENGTH}
+            onChange={(e) => setNom(e.target.value)}
+            className="titre-editable"
+          />
         </div>
         <div className="flex items-center gap-5">
           <AutosaveIndicator status={status} error={error} />
-          <button type="button" className="btn btn-quiet px-3 text-danger" onClick={remove}>Supprimer</button>
+          <button type="button" className="btn btn-quiet px-3 text-danger" onClick={remove}>
+            Supprimer
+          </button>
         </div>
-        {deleteError && <p role="alert" className="w-full text-sm text-danger">{deleteError}</p>}
+        {deleteError && (
+          <p role="alert" className="w-full text-sm text-danger">
+            {deleteError}
+          </p>
+        )}
       </div>
 
       <div className="mise-en-page">
@@ -96,7 +162,11 @@ function ScenarioEditor({ id, initialName, base, initialChanges }: {
           ) : (
             <>
               <div className="chapeau" aria-live="polite">
-                <div className={`net ${difference < 0 ? "favorable" : difference > 0 ? "defavorable" : ""}`}>{amount}</div>
+                <div
+                  className={`net ${difference < 0 ? "favorable" : difference > 0 ? "defavorable" : ""}`}
+                >
+                  {amount}
+                </div>
                 <div className="etiquette">par rapport au dossier</div>
               </div>
               <ScenarioTable base={rBase} variant={rVariante} />
@@ -110,9 +180,21 @@ function ScenarioEditor({ id, initialName, base, initialChanges }: {
                 <tbody>
                   {codes.map((code) => (
                     <tr key={code}>
-                      <td><span className="code">{code}</span></td>
-                      <td className="m">{text(base[code])} → {text(changes[code])}</td>
-                      <td className="m"><button type="button" className="retablir" onClick={() => onChange(code, base[code])}>Rétablir</button></td>
+                      <td>
+                        <span className="code">{code}</span>
+                      </td>
+                      <td className="m">
+                        {text(base[code])} → {text(changes[code])}
+                      </td>
+                      <td className="m">
+                        <button
+                          type="button"
+                          className="retablir"
+                          onClick={() => onChange(code, base[code])}
+                        >
+                          Rétablir
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,31 +1,43 @@
 import { betterAuth } from "better-auth";
-import type { GoogleProfile } from "better-auth/social-providers";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, captcha, emailOTP } from "better-auth/plugins";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import type { GoogleProfile } from "better-auth/social-providers";
+
 import { db } from "@/db";
 import * as schema from "@/db/auth-schema";
-import { VERIFICATION_CODE_MINUTES, mailEnabled, sendResetPasswordEmail, sendVerificationCode } from "@/features/billing/emails";
+import {
+  VERIFICATION_CODE_MINUTES,
+  sendResetPasswordEmail,
+  sendVerificationCode,
+} from "@/features/auth/emails";
+import { mailEnabled } from "@/lib/email/mailer";
+
 import { identify, identifyPath } from "./identify";
-import { ac, roles } from "./permissions";
 import { MIN_PASSWORD_LENGTH, checkPassword } from "./password";
+import { ac, roles } from "./permissions";
 import { isSignUpAllowed } from "./sign-up-access";
 
 const env = process.env;
 
 // Providers are enabled only when their credentials are set
 const socialProviders = {
-  ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && {
-    google: {
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
-      mapProfileToUser: (profile: GoogleProfile) => ({ firstName: profile.given_name, lastName: profile.family_name }),
-    },
-  }),
-  ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && {
-    github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET },
-  }),
+  ...(env.GOOGLE_CLIENT_ID &&
+    env.GOOGLE_CLIENT_SECRET && {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        mapProfileToUser: (profile: GoogleProfile) => ({
+          firstName: profile.given_name,
+          lastName: profile.family_name,
+        }),
+      },
+    }),
+  ...(env.GITHUB_CLIENT_ID &&
+    env.GITHUB_CLIENT_SECRET && {
+      github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET },
+    }),
 };
 
 export type SocialProvider = "google" | "github";
@@ -88,16 +100,22 @@ export const auth = betterAuth({
         const firstName = cleanName(body?.firstName);
         const lastName = cleanName(body?.lastName);
         if (!firstName || !lastName) {
-          throw new APIError("BAD_REQUEST", { code: "NAME_REQUIRED", message: "Le prénom et le nom sont obligatoires." });
+          throw new APIError("BAD_REQUEST", {
+            code: "NAME_REQUIRED",
+            message: "Le prénom et le nom sont obligatoires.",
+          });
         }
         userInputs = [String(body?.email ?? ""), firstName, lastName];
       }
       const check = checkPassword(String(body?.[field] ?? ""), userInputs);
-      if (!check.ok) throw new APIError("BAD_REQUEST", { code: "WEAK_PASSWORD", message: check.message });
+      if (!check.ok)
+        throw new APIError("BAD_REQUEST", { code: "WEAK_PASSWORD", message: check.message });
       if (ctx.path === "/sign-up/email") {
         const [firstName, lastName] = userInputs.slice(1) as string[];
         // name stays Better Auth's display name, derived so the three never disagree
-        return { context: { body: { ...body, firstName, lastName, name: `${firstName} ${lastName}` } } };
+        return {
+          context: { body: { ...body, firstName, lastName, name: `${firstName} ${lastName}` } },
+        };
       }
     }),
   },
@@ -107,7 +125,10 @@ export const auth = betterAuth({
       create: {
         before: async (user) => {
           if (!isSignUpAllowed(user.email)) {
-            throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Cette adresse n'est pas invitée." });
+            throw new APIError("FORBIDDEN", {
+              code: "SIGNUP_CLOSED",
+              message: "Cette adresse n'est pas invitée.",
+            });
           }
         },
       },
@@ -135,7 +156,13 @@ export const auth = betterAuth({
           captcha({
             provider: "cloudflare-turnstile",
             secretKey: env.TURNSTILE_SECRET_KEY,
-            endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset", "/email-otp/send-verification-otp", identifyPath],
+            endpoints: [
+              "/sign-up/email",
+              "/sign-in/email",
+              "/request-password-reset",
+              "/email-otp/send-verification-otp",
+              identifyPath,
+            ],
           }),
         ]
       : []),

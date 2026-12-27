@@ -1,0 +1,111 @@
+# Architecture
+
+Comment le code est rangé, et les règles qu'il suit. Les calculs fiscaux sont décrits dans [regles-de-calcul.md](regles-de-calcul.md), la mise en production dans [exploitation.md](exploitation.md).
+
+## Les dossiers
+
+```text
+src/
+  app/            routes seulement : pages, mises en page et API
+  features/       un dossier par domaine
+  components/     briques d'interface communes (ui/, layout/)
+  lib/            outils sans rapport avec un domaine (formats, e-mail, thème, appels d'API)
+  config/         réglages : site, vendeur, limites
+  db/             schéma Drizzle et connexion
+drizzle/          migrations SQL
+```
+
+Un domaine contient ce dont il a besoin, et rien d'autre :
+
+```text
+features/scenarios/
+  components/     interface du domaine
+  queries.ts      accès à la base (serveur seulement)
+  ideas.ts        logique pure
+  ideas.test.ts   son test, à côté
+```
+
+| Domaine | Rôle |
+| --- | --- |
+| `tax-engine` | moteur de calcul : du foyer à l'impôt, sans interface ni base |
+| `tax-form` | cases du formulaire, validation des réponses, explications |
+| `tax-statement` | relevé du calcul, ligne par ligne |
+| `tax-file` | dossier du membre |
+| `scenarios` | comparaisons |
+| `declaration` | cases à recopier sur impots.gouv.fr |
+| `guide` | questionnaire de première saisie |
+| `vault` | chiffrement dans le navigateur, clés, kit de secours |
+| `auth`, `account`, `admin` | connexion, compte, administration |
+| `billing` | offre Plus, commandes, Stripe, rétractation |
+| `landing`, `mascot`, `navigation`, `legal`, `methodology`, `feedback` | page d'accueil, mascotte, en-têtes et pieds de page, pages légales, sources des règles, avis |
+
+## Les dépendances vont dans un seul sens
+
+`app` → `features` → `components`, `lib`, `db`, `config`. ESLint refuse l'inverse, ainsi que les imports en boucle. Un domaine peut en utiliser un autre (`scenarios` se sert de `tax-form`), jamais dans les deux sens. On importe un fichier directement, sans `index.ts` de regroupement.
+
+## Du navigateur à la base
+
+1. Le membre remplit le formulaire. `tax-form` valide les réponses, `tax-engine` calcule, tout se passe dans le navigateur.
+2. `vault` chiffre les réponses avec la clé du membre. Le serveur ne reçoit jamais que le texte chiffré.
+3. Une route de `app/api` vérifie la session, l'origine et le corps (`readMemberRequest`), puis appelle le `queries.ts` du domaine.
+4. `queries.ts` filtre toujours par l'utilisateur de la session.
+
+Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`errorResponse`, `emptyResponse`). Côté navigateur, `callApi` est le seul endroit qui appelle `fetch` vers nos routes.
+
+| Route | Rôle |
+| --- | --- |
+| `PUT /api/tax-file` | enregistrer le dossier |
+| `POST /api/scenarios`, `PATCH` et `DELETE /api/scenarios/[id]` | comparaisons |
+| `GET`, `PUT`, `DELETE /api/vault-key`, `POST /api/vault-key/password` | clé de chiffrement |
+| `POST` et `GET /api/checkout` | aller payer, revenir du paiement |
+| `POST /api/webhooks/stripe` | messages de Stripe |
+| `POST /api/withdrawal` | rétractation |
+| `POST /api/feedback` | avis |
+| `/api/auth/*` | Better Auth |
+
+## Le style
+
+- `app/globals.css` ne contient que les couleurs, les polices, les règles de base et trois utilitaires (`page-container`, `heading`, `numeral`). Aucune classe de composant.
+- Un composant se met en forme avec Tailwind. Quand les classes ne suffisent pas (animations, pseudo-éléments, états imbriqués), un module CSS porte le même nom, à côté de lui : `stepper.tsx` et `stepper.module.css`.
+- Les couleurs viennent des variables de la charte (`text-muted`, `bg-surface`, `border-line`…), qui donnent les deux thèmes. `dark:` est réservé aux exceptions.
+- Avant d'écrire un bouton, un champ ou un lien, regarder `components/ui`.
+
+## Conventions
+
+- Tout le code est en anglais : fichiers, fonctions, variables, classes, API, base, commentaires, tests. Seuls les textes affichés et les adresses des pages (`/tarifs`, `/comparaisons`) sont en français.
+- Fichiers en `kebab-case`, composants et types en `PascalCase`, fonctions et variables en `camelCase`, constantes de module en `UPPER_SNAKE_CASE`.
+- Une fonction fait une chose. Au-delà de 150 lignes, ou de 400 pour un fichier, ESLint demande de découper.
+- Les commentaires disent pourquoi, jamais quoi.
+- Prettier et ESLint (règles recommandées de Next.js et de typescript-eslint) décident de la forme. `npm run check` lance tout, GitHub aussi à chaque envoi.
+
+## Vocabulaire
+
+| Français | Code |
+| --- | --- |
+| dossier | `taxFile` |
+| comparaison | `scenario` |
+| relevé | `statement` |
+| foyer, personne à charge | `household`, `dependant` |
+| situation de famille | `familyStatus` |
+| réponses, case | `answers`, `box` |
+| millésime (année de l'impôt) | `taxYear` |
+| année des revenus | `incomeYear` |
+| parts, quotient (revenu par part) | `shares`, `incomePerShare` |
+| tranche, barème | `bracket`, `scale` |
+| abattement, déduction | `allowance`, `deduction` |
+| réduction, crédit d'impôt | `reduction`, `credit` |
+| décote | `lowIncomeDiscount` |
+| prélèvements sociaux | `socialLevies` |
+| prélèvement à la source, solde | `withheldTax`, `balance` |
+| clé de chiffrement, kit de secours | `vaultKey`, `recoveryKit` |
+| achat, commande, saison | `purchase`, `order`, `season` |
+| rétractation | `withdrawal` |
+
+## Ce qui ne doit pas changer
+
+Ces valeurs sont déjà dans des données enregistrées. Les modifier rendrait des dossiers illisibles.
+
+- Les contextes de chiffrement `dossier:<utilisateur>` et `comparaison:<utilisateur>:<id>`, et l'étiquette `limpidia-secours` du kit.
+- Le format chiffré `v2.<iv>.<données>`.
+- La base IndexedDB `limpidia`, version 1, magasin `cles`.
+- Les anciennes clés des réponses (`situation`, `autresRevenus`…), encore lues dans les dossiers enregistrés avant le passage à l'anglais.

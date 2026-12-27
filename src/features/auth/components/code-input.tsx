@@ -5,12 +5,21 @@ import { useState } from "react";
 // so typing, Backspace, paste and the OS code suggestion (autocomplete="one-time-code",
 // iOS/macOS read it from Mail and Messages) all behave natively. Submits the form
 // once every digit is in.
-export function CodeInput({ length = 6, name = "code", disabled }: { length?: number; name?: string; disabled?: boolean }) {
+export function CodeInput({
+  length = 6,
+  name = "code",
+  disabled,
+}: {
+  length?: number;
+  name?: string;
+  disabled?: boolean;
+}) {
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
 
   // keep the caret at the end: boxes fill left to right, Backspace empties the last one
-  const caretToEnd = (el: HTMLInputElement) => el.setSelectionRange(el.value.length, el.value.length);
+  const caretToEnd = (el: HTMLInputElement) =>
+    el.setSelectionRange(el.value.length, el.value.length);
 
   return (
     <div className="relative">
@@ -20,7 +29,7 @@ export function CodeInput({ length = 6, name = "code", disabled }: { length?: nu
           return (
             <div
               key={i}
-              className={`numeral flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-(--field) text-[28px] transition-colors ${
+              className={`flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-(--field) numeral text-[28px] transition-colors ${
                 current ? "border-foreground" : "border-(--field-border)"
               }`}
             >

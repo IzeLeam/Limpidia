@@ -1,6 +1,14 @@
 "use client";
 import { useLayoutEffect, useSyncExternalStore } from "react";
-import { THEME_EVENT, THEME_KEY, applyTheme, readThemePref, setThemePref, type ThemePref } from "@/lib/theme";
+
+import {
+  THEME_EVENT,
+  THEME_KEY,
+  applyTheme,
+  readThemePref,
+  setThemePref,
+  type ThemePref,
+} from "@/lib/theme";
 
 const order: ThemePref[] = ["system", "light", "dark"];
 const labels: Record<ThemePref, string> = { system: "système", light: "clair", dark: "sombre" };
@@ -40,8 +48,15 @@ export function ThemePicker() {
   return (
     <span role="group" aria-label="Thème" className="flex gap-1">
       {order.map((t) => (
-        <button key={t} type="button" aria-pressed={pref === t} aria-label={`Thème ${labels[t]}`} title={`Thème ${labels[t]}`}
-          className="btn btn-quiet size-9 px-0 text-muted aria-pressed:border-(--accent) aria-pressed:text-foreground" onClick={() => setThemePref(t)}>
+        <button
+          key={t}
+          type="button"
+          aria-pressed={pref === t}
+          aria-label={`Thème ${labels[t]}`}
+          title={`Thème ${labels[t]}`}
+          className="btn btn-quiet size-9 px-0 text-muted aria-pressed:border-(--accent) aria-pressed:text-foreground"
+          onClick={() => setThemePref(t)}
+        >
           <ThemeIcon pref={t} />
         </button>
       ))}

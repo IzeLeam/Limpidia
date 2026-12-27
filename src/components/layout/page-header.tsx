@@ -1,6 +1,14 @@
 // Haut de chaque page : le titre à gauche, l'état et les actions de cette page à droite.
 // Une nouvelle section va dans components/nav-membre.tsx, un réglage dans components/menu-compte.tsx.
-export function PageHeader({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
+export function PageHeader({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text?: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div>

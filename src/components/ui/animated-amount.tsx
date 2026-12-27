@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { formatEuros } from "@/features/tax-form/model";
+
+import { formatEuros } from "@/lib/format";
 
 const DURATION_MS = 450;
 
@@ -34,7 +35,9 @@ export function AnimatedAmount({ value, from = value }: { value: number; from?: 
   return (
     <>
       <span className="sr-only">{formatEuros(value)}</span>
-      <span ref={ref} aria-hidden>{formatEuros(initiale)}</span>
+      <span ref={ref} aria-hidden>
+        {formatEuros(initiale)}
+      </span>
     </>
   );
 }

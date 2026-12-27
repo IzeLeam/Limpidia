@@ -17,8 +17,12 @@ export function previewIdeas(base: Answers): { label: string; effect: number | n
   const startAmount = total(base);
   let shown = false;
   return IDEAS.map(({ label, code, amount }) => {
-    const afterIdea = shown || startAmount === null ? null : total({ ...base, [code]: String((parseAmount(base[code]) || 0) + amount) });
-    const effect = afterIdea === null || startAmount === null ? 0 : Math.round(afterIdea - startAmount);
+    const afterIdea =
+      shown || startAmount === null
+        ? null
+        : total({ ...base, [code]: String((parseAmount(base[code]) || 0) + amount) });
+    const effect =
+      afterIdea === null || startAmount === null ? 0 : Math.round(afterIdea - startAmount);
     if (effect) shown = true;
     return { label, effect: effect || null };
   });

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+
 import { UpgradeLabel } from "./plus-plan";
 
 // Mène à la page de paiement Stripe ; aucune donnée bancaire ne passe par le site
@@ -11,7 +12,11 @@ export function CheckoutButton({ discount }: { discount?: number }) {
   async function pay() {
     setPending(true);
     setErreur("");
-    const rep = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ earlySupporter: !!discount }) }).catch(() => null);
+    const rep = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ earlySupporter: !!discount }),
+    }).catch(() => null);
     const body = await rep?.json().catch(() => null);
     if (rep?.ok && body?.url) return location.assign(body.url);
     setPending(false);
@@ -20,8 +25,14 @@ export function CheckoutButton({ discount }: { discount?: number }) {
 
   return (
     <>
-      <button type="button" className="btn" disabled={pending} onClick={pay}><UpgradeLabel discount={discount} /></button>
-      {error && <p role="alert" className="erreur">{error}</p>}
+      <button type="button" className="btn" disabled={pending} onClick={pay}>
+        <UpgradeLabel discount={discount} />
+      </button>
+      {error && (
+        <p role="alert" className="erreur">
+          {error}
+        </p>
+      )}
     </>
   );
 }

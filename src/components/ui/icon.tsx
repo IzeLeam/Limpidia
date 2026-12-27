@@ -10,7 +10,11 @@ const traces = {
     <>
       <rect x="8" y="4" width="16" height="24" rx="2.5" />
       <rect x="11" y="7" width="10" height="4" rx="1" />
-      {[15, 19, 23].flatMap((y) => [11.8, 16, 20.2].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.05" fill="currentColor" stroke="none" />))}
+      {[15, 19, 23].flatMap((y) =>
+        [11.8, 16, 20.2].map((x) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.05" fill="currentColor" stroke="none" />
+        )),
+      )}
     </>
   ),
   variants: (
@@ -33,7 +37,16 @@ export type Icon = keyof typeof traces;
 
 export function Icon({ name, className = "size-8" }: { name: Icon; className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 32 32"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       {traces[name]}
     </svg>
   );

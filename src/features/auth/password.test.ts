@@ -1,5 +1,7 @@
-import { test } from "vitest";
 import assert from "node:assert/strict";
+
+import { test } from "vitest";
+
 import { checkPassword } from "./password";
 
 test("rejects short, common and personal passwords", () => {

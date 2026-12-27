@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/opengraph-image.png" alt="Limpidia : Chaque euro s’explique." width="820">
+  <img src="src/app/opengraph-image.png" alt="Limpidia : Chaque euro s’explique." width="820">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-0B3026?logo=react&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-0B3026?logo=typescript&logoColor=white">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17-0B3026?logo=postgresql&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-112%20passent-B57142">
+  <a href="https://github.com/IzeLeam/Limpidia/actions/workflows/ci.yml"><img alt="Vérifications" src="https://github.com/IzeLeam/Limpidia/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
 
 ---
@@ -39,7 +39,7 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 
 ## Le moteur de calcul
 
-`lib/fiscal/` contient le calcul (`impot.js`), les paramètres sourcés de chaque millésime (`config.js`) et le modèle du formulaire (`formulaire.ts`). Le simulateur officiel calcule côté serveur sans publier ses règles : elles ont été reconstruites depuis la brochure pratique de la DGFiP, le code source officiel du calcul (langage M) et le texte du projet de loi de finances, puis couvertes par **94 cas de test** chiffrés.
+`src/features/tax-engine` contient le calcul, une fonction pure par étape, et les paramètres sourcés de chaque millésime ; `src/features/tax-form`, le modèle du formulaire et sa validation. Le simulateur officiel calcule côté serveur sans publier ses règles : elles ont été reconstruites depuis la brochure pratique de la DGFiP, le code source officiel du calcul (langage M) et le texte du projet de loi de finances, puis couvertes par des cas de test chiffrés. Le résultat est aussi comparé aux réponses du simulateur officiel 2026 sur **224 foyers inventés**, dont 115 tirés au hasard.
 
 - [docs/regles-de-calcul.md](docs/regles-de-calcul.md) : chaque règle retenue, dans l'ordre du calcul, avec ses sources.
 - [docs/plan-simulation-officielle.md](docs/plan-simulation-officielle.md) : l'inventaire des cases du simulateur officiel et l'état de chacune.
@@ -69,11 +69,11 @@ Une charte (encre, ivoire, sauge, cuivre ; Newsreader et Source Sans 3) déclin�
 | Authentification | Better Auth : e-mail et mot de passe, Google, codes de vérification, rôles |
 | E-mail | Nodemailer (SMTP) |
 | Déploiement | Docker Compose derrière Traefik (HTTPS Let's Encrypt), migrations au démarrage |
-| Tests | `node --test` |
+| Qualité | ESLint (Next.js, typescript-eslint), Prettier, Vitest, GitHub Actions |
 
 ## Démarrer en local
 
-Node 22 ou plus, et Docker pour la base :
+Node 24.15 ou plus, et Docker pour la base :
 
 ```bash
 docker run -d --name limpidia-db -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app \
@@ -85,8 +85,8 @@ npm run dev
 ```
 
 ```bash
-npm test        # moteur de calcul, formulaire, chiffrement, mots de passe, invitations
-npm run lint
+npm run check   # mise en forme, ESLint, types et tests, comme sur GitHub
+npm run format  # remet en forme
 ```
 
 Mise en production, variables d'environnement, e-mail, OAuth et administration : [docs/exploitation.md](docs/exploitation.md).
@@ -94,13 +94,15 @@ Mise en production, variables d'environnement, e-mail, OAuth et administration :
 ## Organisation du dépôt
 
 ```text
-app/                  pages (accueil, dossier, comparaisons, compte, admin, connexion) et routes API
-components/accueil/   scènes de la page d'accueil et leur mascotte (regie.tsx)
-components/simulateur/ formulaire, relevé, comparaisons, enregistrement automatique
-lib/fiscal/           moteur de calcul, paramètres par millésime, modèle du formulaire
-lib/                  authentification, chiffrement, accès aux dossiers, e-mails
-db/, drizzle/         schéma Drizzle et migrations SQL
-docs/                 règles de calcul, inventaire des cases, exploitation, charte graphique
+src/app/          routes : pages et API
+src/features/     un dossier par domaine : moteur de calcul, formulaire, comparaisons, coffre, paiement…
+src/components/   briques d'interface communes
+src/lib/          outils partagés
+src/config/       réglages du site
+src/db/, drizzle/ schéma Drizzle et migrations SQL
+docs/             architecture, règles de calcul, exploitation, charte graphique
 ```
+
+Structure, règles et vocabulaire du code : [docs/architecture.md](docs/architecture.md).
 
 L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).

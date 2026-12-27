@@ -26,7 +26,7 @@ Chaque case officielle y est rattachée à sa règle, à ses paramètres et à s
 | CGI (Légifrance), BOFiP | Texte de loi et doctrine en cas de doute | <https://www.legifrance.gouv.fr>, <https://bofip.impots.gouv.fr> |
 | Loi de finances 2027 | Paramètres 2027, provisoires jusqu'à la promulgation | [Texte définitif n° 413](https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf) |
 
-Règle de travail : un paramètre n'entre dans `lib/fiscal/config.js` qu'avec sa source (article ou page de brochure) en commentaire.
+Règle de travail : un paramètre n'entre dans `src/features/tax-engine/parameters.ts` qu'avec sa source (article ou page de brochure) en commentaire.
 
 ## 3. Ordre du calcul cible
 

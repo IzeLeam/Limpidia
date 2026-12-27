@@ -1,8 +1,18 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 
-export function WithdrawalForm({ name, email, orderReference, purchasedOn }: { name: string; email: string; orderReference: string; purchasedOn: string }) {
+export function WithdrawalForm({
+  name,
+  email,
+  orderReference,
+  purchasedOn,
+}: {
+  name: string;
+  email: string;
+  orderReference: string;
+  purchasedOn: string;
+}) {
   const [pending, setPending] = useState(false);
   const [error, setErreur] = useState("");
   const [done, setFait] = useState<{ le: string; refunded: boolean } | null>(null);
@@ -21,25 +31,60 @@ export function WithdrawalForm({ name, email, orderReference, purchasedOn }: { n
     return (
       <div role="status" className="max-w-[60ch] text-[17px]">
         <p>
-          Votre rétractation est enregistrée, le {new Date(done.le).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })}.
-          {done.refunded ? " Le remboursement est lancé, il arrive sur votre carte sous quelques jours." : " Le remboursement suivra sous 14 jours au plus."}
+          Votre rétractation est enregistrée, le{" "}
+          {new Date(done.le).toLocaleString("fr-FR", {
+            dateStyle: "long",
+            timeStyle: "short",
+            timeZone: "Europe/Paris",
+          })}
+          .
+          {done.refunded
+            ? " Le remboursement est lancé, il arrive sur votre carte sous quelques jours."
+            : " Le remboursement suivra sous 14 jours au plus."}
         </p>
-        <p className="mt-3">Votre dossier reste gratuit. <Link href="/dossier" className="text-link">Revenir à mon dossier</Link></p>
+        <p className="mt-3">
+          Votre dossier reste gratuit.{" "}
+          <Link href="/dossier" className="text-link">
+            Revenir à mon dossier
+          </Link>
+        </p>
       </div>
     );
   }
   return (
     <div className="max-w-2xl">
       <dl className="divide-y divide-line border-y border-rule">
-        {[["Contrat", orderReference], ["Acheté le", purchasedOn], ["Nom", name], ["Confirmation envoyée à", email]].map(([k, v]) => (
-          <div key={k} className="flex flex-wrap items-center justify-between gap-x-4 py-4 text-[15px]"><dt className="text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>
+        {[
+          ["Contrat", orderReference],
+          ["Acheté le", purchasedOn],
+          ["Nom", name],
+          ["Confirmation envoyée à", email],
+        ].map(([k, v]) => (
+          <div
+            key={k}
+            className="flex flex-wrap items-center justify-between gap-x-4 py-4 text-[15px]"
+          >
+            <dt className="text-muted">{k}</dt>
+            <dd className="font-semibold">{v}</dd>
+          </div>
         ))}
       </dl>
-      <p className="mt-6 text-[17px]">Vous serez remboursé en totalité et Plus se refermera. Votre dossier et vos comparaisons restent dans votre compte.</p>
-      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
+      <p className="mt-6 text-[17px]">
+        Vous serez remboursé en totalité et Plus se refermera. Votre dossier et vos comparaisons
+        restent dans votre compte.
+      </p>
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
       <div className="mt-6 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-primary" disabled={pending} onClick={confirmer}>Confirmer la rétractation</button>
-        <Link href="/compte" className="btn">Garder Plus</Link>
+        <button type="button" className="btn btn-primary" disabled={pending} onClick={confirmer}>
+          Confirmer la rétractation
+        </button>
+        <Link href="/compte" className="btn">
+          Garder Plus
+        </Link>
       </div>
     </div>
   );

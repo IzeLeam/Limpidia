@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+
 import { auth } from "@/features/auth/auth";
 import { safeNext } from "@/features/auth/safe-next";
 
@@ -40,5 +41,14 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dossier/:path*", "/comparaisons/:path*", "/compte/:path*", "/declaration", "/avis", "/retractation", "/admin/:path*", "/login"],
+  matcher: [
+    "/dossier/:path*",
+    "/comparaisons/:path*",
+    "/compte/:path*",
+    "/declaration",
+    "/avis",
+    "/retractation",
+    "/admin/:path*",
+    "/login",
+  ],
 };
