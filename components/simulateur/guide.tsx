@@ -141,7 +141,7 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
         </button>
         {/* Un trait par question, pour compter ce qui reste ; seule l'étape en cours est nommée */}
         <div className="guide-rail" style={{ "--pas": pas } as CSSProperties} role="progressbar" aria-label="Avancement du guide" aria-valuemin={0} aria-valuemax={questions.length}
-          aria-valuenow={rang} aria-valuetext={q ? `Étape ${rang + 1} sur ${questions.length} : ${q.nom}` : "Terminé"}>
+          aria-valuenow={rang} aria-valuetext={q ? `Étape ${rang + 1} sur ${questions.length} : ${q.nom}` : "Terminé"}>
           {questions.map((x, i) => (
             <span key={x.id} style={{ "--i": i } as CSSProperties}>
               {i === rang && <em data-droite={i >= questions.length / 2 || undefined}>{x.nom}</em>}
@@ -258,7 +258,7 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
 }
 
 const libelle = (r: Resultat) => (r.impotNet < 0 ? "Crédits d'impôt restitués" : `Impôt ${r.millesime} estimé`);
-const solde = (r: Resultat) => (r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`);
+const solde = (r: Resultat) => (r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`);
 
 // « 35000 » s'affiche « 35 000 » ; le curseur de texte garde sa place, comptée depuis la droite
 const brut = (t: string) => t.replace(/[^\d,.]/g, "");
@@ -272,7 +272,7 @@ function ChampGuide({ champ, valeur, erreur, curseur, changer }: { champ: Champ;
     return (
       <div className="guide-champ guide-nombre">
         <span>{nom}</span>
-        <Compteur valeur={n} max={MAX_ENFANTS} nom={champ.label} retirer={`En retirer : ${champ.label}`} ajouter={`En ajouter : ${champ.label}`} changer={(v) => changer(emptyIfZero(String(v)))} />
+        <Compteur valeur={n} max={MAX_ENFANTS} nom={champ.label} retirer={`En retirer : ${champ.label}`} ajouter={`En ajouter : ${champ.label}`} changer={(v) => changer(emptyIfZero(String(v)))} />
         {erreur && <p className="err" role="alert">{erreur}</p>}
       </div>
     );

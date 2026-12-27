@@ -39,7 +39,7 @@ export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) 
     <form onSubmit={creer} className="space-y-3">
       <label htmlFor="nom" className="titre block text-[22px]">Nouvelle comparaison</label>
       <div className="flex flex-wrap items-center gap-2">
-        <input ref={champ} id="nom" name="nom" required maxLength={NOM_MAX} placeholder="Ex. : rattacher Léa au foyer" className="input w-full max-w-md" />
+        <input ref={champ} id="nom" name="nom" required maxLength={NOM_MAX} placeholder="Ex. : rattacher Léa au foyer" className="input w-full max-w-md" />
         <button className="btn btn-primary" disabled={pending}>Créer</button>
       </div>
       {suggestions && (

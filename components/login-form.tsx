@@ -286,7 +286,7 @@ export function LoginForm({
                     href={`/forgot-password?email=${encodeURIComponent(email)}`}
                     className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
                   >
-                    Mot de passe oublié ?
+                    Mot de passe oublié ?
                   </Link>
                 )}
               </div>

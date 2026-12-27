@@ -5,7 +5,7 @@ const messages: Record<string, string> = {
   USER_ALREADY_EXISTS: "Un compte existe déjà avec cette adresse.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Un compte existe déjà avec cette adresse.",
   PASSWORD_TOO_SHORT: "Ce mot de passe est trop court.",
-  EMAIL_NOT_VERIFIED: "Vérifiez d'abord votre adresse : un nouveau code vient de vous être envoyé.",
+  EMAIL_NOT_VERIFIED: "Vérifiez d'abord votre adresse : un nouveau code vient de vous être envoyé.",
   INVALID_TOKEN: "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
   SESSION_EXPIRED: "Votre session a expiré. Reconnectez-vous puis réessayez.",
   SESSION_NOT_FRESH: "Par sécurité, reconnectez-vous puis réessayez.",

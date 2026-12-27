@@ -11,7 +11,7 @@ export async function lireRequete(req: Request): Promise<{ userId: string; corps
   const origin = req.headers.get("origin");
   if (origin && (!URL.canParse(origin) || new URL(origin).host !== req.headers.get("host"))) return reponse(403, "Origine refusée.");
   const session = await auth.api.getSession({ headers: req.headers });
-  if (!session) return reponse(401, "Session expirée : reconnectez-vous.");
+  if (!session) return reponse(401, "Session expirée : reconnectez-vous.");
   if (Number(req.headers.get("content-length") ?? 0) > TAILLE_MAX) return reponse(413, "Requête trop volumineuse.");
   const texte = await req.text();
   if (texte.length > TAILLE_MAX) return reponse(413, "Requête trop volumineuse.");

@@ -4,14 +4,14 @@ import { eur, lire, type Resultat, type Saisie } from "@/lib/fiscal/formulaire";
 
 const fmtPct = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtNum = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-export const pct = (x: number) => `${fmtPct.format(x)} %`;
+export const pct = (x: number) => `${fmtPct.format(x)} %`;
 export const nombre = (x: number) => fmtNum.format(x);
 
 const REDUCTIONS: Record<string, string> = {
-  dons75: "Dons aux organismes d'aide aux personnes (75 %)", chambord: "Dons pour le château de Chambord (75 %)",
+  dons75: "Dons aux organismes d'aide aux personnes (75 %)", chambord: "Dons pour le château de Chambord (75 %)",
   locAvantages: "Loc'Avantages", prestationCompensatoire: "Prestation compensatoire",
   hebergement: "Hébergement en établissement pour personnes dépendantes", renteSurvie: "Contrats de rente-survie et d'épargne handicap",
-  scolarite: "Enfants scolarisés", dons66: "Dons aux œuvres (66 %)",
+  scolarite: "Enfants scolarisés", dons66: "Dons aux œuvres (66 %)",
   revenusEtrangers: "Crédit égal à l'impôt français sur revenus étrangers", autres: "Autres réductions",
 };
 const NOMS = ["déclarant 1", "déclarant 2", "1re personne à charge", "2e personne à charge"];
@@ -45,15 +45,15 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
   const revenus: Ligne[] = [
     ...r.membres.flatMap((m, i): Ligne[] => (i === 0 || m.salairesBrut > 0 || m.deduction > 0 ? [
       [`Salaires, ${NOMS[i]}`, eur(m.salairesBrut)],
-      m.deduction > 0 && [m.fraisReels ? "Frais réels" : "Abattement de 10 %", moins(m.deduction), "detail"],
+      m.deduction > 0 && [m.fraisReels ? "Frais réels" : "Abattement de 10 %", moins(m.deduction), "detail"],
     ] : [])),
     pensionsBrut > 0 && ["Pensions, retraites", eur(pensionsBrut)],
-    r.abattementPensions > 0 && ["Abattement de 10 % sur les pensions", moins(r.abattementPensions), "detail"],
+    r.abattementPensions > 0 && ["Abattement de 10 % sur les pensions", moins(r.abattementPensions), "detail"],
     r.rentes > 0 && ["Rentes viagères, fraction imposable", eur(r.rentes)],
     autresRevenus > 0 && ["Autres revenus", eur(autresRevenus)],
     r.rcmBrutBareme > 0 && [s["2OP"] ? "Capitaux mobiliers au barème" : "Produits d'assurance-vie au barème", eur(r.rcmBrutBareme)],
     r.abattementAVBareme > 0 && ["Abattement assurance-vie", moins(r.abattementAVBareme), "detail"],
-    r.abattementDividendes > 0 && ["Abattement de 40 % sur dividendes", moins(r.abattementDividendes), "detail"],
+    r.abattementDividendes > 0 && ["Abattement de 40 % sur dividendes", moins(r.abattementDividendes), "detail"],
     r.fraisRcm > 0 && ["Frais déductibles", moins(r.fraisRcm), "detail"],
     r.deficitRcmImpute > 0 && ["Déficits antérieurs", moins(r.deficitRcmImpute), "detail"],
     r.plusValuesBareme > 0 && ["Plus-values de cession au barème", eur(r.plusValuesBareme)],
@@ -79,13 +79,13 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.impotQuotient > 0 && ["Impôt sur les revenus exceptionnels (quotient 4)", plus(r.impotQuotient)],
     r.effetTauxEffectif > 0 && ["Application du taux effectif", moins(r.effetTauxEffectif)],
     ["Impôt brut", eur(r.impotBrut), "sous-total"],
-    r.reductionOutreMer > 0 && [`Réduction outre-mer (${s.residence === "G" ? "40" : "30"} %)`, moins(r.reductionOutreMer)],
+    r.reductionOutreMer > 0 && [`Réduction outre-mer (${s.residence === "G" ? "40" : "30"} %)`, moins(r.reductionOutreMer)],
     r.decote > 0 && ["Décote", moins(r.decote)],
     r.reductions > 0 && ["Réductions d'impôt", moins(r.reductions)],
     ...Object.entries(r.detailReductions).map(([k, x]): Ligne => x > 0 && [REDUCTIONS[k], eur(x), "detail"]),
-    r.plafonnementNiches > 0 && ["Plafonnement global des avantages fiscaux (10 000 €)", plus(r.plafonnementNiches)],
+    r.plafonnementNiches > 0 && ["Plafonnement global des avantages fiscaux (10 000 €)", plus(r.plafonnementNiches)],
     r.pfu > 0 && [`Prélèvement forfaitaire unique sur ${eur(r.basePfu)} de capitaux mobiliers et plus-values`, plus(r.pfu)],
-    r.prelevementPensionsCapital > 0 && ["Prélèvement de 7,5 % sur pensions en capital", plus(r.prelevementPensionsCapital)],
+    r.prelevementPensionsCapital > 0 && ["Prélèvement de 7,5 % sur pensions en capital", plus(r.prelevementPensionsCapital)],
     r.cehr > 0 && ["Contribution exceptionnelle sur les hauts revenus", plus(r.cehr)],
     r.cdhr > 0 && ["Contribution différentielle sur les hauts revenus", plus(r.cdhr)],
     lire(s["8TF"]) > 0 && ["Reprise de réductions ou de crédits d'impôt", plus(lire(s["8TF"]))],
@@ -105,7 +105,7 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.retenues > 0 && ["Prélèvement à la source déjà payé", moins(r.retenues)],
     r.acomptes > 0 && ["Acomptes déjà payés", moins(r.acomptes)],
     r.regularisations > 0 && ["Impôt déjà rendu", plus(r.regularisations)],
-    lire(s["2CK"]) > 0 && ["Acompte de 12,8 % sur capitaux mobiliers", moins(lire(s["2CK"]))],
+    lire(s["2CK"]) > 0 && ["Acompte de 12,8 % sur capitaux mobiliers", moins(lire(s["2CK"]))],
     lire(s["8EA"]) > 0 && ["Avance de réductions et crédits reçue", plus(lire(s["8EA"]))],
     [r.solde >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.solde)), "total"],
   ];
@@ -115,11 +115,11 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.psBaseMobiliers > r.psBaseRcm && ["Plus-values et rentes viagères", eur(r.psBaseMobiliers - r.psBaseRcm)],
     r.psBaseRcm > 0 && ["Placements non prélevés par la banque", eur(r.psBaseRcm)],
     lire(s["2DI"]) > 0 && ["Revenus à soumettre à la CSG et à la CRDS (2DI)", eur(lire(s["2DI"]))],
-    r.psCsgCrds > 0 && ["CSG et CRDS (9,7 %)", eur(r.psCsgCrds), "detail"],
-    r.psCsgCrdsMobiliers > 0 && ["CSG et CRDS (11,1 %)", eur(r.psCsgCrdsMobiliers), "detail"],
-    ["Prélèvement de solidarité (7,5 %)", eur(r.psSolidarite), "detail"],
+    r.psCsgCrds > 0 && ["CSG et CRDS (9,7 %)", eur(r.psCsgCrds), "detail"],
+    r.psCsgCrdsMobiliers > 0 && ["CSG et CRDS (11,1 %)", eur(r.psCsgCrdsMobiliers), "detail"],
+    ["Prélèvement de solidarité (7,5 %)", eur(r.psSolidarite), "detail"],
     r.psCreditEtranger > 0 && ["Crédit d'impôt sur vos loyers étrangers", moins(r.psCreditEtranger), "detail"],
-    r.prelevementsSociaux === 0 && r.psTotal > 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psTotal)],
+    r.prelevementsSociaux === 0 && r.psTotal > 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psTotal)],
     ["Prélèvements sociaux", eur(r.prelevementsSociaux), r.psDejaPayes > 0 ? "sous-total" : "total"],
     r.psDejaPayes > 0 && ["Acomptes déjà payés, nets des régularisations", moins(r.psDejaPayes)],
     r.psDejaPayes > 0 && [r.soldePs >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.soldePs)), "total"],
@@ -128,14 +128,14 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
   const autreOption = r.impotAutreOptionRCM ?? r.impotNet;
   const ecartRcm = autreOption - r.impotNet;
   const mentions = [
-    r.reductionsCalculees > r.reductions && `Réductions d'impôt non utilisées : ${eur(r.reductionsCalculees - r.reductions)} (elles ne sont pas remboursables).`,
-    r.donsReportables > 0 && `Dons reportables sur les cinq années suivantes : ${eur(r.donsReportables)}.`,
-    r.deficitRcmReportable > 0 && `Déficit de capitaux mobiliers reportable : ${eur(r.deficitRcmReportable)}.`,
-    r.csgDeductibleSuivante > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${eur(r.csgDeductibleSuivante)}.`,
-    r.deficitReportable > 0 && `Déficit foncier reportable sur les années suivantes : ${eur(r.deficitReportable)}.`,
+    r.reductionsCalculees > r.reductions && `Réductions d'impôt non utilisées : ${eur(r.reductionsCalculees - r.reductions)} (elles ne sont pas remboursables).`,
+    r.donsReportables > 0 && `Dons reportables sur les cinq années suivantes : ${eur(r.donsReportables)}.`,
+    r.deficitRcmReportable > 0 && `Déficit de capitaux mobiliers reportable : ${eur(r.deficitRcmReportable)}.`,
+    r.csgDeductibleSuivante > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${eur(r.csgDeductibleSuivante)}.`,
+    r.deficitReportable > 0 && `Déficit foncier reportable sur les années suivantes : ${eur(r.deficitReportable)}.`,
     r.membres.some((m) => m.salairesBrut > 0) && `Épargne retraite : vos revenus de ${r.revenus} ouvrent un nouveau plafond de déduction de ${eur(r.nouveauxPlafondsPer[0])}`
       + (r.couple ? ` pour vous et de ${eur(r.nouveauxPlafondsPer[1])} pour votre conjoint.` : "."),
-    r.optionRcmUtile && `Capitaux mobiliers : ${s["2OP"] ? "au prélèvement forfaitaire" : "avec l'option pour le barème"}, l'impôt serait de ${eur(autreOption)}. `
+    r.optionRcmUtile && `Capitaux mobiliers : ${s["2OP"] ? "au prélèvement forfaitaire" : "avec l'option pour le barème"}, l'impôt serait de ${eur(autreOption)}. `
       + (Math.round(ecartRcm) === 0 ? "Les deux régimes sont équivalents."
         : ecartRcm > 0 ? `Avec ${s["2OP"] ? "l'option pour le barème" : "le prélèvement forfaitaire"}, vous économisez ${eur(ecartRcm)}.`
           : `L'autre régime ferait économiser ${eur(-ecartRcm)}.`),
@@ -170,7 +170,7 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
         </table>
       ) : <p className="mention">Le quotient familial est nul.</p>}
       <p className="mention">
-        Le taux de prélèvement est celui du foyer, appliqué à partir de septembre {Number(r.millesime)} ; il ignore les réductions et crédits d&apos;impôt.
+        Le taux de prélèvement est celui du foyer, appliqué à partir de septembre {Number(r.millesime)} ; il ignore les réductions et crédits d&apos;impôt.
       </p>
     </>
   );
@@ -186,7 +186,7 @@ export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
         <div className="etiquette">{r.impotNet < 0 ? "Crédits d'impôt restitués" : `Impôt sur le revenu ${r.millesime}`}</div>
         {prelevements && (
           <div className={`solde${r.solde < 0 ? " rembourse" : ""}`}>
-            {r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`}
+            {r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`}
           </div>
         )}
       </div>

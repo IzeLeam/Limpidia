@@ -49,7 +49,7 @@ export const LIGNES_SALAIRES: [string, string, "case"?][] = [
 ];
 export const LIGNES_PENSIONS: [string, string][] = [
   ["pensions", "Pensions de retraite et rentes"],
-  ["pensionsCapital", "Pensions de retraite en capital taxables à 7,5 %"],
+  ["pensionsCapital", "Pensions de retraite en capital taxables à 7,5 %"],
   ["per", "Pensions en capital des plans d'épargne retraite"],
   ["invalidite", "Pensions d'invalidité"],
   ["alimentaires", "Pensions alimentaires perçues"],
@@ -235,14 +235,14 @@ export function valider(s: Saisie) {
   const textes = {
     // code M : la case T ne joue que pour une personne seule non veuve ayant une personne à charge
     "0BT": cases["0BT"] && (s.situation === "V" || enfants + nb("0CH") + nb("0CR") + nb("0DJ") < 1)
-      ? "Sans effet : il faut au moins une personne à charge, hors veuvage." : "",
+      ? "Sans effet : il faut au moins une personne à charge, hors veuvage." : "",
     per: sansPlafond
-      ? "Sans plafond saisi, les cotisations ne sont pas déduites : reportez celui de votre dernier avis d'impôt."
+      ? "Sans plafond saisi, les cotisations ne sont pas déduites : reportez celui de votre dernier avis d'impôt."
       : "",
     "8TK": etrangers === 0 || nb("8TK") === etrangers ? ""
-      : nb("8TK") > 0 ? `Vos revenus étrangers avec crédit d'impôt font ${eur(etrangers)} : si le total diffère ici, l'administration peut refuser le crédit.`
-        : `Laissez vide : nous reporterons ${eur(etrangers)}, le total de vos revenus étrangers avec crédit d'impôt.`,
-    preleves: preleves > 0 ? "" : "Aucune de ces cases n'est remplie : nous supposons que votre banque a déjà tout prélevé.",
+      : nb("8TK") > 0 ? `Vos revenus étrangers avec crédit d'impôt font ${eur(etrangers)} : si le total diffère ici, l'administration peut refuser le crédit.`
+        : `Laissez vide : nous reporterons ${eur(etrangers)}, le total de vos revenus étrangers avec crédit d'impôt.`,
+    preleves: preleves > 0 ? "" : "Aucune de ces cases n'est remplie : nous supposons que votre banque a déjà tout prélevé.",
     "l-7UQ": chambord ? "Dons pour la restauration du château de Chambord" : `Dons aux organismes d'aide aux personnes versés du 14.10 au 31.12.${p.revenus}`,
     scolarite: p.reductions.scolarite.college ? "" : "Réduction supprimée par la loi de finances pour 2027, dès les revenus 2026.",
     "l-7WN": `Sommes versées en ${p.revenus}`,

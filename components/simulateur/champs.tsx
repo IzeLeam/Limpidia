@@ -37,7 +37,7 @@ function Origine({ champ }: { champ: ReturnType<typeof useChamp> }) {
   if (!champ.modifie) return null;
   return (
     <p className="origine">
-      Dossier : {texteBase(champ.valeurBase)}
+      Dossier : {texteBase(champ.valeurBase)}
       <button type="button" className="retablir" onClick={champ.retablir}>Rétablir</button>
     </p>
   );
@@ -186,7 +186,7 @@ export function Entetes({ textes }: { textes: string[] }) {
 
 function Cellule({ code, nom, type }: { code: string; nom: string; type?: TypeCellule }) {
   const c = useChamp(code);
-  const titre = c.modifie ? `Dossier : ${texteBase(c.valeurBase)}` : undefined;
+  const titre = c.modifie ? `Dossier : ${texteBase(c.valeurBase)}` : undefined;
   if (type === "case") {
     return (
       <div className={c.modifie ? "modifie" : undefined} title={titre}>

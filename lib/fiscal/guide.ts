@@ -96,9 +96,9 @@ export const QUESTIONS: Question[] = [
   {
     id: "retraite2025", nom: "Impôt de l'an dernier",
     si: (s) => parametres(String(s.annee)).revenus === 2026 && nb(s, "1AS") + nb(s, "1BS") > 0,
-    titre: () => "Étiez-vous déjà à la retraite en 2025, sans impôt à payer cette année-là ?",
-    aide: "Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à 1 000 € pour le foyer.",
-    ou: "Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à 61 €.",
+    titre: () => "Étiez-vous déjà à la retraite en 2025, sans impôt à payer cette année-là ?",
+    aide: "Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à 1 000 € pour le foyer.",
+    ou: "Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à 61 €.",
     options: [
       { id: "oui", label: "Oui", ecrit: { nonImposable2025: true } },
       { id: "non", label: "Non", ecrit: { nonImposable2025: false } },

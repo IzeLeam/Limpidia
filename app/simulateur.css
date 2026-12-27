@@ -211,9 +211,10 @@
 }
 .simu table { width: 100%; border-collapse: collapse; }
 .simu td, .simu th { padding: 8px 0; border-bottom: 1px solid var(--filet); text-align: left; font-weight: 400; vertical-align: baseline; }
-.simu th { font-size: 13px; color: var(--gris); }
-.simu td.m, .simu th.m { text-align: right; white-space: nowrap; padding-left: 18px; }
+.simu th { font-size: 13px; color: var(--gris); vertical-align: bottom; }
+.simu td.m, .simu th.m { text-align: right; padding-left: 18px; }
 .simu td.m {
+  white-space: nowrap;
   font-family: var(--font-newsreader), Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
   font-size: 16.5px;

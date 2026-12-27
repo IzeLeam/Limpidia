@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   if (typeof id !== "string" || !UUID.test(id) || !blocValide(donnees)) return reponse(400, "Requête invalide.");
   if (!(await aAcces(r.userId))) return reponse(402, "Passez à Plus pour créer une comparaison.");
   const resultat = await creerComparaison(r.userId, id, donnees);
-  if (resultat === "limite") return reponse(409, `Limite de ${MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une.`);
+  if (resultat === "limite") return reponse(409, `Limite de ${MAX_COMPARAISONS} comparaisons atteinte : supprimez-en une.`);
   if (resultat === "existe") return reponse(409, "Création impossible. Réessayez.");
   return Response.json({ id }, { status: 201 });
 }

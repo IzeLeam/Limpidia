@@ -58,11 +58,11 @@ export function Comparaison() {
       <div className="barres entre" style={{ "--base": base / max, "--total": total / max } as React.CSSProperties}>
         <div>
           <p><span>Votre dossier aujourd’hui</span><span className="chiffre">{eur(base)}</span></p>
-          <div className="barre-impot" aria-hidden><i /></div>
+          <div className="barre-ecart" aria-hidden><i /></div>
         </div>
         <div className="barre-avec">
           <p><span>Avec ces changements</span><span className="chiffre"><Defilant valeur={total} /></span></p>
-          <div className={`barre-impot ${sens(ecart)}`} aria-hidden><i /><b /></div>
+          <div className={`barre-ecart ${sens(ecart)}`} aria-hidden><i /><b /></div>
         </div>
         <p className="verdict titre" aria-live={demo ? "off" : "polite"}>
           {ecart === 0 ? "Aucun écart" : <span className={sens(ecart)}>{eur(Math.abs(ecart))} d’impôt en {ecart < 0 ? "moins" : "plus"}</span>}

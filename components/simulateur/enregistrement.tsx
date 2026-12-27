@@ -25,7 +25,7 @@ export function useEnregistrement<T>(url: string, methode: "PUT" | "PATCH", corp
         if (enAttente.current === texte) setEtat("enregistre");
       } catch (e) {
         setEtat("erreur");
-        setErreur(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Connexion perdue : les dernières modifications ne sont pas enregistrées.");
+        setErreur(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Connexion perdue : les dernières modifications ne sont pas enregistrées.");
       }
     });
   };

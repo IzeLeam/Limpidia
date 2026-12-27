@@ -8,7 +8,7 @@ export function Bandeau({ offre: { prix, soutien } }: { offre: Offre }) {
   return (
     <aside className="bandeau" aria-label="Offre de lancement">
       <Link href="/tarifs" className="cadre">
-        <span><span className="large">Offre de lancement : </span>Limpidia Plus à <strong>{soutien.prix}</strong> au lieu de <s>{prix}</s></span>
+        <span><span className="large">Offre de lancement : </span>Limpidia Plus à <strong>{soutien.prix}</strong> au lieu de <s>{prix}</s></span>
         <span className="reste"><span className="large">Il reste </span>{soutien.restantes} place{soutien.restantes > 1 ? "s" : ""}<span className="large"> sur {PLACES_SOUTIEN}</span></span>
         <span className="large profiter">En profiter</span>
       </Link>

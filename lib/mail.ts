@@ -65,7 +65,7 @@ const heure = (d: Date) => d.toLocaleTimeString("fr-FR", { timeStyle: "short", t
 // Achat et rétractation : la loi demande une confirmation que le client garde, avec le contrat dedans.
 export function confirmerAchat(to: string, a: { saison: string; paiement: string | null; createdAt: Date }, prix: string, prixSoutien: boolean) {
   ecrire(to, `Confirmation de votre achat ${appName}`, {
-    apercu: `Formule Plus, saison ${a.saison} : ${prix} payés le ${date(a.createdAt)}.`,
+    apercu: `Formule Plus, saison ${a.saison} : ${prix} payés le ${date(a.createdAt)}.`,
     titre: "Merci pour votre achat",
     corps: [
       `La formule Plus est ouverte sur votre compte jusqu’au 31 décembre ${a.saison} inclus.`,
@@ -73,13 +73,13 @@ export function confirmerAchat(to: string, a: { saison: string; paiement: string
         lignes: [["Date", `${date(a.createdAt)} à ${heure(a.createdAt)}`], ["Référence", a.paiement ?? ""], [`Formule Plus, saison ${a.saison}`, prix]],
         total: ["Total payé", prix],
       },
-      `${siteConfig.tva && `${siteConfig.tva}. `}Paiement unique : rien ne sera prélevé ensuite.`,
+      `${siteConfig.tva && `${siteConfig.tva}. `}Paiement unique : rien ne sera prélevé ensuite.`,
       { bouton: "Ouvrir mes comparaisons", url: `${site}/comparaisons` },
-      `Vous changez d’avis ? Vous pouvez renoncer à cet achat pendant ${RETRACTATION_JOURS} jours, sans donner de raison. Vous êtes remboursé en totalité.`,
+      `Vous changez d’avis ? Vous pouvez renoncer à cet achat pendant ${RETRACTATION_JOURS} jours, sans donner de raison. Vous êtes remboursé en totalité.`,
       { lien: "Renoncer à mon achat", url: `${site}/retractation` },
       ...question,
     ],
-    raison: `Vous recevez cet e-mail parce que vous avez acheté la formule Plus sur ${appName}. Gardez-le : il contient votre contrat.`,
+    raison: `Vous recevez cet e-mail parce que vous avez acheté la formule Plus sur ${appName}. Gardez-le : il contient votre contrat.`,
     conditions: conditionsDeVente(a.saison, prixSoutien),
   }, true);
 }
@@ -90,7 +90,7 @@ export function accuserRetractation(to: string, a: { saison: string; paiement: s
     apercu: `Demande reçue le ${date(demande)} à ${heure(demande)}. Vous êtes remboursé en totalité.`,
     titre: "Votre rétractation est enregistrée",
     corps: [
-      "Nous avons bien reçu votre demande. Gardez cet e-mail : il en est la preuve.",
+      "Nous avons bien reçu votre demande. Gardez cet e-mail : il en est la preuve.",
       {
         lignes: [
           ["Demande reçue le", `${date(demande)} à ${heure(demande)} (heure de Paris)`],
@@ -110,7 +110,7 @@ export function accuserRetractation(to: string, a: { saison: string; paiement: s
     raison: `Vous recevez cet e-mail parce que vous avez renoncé à un achat sur ${appName}.`,
   }, true);
   if (aRembourser && transporter && avisVers) {
-    transporter.sendMail({ from, to: avisVers, subject: `À rembourser dans Stripe · ${appName}`, text: `Le remboursement automatique a échoué. À faire à la main : ${aRembourser}` })
+    transporter.sendMail({ from, to: avisVers, subject: `À rembourser dans Stripe · ${appName}`, text: `Le remboursement automatique a échoué. À faire à la main : ${aRembourser}` })
       .catch((e) => console.error("[mail] alerte de remboursement non envoyée", e));
   }
 }
@@ -122,11 +122,11 @@ export function sendVerificationCode(to: string, code: string) {
     apercu: `Il est valable ${VERIFICATION_CODE_MINUTES} minutes.`,
     titre: "Confirmez votre adresse",
     corps: [
-      `Saisissez ce code sur ${appName} pour terminer la création de votre compte :`,
+      `Saisissez ce code sur ${appName} pour terminer la création de votre compte :`,
       { code },
-      `Il est valable ${VERIFICATION_CODE_MINUTES} minutes. Ne le communiquez à personne : nous ne vous le demanderons jamais.`,
+      `Il est valable ${VERIFICATION_CODE_MINUTES} minutes. Ne le communiquez à personne : nous ne vous le demanderons jamais.`,
     ],
-    raison: `Vous recevez cet e-mail parce que votre adresse a été utilisée pour ouvrir un compte ${appName}. Si ce n’est pas vous, ignorez-le : sans ce code, le compte reste inactif.`,
+    raison: `Vous recevez cet e-mail parce que votre adresse a été utilisée pour ouvrir un compte ${appName}. Si ce n’est pas vous, ignorez-le : sans ce code, le compte reste inactif.`,
   });
 }
 
@@ -135,11 +135,11 @@ export function sendResetPasswordEmail(to: string, url: string) {
     apercu: "Le lien est valable une heure.",
     titre: "Choisissez un nouveau mot de passe",
     corps: [
-      `Vous avez demandé à changer le mot de passe de votre compte ${appName}. Ce lien est valable une heure :`,
+      `Vous avez demandé à changer le mot de passe de votre compte ${appName}. Ce lien est valable une heure :`,
       { bouton: "Choisir un mot de passe", url },
-      "Préparez votre kit de secours : il faudra le saisir pour rouvrir votre dossier chiffré.",
-      `Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur : ${url}`,
+      "Préparez votre kit de secours : il faudra le saisir pour rouvrir votre dossier chiffré.",
+      `Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur : ${url}`,
     ],
-    raison: "Vous recevez cet e-mail parce qu’un changement de mot de passe a été demandé pour cette adresse. Si ce n’est pas vous, ignorez-le : votre mot de passe actuel ne change pas.",
+    raison: "Vous recevez cet e-mail parce qu’un changement de mot de passe a été demandé pour cette adresse. Si ce n’est pas vous, ignorez-le : votre mot de passe actuel ne change pas.",
   });
 }

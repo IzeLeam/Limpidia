@@ -115,7 +115,7 @@ export default function CommentOnCalcule() {
         <p>On retire ensuite les pensions alimentaires versées, l’épargne retraite, la part de CSG déductible et l’abattement des personnes âgées ou invalides. Il reste le revenu imposable.</p>
         <EnSavoirPlus sur="les déductions" bofip={[["pensions alimentaires", 2022], ["épargne retraite", 1124], ["personnes âgées ou invalides", 2036]]}>
           <ul>
-            <li><strong>CSG déductible :</strong> celle de l’an dernier (6DE) et, avec l’option 2OP, {taux(ps.csgDeductible)} des placements déjà prélevés par votre banque (2BH, 2DF).</li>
+            <li><strong>CSG déductible :</strong> celle de l’an dernier (6DE) et, avec l’option 2OP, {taux(ps.csgDeductible)} des placements déjà prélevés par votre banque (2BH, 2DF).</li>
             <li><strong>Ordre :</strong> CSG déductible, pensions aux enfants majeurs, autres pensions, déductions diverses, monuments historiques, puis épargne retraite. Chacune est limitée au revenu restant.</li>
             <li><strong>Pensions alimentaires :</strong> au plus {eur(p.abattementEnfantMarie)} par enfant majeur. Celles fixées par un jugement d’avant 2006 sont majorées de 25 %. <Cgi art="156 et 196 B" />.</li>
             <li><strong>Épargne retraite :</strong> déduite dans la limite du plafond de votre avis d’impôt (6PS à 6PU), que les conjoints peuvent mettre en commun (6QR). Sans plafond saisi, rien n’est déduit. Une personne qui vient de s’installer en France (6QW) dispose de quatre fois le plafond de l’année. Le détail du calcul affiche aussi le nouveau plafond ouvert par vos revenus : 10 % du revenu d’activité, entre {eur(p.epargneRetraite.min)} et {eur(p.epargneRetraite.max)}. <Cgi art="163 quatervicies" />.</li>

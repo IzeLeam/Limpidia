@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { siteConfig } from "@/site.config";
 
 // Montré une seule fois, à la création de la clé : sans lui, un mot de passe oublié rend les données illisibles.
@@ -14,10 +14,13 @@ export function KitSecours({ kit, continuer }: { kit: string; continuer: () => v
     <section className="max-w-xl space-y-4" aria-labelledby="kit-titre">
       <h2 id="kit-titre" className="titre text-[22px]">Votre kit de secours</h2>
       <p className="text-[15px] text-muted">
-        Vos données sont chiffrées dans votre navigateur : personne ne peut les lire sans votre mot de passe, pas même nous.
+        Vos données sont chiffrées dans votre navigateur : personne ne peut les lire sans votre mot de passe, pas même nous.
         Si vous l&apos;oubliez, ce kit est le seul moyen de les retrouver. Rangez-le maintenant, il ne sera plus affiché.
       </p>
-      <p className="select-all rounded-[3px] border border-rule px-4 py-3 text-center font-mono text-lg tracking-wider break-all">{kit}</p>
+      <p className="select-all rounded-[3px] border border-rule px-4 py-3 text-center font-mono text-lg tracking-wider text-balance">
+        {/* A line only breaks between two groups */}
+        {kit.split("-").map((g, i) => <Fragment key={i}>{i > 0 && <>-<wbr /></>}{g}</Fragment>)}
+      </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

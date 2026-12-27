@@ -101,8 +101,8 @@ export function Formulaire({ valeurs, changer, validation, base }: {
         <Section num={3} titre="Pensions, retraites, rentes">
           <Grille lignes={LIGNES_PENSIONS.map(([cle, lib]) => [lib, codesLigne(cle)])} colonnes={MEMBRES} />
           <Grille entetes={false} lignes={[[`Ne perçoit plus ces pensions alimentaires ou étrangères en ${validation.p.revenus + 1}`, FIN_PENSIONS, "case"]]} colonnes={MEMBRES} />
-          <Case code="nonImposable2025">Retraité en 2025, sans impôt à payer sur les revenus 2025 (moins de 61 €)</Case>
-          <span className="label">Rentes viagères à titre onéreux : total du foyer, selon l&apos;âge d&apos;entrée en jouissance</span>
+          <Case code="nonImposable2025">Retraité en 2025, sans impôt à payer sur les revenus 2025 (moins de 61 €)</Case>
+          <span className="label">Rentes viagères à titre onéreux : total du foyer, selon l&apos;âge d&apos;entrée en jouissance</span>
           <Grille lignes={[["Rentes", RENTES], ["Rentes de source étrangère avec crédit d'impôt égal à l'impôt français", RENTES_CI]]} colonnes={AGES} />
         </Section>
 
@@ -121,20 +121,20 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           </SousSection>
           <SousSection titre="Assurance-vie et contrats de capitalisation">
             <span className="label sous-titre">Contrats de plus de 8 ans</span>
-            <Montant code="2DH">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire de 7,5 %</Montant>
-            <Montant code="2CH">Versements avant le 27.9.2017 : autres produits</Montant>
+            <Montant code="2DH">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire de 7,5 %</Montant>
+            <Montant code="2CH">Versements avant le 27.9.2017 : autres produits</Montant>
             <Montant code="2UU">Versements depuis le 27.9.2017 : total à répartir entre 2VV et 2WW</Montant>
-            <Montant code="2VV">Versements depuis le 27.9.2017 : produits imposables à 7,5 %</Montant>
-            <Montant code="2WW">Versements depuis le 27.9.2017 : produits imposables à 12,8 %</Montant>
+            <Montant code="2VV">Versements depuis le 27.9.2017 : produits imposables à 7,5 %</Montant>
+            <Montant code="2WW">Versements depuis le 27.9.2017 : produits imposables à 12,8 %</Montant>
             <span className="label sous-titre">Contrats de moins de 8 ans</span>
-            <Montant code="2XX">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire</Montant>
-            <Montant code="2YY">Versements avant le 27.9.2017 : autres produits</Montant>
+            <Montant code="2XX">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire</Montant>
+            <Montant code="2YY">Versements avant le 27.9.2017 : autres produits</Montant>
             <Montant code="2ZZ">Versements depuis le 27.9.2017</Montant>
             <span className="label sous-titre">Gains de cession de bons et contrats</span>
-            <Montant code="2VM">Versements avant le 27.9.2017 : gains soumis au prélèvement libératoire</Montant>
-            <Montant code="2VN">Versements avant le 27.9.2017 : autres gains</Montant>
-            <Montant code="2VO">Versements depuis le 27.9.2017 : gains imposables à 7,5 %</Montant>
-            <Montant code="2VP">Versements depuis le 27.9.2017 : gains imposables à 12,8 %</Montant>
+            <Montant code="2VM">Versements avant le 27.9.2017 : gains soumis au prélèvement libératoire</Montant>
+            <Montant code="2VN">Versements avant le 27.9.2017 : autres gains</Montant>
+            <Montant code="2VO">Versements depuis le 27.9.2017 : gains imposables à 7,5 %</Montant>
+            <Montant code="2VP">Versements depuis le 27.9.2017 : gains imposables à 12,8 %</Montant>
             <span className="label">Pertes de cession des années passées</span>
             <Grille lignes={[["Perte restante", PERTES_ASSURANCE_VIE]]} colonnes={validation.entetesPertesAssuranceVie} />
           </SousSection>
@@ -157,7 +157,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <span className="label">Déficits des années antérieures non encore déduits</span>
             <Grille lignes={[["Déficit restant", DEFICITS_RCM]]} colonnes={validation.entetesDeficitsRcm} />
             <Montant code="2AB">Crédits d&apos;impôt sur valeurs étrangères</Montant>
-            <Montant code="2DM">Impatriés : revenus perçus à l&apos;étranger exonérés (abattement de 50 %)</Montant>
+            <Montant code="2DM">Impatriés : revenus perçus à l&apos;étranger exonérés (abattement de 50 %)</Montant>
           </SousSection>
         </Section>
 
@@ -188,7 +188,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <Montant code="6GU">Autres pensions alimentaires</Montant>
           <Montant code="6DG">Charges foncières des monuments historiques</Montant>
           <Montant code="6DD">Déductions diverses</Montant>
-          <span className="label">Épargne retraite : PER, PERP, Préfon, Corem, CGOS et assimilés</span>
+          <span className="label">Épargne retraite : PER, PERP, Préfon, Corem, CGOS et assimilés</span>
           <Grille lignes={LIGNES_PER} colonnes={["déclarant 1", "déclarant 2", "pers. à charge"]} />
           <Case code="6QR">Bénéficier du plafond non utilisé de votre conjoint</Case>
           <Case code="6QW">Nouvellement domicilié en France en {validation.p.revenus}, après trois ans à l&apos;étranger</Case>
@@ -214,13 +214,13 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="7DR">Aides perçues pour cet emploi (APA, PCH, CESU préfinancé…)</Montant>
             <Montant code="7DL" entier>Nombre d&apos;ascendants de plus de 65 ans bénéficiaires de l&apos;APA</Montant>
             <Case code="7DQ">Vous employez directement un salarié à domicile pour la première fois cette année</Case>
-            <Case code="7DG">Vous, votre conjoint ou une personne à charge êtes invalide (carte d&apos;invalidité ou mention « invalidité »)</Case>
-            <Paire label="Dépendance : frais d'hébergement en établissement" champs={[["7CD", <>1<sup>re</sup> personne</>], ["7CE", <>2<sup>e</sup> personne</>]]} />
+            <Case code="7DG">Vous, votre conjoint ou une personne à charge êtes invalide (carte d&apos;invalidité ou mention « invalidité »)</Case>
+            <Paire label="Dépendance : frais d'hébergement en établissement" champs={[["7CD", <>1<sup>re</sup> personne</>], ["7CE", <>2<sup>e</sup> personne</>]]} />
           </SousSection>
-          <SousSection titre="Enfants : garde, scolarité">
+          <SousSection titre="Enfants : garde, scolarité">
             <span className="label">Frais de garde des enfants de moins de 6 ans, nets des aides</span>
             <Grille lignes={[["Enfant à charge", GARDE], ["Enfant en résidence alternée", GARDE_ALTERNEE]]} colonnes={["1er enfant", "2e enfant", "3e enfant"]} />
-            <span className="label">Enfants poursuivant des études : nombre</span>
+            <span className="label">Enfants poursuivant des études : nombre</span>
             <Grille
               lignes={[["Collège", ["7EA", "7EB"], "entier"], ["Lycée", ["7EC", "7ED"], "entier"], ["Enseignement supérieur", ["7EF", "7EG"], "entier"]]}
               colonnes={["à charge", "en résidence alternée"]}

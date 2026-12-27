@@ -44,7 +44,7 @@ export function AdminUserActions({
         className="btn h-8 px-3"
         disabled={busy || isSelf}
         onClick={() => {
-          if (confirm("Supprimer ce compte, son dossier et ses comparaisons ?")) run(() => authClient.admin.removeUser({ userId }));
+          if (confirm("Supprimer ce compte, son dossier et ses comparaisons ?")) run(() => authClient.admin.removeUser({ userId }));
         }}
       >
         Supprimer

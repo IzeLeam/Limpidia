@@ -40,7 +40,7 @@ export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: s
     <>
       {!dossier && (
         <p className="mb-6 text-[17px]">
-          Votre dossier est encore vide : <Link href="/dossier" className="lien">remplissez-le d&apos;abord</Link>.
+          Votre dossier est encore vide : <Link href="/dossier" className="lien">remplissez-le d&apos;abord</Link>.
         </p>
       )}
 
@@ -63,7 +63,7 @@ export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: s
             <thead>
               <tr>
                 <th>Comparaison</th>
-                <th className="m">Cases modifiées</th>
+                <th className="m max-sm:hidden">Cases modifiées</th>
                 <th className="m">Impôt et prélèvements sociaux</th>
                 <th className="m">Écart avec le dossier</th>
               </tr>
@@ -72,7 +72,7 @@ export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: s
               {resultatBase && (
                 <tr>
                   <td className="sous">Dossier</td>
-                  <td className="m">—</td>
+                  <td className="m max-sm:hidden">—</td>
                   <td className="m">{eur(resultatBase.impotNet + resultatBase.prelevementsSociaux)}</td>
                   <td className="m">—</td>
                 </tr>
@@ -80,7 +80,7 @@ export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: s
               {lignes.map((l) => (
                 <tr key={l.id}>
                   <td><Link href={`/comparaisons/${l.id}`} className="lien">{l.nom}</Link></td>
-                  <td className="m">{l.modifiees}</td>
+                  <td className="m max-sm:hidden">{l.modifiees}</td>
                   <td className="m">{l.total === null ? "à corriger" : eur(l.total)}</td>
                   <td className={`m ${l.ecart === null || l.ecart === 0 ? "" : l.ecart < 0 ? "favorable" : "defavorable"}`}>
                     {l.ecart === null ? "—" : signe(l.ecart)}
