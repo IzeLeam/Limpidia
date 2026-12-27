@@ -9,9 +9,9 @@ import { AuthHeading } from "./auth-shell";
 import { NewPasswordField } from "./password-field";
 import { useCaptcha } from "./use-captcha";
 import { CodeInput } from "./code-input";
-import { ouvrirApresConnexion } from "@/features/vault/components/vault-gate";
-import { KitSecours } from "@/features/vault/components/recovery-kit";
-import { oublier } from "@/features/vault/browser-key-store";
+import { unlockAfterSignIn } from "@/features/vault/components/vault-gate";
+import { RecoveryKit } from "@/features/vault/components/recovery-kit";
+import { forgetKeys } from "@/features/vault/browser-key-store";
 
 const providerLabels: Record<SocialProvider, string> = { google: "Google", github: "GitHub" };
 
@@ -48,8 +48,8 @@ export function LoginForm({
   providers,
   mailEnabled,
   captchaSiteKey,
-  ouvert,
-  creer,
+  isOpen,
+  createVault,
   notice: initialNotice,
 }: {
   next: string;
@@ -57,15 +57,15 @@ export function LoginForm({
   providers: SocialProvider[];
   mailEnabled: boolean;
   captchaSiteKey: string;
-  ouvert: boolean;
-  creer: boolean; // venu d'un bouton « Commencer » : seul le titre change, l'adresse décide
+  isOpen: boolean;
+  createVault: boolean; // venu d'un bouton « Commencer » : seul le titre change, l'adresse décide
   notice?: Notice;
 }) {
   const router = useRouter();
   const captcha = useCaptcha(captchaSiteKey);
   const [step, setStep] = useState<Step>("email");
   // gardé jusqu'à la fin de la connexion (code compris) pour ouvrir la clé des données sans le redemander
-  const motDePasse = useRef("");
+  const passwordRef = useRef("");
   const [kit, setKit] = useState("");
   const [email, setEmail] = useState(initialEmail);
   const [names, setNames] = useState({ first: "", last: "" });
@@ -91,18 +91,18 @@ export function LoginForm({
 
   // arriver ici veut dire être déconnecté (session expirée comprise) : la clé ouverte dans ce navigateur part avec
   useEffect(() => {
-    oublier();
+    forgetKeys();
   }, []);
 
   // Connecté : ouvre (ou crée au premier passage) la clé des données avec le mot de passe, puis continue.
   // En cas d'échec, la page membre la redemandera.
-  async function terminer() {
+  async function finish() {
     setPending(true);
-    const nouveauKit = motDePasse.current ? await ouvrirApresConnexion(motDePasse.current).catch(() => null) : null;
-    motDePasse.current = "";
+    const newKit = passwordRef.current ? await unlockAfterSignIn(passwordRef.current).catch(() => null) : null;
+    passwordRef.current = "";
     setPending(false);
-    if (nouveauKit) {
-      setKit(nouveauKit);
+    if (newKit) {
+      setKit(newKit);
       return setStep("kit");
     }
     router.push(next);
@@ -142,7 +142,7 @@ export function LoginForm({
   async function onPassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const password = String(new FormData(e.currentTarget).get("password"));
-    motDePasse.current = password;
+    passwordRef.current = password;
     const { error } = await run(() => authClient.signIn.email({ email, password, fetchOptions: captcha.fetchOptions }));
     // right password, unverified email: the server just sent a fresh code
     if (error?.code === "EMAIL_NOT_VERIFIED") {
@@ -150,7 +150,7 @@ export function LoginForm({
       return toVerify();
     }
     if (error) return;
-    await terminer();
+    await finish();
   }
 
   async function onVerify(e: React.FormEvent<HTMLFormElement>) {
@@ -159,7 +159,7 @@ export function LoginForm({
     // signs in on success (autoSignInAfterVerification)
     const { error } = await run(() => authClient.emailOtp.verifyEmail({ email, otp }));
     if (error) return setCodeRound((n) => n + 1);
-    await terminer();
+    await finish();
   }
 
   async function resendCode() {
@@ -180,7 +180,7 @@ export function LoginForm({
     const { data, error } = await run(() =>
       authClient.signUp.email({
         email,
-        password: (motDePasse.current = String(f.get("password"))),
+        password: (passwordRef.current = String(f.get("password"))),
         // the server derives name from these two (lib/auth.ts hook)
         name: `${firstName} ${lastName}`,
         firstName,
@@ -191,7 +191,7 @@ export function LoginForm({
     if (error) return;
     // no session token = email verification required before signing in
     if (!data?.token) return toVerify();
-    await terminer();
+    await finish();
   }
 
   async function social(provider: SocialProvider) {
@@ -234,7 +234,7 @@ export function LoginForm({
     <>
       {step === "email" && (
         <>
-          <AuthHeading title={creer ? "Créer votre compte" : "Se connecter"} />
+          <AuthHeading title={createVault ? "Créer votre compte" : "Se connecter"} />
           {providers.length > 0 && (
             <>
               <div className="grid gap-3">
@@ -300,7 +300,7 @@ export function LoginForm({
 
       {step === "sign-up" && (
         <>
-          <AuthHeading title="Créer votre compte" subtitle={ouvert ? "Le dossier et son calcul sont gratuits." : "Inscription réservée aux adresses invitées."} />
+          <AuthHeading title="Créer votre compte" subtitle={isOpen ? "Le dossier et son calcul sont gratuits." : "Inscription réservée aux adresses invitées."} />
           <form onSubmit={onSignUp} className="space-y-3">
             {emailRow}
             <div className="grid grid-cols-2 gap-3">
@@ -359,7 +359,7 @@ export function LoginForm({
         </>
       )}
 
-      {step === "kit" && <KitSecours kit={kit} continuer={() => { router.push(next); router.refresh(); }} />}
+      {step === "kit" && <RecoveryKit kit={kit} onContinue={() => { router.push(next); router.refresh(); }} />}
 
       {/* kept outside the steps so the widget survives step changes */}
       {captcha.widget}

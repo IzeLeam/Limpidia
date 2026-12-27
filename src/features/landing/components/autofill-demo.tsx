@@ -2,57 +2,57 @@
 import { useEffect, useRef, useState } from "react";
 import { useScene } from "./mascot-director";
 
-const LIGNES = [
-  { cle: "situation", code: "", libelle: "Situation", valeur: "Pacsés" },
-  { cle: "enfants", code: "0CF", libelle: "Enfants à charge", valeur: "2" },
-  { cle: "salaires", code: "1AJ", libelle: "Salaires", valeur: "42 000 €" },
-  { cle: "garde", code: "7GA", libelle: "Frais de garde", valeur: "2 300 €" },
-  { cle: "dons", code: "7UF", libelle: "Dons", valeur: "150 €" },
+const ROWS = [
+  { vaultKey: "situation", code: "", label: "Situation", value: "Pacsés" },
+  { vaultKey: "enfants", code: "0CF", label: "Enfants à charge", value: "2" },
+  { vaultKey: "salaires", code: "1AJ", label: "Salaires", value: "42 000 €" },
+  { vaultKey: "garde", code: "7GA", label: "Frais de garde", value: "2 300 €" },
+  { vaultKey: "dons", code: "7UF", label: "Dons", value: "150 €" },
 ];
 const CADENCE = 550; // ms par case
 
 const Trait = ({ d }: { d: string }) => <svg viewBox="0 0 16 16" aria-hidden><path d={d} /></svg>;
 
 // L'extension à venir, dans un navigateur dessiné. Le membre clique ; les cases se remplissent seules.
-export function Remplissage() {
+export function AutofillDemo() {
   const zone = useRef<HTMLDivElement>(null);
-  const [ouvert, setOuvert] = useState(true);
-  const [remplies, setRemplies] = useState(LIGNES.length);
-  const [enCours, setEnCours] = useState(false);
-  const fini = remplies === LIGNES.length;
+  const [isOpen, setOuvert] = useState(true);
+  const [filledRows, setRemplies] = useState(ROWS.length);
+  const [inProgress, setEnCours] = useState(false);
+  const fini = filledRows === ROWS.length;
 
   useEffect(() => {
-    if (!enCours) return;
+    if (!inProgress) return;
     const t = setTimeout(() => {
-      setRemplies(remplies + 1);
-      if (remplies + 1 >= LIGNES.length) setEnCours(false);
+      setRemplies(filledRows + 1);
+      if (filledRows + 1 >= ROWS.length) setEnCours(false);
     }, CADENCE);
     return () => clearTimeout(t);
-  }, [enCours, remplies]);
+  }, [inProgress, filledRows]);
 
-  const vider = () => { setEnCours(false); setRemplies(0); };
-  const remplir = () => { setRemplies(0); setEnCours(true); };
+  const clearQuestion = () => { setEnCours(false); setRemplies(0); };
+  const fill = () => { setRemplies(0); setEnCours(true); };
 
   useScene(zone, async (a) => {
-    vider();
+    clearQuestion();
     setOuvert(false);
-    await a.attends(500);
-    await a.va(".ext-bouton");
-    a.appuie();
+    await a.wait(500);
+    await a.goTo(".ext-bouton");
+    a.press();
     setOuvert(true);
-    await a.attends(700);
-    await a.va(".ext-panneau button");
-    a.appuie();
-    remplir();
-    await a.attends(500);
+    await a.wait(700);
+    await a.goTo(".ext-panneau button");
+    a.press();
+    fill();
+    await a.wait(500);
     // Elle a fait sa part : elle regarde la page se remplir
-    a.flane('[data-champ="enfants"]');
-    await a.attends(CADENCE * LIGNES.length + 600);
-    await a.va(".site-suivant");
-    a.appuie();
-    await a.attends(500);
-    a.flane('[data-champ="garde"]');
-    await a.attends(5000);
+    a.stroll('[data-champ="enfants"]');
+    await a.wait(CADENCE * ROWS.length + 600);
+    await a.goTo(".site-suivant");
+    a.press();
+    await a.wait(500);
+    a.stroll('[data-champ="garde"]');
+    await a.wait(5000);
   });
 
   return (
@@ -65,8 +65,8 @@ export function Remplissage() {
       <div className="nav-barre">
         <span className="nav-fleches" aria-hidden><Trait d="M13 8H3.5M7.5 4l-4 4 4 4" /><Trait d="M3 8h9.5M8.5 4l4 4-4 4" /><Trait d="M12.5 8a4.5 4.5 0 1 1-1.4-3.2M11.5 2.5v2.7H8.8" /></span>
         <span className="nav-adresse"><Trait d="M4.5 7.5h7v5h-7zM6 7.5V5.7a2 2 0 0 1 4 0v1.8" />cfspart.impots.gouv.fr</span>
-        <button type="button" className="ext-bouton" aria-expanded={ouvert} aria-label="Extension Limpidia" onClick={() => setOuvert(!ouvert)}>
-          <span className="monogramme" aria-hidden />
+        <button type="button" className="ext-bouton" aria-expanded={isOpen} aria-label="Extension Limpidia" onClick={() => setOuvert(!isOpen)}>
+          <span className="monogram" aria-hidden />
         </button>
         <span className="nav-menu" aria-hidden><Trait d="M8 3.5v.01M8 8v.01M8 12.5v.01" /></span>
       </div>
@@ -75,20 +75,20 @@ export function Remplissage() {
           <ol className="site-etapes" aria-hidden><li>Foyer</li><li>Revenus et charges</li><li>Résumé</li><li>Signature</li></ol>
           <p className="site-titre">Vos revenus et vos charges</p>
           <dl>
-            {LIGNES.map((l, i) => (
-              <div key={l.cle} data-champ={l.cle} className={i < remplies ? "rempli" : enCours && i === remplies ? "vise" : ""}>
-                <dt>{l.libelle}</dt>
-                <dd>{l.code && <span className="site-code">{l.code}</span>}<span className="site-champ"><span>{l.valeur.replace(/\s€/, "")}</span></span></dd>
+            {ROWS.map((l, i) => (
+              <div key={l.vaultKey} data-champ={l.vaultKey} className={i < filledRows ? "rempli" : inProgress && i === filledRows ? "vise" : ""}>
+                <dt>{l.label}</dt>
+                <dd>{l.code && <span className="site-code">{l.code}</span>}<span className="site-champ"><span>{l.value.replace(/\s€/, "")}</span></span></dd>
               </div>
             ))}
           </dl>
           <p className="site-actions" aria-hidden><span>Précédent</span><span className="site-suivant">Suivant</span></p>
         </div>
-        <div className="ext-panneau" data-ouvert={ouvert || undefined} inert={!ouvert}>
-          <span className="marque" role="img" aria-label="Limpidia" />
-          <p>{fini ? "Tout est rempli. Relisez avant de signer." : enCours ? "Remplissage en cours…" : "Votre dossier est prêt à reporter."}</p>
-          <div className="ext-jauge" aria-hidden><i style={{ scale: `${remplies / LIGNES.length} 1` }} /></div>
-          <button type="button" className="btn btn-primary" onClick={fini ? vider : remplir} disabled={enCours}>{fini ? "Recommencer" : "Remplir la page"}</button>
+        <div className="ext-panneau" data-ouvert={isOpen || undefined} inert={!isOpen}>
+          <span className="wordmark" role="img" aria-label="Limpidia" />
+          <p>{fini ? "Tout est rempli. Relisez avant de signer." : inProgress ? "Remplissage en cours…" : "Votre dossier est prêt à reporter."}</p>
+          <div className="ext-jauge" aria-hidden><i style={{ scale: `${filledRows / ROWS.length} 1` }} /></div>
+          <button type="button" className="btn btn-primary" onClick={fini ? clearQuestion : fill} disabled={inProgress}>{fini ? "Recommencer" : "Remplir la page"}</button>
         </div>
       </div>
     </div>

@@ -1,31 +1,31 @@
 import type { ReactNode } from "react";
-import { Reperes } from "./estimate-notes";
-import { eur, lire, type Resultat, type Saisie } from "@/features/tax-form/model";
+import { EstimateNotes } from "./estimate-notes";
+import { formatEuros, parseAmount, type TaxResult, type Answers } from "@/features/tax-form/model";
 
 const fmtPct = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtNum = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 export const pct = (x: number) => `${fmtPct.format(x)} %`;
-export const nombre = (x: number) => fmtNum.format(x);
+export const formatNumber = (x: number) => fmtNum.format(x);
 
 const REDUCTIONS: Record<string, string> = {
-  dons75: "Dons aux organismes d'aide aux personnes (75 %)", chambord: "Dons pour le château de Chambord (75 %)",
-  locAvantages: "Loc'Avantages", prestationCompensatoire: "Prestation compensatoire",
-  hebergement: "Hébergement en établissement pour personnes dépendantes", renteSurvie: "Contrats de rente-survie et d'épargne handicap",
-  scolarite: "Enfants scolarisés", dons66: "Dons aux œuvres (66 %)",
-  revenusEtrangers: "Crédit égal à l'impôt français sur revenus étrangers", autres: "Autres réductions",
+  donations75: "Dons aux organismes d'aide aux personnes (75 %)", chambord: "Dons pour le château de Chambord (75 %)",
+  rentalScheme: "Loc'Avantages", compensatoryAllowance: "Prestation compensatoire",
+  nursingHome: "Hébergement en établissement pour personnes dépendantes", survivorAnnuity: "Contrats de rente-survie et d'épargne handicap",
+  schooling: "Enfants scolarisés", donations66: "Dons aux œuvres (66 %)",
+  revenusEtrangers: "Crédit égal à l'impôt français sur revenus étrangers", others: "Autres réductions",
 };
-const NOMS = ["déclarant 1", "déclarant 2", "1re personne à charge", "2e personne à charge"];
+const NAMES = ["déclarant 1", "déclarant 2", "1re personne à charge", "2e personne à charge"];
 
-type Ligne = [ReactNode, string, ("detail" | "sous-total" | "total")?] | false;
+type Row = [ReactNode, string, ("detail" | "sous-total" | "total")?] | false;
 
-function Tableau({ lignes }: { lignes: Ligne[] }) {
+function DataTable({ rows }: { rows: Row[] }) {
   return (
     <table>
       <tbody>
-        {lignes.filter((l): l is Exclude<Ligne, false> => l !== false).map(([libelle, montant, classe], i) => (
+        {rows.filter((l): l is Exclude<Row, false> => l !== false).map(([label, amount, classe], i) => (
           <tr key={i} className={classe}>
-            <td className={classe === "detail" ? "sous" : undefined}>{libelle}</td>
-            <td className="m">{montant}</td>
+            <td className={classe === "detail" ? "sous" : undefined}>{label}</td>
+            <td className="m">{amount}</td>
           </tr>
         ))}
       </tbody>
@@ -33,170 +33,170 @@ function Tableau({ lignes }: { lignes: Ligne[] }) {
   );
 }
 
-const moins = (x: number) => `− ${eur(x)}`;
-const plus = (x: number) => `+ ${eur(x)}`;
+const minus = (x: number) => `− ${formatEuros(x)}`;
+const plus = (x: number) => `+ ${formatEuros(x)}`;
 
 // Le détail d'un calcul, ligne par ligne
-export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
-  const prelevements = r.solde !== r.impotNet;
-  const pensionsBrut = r.membres.reduce((t, m) => t + m.pensionsBrut, 0);
-  const autresRevenus = lire(s.autresRevenus);
+export function Detail({ r, s }: { r: TaxResult; s: Answers }) {
+  const prelevements = r.balance !== r.netTax;
+  const grossPensions = r.members.reduce((t, m) => t + m.grossPensions, 0);
+  const otherIncome = parseAmount(s.otherIncome);
 
-  const revenus: Ligne[] = [
-    ...r.membres.flatMap((m, i): Ligne[] => (i === 0 || m.salairesBrut > 0 || m.deduction > 0 ? [
-      [`Salaires, ${NOMS[i]}`, eur(m.salairesBrut)],
-      m.deduction > 0 && [m.fraisReels ? "Frais réels" : "Abattement de 10 %", moins(m.deduction), "detail"],
+  const incomeYear: Row[] = [
+    ...r.members.flatMap((m, i): Row[] => (i === 0 || m.grossWages > 0 || m.deduction > 0 ? [
+      [`Salaires, ${NAMES[i]}`, formatEuros(m.grossWages)],
+      m.deduction > 0 && [m.actualExpenses ? "Frais réels" : "Abattement de 10 %", minus(m.deduction), "detail"],
     ] : [])),
-    pensionsBrut > 0 && ["Pensions, retraites", eur(pensionsBrut)],
-    r.abattementPensions > 0 && ["Abattement de 10 % sur les pensions", moins(r.abattementPensions), "detail"],
-    r.rentes > 0 && ["Rentes viagères, fraction imposable", eur(r.rentes)],
-    autresRevenus > 0 && ["Autres revenus", eur(autresRevenus)],
-    r.rcmBrutBareme > 0 && [s["2OP"] ? "Capitaux mobiliers au barème" : "Produits d'assurance-vie au barème", eur(r.rcmBrutBareme)],
-    r.abattementAVBareme > 0 && ["Abattement assurance-vie", moins(r.abattementAVBareme), "detail"],
-    r.abattementDividendes > 0 && ["Abattement de 40 % sur dividendes", moins(r.abattementDividendes), "detail"],
-    r.fraisRcm > 0 && ["Frais déductibles", moins(r.fraisRcm), "detail"],
-    r.deficitRcmImpute > 0 && ["Déficits antérieurs", moins(r.deficitRcmImpute), "detail"],
-    r.plusValuesBareme > 0 && ["Plus-values de cession au barème", eur(r.plusValuesBareme)],
-    r.foncierNet > 0 && ["Revenus fonciers nets", eur(r.foncierNet)],
-    r.deficitImputable > 0 && ["Déficit foncier imputé", moins(r.deficitImputable)],
-    r.csgDeductible > 0 && ["CSG déductible", moins(r.csgDeductible)],
-    r.pensionsAlimentaires > 0 && ["Pensions alimentaires versées", moins(r.pensionsAlimentaires)],
-    r.deductionsDiverses > 0 && ["Déductions diverses", moins(r.deductionsDiverses)],
-    r.epargneRetraite > 0 && ["Épargne retraite", moins(r.epargneRetraite)],
-    r.abattementPersonnesAgees > 0 && ["Abattement personnes âgées ou invalides", moins(r.abattementPersonnesAgees)],
-    r.abattementEnfantsMaries > 0 && ["Abattement pour enfants mariés rattachés", moins(r.abattementEnfantsMaries)],
-    ["Revenu net imposable", eur(r.rni), "sous-total"],
-    lire(s["0XX"]) > 0 && ["Revenus exceptionnels imposés au quotient", eur(lire(s["0XX"]))],
-    r.exoneresTauxEffectif > 0 && ["Revenus exonérés retenus pour le taux effectif", eur(r.exoneresTauxEffectif)],
-    ["Revenu fiscal de référence", eur(r.rfr)],
+    grossPensions > 0 && ["Pensions, retraites", formatEuros(grossPensions)],
+    r.pensionAllowance > 0 && ["Abattement de 10 % sur les pensions", minus(r.pensionAllowance), "detail"],
+    r.annuities > 0 && ["Rentes viagères, fraction imposable", formatEuros(r.annuities)],
+    otherIncome > 0 && ["Autres revenus", formatEuros(otherIncome)],
+    r.grossInvestmentIncomeAtScale > 0 && [s["2OP"] ? "Capitaux mobiliers au barème" : "Produits d'assurance-vie au barème", formatEuros(r.grossInvestmentIncomeAtScale)],
+    r.lifeInsuranceAllowanceAtScale > 0 && ["Abattement assurance-vie", minus(r.lifeInsuranceAllowanceAtScale), "detail"],
+    r.dividendAllowance > 0 && ["Abattement de 40 % sur dividendes", minus(r.dividendAllowance), "detail"],
+    r.investmentExpenses > 0 && ["Frais déductibles", minus(r.investmentExpenses), "detail"],
+    r.investmentLossUsed > 0 && ["Déficits antérieurs", minus(r.investmentLossUsed), "detail"],
+    r.capitalGainsAtScale > 0 && ["Plus-values de cession au barème", formatEuros(r.capitalGainsAtScale)],
+    r.netRentalIncome > 0 && ["Revenus fonciers nets", formatEuros(r.netRentalIncome)],
+    r.deductibleRentalLoss > 0 && ["Déficit foncier imputé", minus(r.deductibleRentalLoss)],
+    r.deductibleCsg > 0 && ["CSG déductible", minus(r.deductibleCsg)],
+    r.alimonyPaid > 0 && ["Pensions alimentaires versées", minus(r.alimonyPaid)],
+    r.otherDeductions > 0 && ["Déductions diverses", minus(r.otherDeductions)],
+    r.retirementSavings > 0 && ["Épargne retraite", minus(r.retirementSavings)],
+    r.seniorAllowance > 0 && ["Abattement personnes âgées ou invalides", minus(r.seniorAllowance)],
+    r.marriedChildrenAllowance > 0 && ["Abattement pour enfants mariés rattachés", minus(r.marriedChildrenAllowance)],
+    ["Revenu net imposable", formatEuros(r.taxableIncome), "sous-total"],
+    parseAmount(s["0XX"]) > 0 && ["Revenus exceptionnels imposés au quotient", formatEuros(parseAmount(s["0XX"]))],
+    r.exemptIncomeForRate > 0 && ["Revenus exonérés retenus pour le taux effectif", formatEuros(r.exemptIncomeForRate)],
+    ["Revenu fiscal de référence", formatEuros(r.referenceIncome)],
   ];
 
-  const autresCredits = r.credits - r.creditSyndicats - r.creditEmploi - r.creditGarde - r.creditPprt - r.creditAssuranceVie;
-  const calcul: Ligne[] = [
-    [`Quotient familial (${nombre(r.parts)} part${r.parts > 1 ? "s" : ""})`, eur(r.qf)],
-    ["Impôt résultant du barème", eur(r.impotBareme)],
-    r.effetPlafonnement > 0 && [`Plafonnement du quotient familial (plafond ${eur(r.plafond)})`, plus(r.effetPlafonnement)],
-    r.impotQuotient > 0 && ["Impôt sur les revenus exceptionnels (quotient 4)", plus(r.impotQuotient)],
-    r.effetTauxEffectif > 0 && ["Application du taux effectif", moins(r.effetTauxEffectif)],
-    ["Impôt brut", eur(r.impotBrut), "sous-total"],
-    r.reductionOutreMer > 0 && [`Réduction outre-mer (${s.residence === "G" ? "40" : "30"} %)`, moins(r.reductionOutreMer)],
-    r.decote > 0 && ["Décote", moins(r.decote)],
-    r.reductions > 0 && ["Réductions d'impôt", moins(r.reductions)],
-    ...Object.entries(r.detailReductions).map(([k, x]): Ligne => x > 0 && [REDUCTIONS[k], eur(x), "detail"]),
-    r.plafonnementNiches > 0 && ["Plafonnement global des avantages fiscaux (10 000 €)", plus(r.plafonnementNiches)],
-    r.pfu > 0 && [`Prélèvement forfaitaire unique sur ${eur(r.basePfu)} de capitaux mobiliers et plus-values`, plus(r.pfu)],
-    r.prelevementPensionsCapital > 0 && ["Prélèvement de 7,5 % sur pensions en capital", plus(r.prelevementPensionsCapital)],
+  const otherCredits = r.credits - r.unionDuesCredit - r.homeHelpCredit - r.childcareCredit - r.riskPreventionCredit - r.lifeInsuranceCredit;
+  const calcul: Row[] = [
+    [`Quotient familial (${formatNumber(r.shares)} part${r.shares > 1 ? "s" : ""})`, formatEuros(r.qf)],
+    ["Impôt résultant du barème", formatEuros(r.scaleTax)],
+    r.capEffect > 0 && [`Plafonnement du quotient familial (plafond ${formatEuros(r.cap)})`, plus(r.capEffect)],
+    r.exceptionalIncomeTax > 0 && ["Impôt sur les revenus exceptionnels (quotient 4)", plus(r.exceptionalIncomeTax)],
+    r.effectiveRateEffect > 0 && ["Application du taux effectif", minus(r.effectiveRateEffect)],
+    ["Impôt brut", formatEuros(r.grossTax), "sous-total"],
+    r.overseasReduction > 0 && [`Réduction outre-mer (${s.residence === "G" ? "40" : "30"} %)`, minus(r.overseasReduction)],
+    r.lowIncomeDiscount > 0 && ["Décote", minus(r.lowIncomeDiscount)],
+    r.reductions > 0 && ["Réductions d'impôt", minus(r.reductions)],
+    ...Object.entries(r.reductionBreakdown).map(([k, x]): Row => x > 0 && [REDUCTIONS[k], formatEuros(x), "detail"]),
+    r.taxBreaksClawback > 0 && ["Plafonnement global des avantages fiscaux (10 000 €)", plus(r.taxBreaksClawback)],
+    r.flatTax > 0 && [`Prélèvement forfaitaire unique sur ${formatEuros(r.flatTaxBase)} de capitaux mobiliers et plus-values`, plus(r.flatTax)],
+    r.lumpSumPensionTax > 0 && ["Prélèvement de 7,5 % sur pensions en capital", plus(r.lumpSumPensionTax)],
     r.cehr > 0 && ["Contribution exceptionnelle sur les hauts revenus", plus(r.cehr)],
     r.cdhr > 0 && ["Contribution différentielle sur les hauts revenus", plus(r.cdhr)],
-    lire(s["8TF"]) > 0 && ["Reprise de réductions ou de crédits d'impôt", plus(lire(s["8TF"]))],
-    r.creditValeursEtrangeres > 0 && ["Crédit d'impôt sur valeurs étrangères", moins(r.creditValeursEtrangeres)],
-    r.creditHautsRevenus > 0 && ["Crédit de contributions sur revenus étrangers", moins(r.creditHautsRevenus)],
-    r.credits > 0 && ["Crédits d'impôt", moins(r.credits)],
+    parseAmount(s["8TF"]) > 0 && ["Reprise de réductions ou de crédits d'impôt", plus(parseAmount(s["8TF"]))],
+    r.foreignSecuritiesCredit > 0 && ["Crédit d'impôt sur valeurs étrangères", minus(r.foreignSecuritiesCredit)],
+    r.highIncomeCredit > 0 && ["Crédit de contributions sur revenus étrangers", minus(r.highIncomeCredit)],
+    r.credits > 0 && ["Crédits d'impôt", minus(r.credits)],
     ...([
-      ["Cotisations syndicales", r.creditSyndicats], ["Emploi d'un salarié à domicile", r.creditEmploi], ["Frais de garde des jeunes enfants", r.creditGarde],
-      ["Travaux de prévention des risques technologiques", r.creditPprt], ["Restitution du prélèvement libératoire sur assurance-vie", r.creditAssuranceVie],
-      ["Autres crédits", autresCredits],
-    ] as [string, number][]).map(([lib, x]): Ligne => x > 0 && [lib, eur(x), "detail"]),
-    r.nonRecouvre > 0 && ["Trop faible pour être réclamé", moins(r.nonRecouvre)],
-    [r.impotNet < 0 ? "Restitution (crédits supérieurs à l'impôt)" : "Impôt sur le revenu net", eur(Math.abs(r.impotNet)), "total"],
+      ["Cotisations syndicales", r.unionDuesCredit], ["Emploi d'un salarié à domicile", r.homeHelpCredit], ["Frais de garde des jeunes enfants", r.childcareCredit],
+      ["Travaux de prévention des risques technologiques", r.riskPreventionCredit], ["Restitution du prélèvement libératoire sur assurance-vie", r.lifeInsuranceCredit],
+      ["Autres crédits", otherCredits],
+    ] as [string, number][]).map(([lib, x]): Row => x > 0 && [lib, formatEuros(x), "detail"]),
+    r.uncollectedTax > 0 && ["Trop faible pour être réclamé", minus(r.uncollectedTax)],
+    [r.netTax < 0 ? "Restitution (crédits supérieurs à l'impôt)" : "Impôt sur le revenu net", formatEuros(Math.abs(r.netTax)), "total"],
   ];
 
-  const paiement: Ligne[] = [
-    r.retenues > 0 && ["Prélèvement à la source déjà payé", moins(r.retenues)],
-    r.acomptes > 0 && ["Acomptes déjà payés", moins(r.acomptes)],
-    r.regularisations > 0 && ["Impôt déjà rendu", plus(r.regularisations)],
-    lire(s["2CK"]) > 0 && ["Acompte de 12,8 % sur capitaux mobiliers", moins(lire(s["2CK"]))],
-    lire(s["8EA"]) > 0 && ["Avance de réductions et crédits reçue", plus(lire(s["8EA"]))],
-    [r.solde >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.solde)), "total"],
+  const paymentId: Row[] = [
+    r.withheldTax > 0 && ["Prélèvement à la source déjà payé", minus(r.withheldTax)],
+    r.instalmentsPaid > 0 && ["Acomptes déjà payés", minus(r.instalmentsPaid)],
+    r.refundsReceived > 0 && ["Impôt déjà rendu", plus(r.refundsReceived)],
+    parseAmount(s["2CK"]) > 0 && ["Acompte de 12,8 % sur capitaux mobiliers", minus(parseAmount(s["2CK"]))],
+    parseAmount(s["8EA"]) > 0 && ["Avance de réductions et crédits reçue", plus(parseAmount(s["8EA"]))],
+    [r.balance >= 0 ? "Reste à payer" : "Remboursement", formatEuros(Math.abs(r.balance)), "total"],
   ];
 
-  const sociaux: Ligne[] = [
-    r.foncierNet > 0 && ["Revenus fonciers nets", eur(r.foncierNet)],
-    r.psBaseMobiliers > r.psBaseRcm && ["Plus-values et rentes viagères", eur(r.psBaseMobiliers - r.psBaseRcm)],
-    r.psBaseRcm > 0 && ["Placements non prélevés par la banque", eur(r.psBaseRcm)],
-    lire(s["2DI"]) > 0 && ["Revenus à soumettre à la CSG et à la CRDS (2DI)", eur(lire(s["2DI"]))],
-    r.psCsgCrds > 0 && ["CSG et CRDS (9,7 %)", eur(r.psCsgCrds), "detail"],
-    r.psCsgCrdsMobiliers > 0 && ["CSG et CRDS (11,1 %)", eur(r.psCsgCrdsMobiliers), "detail"],
-    ["Prélèvement de solidarité (7,5 %)", eur(r.psSolidarite), "detail"],
-    r.psCreditEtranger > 0 && ["Crédit d'impôt sur vos loyers étrangers", moins(r.psCreditEtranger), "detail"],
-    r.prelevementsSociaux === 0 && r.psTotal > 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psTotal)],
-    ["Prélèvements sociaux", eur(r.prelevementsSociaux), r.psDejaPayes > 0 ? "sous-total" : "total"],
-    r.psDejaPayes > 0 && ["Acomptes déjà payés, nets des régularisations", moins(r.psDejaPayes)],
-    r.psDejaPayes > 0 && [r.soldePs >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.soldePs)), "total"],
+  const sociaux: Row[] = [
+    r.netRentalIncome > 0 && ["Revenus fonciers nets", formatEuros(r.netRentalIncome)],
+    r.investmentLevyBase > r.unwithheldInvestmentIncome && ["Plus-values et rentes viagères", formatEuros(r.investmentLevyBase - r.unwithheldInvestmentIncome)],
+    r.unwithheldInvestmentIncome > 0 && ["Placements non prélevés par la banque", formatEuros(r.unwithheldInvestmentIncome)],
+    parseAmount(s["2DI"]) > 0 && ["Revenus à soumettre à la CSG et à la CRDS (2DI)", formatEuros(parseAmount(s["2DI"]))],
+    r.rentalCsgCrds > 0 && ["CSG et CRDS (9,7 %)", formatEuros(r.rentalCsgCrds), "detail"],
+    r.investmentCsgCrdsDue > 0 && ["CSG et CRDS (11,1 %)", formatEuros(r.investmentCsgCrdsDue), "detail"],
+    ["Prélèvement de solidarité (7,5 %)", formatEuros(r.solidarityLevy), "detail"],
+    r.foreignLevyCredit > 0 && ["Crédit d'impôt sur vos loyers étrangers", minus(r.foreignLevyCredit), "detail"],
+    r.socialLevies === 0 && r.totalLevies > 0 && ["Non mis en recouvrement (inférieur à 61 €)", minus(r.totalLevies)],
+    ["Prélèvements sociaux", formatEuros(r.socialLevies), r.leviesAlreadyPaid > 0 ? "sous-total" : "total"],
+    r.leviesAlreadyPaid > 0 && ["Acomptes déjà payés, nets des régularisations", minus(r.leviesAlreadyPaid)],
+    r.leviesAlreadyPaid > 0 && [r.leviesBalance >= 0 ? "Reste à payer" : "Remboursement", formatEuros(Math.abs(r.leviesBalance)), "total"],
   ];
 
-  const autreOption = r.impotAutreOptionRCM ?? r.impotNet;
-  const ecartRcm = autreOption - r.impotNet;
+  const autreOption = r.taxWithOtherOption ?? r.netTax;
+  const ecartRcm = autreOption - r.netTax;
   const mentions = [
-    r.reductionsCalculees > r.reductions && `Réductions d'impôt non utilisées : ${eur(r.reductionsCalculees - r.reductions)} (elles ne sont pas remboursables).`,
-    r.donsReportables > 0 && `Dons reportables sur les cinq années suivantes : ${eur(r.donsReportables)}.`,
-    r.deficitRcmReportable > 0 && `Déficit de capitaux mobiliers reportable : ${eur(r.deficitRcmReportable)}.`,
-    r.csgDeductibleSuivante > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${eur(r.csgDeductibleSuivante)}.`,
-    r.deficitReportable > 0 && `Déficit foncier reportable sur les années suivantes : ${eur(r.deficitReportable)}.`,
-    r.membres.some((m) => m.salairesBrut > 0) && `Épargne retraite : vos revenus de ${r.revenus} ouvrent un nouveau plafond de déduction de ${eur(r.nouveauxPlafondsPer[0])}`
-      + (r.couple ? ` pour vous et de ${eur(r.nouveauxPlafondsPer[1])} pour votre conjoint.` : "."),
-    r.optionRcmUtile && `Capitaux mobiliers : ${s["2OP"] ? "au prélèvement forfaitaire" : "avec l'option pour le barème"}, l'impôt serait de ${eur(autreOption)}. `
+    r.computedReductions > r.reductions && `Réductions d'impôt non utilisées : ${formatEuros(r.computedReductions - r.reductions)} (elles ne sont pas remboursables).`,
+    r.donationsCarriedForward > 0 && `Dons reportables sur les cinq années suivantes : ${formatEuros(r.donationsCarriedForward)}.`,
+    r.investmentLossCarriedForward > 0 && `Déficit de capitaux mobiliers reportable : ${formatEuros(r.investmentLossCarriedForward)}.`,
+    r.nextYearDeductibleCsg > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${formatEuros(r.nextYearDeductibleCsg)}.`,
+    r.rentalLossCarriedForward > 0 && `Déficit foncier reportable sur les années suivantes : ${formatEuros(r.rentalLossCarriedForward)}.`,
+    r.members.some((m) => m.grossWages > 0) && `Épargne retraite : vos revenus de ${r.incomeYear} ouvrent un nouveau plafond de déduction de ${formatEuros(r.nextRetirementCaps[0])}`
+      + (r.couple ? ` pour vous et de ${formatEuros(r.nextRetirementCaps[1])} pour votre conjoint.` : "."),
+    r.investmentOptionRelevant && `Capitaux mobiliers : ${s["2OP"] ? "au prélèvement forfaitaire" : "avec l'option pour le barème"}, l'impôt serait de ${formatEuros(autreOption)}. `
       + (Math.round(ecartRcm) === 0 ? "Les deux régimes sont équivalents."
-        : ecartRcm > 0 ? `Avec ${s["2OP"] ? "l'option pour le barème" : "le prélèvement forfaitaire"}, vous économisez ${eur(ecartRcm)}.`
-          : `L'autre régime ferait économiser ${eur(-ecartRcm)}.`),
+        : ecartRcm > 0 ? `Avec ${s["2OP"] ? "l'option pour le barème" : "le prélèvement forfaitaire"}, vous économisez ${formatEuros(ecartRcm)}.`
+          : `L'autre régime ferait économiser ${formatEuros(-ecartRcm)}.`),
   ].filter((m): m is string => typeof m === "string");
 
   return (
     <>
       <h2>Revenus</h2>
-      <Tableau lignes={revenus} />
+      <DataTable rows={incomeYear} />
 
       <h2>Calcul de l&apos;impôt</h2>
-      <Tableau lignes={calcul} />
+      <DataTable rows={calcul} />
       {mentions.map((m) => <p key={m} className="mention">{m}</p>)}
 
-      {prelevements && <><h2>Paiement</h2><Tableau lignes={paiement} /></>}
-      {(r.psTotal > 0 || r.psDejaPayes > 0) && <><h2>Prélèvements sociaux</h2><Tableau lignes={sociaux} /></>}
+      {prelevements && <><h2>Paiement</h2><DataTable rows={paymentId} /></>}
+      {(r.totalLevies > 0 || r.leviesAlreadyPaid > 0) && <><h2>Prélèvements sociaux</h2><DataTable rows={sociaux} /></>}
 
       <h2>Barème appliqué à une part</h2>
-      {r.tranches.length ? (
+      {r.taxBands.length ? (
         <table>
           <thead><tr><th>Tranche</th><th className="m">Taux</th><th className="m">Base</th><th className="m">Impôt</th></tr></thead>
           <tbody>
-            {r.tranches.map((t: { bas: number; haut: number; taux: number; montant: number; impot: number }) => (
-              <tr key={t.bas}>
-                <td>{eur(t.bas)} à {t.haut === Infinity ? "…" : eur(t.haut)}</td>
-                <td className="m">{pct(t.taux * 100)}</td>
-                <td className="m">{eur(t.montant)}</td>
-                <td className="m">{eur(t.impot)}</td>
+            {r.taxBands.map((t: { lower: number; upper: number; rate: number; amount: number; tax: number }) => (
+              <tr key={t.lower}>
+                <td>{formatEuros(t.lower)} à {t.upper === Infinity ? "…" : formatEuros(t.upper)}</td>
+                <td className="m">{pct(t.rate * 100)}</td>
+                <td className="m">{formatEuros(t.amount)}</td>
+                <td className="m">{formatEuros(t.tax)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : <p className="mention">Le quotient familial est nul.</p>}
       <p className="mention">
-        Le taux de prélèvement est celui du foyer, appliqué à partir de septembre {Number(r.millesime)} ; il ignore les réductions et crédits d&apos;impôt.
+        Le taux de prélèvement est celui du foyer, appliqué à partir de septembre {Number(r.taxYear)} ; il ignore les réductions et crédits d&apos;impôt.
       </p>
     </>
   );
 }
 
 // Relevé du dossier : l'impôt et ses chiffres clés, le détail à la demande
-export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
-  const prelevements = r.solde !== r.impotNet;
+export function Statement({ r, s }: { r: TaxResult; s: Answers }) {
+  const prelevements = r.balance !== r.netTax;
   return (
     <>
       <div className="chapeau" aria-live="polite">
-        <div className="net">{eur(Math.abs(r.impotNet))}</div>
-        <div className="etiquette">{r.impotNet < 0 ? "Crédits d'impôt restitués" : `Impôt sur le revenu ${r.millesime}`}</div>
+        <div className="net">{formatEuros(Math.abs(r.netTax))}</div>
+        <div className="etiquette">{r.netTax < 0 ? "Crédits d'impôt restitués" : `Impôt sur le revenu ${r.taxYear}`}</div>
         {prelevements && (
-          <div className={`solde${r.solde < 0 ? " rembourse" : ""}`}>
-            {r.solde >= 0 ? `Reste à payer : ${eur(r.solde)}` : `Remboursement attendu : ${eur(-r.solde)}`}
+          <div className={`solde${r.balance < 0 ? " rembourse" : ""}`}>
+            {r.balance >= 0 ? `Reste à payer : ${formatEuros(r.balance)}` : `Remboursement attendu : ${formatEuros(-r.balance)}`}
           </div>
         )}
       </div>
       <dl className="chiffres">
-        <div><dt>Taux moyen</dt><dd>{pct(r.tauxMoyen)}</dd></div>
-        <div><dt>Taux marginal</dt><dd>{pct(r.tmi)}</dd></div>
-        <div><dt>Parts</dt><dd>{nombre(r.parts)}</dd></div>
-        <div><dt>Taux de prélèvement</dt><dd>{pct(r.tauxPAS)}</dd></div>
+        <div><dt>Taux moyen</dt><dd>{pct(r.averageRate)}</dd></div>
+        <div><dt>Taux marginal</dt><dd>{pct(r.marginalRate)}</dd></div>
+        <div><dt>Parts</dt><dd>{formatNumber(r.shares)}</dd></div>
+        <div><dt>Taux de prélèvement</dt><dd>{pct(r.withholdingRate)}</dd></div>
       </dl>
-      <Reperes r={r} className="mention" />
+      <EstimateNotes r={r} className="mention" />
       <details className="releve-complet">
         <summary>Détail du calcul</summary>
         <Detail r={r} s={s} />
@@ -205,30 +205,30 @@ export function Releve({ r, s }: { r: Resultat; s: Saisie }) {
   );
 }
 
-const total = (r: Resultat) => r.impotNet + r.prelevementsSociaux;
-export const ecartTotal = (base: Resultat, variante: Resultat) => total(variante) - total(base);
-export const signe = (x: number) => (Math.round(x) === 0 ? "=" : x > 0 ? plus(x) : moins(-x));
+const total = (r: TaxResult) => r.netTax + r.socialLevies;
+export const totalDifference = (base: TaxResult, variant: TaxResult) => total(variant) - total(base);
+export const formatSigned = (x: number) => (Math.round(x) === 0 ? "=" : x > 0 ? plus(x) : minus(-x));
 
 // Ce qui change entre le dossier et une comparaison ; une ligne identique des deux côtés n'apprend rien
-const INDICATEURS: [string, (r: Resultat) => string][] = [
-  ["Impôt sur le revenu", (r) => eur(r.impotNet)],
-  ["Prélèvements sociaux", (r) => eur(r.prelevementsSociaux)],
-  ["Revenu imposable", (r) => eur(r.rni)],
-  ["Parts", (r) => nombre(r.parts)],
-  ["Taux marginal", (r) => pct(r.tmi)],
+const INDICATEURS: [string, (r: TaxResult) => string][] = [
+  ["Impôt sur le revenu", (r) => formatEuros(r.netTax)],
+  ["Prélèvements sociaux", (r) => formatEuros(r.socialLevies)],
+  ["Revenu imposable", (r) => formatEuros(r.taxableIncome)],
+  ["Parts", (r) => formatNumber(r.shares)],
+  ["Taux marginal", (r) => pct(r.marginalRate)],
 ];
 
-export function TableauComparaison({ base, variante }: { base: Resultat; variante: Resultat }) {
-  const lignes = INDICATEURS.filter(([, valeur]) => valeur(base) !== valeur(variante));
-  if (!lignes.length) return null;
+export function ScenarioTable({ base, variant }: { base: TaxResult; variant: TaxResult }) {
+  const rows = INDICATEURS.filter(([, value]) => value(base) !== value(variant));
+  if (!rows.length) return null;
   return (
     <>
       <h2>Ce qui change</h2>
       <table>
         <thead><tr><th aria-label="Chiffre" /><th className="m">Dossier</th><th className="m">Comparaison</th></tr></thead>
         <tbody>
-          {lignes.map(([libelle, valeur]) => (
-            <tr key={libelle}><td>{libelle}</td><td className="m">{valeur(base)}</td><td className="m">{valeur(variante)}</td></tr>
+          {rows.map(([label, value]) => (
+            <tr key={label}><td>{label}</td><td className="m">{value(base)}</td><td className="m">{value(variant)}</td></tr>
           ))}
         </tbody>
       </table>

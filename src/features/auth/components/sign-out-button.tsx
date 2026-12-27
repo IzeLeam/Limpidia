@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/features/auth/auth-client";
-import { oublier } from "@/features/vault/browser-key-store";
+import { forgetKeys } from "@/features/vault/browser-key-store";
 
 export function SignOutButton({ className }: { className: string }) {
   const router = useRouter();
@@ -10,7 +10,7 @@ export function SignOutButton({ className }: { className: string }) {
       type="button"
       className={className}
       onClick={async () => {
-        await oublier(); // la clé des données ouverte dans ce navigateur
+        await forgetKeys(); // la clé des données ouverte dans ce navigateur
         await authClient.signOut();
         router.push("/");
         router.refresh();

@@ -20,7 +20,7 @@ export function CodeInput({ length = 6, name = "code", disabled }: { length?: nu
           return (
             <div
               key={i}
-              className={`chiffre flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-(--field) text-[28px] transition-colors ${
+              className={`numeral flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-(--field) text-[28px] transition-colors ${
                 current ? "border-foreground" : "border-(--field-border)"
               }`}
             >

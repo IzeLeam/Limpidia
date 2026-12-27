@@ -1,250 +1,250 @@
 // Le guide : les questions posées pour remplir le dossier, dans l'ordre, et les cases qu'elles écrivent.
 // Il n'a pas de données à lui : tout est lu et écrit dans la saisie, le formulaire reste la seule source.
-import { ENTIERS, GARDE, GARDE_ALTERNEE, eur, lire, parametres, valider, vierge, type Saisie } from "@/features/tax-form/model";
+import { INTEGER_BOXES, CHILDCARE_BOXES, SHARED_CHILDCARE_BOXES, formatEuros, parseAmount, getTaxParameters, validateAnswers, blankAnswers, type Answers } from "@/features/tax-form/model";
 
-export type Champ = { code: string; label: string; si?: (s: Saisie) => boolean };
-export type Option = { id: string; label: string; note?: string; ecrit: Saisie };
-export type Contexte = { revenus: number; couple: boolean };
+export type Field = { code: string; label: string; when?: (s: Answers) => boolean };
+export type Option = { id: string; label: string; note?: string; answers: Answers };
+export type Context = { incomeYear: number; couple: boolean };
 export type Question = {
   id: string;
-  nom: string; // sur le relevé
-  titre: (c: Contexte) => string;
-  aide?: string;
-  ou?: string; // où trouver le chiffre
-  si?: (s: Saisie, choix: Choix) => boolean;
+  name: string; // sur le relevé
+  title: (c: Context) => string;
+  help?: string;
+  where?: string; // où trouver le chiffre
+  when?: (s: Answers, choices: Choices) => boolean;
   item?: string; // posée seulement si cette ligne de la liste est cochée
   options?: Option[];
-  champs?: Champ[];
-  curseur?: boolean;
-  unite?: string;
+  fields?: Field[];
+  slider?: boolean;
+  unit?: string;
 };
-export type Choix = Record<string, string>; // question → option choisie pendant cette visite
+export type Choices = Record<string, string>; // question → option choisie pendant cette visite
 
-const nb = (s: Saisie, code: string) => lire(s[code]) || 0;
-const couple = (s: Saisie) => s.situation === "M" || s.situation === "O";
-const aCharge = (s: Saisie) => nb(s, "0CF") + nb(s, "0DJ") > 0;
-const alternee = (s: Saisie) => nb(s, "0CH") > 0;
-const RANGS = ["1er enfant", "2e enfant", "3e enfant"];
+const count = (s: Answers, code: string) => parseAmount(s[code]) || 0;
+const couple = (s: Answers) => s.familyStatus === "M" || s.familyStatus === "O";
+const aCharge = (s: Answers) => count(s, "0CF") + count(s, "0DJ") > 0;
+const alternee = (s: Answers) => count(s, "0CH") > 0;
+const ORDINALS = ["1er enfant", "2e enfant", "3e enfant"];
 
 export const QUESTIONS: Question[] = [
   {
-    id: "situation", nom: "Votre situation",
-    titre: () => "Quelle est votre situation ?",
-    aide: "Comptez deux ou trois minutes. Passez ce que vous ne savez pas : tout se modifie ensuite.",
+    id: "familyStatus", name: "Votre situation",
+    title: () => "Quelle est votre situation ?",
+    help: "Comptez deux ou trois minutes. Passez ce que vous ne savez pas : tout se modifie ensuite.",
     options: [
-      { id: "seul", label: "Célibataire", ecrit: { situation: "C" } },
-      { id: "marie", label: "Marié(e)", ecrit: { situation: "M" } },
-      { id: "pacse", label: "Pacsé(e)", ecrit: { situation: "O" } },
+      { id: "single", label: "Célibataire", answers: { familyStatus: "C" } },
+      { id: "marie", label: "Marié(e)", answers: { familyStatus: "M" } },
+      { id: "pacse", label: "Pacsé(e)", answers: { familyStatus: "O" } },
       {
-        id: "union", label: "En couple, sans mariage ni pacs", ecrit: { situation: "C", "0BT": false },
+        id: "union", label: "En couple, sans mariage ni pacs", answers: { familyStatus: "C", "0BT": false },
         note: "Pour les impôts, chacun fait sa propre déclaration. Ce dossier ne parle donc que de vous : votre salaire, vos enfants à charge, vos dépenses.",
       },
-      { id: "divorce", label: "Divorcé(e) ou séparé(e)", ecrit: { situation: "D" } },
-      { id: "veuf", label: "Veuf ou veuve", ecrit: { situation: "V" } },
+      { id: "divorce", label: "Divorcé(e) ou séparé(e)", answers: { familyStatus: "D" } },
+      { id: "veuf", label: "Veuf ou veuve", answers: { familyStatus: "V" } },
     ],
   },
   {
-    id: "salaire", nom: "Votre salaire", curseur: true,
-    titre: (c) => `Combien avez-vous gagné en ${c.revenus} ?`,
-    aide: "Une estimation suffit. Pas de salaire cette année ? Laissez vide.",
-    ou: "Sur la fiche de paie de décembre, le cumul annuel « net imposable ». Sinon, celui d'un mois multiplié par douze.",
-    champs: [{ code: "1AJ", label: "Salaire net imposable de l'année" }],
+    id: "salaire", name: "Votre salaire", slider: true,
+    title: (c) => `Combien avez-vous gagné en ${c.incomeYear} ?`,
+    help: "Une estimation suffit. Pas de salaire cette année ? Laissez vide.",
+    where: "Sur la fiche de paie de décembre, le cumul annuel « net imposable ». Sinon, celui d'un mois multiplié par douze.",
+    fields: [{ code: "1AJ", label: "Salaire net imposable de l'année" }],
   },
   {
-    id: "salaire2", nom: "Salaire de votre conjoint", curseur: true, si: couple,
-    titre: () => "Et votre conjoint ou partenaire ?",
-    aide: "Vous faites une déclaration commune : les deux salaires comptent ensemble.",
-    ou: "Sur sa fiche de paie de décembre, le cumul annuel « net imposable ».",
-    champs: [{ code: "1BJ", label: "Salaire net imposable de l'année" }],
+    id: "salaire2", name: "Salaire de votre conjoint", slider: true, when: couple,
+    title: () => "Et votre conjoint ou partenaire ?",
+    help: "Vous faites une déclaration commune : les deux salaires comptent ensemble.",
+    where: "Sur sa fiche de paie de décembre, le cumul annuel « net imposable ».",
+    fields: [{ code: "1BJ", label: "Salaire net imposable de l'année" }],
   },
   {
-    id: "enfants", nom: "Vos enfants", unite: "enfant",
-    titre: () => "Avez-vous des enfants à charge ?",
-    aide: "Votre enfant étudiant compte aussi : il peut être rattaché s'il a moins de 25 ans, ou moins de 21 ans sans études.",
-    champs: [
+    id: "enfants", name: "Vos enfants", unit: "enfant",
+    title: () => "Avez-vous des enfants à charge ?",
+    help: "Votre enfant étudiant compte aussi : il peut être rattaché s'il a moins de 25 ans, ou moins de 21 ans sans études.",
+    fields: [
       { code: "0CF", label: "Enfants mineurs" },
       { code: "0CH", label: "Enfants en garde alternée" },
       { code: "0DJ", label: "Enfants majeurs rattachés" },
     ],
   },
   {
-    id: "isole", nom: "Parent isolé",
-    si: (s, choix) => (s.situation === "C" || s.situation === "D") && choix.situation !== "union" && (aCharge(s) || alternee(s)),
-    titre: () => "Élevez-vous vos enfants sans autre adulte à la maison ?",
-    aide: "Séparé, divorcé ou jamais marié : si vous vivez seul avec eux, l'impôt baisse. En couple, même sans être marié, répondez non.",
+    id: "isole", name: "Parent isolé",
+    when: (s, choices) => (s.familyStatus === "C" || s.familyStatus === "D") && choices.familyStatus !== "union" && (aCharge(s) || alternee(s)),
+    title: () => "Élevez-vous vos enfants sans autre adulte à la maison ?",
+    help: "Séparé, divorcé ou jamais marié : si vous vivez seul avec eux, l'impôt baisse. En couple, même sans être marié, répondez non.",
     options: [
-      { id: "oui", label: "Oui", ecrit: { "0BT": true } },
-      { id: "non", label: "Non", ecrit: { "0BT": false } },
+      { id: "oui", label: "Oui", answers: { "0BT": true } },
+      { id: "non", label: "Non", answers: { "0BT": false } },
     ],
   },
   {
-    id: "liste", nom: "Votre année",
-    titre: (c) => `En ${c.revenus}, avez-vous…`,
-    aide: "Cochez ce qui vous concerne, on ne vous demandera que le montant.",
+    id: "liste", name: "Votre année",
+    title: (c) => `En ${c.incomeYear}, avez-vous…`,
+    help: "Cochez ce qui vous concerne, on ne vous demandera que le montant.",
   },
   {
-    id: "retraite", nom: "Retraite et chômage", item: "touché une retraite ou le chômage",
-    titre: () => "Retraite ou chômage : combien avez-vous touché ?",
-    ou: "Sur l'attestation fiscale de votre caisse de retraite, ou dans votre espace France Travail.",
-    champs: [
+    id: "retraite", name: "Retraite et chômage", item: "touché une retraite ou le chômage",
+    title: () => "Retraite ou chômage : combien avez-vous touché ?",
+    where: "Sur l'attestation fiscale de votre caisse de retraite, ou dans votre espace France Travail.",
+    fields: [
       { code: "1AS", label: "Votre retraite" },
       { code: "1AP", label: "Votre chômage" },
-      { code: "1BS", label: "Retraite de votre conjoint", si: couple },
-      { code: "1BP", label: "Chômage de votre conjoint", si: couple },
+      { code: "1BS", label: "Retraite de votre conjoint", when: couple },
+      { code: "1BP", label: "Chômage de votre conjoint", when: couple },
     ],
   },
   {
-    id: "retraite2025", nom: "Impôt de l'an dernier",
-    si: (s) => parametres(String(s.annee)).revenus === 2026 && nb(s, "1AS") + nb(s, "1BS") > 0,
-    titre: () => "Étiez-vous déjà à la retraite en 2025, sans impôt à payer cette année-là ?",
-    aide: "Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à 1 000 € pour le foyer.",
-    ou: "Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à 61 €.",
+    id: "retraite2025", name: "Impôt de l'an dernier",
+    when: (s) => getTaxParameters(String(s.taxYear)).incomeYear === 2026 && count(s, "1AS") + count(s, "1BS") > 0,
+    title: () => "Étiez-vous déjà à la retraite en 2025, sans impôt à payer cette année-là ?",
+    help: "Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à 1 000 € pour le foyer.",
+    where: "Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à 61 €.",
     options: [
-      { id: "oui", label: "Oui", ecrit: { nonImposable2025: true } },
-      { id: "non", label: "Non", ecrit: { nonImposable2025: false } },
+      { id: "oui", label: "Oui", answers: { notTaxable2025: true } },
+      { id: "non", label: "Non", answers: { notTaxable2025: false } },
     ],
   },
   {
-    id: "loyers", nom: "Loyers reçus", item: "reçu des loyers",
-    titre: () => "Combien de loyers avez-vous reçus ?",
-    aide: "Un appartement que vous louez vide, par exemple : 30 % se retirent pour vos frais. Au-delà de 15 000 € de loyers, passez : cela se remplit dans le dossier.",
-    ou: "Additionnez les loyers encaissés dans l'année, sans les charges.",
-    champs: [{ code: "4BE", label: "Loyers bruts" }],
+    id: "loyers", name: "Loyers reçus", item: "reçu des loyers",
+    title: () => "Combien de loyers avez-vous reçus ?",
+    help: "Un appartement que vous louez vide, par exemple : 30 % se retirent pour vos frais. Au-delà de 15 000 € de loyers, passez : cela se remplit dans le dossier.",
+    where: "Additionnez les loyers encaissés dans l'année, sans les charges.",
+    fields: [{ code: "4BE", label: "Loyers bruts" }],
   },
   {
-    id: "placements", nom: "Placements", item: "touché des dividendes ou des intérêts",
-    titre: () => "Combien vos placements vous ont-ils rapporté ?",
-    aide: "Ne comptez pas le livret A, le LDDS ni le LEP : ils ne sont pas imposés.",
-    ou: "Sur l'imprimé fiscal unique (IFU) que votre banque envoie en début d'année.",
-    champs: [{ code: "2DC", label: "Dividendes" }, { code: "2TR", label: "Intérêts" }],
+    id: "placements", name: "Placements", item: "touché des dividendes ou des intérêts",
+    title: () => "Combien vos placements vous ont-ils rapporté ?",
+    help: "Ne comptez pas le livret A, le LDDS ni le LEP : ils ne sont pas imposés.",
+    where: "Sur l'imprimé fiscal unique (IFU) que votre banque envoie en début d'année.",
+    fields: [{ code: "2DC", label: "Dividendes" }, { code: "2TR", label: "Intérêts" }],
   },
   {
-    id: "dons", nom: "Vos dons", item: "donné à une association",
-    titre: () => "Combien avez-vous donné ?",
-    aide: "Pour 100 € donnés, votre impôt baisse de 66 € à 75 €.",
-    ou: "Sur les reçus fiscaux envoyés par les associations.",
-    champs: [
+    id: "dons", name: "Vos dons", item: "donné à une association",
+    title: () => "Combien avez-vous donné ?",
+    help: "Pour 100 € donnés, votre impôt baisse de 66 € à 75 €.",
+    where: "Sur les reçus fiscaux envoyés par les associations.",
+    fields: [
       { code: "7UD", label: "Aide aux personnes en difficulté (Restos du cœur, Secours populaire…)" },
       { code: "7UF", label: "Autres associations d'intérêt général" },
     ],
   },
   {
-    id: "domicile", nom: "Aide à domicile", item: "payé un ménage, du jardinage ou des cours à la maison",
-    titre: () => "Combien vous a coûté cette aide à domicile ?",
-    aide: "Une femme de ménage, un jardinier, une baby-sitter, un professeur particulier ? La moitié vous revient.",
-    ou: "Sur l'attestation fiscale du Cesu, de l'Urssaf ou de votre prestataire.",
-    champs: [{ code: "7DB", label: "Sommes versées dans l'année" }],
+    id: "domicile", name: "Aide à domicile", item: "payé un ménage, du jardinage ou des cours à la maison",
+    title: () => "Combien vous a coûté cette aide à domicile ?",
+    help: "Une femme de ménage, un jardinier, une baby-sitter, un professeur particulier ? La moitié vous revient.",
+    where: "Sur l'attestation fiscale du Cesu, de l'Urssaf ou de votre prestataire.",
+    fields: [{ code: "7DB", label: "Sommes versées dans l'année" }],
   },
   {
-    id: "garde", nom: "Garde d'enfants", item: "fait garder un enfant de moins de 6 ans", si: (s) => nb(s, "0CF") > 0 || alternee(s),
-    titre: () => "Combien avez-vous payé pour la garde ?",
-    aide: "Crèche, nounou ou garderie, une fois les aides de la CAF retirées. La moitié vous revient, jusqu'à un plafond.",
-    ou: "Sur l'attestation de la crèche ou de Pajemploi.",
-    champs: [
-      ...GARDE.map((code, i) => ({ code, label: RANGS[i], si: (s: Saisie) => nb(s, "0CF") > i })),
-      ...GARDE_ALTERNEE.map((code, i) => ({ code, label: `${RANGS[i]} en garde alternée`, si: (s: Saisie) => nb(s, "0CH") > i })),
+    id: "garde", name: "Garde d'enfants", item: "fait garder un enfant de moins de 6 ans", when: (s) => count(s, "0CF") > 0 || alternee(s),
+    title: () => "Combien avez-vous payé pour la garde ?",
+    help: "Crèche, nounou ou garderie, une fois les aides de la CAF retirées. La moitié vous revient, jusqu'à un plafond.",
+    where: "Sur l'attestation de la crèche ou de Pajemploi.",
+    fields: [
+      ...CHILDCARE_BOXES.map((code, i) => ({ code, label: ORDINALS[i], when: (s: Answers) => count(s, "0CF") > i })),
+      ...SHARED_CHILDCARE_BOXES.map((code, i) => ({ code, label: `${ORDINALS[i]} en garde alternée`, when: (s: Answers) => count(s, "0CH") > i })),
     ],
   },
   {
-    id: "etudes", nom: "Scolarité", item: "eu un enfant au collège, au lycée ou en études supérieures", unite: "enfant",
-    si: (s) => parametres(String(s.annee)).reductions.scolarite.college > 0 && (aCharge(s) || alternee(s)),
-    titre: () => "Où en sont vos enfants ?",
-    aide: "Chaque enfant scolarisé donne une réduction, sans justificatif à envoyer.",
-    champs: [
-      { code: "7EA", label: "Au collège", si: aCharge },
-      { code: "7EC", label: "Au lycée", si: aCharge },
-      { code: "7EF", label: "En études supérieures", si: aCharge },
-      { code: "7EB", label: "Au collège, en garde alternée", si: alternee },
-      { code: "7ED", label: "Au lycée, en garde alternée", si: alternee },
-      { code: "7EG", label: "En études supérieures, en garde alternée", si: alternee },
+    id: "etudes", name: "Scolarité", item: "eu un enfant au collège, au lycée ou en études supérieures", unit: "enfant",
+    when: (s) => getTaxParameters(String(s.taxYear)).reductions.schooling.middleSchool > 0 && (aCharge(s) || alternee(s)),
+    title: () => "Où en sont vos enfants ?",
+    help: "Chaque enfant scolarisé donne une réduction, sans justificatif à envoyer.",
+    fields: [
+      { code: "7EA", label: "Au collège", when: aCharge },
+      { code: "7EC", label: "Au lycée", when: aCharge },
+      { code: "7EF", label: "En études supérieures", when: aCharge },
+      { code: "7EB", label: "Au collège, en garde alternée", when: alternee },
+      { code: "7ED", label: "Au lycée, en garde alternée", when: alternee },
+      { code: "7EG", label: "En études supérieures, en garde alternée", when: alternee },
     ],
   },
   {
-    id: "per", nom: "Épargne retraite", item: "versé sur un plan d'épargne retraite (PER)",
-    titre: () => "Combien avez-vous versé sur votre PER ?",
-    aide: "Ces versements se retirent de vos revenus. Il me faut aussi votre plafond : sans lui, rien n'est déduit.",
-    ou: "Les versements sont sur l'attestation de votre assureur ou de votre banque. Le plafond est sur votre dernier avis d'impôt, à la rubrique « Plafond épargne retraite ».",
-    champs: [
+    id: "retirementPlan", name: "Épargne retraite", item: "versé sur un plan d'épargne retraite (PER)",
+    title: () => "Combien avez-vous versé sur votre PER ?",
+    help: "Ces versements se retirent de vos revenus. Il me faut aussi votre plafond : sans lui, rien n'est déduit.",
+    where: "Les versements sont sur l'attestation de votre assureur ou de votre banque. Le plafond est sur votre dernier avis d'impôt, à la rubrique « Plafond épargne retraite ».",
+    fields: [
       { code: "6NS", label: "Vos versements" },
       { code: "6PS", label: "Votre plafond de déduction" },
-      { code: "6NT", label: "Versements de votre conjoint", si: couple },
-      { code: "6PT", label: "Plafond de votre conjoint", si: couple },
+      { code: "6NT", label: "Versements de votre conjoint", when: couple },
+      { code: "6PT", label: "Plafond de votre conjoint", when: couple },
     ],
   },
   {
-    id: "pension", nom: "Pension versée", item: "versé une pension alimentaire",
-    titre: () => "Combien de pension alimentaire avez-vous versé ?",
-    aide: "Pour vos enfants après une séparation, ou pour un parent dans le besoin. Un enfant en garde alternée ou rattaché à votre foyer ne compte pas.",
-    ou: "Additionnez vos virements de l'année.",
-    champs: [
+    id: "pension", name: "Pension versée", item: "versé une pension alimentaire",
+    title: () => "Combien de pension alimentaire avez-vous versé ?",
+    help: "Pour vos enfants après une séparation, ou pour un parent dans le besoin. Un enfant en garde alternée ou rattaché à votre foyer ne compte pas.",
+    where: "Additionnez vos virements de l'année.",
+    fields: [
       { code: "6EL", label: "À un enfant majeur" },
       { code: "6GU", label: "Pour un enfant mineur, un ex-conjoint ou un parent" },
     ],
   },
   {
-    id: "syndicat", nom: "Cotisation syndicale", item: "cotisé à un syndicat",
-    titre: () => "Combien avez-vous cotisé à un syndicat ?",
-    aide: "66 % vous reviennent, dans la limite de 1 % de votre salaire.",
-    ou: "Sur le reçu fiscal de votre syndicat.",
-    champs: [{ code: "7AC", label: "Votre cotisation" }, { code: "7AE", label: "Cotisation de votre conjoint", si: couple }],
+    id: "syndicat", name: "Cotisation syndicale", item: "cotisé à un syndicat",
+    title: () => "Combien avez-vous cotisé à un syndicat ?",
+    help: "66 % vous reviennent, dans la limite de 1 % de votre salaire.",
+    where: "Sur le reçu fiscal de votre syndicat.",
+    fields: [{ code: "7AC", label: "Votre cotisation" }, { code: "7AE", label: "Cotisation de votre conjoint", when: couple }],
   },
   {
-    id: "preleve", nom: "Déjà prélevé",
-    titre: () => "Combien vous a\u2060-\u2060t\u2060-\u2060on déjà prélevé ?",
-    aide: "C'est l'impôt déjà pris sur votre salaire ou sur votre compte. Avec lui, vous saurez ce qu'il reste à payer, ou ce qu'on vous rend.",
-    ou: "Sur la fiche de paie de décembre, le cumul annuel « impôt sur le revenu prélevé à la source ».",
-    champs: [
+    id: "preleve", name: "Déjà prélevé",
+    title: () => "Combien vous a\u2060-\u2060t\u2060-\u2060on déjà prélevé ?",
+    help: "C'est l'impôt déjà pris sur votre salaire ou sur votre compte. Avec lui, vous saurez ce qu'il reste à payer, ou ce qu'on vous rend.",
+    where: "Sur la fiche de paie de décembre, le cumul annuel « impôt sur le revenu prélevé à la source ».",
+    fields: [
       { code: "8HV", label: "Prélèvement à la source de l'année" },
-      { code: "8IV", label: "Prélèvement à la source de votre conjoint", si: couple },
-      { code: "8HW", label: "Acomptes d'impôt pris sur votre compte pour vos loyers", si: (s) => nb(s, "4BE") + nb(s, "4BA") > 0 },
+      { code: "8IV", label: "Prélèvement à la source de votre conjoint", when: couple },
+      { code: "8HW", label: "Acomptes d'impôt pris sur votre compte pour vos loyers", when: (s) => count(s, "4BE") + count(s, "4BA") > 0 },
     ],
   },
 ];
 
-export const codesDe = (q: Question) => [
-  ...new Set([...(q.options ?? []).flatMap((o) => Object.keys(o.ecrit)), ...(q.champs ?? []).map((c) => c.code)]),
+export const questionCodes = (q: Question) => [
+  ...new Set([...(q.options ?? []).flatMap((o) => Object.keys(o.answers)), ...(q.fields ?? []).map((c) => c.code)]),
 ];
-const CODES = QUESTIONS.flatMap(codesDe);
-const DEFAUT = vierge();
+const GUIDE_CODES = QUESTIONS.flatMap(questionCodes);
+const BLANK_ANSWERS = blankAnswers();
 
-export const vider = (s: Saisie, q: Question): Saisie => ({ ...s, ...Object.fromEntries(codesDe(q).map((c) => [c, DEFAUT[c]])) });
+export const clearQuestion = (s: Answers, q: Question): Answers => ({ ...s, ...Object.fromEntries(questionCodes(q).map((c) => [c, BLANK_ANSWERS[c]])) });
 
-export const remplie = (s: Saisie, q: Question) =>
-  codesDe(q).some((c) => (typeof DEFAUT[c] === "boolean" ? s[c] === true : c === "situation" ? s[c] !== DEFAUT[c] : nb(s, c) > 0));
+export const isAnswered = (s: Answers, q: Question) =>
+  questionCodes(q).some((c) => (typeof BLANK_ANSWERS[c] === "boolean" ? s[c] === true : c === "familyStatus" ? s[c] !== BLANK_ANSWERS[c] : count(s, c) > 0));
 
 // Les lignes de la liste à cocher, puis les questions à poser, selon ce qui a déjà été répondu
-export const lignesListe = (s: Saisie, choix: Choix = {}) => QUESTIONS.filter((q) => q.item && (!q.si || q.si(s, choix)));
-export const parcours = (s: Saisie, coches: string[], choix: Choix = {}) =>
-  QUESTIONS.filter((q) => (!q.si || q.si(s, choix)) && (!q.item || coches.includes(q.id)));
+export const checklistItems = (s: Answers, choices: Choices = {}) => QUESTIONS.filter((q) => q.item && (!q.when || q.when(s, choices)));
+export const activeQuestions = (s: Answers, checkedItems: string[], choices: Choices = {}) =>
+  QUESTIONS.filter((q) => (!q.when || q.when(s, choices)) && (!q.item || checkedItems.includes(q.id)));
 
 // Corriger une réponse peut en rendre une autre impossible (garde de deux enfants, puis un seul à charge) :
 // la question concernée est vidée, sinon son erreur, hors de vue, bloquerait le calcul.
-export function accorder(s: Saisie, actuelle: Question): Saisie {
-  const { erreurs } = valider(s);
-  return QUESTIONS.filter((q) => q !== actuelle && codesDe(q).some((c) => erreurs[c])).reduce(vider, s);
+export function clearInvalidAnswers(s: Answers, currentQuestion: Question): Answers {
+  const { errors } = validateAnswers(s);
+  return QUESTIONS.filter((q) => q !== currentQuestion && questionCodes(q).some((c) => errors[c])).reduce(clearQuestion, s);
 }
 
 // Ce que chaque réponse ajoute ou retire à l'impôt, dans l'ordre des questions. Les écarts partent du dossier sans
 // les réponses du guide et s'additionnent jusqu'à l'impôt affiché ; null quand le calcul est impossible.
-export function effets(s: Saisie, questions: Question[]): (number | null)[] {
-  const impot = (x: Saisie) => valider(x).resultat?.impotNet ?? null;
-  let cumul: Saisie = { ...s, ...Object.fromEntries(CODES.map((c) => [c, DEFAUT[c]])) };
-  let avant = impot(cumul);
+export function questionEffects(s: Answers, questions: Question[]): (number | null)[] {
+  const tax = (x: Answers) => validateAnswers(x).result?.netTax ?? null;
+  let cumulative: Answers = { ...s, ...Object.fromEntries(GUIDE_CODES.map((c) => [c, BLANK_ANSWERS[c]])) };
+  let before = tax(cumulative);
   return questions.map((q) => {
-    cumul = { ...cumul, ...Object.fromEntries(codesDe(q).map((c) => [c, s[c]])) };
-    const apres = impot(cumul);
-    const ecart = avant === null || apres === null ? null : Math.round(apres) - Math.round(avant);
-    avant = apres;
-    return ecart;
+    cumulative = { ...cumulative, ...Object.fromEntries(questionCodes(q).map((c) => [c, s[c]])) };
+    const after = tax(cumulative);
+    const difference = before === null || after === null ? null : Math.round(after) - Math.round(before);
+    before = after;
+    return difference;
   });
 }
 
 // La réponse en quelques mots, pour le relevé
-export function reponse(s: Saisie, q: Question, choix: Choix = {}): string {
-  const option = q.options?.find((o) => o.id === choix[q.id]) ?? q.options?.find((o) => Object.entries(o.ecrit).every(([c, v]) => s[c] === v));
+export function answerText(s: Answers, q: Question, choices: Choices = {}): string {
+  const option = q.options?.find((o) => o.id === choices[q.id]) ?? q.options?.find((o) => Object.entries(o.answers).every(([c, v]) => s[c] === v));
   if (option) return option.label;
-  const champs = (q.champs ?? []).filter((c) => !c.si || c.si(s));
+  const fields = (q.fields ?? []).filter((c) => !c.when || c.when(s));
   // Le plafond du PER n'est pas une dépense : il ne s'ajoute pas aux versements
-  const total = champs.filter((c) => !c.code.startsWith("6P")).reduce((t, c) => t + nb(s, c.code), 0);
-  return champs.every((c) => ENTIERS.includes(c.code)) ? `${total} ${q.unite}${total > 1 ? "s" : ""}` : eur(total);
+  const total = fields.filter((c) => !c.code.startsWith("6P")).reduce((t, c) => t + count(s, c.code), 0);
+  return fields.every((c) => INTEGER_BOXES.includes(c.code)) ? `${total} ${q.unit}${total > 1 ? "s" : ""}` : formatEuros(total);
 }

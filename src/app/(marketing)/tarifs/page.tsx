@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/features/auth/session";
-import { lireOffre, paiementActif } from "@/features/billing/billing";
+import { getOffer, billingEnabled } from "@/features/billing/billing";
 import { SiteHeader } from "@/features/navigation/components/site-header";
-import { PiedDePage } from "@/components/layout/site-footer";
-import { EntetePage } from "@/components/layout/page-header";
-import { Formules } from "@/features/billing/components/plans";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { PageHeader } from "@/components/layout/page-header";
+import { Plans } from "@/features/billing/components/plans";
 
 export const metadata = { title: "Tarifs", description: "Le dossier et le calcul de l’impôt sont gratuits. Plus ouvre les comparaisons et la déclaration case par case, en un seul paiement par saison." };
 
@@ -15,30 +15,30 @@ const QUESTIONS = [
   ["Qui voit mes revenus ?", "Personne d’autre que vous : votre dossier est chiffré dans votre navigateur. Stripe encaisse le paiement et ne reçoit rien de votre dossier."],
 ];
 
-export default async function PageTarifs({ searchParams }: PageProps<"/tarifs">) {
+export default async function PricingPage({ searchParams }: PageProps<"/tarifs">) {
   // La session d'abord : sans elle, la page serait figée à la construction, où les clés Stripe sont absentes
   const user = (await getSession())?.user;
-  if (!paiementActif) redirect("/");
-  const offre = await lireOffre(user?.id), { acces } = offre;
+  if (!billingEnabled) redirect("/");
+  const offer = await getOffer(user?.id), { hasAccess } = offer;
   // attente : revenu de Stripe avant que le paiement soit confirmé. Pas de bouton, pour ne pas payer deux fois.
-  const attente = !!(await searchParams).attente && !!user && !acces;
+  const awaitingPayment = !!(await searchParams).awaitingPayment && !!user && !hasAccess;
   return (
     <>
       <SiteHeader user={user} />
-      <main className="cadre flex-1 pt-6 pb-24">
-        {attente ? (
+      <main className="page-container flex-1 pt-6 pb-24">
+        {awaitingPayment ? (
           <>
-            <EntetePage titre="Paiement en attente" />
+            <PageHeader title="Paiement en attente" />
             <p className="max-w-[60ch] text-[17px]">
-              Ce paiement n’est pas confirmé. S’il vient d’être fait, Plus s’ouvrira tout seul : <a href="/tarifs?attente=1" className="lien">vérifier à nouveau</a>.
+              Ce paiement n’est pas confirmé. S’il vient d’être fait, Plus s’ouvrira tout seul : <a href="/tarifs?attente=1" className="text-link">vérifier à nouveau</a>.
             </p>
           </>
         ) : (
           <>
-            <EntetePage titre="Tarifs" texte="Calculer votre impôt est gratuit. Plus vous aide à décider et à déclarer." />
-            <Formules offre={offre} membre={user ? { plus: acces } : null} niveau="h2" />
+            <PageHeader title="Tarifs" text="Calculer votre impôt est gratuit. Plus vous aide à décider et à déclarer." />
+            <Plans offer={offer} member={user ? { plus: hasAccess } : null} headingLevel="h2" />
             <section className="questions" aria-labelledby="questions">
-              <h2 id="questions" className="titre">Questions</h2>
+              <h2 id="questions" className="heading">Questions</h2>
               <dl>
                 {QUESTIONS.map(([q, r]) => <div key={q}><dt>{q}</dt><dd>{r}</dd></div>)}
               </dl>
@@ -46,7 +46,7 @@ export default async function PageTarifs({ searchParams }: PageProps<"/tarifs">)
           </>
         )}
       </main>
-      <PiedDePage />
+      <SiteFooter />
     </>
   );
 }
