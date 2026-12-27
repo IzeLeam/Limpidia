@@ -96,13 +96,14 @@ const CASES_SEUL = ["0BT", "0AL", "0AN", "0AW", "0AG"];
 export const SITUATIONS = { M: "Marié(e)s", O: "Pacsé(e)s", C: "Célibataire ou union libre", D: "Divorcé(e) ou séparé(e)", V: "Veuf ou veuve" };
 export const RESIDENCES = { M: "Métropole", I: "Guadeloupe, Martinique ou Réunion", G: "Guyane, Mayotte" };
 
-// "35 000,50" → 35000.5 ; NaN si invalide
-export const lire = (v: unknown) => (String(v).trim() === "" ? NaN : Number(String(v).replace(/\s/g, "").replace(",", ".")));
+// "35 000,50" → 35000.5, empty → 0, NaN when invalid
+export const lire = (v: unknown) => Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
+// An empty box means zero, and zero is always stored empty
+export const emptyIfZero = (v: string) => (lire(v) === 0 ? "" : v);
 
 export const vierge = (): Saisie => ({
   annee: ANNEES[0], situation: "C", residence: "M",
-  ...Object.fromEntries(NUMERIQUES.map((k) => [k, "0"])),
-  ...Object.fromEntries(NAISSANCES.map((k) => [k, ""])),
+  ...Object.fromEntries([...NUMERIQUES, ...NAISSANCES].map((k) => [k, ""])),
   ...Object.fromEntries(CASES.map((k) => [k, false])),
 });
 
@@ -120,7 +121,8 @@ function valeurAdmise(cle: string, v: unknown): v is Valeur {
 // Cases modifiées seulement (comparaisons) : les clés inconnues ou mal typées sont écartées.
 export function nettoyerPartiel(entree: unknown): Saisie {
   if (!entree || typeof entree !== "object" || Array.isArray(entree)) return {};
-  return Object.fromEntries(Object.entries(entree).filter(([k, v]) => valeurAdmise(k, v)));
+  return Object.fromEntries(Object.entries(entree).filter(([k, v]) => valeurAdmise(k, v))
+    .map(([k, v]) => [k, NUMERIQUES.includes(k) ? emptyIfZero(String(v)) : v]));
 }
 
 // Dossier complet : les cases absentes reçoivent leur valeur par défaut.
@@ -170,7 +172,7 @@ export function valider(s: Saisie) {
 
   for (const k of NUMERIQUES) {
     const ignore = ignores.has(k);
-    const n = String(s[k] ?? "").trim() === "" ? 0 : lire(s[k]); // vide = 0, comme le simulateur officiel
+    const n = lire(s[k]);
     if (!ignore) {
       if (!Number.isFinite(n)) signaler(k, "Saisissez un nombre.");
       else if (n < 0) signaler(k, "Le montant doit être positif ou nul.");
@@ -181,10 +183,9 @@ export function valider(s: Saisie) {
   }
   for (const k of NAISSANCES) {
     const ignore = ignores.has(k);
-    const t = String(s[k] ?? "").trim();
-    const n = t === "" ? 0 : lire(t);
+    const n = lire(s[k]);
     v[k] = ignore ? 0 : n;
-    if (!ignore && t !== "" && !(Number.isInteger(n) && n >= 1900 && n <= p.revenus)) signaler(k, `Année sur 4 chiffres, entre 1900 et ${p.revenus}.`);
+    if (!ignore && n !== 0 && !(Number.isInteger(n) && n >= 1900 && n <= p.revenus)) signaler(k, `Année sur 4 chiffres, entre 1900 et ${p.revenus}.`);
   }
   const cases = Object.fromEntries(CASES.map((k) => [k, !ignores.has(k) && s[k] === true]));
 
@@ -259,16 +260,14 @@ const ORDRE = ["État civil et personnes à charge", "Traitements, salaires, pen
 export type LigneReport = { code: string; valeur: string; rubrique: string };
 
 export function aReporter(saisie: Saisie, ignores: Set<string>): LigneReport[] {
-  const defaut = vierge();
   const s = lire(saisie["8TK"]) > 0 ? saisie : { ...saisie, "8TK": String(totalEtrangers(saisie, ignores)) };
-  return Object.keys(defaut)
-    .filter((k) => /^\d[A-Z0-9]{2}$/.test(k) && !ignores.has(k) && s[k] !== defaut[k])
-    .map((code) => {
-      const v = s[code];
-      const valeur = typeof v === "boolean" ? "cochée" : String(Math.round(lire(v)));
-      return { code, valeur, rubrique: RUBRIQUES.find(([t]) => t(code))?.[1] ?? "Divers" };
-    })
-    .filter((l) => l.valeur !== "0" && l.valeur !== "NaN")
+  return [...NUMERIQUES, ...NAISSANCES, ...CASES]
+    .filter((k) => /^\d[A-Z0-9]{2}$/.test(k) && !ignores.has(k))
+    .map((code) => ({
+      code, valeur: s[code] === true ? "cochée" : String(Math.round(lire(s[code])) || ""),
+      rubrique: RUBRIQUES.find(([t]) => t(code))?.[1] ?? "Divers",
+    }))
+    .filter((l) => l.valeur)
     .sort((a, b) => ORDRE.indexOf(a.rubrique) - ORDRE.indexOf(b.rubrique));
 }
 

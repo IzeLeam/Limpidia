@@ -54,7 +54,7 @@ test("une réponse devenue impossible est vidée, pas celle en cours", () => {
   assert.equal(valider(s).ok, false);
   const n = accorder(s, question("enfants"));
   assert.equal(valider(n).ok, true);
-  assert.equal(n["7GA"], "0");
+  assert.equal(n["7GA"], "");
   assert.equal(n["1AJ"], "30000");
   assert.equal(accorder(s, question("garde"))["7GA"], "900");
 });

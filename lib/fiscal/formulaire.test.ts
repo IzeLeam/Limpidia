@@ -2,6 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ANNEES, aReporter, champsOfficiels, ecarts, nettoyer, nettoyerPartiel, valider, vierge } from "./formulaire.ts";
 
+test("an empty box is a zero, and a zero is stored empty, even in files saved before", () => {
+  assert.equal(vierge()["1AJ"], "");
+  const s = nettoyer({ "1AJ": "30000", "1BJ": "0", "7UF": "0,00", "0CF": "0", "4BE": " " });
+  assert.deepEqual([s["1AJ"], s["1BJ"], s["7UF"], s["0CF"], s["4BE"]], ["30000", "", "", "", ""]);
+  assert.deepEqual(ecarts(s, { ...s, ...nettoyerPartiel({ "1AJ": "0", "7UF": "0" }) }), { "1AJ": "" });
+});
+
 test("un dossier vierge se calcule sans erreur, impôt nul", () => {
   const v = valider(vierge());
   assert.equal(v.ok, true);
@@ -32,10 +39,10 @@ test("nettoyer écarte les clés inconnues et les types inattendus", () => {
   const s = nettoyer({ "1AJ": "1000", "2OP": "oui", inconnu: "x", "1BJ": 5, annee: "2026", situation: "M", "8HV": "9".repeat(33) });
   assert.equal(s["1AJ"], "1000");
   assert.equal(s["2OP"], false);
-  assert.equal(s["1BJ"], "0");
+  assert.equal(s["1BJ"], "");
   assert.equal(s.annee, vierge().annee);
   assert.equal(s.situation, "M");
-  assert.equal(s["8HV"], "0");
+  assert.equal(s["8HV"], "");
   assert.equal("inconnu" in s, false);
   assert.deepEqual(nettoyerPartiel(["1AJ"]), {});
   assert.deepEqual(nettoyerPartiel({ __proto__: { "1AJ": "1" }, "1AK": "2" }), { "1AK": "2" });

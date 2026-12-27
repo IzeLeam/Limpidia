@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
-import type { Saisie, Validation, Valeur } from "@/lib/fiscal/formulaire";
+import { emptyIfZero, type Saisie, type Validation, type Valeur } from "@/lib/fiscal/formulaire";
 import type { Explication } from "@/lib/fiscal/explications";
 
 // Valeurs, validation et, pour une comparaison, le dossier de base (les cases qui en diffèrent sont signalées).
@@ -74,6 +74,8 @@ function Entree({ code, entier, label, maxLength, placeholder }: { code: string;
       autoComplete="off"
       value={String(c.valeur ?? "")}
       onChange={(e) => c.changer(e.target.value)}
+      onFocus={(e) => e.target.select()}
+      onBlur={(e) => emptyIfZero(e.target.value) !== e.target.value && c.changer("")}
       disabled={c.desactive}
       maxLength={maxLength ?? 32}
       placeholder={placeholder}

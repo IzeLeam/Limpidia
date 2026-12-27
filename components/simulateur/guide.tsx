@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { ENTIERS, eur, lire, type Resultat, type Saisie, type Validation } from "@/lib/fiscal/formulaire";
+import { ENTIERS, emptyIfZero, eur, lire, type Resultat, type Saisie, type Validation } from "@/lib/fiscal/formulaire";
 import {
   QUESTIONS, accorder, codesDe, effets, lignesListe, parcours, remplie, reponse, vider,
   type Champ, type Choix, type Option, type Question,
@@ -272,7 +272,7 @@ function ChampGuide({ champ, valeur, erreur, curseur, changer }: { champ: Champ;
     return (
       <div className="guide-champ guide-nombre">
         <span>{nom}</span>
-        <Compteur valeur={n} max={MAX_ENFANTS} nom={champ.label} retirer={`En retirer : ${champ.label}`} ajouter={`En ajouter : ${champ.label}`} changer={(v) => changer(String(v))} />
+        <Compteur valeur={n} max={MAX_ENFANTS} nom={champ.label} retirer={`En retirer : ${champ.label}`} ajouter={`En ajouter : ${champ.label}`} changer={(v) => changer(emptyIfZero(String(v)))} />
         {erreur && <p className="err" role="alert">{erreur}</p>}
       </div>
     );
@@ -285,12 +285,12 @@ function ChampGuide({ champ, valeur, erreur, curseur, changer }: { champ: Champ;
           id={id}
           inputMode="decimal"
           maxLength={14}
-          placeholder="0"
           className="chiffre"
-          value={valeur === "0" ? "" : grouper(brut(valeur))}
+          value={grouper(brut(valeur))}
           aria-invalid={!!erreur}
           aria-describedby={erreur ? `${id}-err` : undefined}
           onFocus={(e) => e.target.select()}
+          onBlur={() => emptyIfZero(valeur) !== valeur && changer("")}
           onChange={(e) => {
             const el = e.target;
             const apres = brut(el.value.slice(el.selectionStart ?? el.value.length)).length;
@@ -301,13 +301,13 @@ function ChampGuide({ champ, valeur, erreur, curseur, changer }: { champ: Champ;
             for (let vus = 0; vus < apres; i--) if (brut(el.value[i - 1])) vus++;
             if (i > 0 && !brut(el.value[i - 1])) i--; // devant l'espace, qu'un effacement puisse continuer
             el.setSelectionRange(i, i);
-            changer(v || "0");
+            changer(v);
           }}
         />
         <span className="chiffre" aria-hidden>€</span>
         {curseur && (
           <input type="range" className="curseur" aria-label={`${champ.label}, au curseur`} min={0} max={SALAIRE_MAX} step={500}
-            value={Math.min(n, SALAIRE_MAX)} aria-valuetext={eur(n)} onChange={(e) => changer(e.target.value)}
+            value={Math.min(n, SALAIRE_MAX)} aria-valuetext={eur(n)} onChange={(e) => changer(emptyIfZero(e.target.value))}
             style={{ "--rempli": `${Math.min(100, (n / SALAIRE_MAX) * 100)}%` } as CSSProperties} />
         )}
       </div>
