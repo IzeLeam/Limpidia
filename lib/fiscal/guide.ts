@@ -191,9 +191,13 @@ export const QUESTIONS: Question[] = [
   {
     id: "preleve", nom: "Déjà prélevé",
     titre: () => "Combien vous a\u2060-\u2060t\u2060-\u2060on déjà prélevé ?",
-    aide: "C'est l'impôt déjà pris sur votre salaire. Avec lui, vous saurez ce qu'il reste à payer, ou ce qu'on vous rend.",
-    ou: "Sur la fiche de paie de décembre, le cumul annuel « impôt sur le revenu prélevé à la source ». En couple, additionnez les deux.",
-    champs: [{ code: "8HV", label: "Prélèvement à la source de l'année" }],
+    aide: "C'est l'impôt déjà pris sur votre salaire ou sur votre compte. Avec lui, vous saurez ce qu'il reste à payer, ou ce qu'on vous rend.",
+    ou: "Sur la fiche de paie de décembre, le cumul annuel « impôt sur le revenu prélevé à la source ».",
+    champs: [
+      { code: "8HV", label: "Prélèvement à la source de l'année" },
+      { code: "8IV", label: "Prélèvement à la source de votre conjoint", si: couple },
+      { code: "8HW", label: "Acomptes d'impôt pris sur votre compte pour vos loyers", si: (s) => nb(s, "4BE") + nb(s, "4BA") > 0 },
+    ],
   },
 ];
 

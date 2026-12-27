@@ -58,8 +58,31 @@ test("champsOfficiels : noms et valeurs du formulaire officiel, cases sans objet
   const s = { ...vierge(), situation: "C", residence: "G", "0DA": "1985", "1AJ": "42 000,4", "1BJ": "1000", "2OP": true, "6NS": "900", "6PS": "4000", autresCredits: "50" };
   assert.deepEqual(champsOfficiels(s, valider(s).ignores), [
     ["pre_situation_famille", "C"], ["pre_situation_residence", "G"],
-    ["0DA", "1985"], ["1AJ", "42000"], ["2OP", "1"], ["6NS", "900"], ["APS", "4000"],
+    ["0DA", "1985"], ["1AJ", "42000"], ["2OP", "1"], ["6NS", "900"], ["APS", "4000"], ["BPS", "0"], ["CPS", "0"], ["DPS", "0"],
   ]);
+});
+
+test("années de naissance : une case par personne à charge, contrôlée et reportée", () => {
+  const s = { ...vierge(), "0CF": "2", "0F0": "2015", "0F1": "2", "0F2": "2020" };
+  const v = valider(s);
+  assert.deepEqual(Object.keys(v.erreurs), ["0F1"]);
+  assert.equal(v.ignores.has("0F2"), true);
+  assert.deepEqual(aReporter({ ...s, "0F1": "" }, v.ignores).map((l) => l.code), ["0CF", "0F0"]);
+});
+
+test("incompatibilités refusées par le site officiel", () => {
+  const cles = (x: object) => Object.keys(valider({ ...vierge(), ...x }).erreurs);
+  assert.deepEqual(cles({ "3VG": "100", "3VH": "50" }), ["3VH"]);
+  assert.deepEqual(cles({ "2TT": "100", "2TX": "50" }), ["2TU"]);
+  assert.deepEqual(cles({ "2UU": "100", "2VV": "50" }), ["2UU"]);
+});
+
+test("8TK laissée vide : le total des revenus étrangers avec crédit est reporté", () => {
+  const s = { ...vierge(), "1AF": "3000", "1BF": "900", "4BK": "500" };
+  const v = valider(s);
+  assert.match(v.textes["8TK"], /3\s500/);
+  assert.equal(aReporter(s, v.ignores).find((l) => l.code === "8TK")?.valeur, "3500");
+  assert.equal(valider({ ...s, "8TK": "3500" }).textes["8TK"], "");
 });
 
 test("2027 : scolarité sans objet ; exception des retraités réservée aux revenus 2026", () => {

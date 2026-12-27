@@ -31,6 +31,12 @@ test("les questions suivent les réponses", () => {
   assert.ok(!ids({ ...retraite, annee: "2026" }, ["retraite"]).includes("retraite2025"));
 });
 
+test("le prélèvement du conjoint et les acomptes sur loyers ne sont demandés qu'à ceux qui en ont", () => {
+  const cases = (s = vierge()) => question("preleve").champs!.filter((c) => !c.si || c.si(s)).map((c) => c.code);
+  assert.deepEqual(cases(), ["8HV"]);
+  assert.deepEqual(cases({ ...vierge(), situation: "M", "4BE": "6000" }), ["8HV", "8IV", "8HW"]);
+});
+
 test("les effets s'additionnent jusqu'à l'impôt du dossier", () => {
   const s = { ...vierge(), situation: "M", "1AJ": "42000", "1BJ": "28000", "0CF": "2", "7UF": "300", "7DB": "1200", "8HV": "2000" };
   const qs = parcours(s, ["dons", "domicile"]);

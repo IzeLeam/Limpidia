@@ -214,7 +214,7 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
               </div>
             </>
           ) : (
-            <Fin r={r} annee={String(s.annee)} provisoire={validation.textes.annee} preleve={lire(s["8HV"]) > 0}
+            <Fin r={r} annee={String(s.annee)} provisoire={validation.textes.annee} preleve={r !== null && r.retenues + r.acomptes > 0}
               manque={questions.filter((x) => plusTard.includes(x.id))} aller={aller} fermer={fermer} />
           )}
         </form>
@@ -226,7 +226,7 @@ export function Guide({ s, modifier, validation, userId, statut, fermer }: {
                 <>
                   <div className="net chiffre"><Defilant valeur={Math.abs(r.impotNet)} /></div>
                   <p>{libelle(r)}</p>
-                  {lire(s["8HV"]) > 0 && <p className="solde">{solde(r)}</p>}
+                  {r.retenues + r.acomptes > 0 && <p className="solde">{solde(r)}</p>}
                 </>
               ) : <p>Le calcul reprendra une fois le montant corrigé.</p>}
             </div>

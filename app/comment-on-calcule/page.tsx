@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Les règles suivies par Limpidia, leurs sources officielles, et pourquoi le simulateur des impôts peut afficher un autre montant.",
 };
 
-const MISE_A_JOUR = "26 décembre 2026";
+const MISE_A_JOUR = "27 décembre 2026";
 
 const avant = PARAMETRES[2026], p = PARAMETRES[2027];
 const taux = (x: number) => `${(x * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %`;
@@ -36,6 +36,7 @@ const MONTANTS: [string, string, string, string, boolean?][] = [
   ["Dont maximum pour les pensions de retraite", "Aucun", eur(p.pensions.plafondRetraites), "Loi 2027, art. 7, selon notre lecture", true],
   ["Abattement des plus de 65 ans ou invalides", eur(avant.abattementPersonnesAgees.montant), eur(p.abattementPersonnesAgees.montant), "Indexé comme la première tranche", true],
   ["Déduction maximale par enfant majeur aidé ou marié", eur(avant.abattementEnfantMarie), eur(p.abattementEnfantMarie), "Loi 2027, art. 2"],
+  ["Nouveau plafond d’épargne retraite, minimum / maximum", deux(avant.epargneRetraite.min, avant.epargneRetraite.max), deux(p.epargneRetraite.min, p.epargneRetraite.max), "10 % du plafond de la Sécurité sociale 2026"],
   ["Dons à 75 %, montant maximal", `${eur(avant.dons75.plafond)}, puis ${eur(avant.dons75.plafondFinAnnee)} en fin d’année`, eur(p.dons75.plafond), "Loi de finances pour 2026, art. 28"],
   ["Enfant au collège / au lycée / dans le supérieur", [avant.reductions.scolarite.college, avant.reductions.scolarite.lycee, avant.reductions.scolarite.superieur].map(eur).join(" / "), "Supprimé", "Loi 2027, art. 3"],
 ];
@@ -63,7 +64,7 @@ function Lien({ vers, children }: { vers: keyof typeof SOURCES; children: React.
 
 export default function CommentOnCalcule() {
   const { contact } = vendeur;
-  const { credits: cr, reductions: re, prelevementsSociaux: ps, rcm, foncier } = p;
+  const { credits: cr, reductions: re, prelevementsSociaux: ps, rcm, foncier, hautsRevenus: hr } = p;
   return (
     <PageLegale titre="Comment on calcule">
       <p className="chapo">Limpidia estime votre impôt {p.revenus + 1}, celui de vos revenus {p.revenus}, à partir de ce que vous saisissez et des textes officiels. Cette page dit quelles règles nous suivons, d’où viennent les chiffres et ce que le calcul ne couvre pas.</p>
@@ -88,9 +89,9 @@ export default function CommentOnCalcule() {
           </div>
           <p>Les salariés paient souvent un peu moins, car les tranches montent. Beaucoup de retraités paient plus, car leur abattement de 10 % baisse.</p>
           <EnSavoirPlus sur="les autres écarts possibles">
-            <p><strong>Dividendes, intérêts et assurance-vie.</strong> Le simulateur officiel ajoute {taux(ps.csgCrdsMobiliers + ps.solidarite)} de prélèvements sociaux tant que les cases 2BH et 2CG restent vides. En général, votre banque les a déjà retenus : nous ne les comptons donc pas. Une fois la case 2BH remplie, les deux soldes concordent.</p>
+            <p><strong>Dividendes, intérêts et assurance-vie.</strong> Le simulateur officiel ajoute {taux(ps.csgCrdsMobiliers + ps.solidarite)} de prélèvements sociaux tant que les cases 2BH et 2CG restent vides. En général, votre banque les a déjà retenus : nous ne les comptons donc pas. Vous pouvez aussi remplir ces cases dans votre dossier : les deux soldes concordent alors.</p>
             <p><strong>Impôt net.</strong> Le simulateur officiel retire l’acompte de 12,8 % déjà payé sur vos placements (case 2CK) avant d’afficher l’impôt net. Nous le retirons après, dans le reste à payer.</p>
-            <p><strong>Cases refusées.</strong> Il ne calcule pas certains dossiers, par exemple avec des salaires étrangers ouvrant droit à un crédit d’impôt (case 1AF).</p>
+            <p><strong>Revenus étrangers.</strong> Il refuse les salaires, pensions ou loyers étrangers ouvrant droit à un crédit d’impôt tant que leur total n’est pas inscrit en 8TK. Limpidia reporte ce total pour vous.</p>
           </EnSavoirPlus>
         </section>
       )}
@@ -114,9 +115,10 @@ export default function CommentOnCalcule() {
         <p>On retire ensuite les pensions alimentaires versées, l’épargne retraite, la part de CSG déductible et l’abattement des personnes âgées ou invalides. Il reste le revenu imposable.</p>
         <EnSavoirPlus sur="les déductions" bofip={[["pensions alimentaires", 2022], ["épargne retraite", 1124], ["personnes âgées ou invalides", 2036]]}>
           <ul>
-            <li><strong>Ordre :</strong> CSG déductible (6DE), pensions aux enfants majeurs, autres pensions, déductions diverses, monuments historiques, puis épargne retraite. Chacune est limitée au revenu restant.</li>
+            <li><strong>CSG déductible :</strong> celle de l’an dernier (6DE) et, avec l’option 2OP, {taux(ps.csgDeductible)} des placements déjà prélevés par votre banque (2BH, 2DF).</li>
+            <li><strong>Ordre :</strong> CSG déductible, pensions aux enfants majeurs, autres pensions, déductions diverses, monuments historiques, puis épargne retraite. Chacune est limitée au revenu restant.</li>
             <li><strong>Pensions alimentaires :</strong> au plus {eur(p.abattementEnfantMarie)} par enfant majeur. Celles fixées par un jugement d’avant 2006 sont majorées de 25 %. <Cgi art="156 et 196 B" />.</li>
-            <li><strong>Épargne retraite :</strong> déduite dans la limite du plafond de votre avis d’impôt (6PS à 6PU), que les conjoints peuvent mettre en commun (6QR). Sans plafond saisi, rien n’est déduit. <Cgi art="163 quatervicies" />.</li>
+            <li><strong>Épargne retraite :</strong> déduite dans la limite du plafond de votre avis d’impôt (6PS à 6PU), que les conjoints peuvent mettre en commun (6QR). Sans plafond saisi, rien n’est déduit. Une personne qui vient de s’installer en France (6QW) dispose de quatre fois le plafond de l’année. Le détail du calcul affiche aussi le nouveau plafond ouvert par vos revenus : 10 % du revenu d’activité, entre {eur(p.epargneRetraite.min)} et {eur(p.epargneRetraite.max)}. <Cgi art="163 quatervicies" />.</li>
             <li><strong>Plus de 65 ans ou invalidité :</strong> {eur(p.abattementPersonnesAgees.montant * 2)} par personne jusqu’à {eur(p.abattementPersonnesAgees.revenuDouble)} de revenu net global, puis {eur(p.abattementPersonnesAgees.montant)} jusqu’à {eur(p.abattementPersonnesAgees.revenuSimple)}. <Cgi art="157 bis" />.</li>
           </ul>
         </EnSavoirPlus>
@@ -169,11 +171,14 @@ export default function CommentOnCalcule() {
         </EnSavoirPlus>
 
         <h3>7. Ce qui reste à payer</h3>
-        <p>On ajoute l’impôt à taux fixe sur les placements, puis on retire ce que vous avez déjà versé, dont le prélèvement à la source. Les prélèvements sociaux sur les loyers, les plus-values et les rentes sont affichés à part.</p>
-        <EnSavoirPlus sur="les prélèvements sociaux et les seuils" bofip={[["prélèvement à la source", 11247]]}>
+        <p>On ajoute l’impôt à taux fixe sur les placements et, pour les hauts revenus, deux contributions. Puis on retire ce que vous avez déjà versé, dont le prélèvement à la source. Les prélèvements sociaux sur les loyers, les plus-values et les rentes sont affichés à part.</p>
+        <EnSavoirPlus sur="les hauts revenus, les prélèvements sociaux et les seuils" bofip={[["prélèvement à la source", 11247], ["contribution exceptionnelle", 7804], ["contribution différentielle", 15093]]}>
           <ul>
+            <li><strong>Contribution exceptionnelle (CEHR) :</strong> {taux(hr.tranches[0][2])} du revenu fiscal de référence au-delà de {eur(hr.seuil)}, puis {taux(hr.tranches[1][2])} au-delà de {eur(hr.tranches[1][0])}. Ces seuils doublent pour un couple. <Cgi art="223 sexies" />.</li>
+            <li><strong>Contribution différentielle (CDHR) :</strong> à partir du même seuil, elle complète l’impôt pour qu’il atteigne {taux(hr.minimum.taux)} du revenu, avec une entrée progressive jusqu’à {eur(hr.minimum.finDecote)}. <Cgi art="224" />.</li>
             <li><strong>Loyers :</strong> {taux(ps.csgCrds + ps.solidarite)}, soit {taux(ps.csgCrds)} de CSG et CRDS et {taux(ps.solidarite)} de prélèvement de solidarité.</li>
             <li><strong>Plus-values mobilières et rentes viagères :</strong> {taux(ps.csgCrdsMobiliers + ps.solidarite)}, soit {taux(ps.csgCrdsMobiliers)} et {taux(ps.solidarite)}. La CSG sur ces revenus a augmenté de 1,4 point : <Lien vers="secu2026">loi de financement de la Sécurité sociale pour 2026, art. 12</Lien>. Les loyers n’ont pas changé.</li>
+            <li><strong>Intérêts, dividendes et assurance-vie :</strong> votre banque prélève en général ces {taux(ps.csgCrdsMobiliers + ps.solidarite)} elle-même. Si vous remplissez les cases 2BH, 2CG, 2DF ou 2DG, nous les ajoutons sur la part qu’elles ne couvrent pas.</li>
             <li><strong>Petits montants :</strong> un impôt de moins de {eur(p.seuilRecouvrement)} avant crédits, ou des prélèvements sociaux de moins de {eur(p.seuilRecouvrement)}, ne sont pas réclamés. <Cgi art="1657" />.</li>
             <li><strong>Revenu fiscal de référence :</strong> revenu imposable, plus les revenus taxés à taux fixe, l’abattement de 40 % sur les dividendes, l’épargne retraite déduite et les heures supplémentaires exonérées. <Cgi art="1417" />.</li>
             <li><strong>Taux de prélèvement à la source :</strong> celui du foyer, avant réductions et crédits. <Cgi art="204 H" />.</li>
@@ -212,7 +217,6 @@ export default function CommentOnCalcule() {
         <h2>Ce que nous ne calculons pas</h2>
         <p>Si vous êtes dans l’un de ces cas, l’impôt affiché sera incomplet ou faux. Utilisez plutôt le <Lien vers="simulateur">simulateur officiel</Lien> ou demandez à votre centre des impôts.</p>
         <ul>
-          <li><strong>Très hauts revenus :</strong> les contributions dues au-delà de {eur(p.seuilHautsRevenus)} de revenu fiscal de référence, ou {eur(p.seuilHautsRevenus * 2)} pour un couple. Votre impôt réel sera alors plus élevé.</li>
           <li><strong>Indépendants :</strong> micro-entreprise, bénéfices industriels, commerciaux, non commerciaux ou agricoles.</li>
           <li><strong>Location meublée,</strong> même occasionnelle.</li>
           <li><strong>Investissements qui réduisent l’impôt :</strong> Pinel, Denormandie, outre-mer, parts de PME, Sofica.</li>
@@ -220,11 +224,10 @@ export default function CommentOnCalcule() {
           <li><strong>Cryptoactifs, vente d’un bien immobilier</strong> et impôt sur la fortune immobilière.</li>
           <li><strong>Décès du conjoint dans l’année.</strong></li>
         </ul>
-        <EnSavoirPlus sur="les limites techniques" bofip={[["contribution exceptionnelle", 7804], ["contribution différentielle", 15093]]}>
+        <EnSavoirPlus sur="les limites techniques">
           <ul>
-            <li><strong>Hauts revenus :</strong> contribution exceptionnelle (CEHR, <Cgi art="223 sexies" />) et contribution différentielle (CDHR, <Cgi art="224" />).</li>
+            <li><strong>Hauts revenus :</strong> la contribution exceptionnelle peut baisser quand le revenu dépasse d’au moins moitié la moyenne des deux années précédentes. Nous ne connaissons pas ces revenus : nous l’affichons sans cette baisse. L’acompte de contribution différentielle versé en décembre n’est pas déduit non plus.</li>
             <li><strong>Plus-values :</strong> pas d’abattement pour durée de détention sur 3VG.</li>
-            <li><strong>Épargne retraite :</strong> cases 6QW, 6OS à 6OU et 6QS à 6QU non reprises.</li>
             <li><strong>Pensions alimentaires :</strong> plafond doublé pour un enfant marié ou chargé de famille non géré.</li>
             <li><strong>Équipement du logement :</strong> bornes de recharge et équipements d’aide aux personnes non repris.</li>
             <li><strong>Champs libres :</strong> « Autres revenus », « Autres réductions » et « Autres crédits » sont comptés tels que vous les saisissez, sans contrôle ni plafond.</li>
@@ -234,11 +237,11 @@ export default function CommentOnCalcule() {
 
       <section id="verification">
         <h2>Comment nous vérifions</h2>
-        <p>Le 26 décembre 2026, nous avons comparé notre calcul au simulateur officiel sur 63 foyers inventés : salariés, familles, retraités, propriétaires, épargnants. Avec les règles de 2026, l’impôt est le même à l’euro près dans les 63 cas.</p>
+        <p>Les 26 et 27 décembre 2026, nous avons comparé notre calcul au simulateur officiel sur 107 foyers inventés : salariés, familles, retraités, propriétaires, épargnants, hauts revenus. Avec les règles de 2026, l’impôt net est le même à l’euro près dans les 107 cas.</p>
         <p>Cette comparaison n’est pas encore possible avec les règles de 2027. Nous la referons quand le simulateur officiel les appliquera. Elle ne couvre pas toutes les situations : une erreur reste possible.</p>
         <EnSavoirPlus sur="cette comparaison">
-          <p>Pour chaque foyer, six résultats sont comparés : nombre de parts, revenu imposable, revenu fiscal de référence, impôt avant crédits, impôt net et taux de prélèvement à la source. L’impôt net est rapproché après retrait de l’acompte 2CK. Ces foyers sont recalculés à chaque modification du programme.</p>
-          <p>Nous avons écarté les dossiers que le simulateur officiel refuse et ceux des très hauts revenus, que nous ne calculons pas. Les prélèvements sociaux sont contrôlés à part, sur les loyers, les plus-values et les rentes.</p>
+          <p>Pour chaque foyer, six résultats sont comparés : nombre de parts, revenu imposable, revenu fiscal de référence, impôt avant crédits, impôt net et taux de prélèvement à la source. L’impôt net est rapproché après retrait de l’acompte 2CK. Pour 44 d’entre eux, nous comparons aussi les prélèvements sociaux, les contributions sur les hauts revenus et le reste à payer. Ces foyers sont recalculés à chaque modification du programme.</p>
+          <p>Nous avons écarté les dossiers que le simulateur officiel refuse, par exemple avec des revenus exceptionnels (0XX) ou des revenus étrangers exonérés (8TI). Ces deux règles suivent la loi, sans avoir pu être comparées.</p>
         </EnSavoirPlus>
         {contact && <p>Un montant vous semble faux ? Écrivez à <a href={`mailto:${contact}`}>{contact}</a>, sans joindre de document fiscal. Nous vérifions et corrigeons si besoin.</p>}
       </section>

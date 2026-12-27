@@ -28,7 +28,7 @@ function useChamp(code: string) {
   };
 }
 
-const OFFICIEL = /^[0-9][A-Z]{2}$/;
+const OFFICIEL = /^\d[A-Z][A-Z0-9]$/;
 const Code = ({ code }: { code: string }) => (OFFICIEL.test(code) ? <span className="code">{code}</span> : null);
 const texteBase = (v: Valeur | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
 
@@ -152,10 +152,11 @@ export function Choix({ code, label, options, children }: { code: string; label:
   );
 }
 
+type TypeCellule = "case" | "entier" | "annee";
 const COLONNES = ["", "", "deux", "trois", "quatre", "cinq", "six"];
 
 // Grille : une ligne par libellé, une case par colonne (membre du foyer, année, catégorie…)
-export function Grille({ lignes, colonnes, entetes = true }: { lignes: [string, string[], ("case" | "entier")?][]; colonnes: string[]; entetes?: boolean }) {
+export function Grille({ lignes, colonnes, entetes = true }: { lignes: [string, string[], TypeCellule?][]; colonnes: string[]; entetes?: boolean }) {
   return (
     <>
       {entetes && <Entetes textes={colonnes} />}
@@ -179,7 +180,7 @@ export function Entetes({ textes }: { textes: string[] }) {
   );
 }
 
-function Cellule({ code, nom, type }: { code: string; nom: string; type?: "case" | "entier" }) {
+function Cellule({ code, nom, type }: { code: string; nom: string; type?: TypeCellule }) {
   const c = useChamp(code);
   const titre = c.modifie ? `Dossier : ${texteBase(c.valeurBase)}` : undefined;
   if (type === "case") {
@@ -195,7 +196,9 @@ function Cellule({ code, nom, type }: { code: string; nom: string; type?: "case"
   return (
     <div className={c.modifie ? "modifie" : undefined} title={titre}>
       <label htmlFor={code} className="code">{code}</label>
-      <Entree code={code} entier={type === "entier"} label={nom} />
+      {type === "annee"
+        ? <Entree code={code} entier maxLength={4} placeholder="aaaa" label={nom} />
+        : <Entree code={code} entier={type === "entier"} label={nom} />}
       <Erreur code={code} message={c.erreur} />
     </div>
   );

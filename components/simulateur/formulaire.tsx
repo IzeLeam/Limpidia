@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  DEFICITS_RCM, GARDE, GARDE_ALTERNEE, LIGNES_PENSIONS, LIGNES_PER, LIGNES_SALAIRES, LOC_ANCIENS, LOC_NOUVEAUX,
-  RENTES, RENTES_CI, REPORTS_DONS, RESIDENCES, SITUATIONS, SYNDICATS, codesLigne, lire,
+  DEFICITS_RCM, FIN_PENSIONS, GARDE, GARDE_ALTERNEE, LIGNES_PAIEMENTS, LIGNES_PENSIONS, LIGNES_PER, LIGNES_SALAIRES, LOC_ANCIENS, LOC_NOUVEAUX,
+  NAISSANCES_CHARGE, PERTES_ASSURANCE_VIE, PERTES_PRETS, RENTES, RENTES_CI, REPORTS_DONS, RESIDENCES, SITUATIONS, SYNDICATS, codesLigne, lire,
   type Saisie, type Validation, type Valeur,
 } from "@/lib/fiscal/formulaire";
 import { explications } from "@/lib/fiscal/explications";
@@ -10,6 +10,7 @@ import { Baladeuse } from "@/components/mascotte";
 import { Alerte, Case, Choix, FournisseurSaisie, Grille, Montant, Paire, Section, SousSection } from "./champs";
 
 const MEMBRES = ["déclarant 1", "déclarant 2", "1re pers. à charge", "2e pers. à charge"];
+const RANGS = ["1er", "2e", "3e", "4e", "5e", "6e"];
 const AGES = ["moins de 50 ans", "50 à 59 ans", "60 à 69 ans", "70 ans et plus"];
 
 export function Formulaire({ valeurs, changer, validation, base }: {
@@ -50,6 +51,12 @@ export function Formulaire({ valeurs, changer, validation, base }: {
     return () => document.removeEventListener("pointerdown", dehors);
   }, [expliquee]);
 
+  // Une année de naissance par personne à charge déclarée
+  const naissances = (nombre: string) => NAISSANCES_CHARGE.filter(([n]) => n === nombre).map(([, libelle, codes]) => {
+    const utiles = codes.filter((c) => !validation.ignores.has(c));
+    return utiles.length > 0 && <Grille key={nombre} entetes={false} lignes={[[libelle, utiles, "annee"]]} colonnes={RANGS.slice(0, Math.max(2, utiles.length))} />;
+  });
+
   return (
     <FournisseurSaisie value={{ valeurs, changer, validation, base, explications: textes, expliquee, appeler }}>
       <form ref={ref} noValidate autoComplete="off" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === "Escape") setExpliquee(null); }}>
@@ -63,10 +70,15 @@ export function Formulaire({ valeurs, changer, validation, base }: {
 
           <span className="label">Personnes à charge</span>
           <Montant code="0CF" entier>Enfants mineurs ou handicapés à charge</Montant>
+          {naissances("0CF")}
           <Montant code="0CG" entier>dont titulaires de la carte d&apos;invalidité</Montant>
+          {naissances("0CG")}
           <Montant code="0CH" entier>Enfants en résidence alternée</Montant>
+          {naissances("0CH")}
           <Montant code="0CI" entier>dont titulaires de la carte d&apos;invalidité</Montant>
+          {naissances("0CI")}
           <Montant code="0CR" entier>Autres personnes invalides vivant sous votre toit</Montant>
+          {naissances("0CR")}
           <Montant code="0DJ" entier>Enfants majeurs célibataires rattachés</Montant>
           <Montant code="0DN" entier>Personnes rattachées au titre d&apos;enfants mariés ou chargés de famille</Montant>
 
@@ -88,6 +100,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
 
         <Section num={3} titre="Pensions, retraites, rentes">
           <Grille lignes={LIGNES_PENSIONS.map(([cle, lib]) => [lib, codesLigne(cle)])} colonnes={MEMBRES} />
+          <Grille entetes={false} lignes={[[`Ne perçoit plus ces pensions alimentaires ou étrangères en ${validation.p.revenus + 1}`, FIN_PENSIONS, "case"]]} colonnes={MEMBRES} />
           <Case code="nonImposable2025">Retraité en 2025, sans impôt à payer sur les revenus 2025 (moins de 61 €)</Case>
           <span className="label">Rentes viagères à titre onéreux : total du foyer, selon l&apos;âge d&apos;entrée en jouissance</span>
           <Grille lignes={[["Rentes", RENTES], ["Rentes de source étrangère avec crédit d'impôt égal à l'impôt français", RENTES_CI]]} colonnes={AGES} />
@@ -103,11 +116,14 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="2TT">Intérêts des prêts participatifs et des minibons</Montant>
             <Montant code="2TQ">Intérêts des obligations remboursables en actions détenues dans un PEA-PME</Montant>
             <Montant code="2TZ">Produits des plans d&apos;épargne retraite, sortie en capital</Montant>
+            <span className="label">Pertes sur prêts participatifs et minibons non encore déduites</span>
+            <Grille lignes={[["Perte restante", PERTES_PRETS]]} colonnes={validation.entetesPertesPrets} />
           </SousSection>
           <SousSection titre="Assurance-vie et contrats de capitalisation">
             <span className="label sous-titre">Contrats de plus de 8 ans</span>
             <Montant code="2DH">Versements avant le 27.9.2017 : produits soumis au prélèvement libératoire de 7,5 %</Montant>
             <Montant code="2CH">Versements avant le 27.9.2017 : autres produits</Montant>
+            <Montant code="2UU">Versements depuis le 27.9.2017 : total à répartir entre 2VV et 2WW</Montant>
             <Montant code="2VV">Versements depuis le 27.9.2017 : produits imposables à 7,5 %</Montant>
             <Montant code="2WW">Versements depuis le 27.9.2017 : produits imposables à 12,8 %</Montant>
             <span className="label sous-titre">Contrats de moins de 8 ans</span>
@@ -119,12 +135,23 @@ export function Formulaire({ valeurs, changer, validation, base }: {
             <Montant code="2VN">Versements avant le 27.9.2017 : autres gains</Montant>
             <Montant code="2VO">Versements depuis le 27.9.2017 : gains imposables à 7,5 %</Montant>
             <Montant code="2VP">Versements depuis le 27.9.2017 : gains imposables à 12,8 %</Montant>
+            <span className="label">Pertes de cession des années passées</span>
+            <Grille lignes={[["Perte restante", PERTES_ASSURANCE_VIE]]} colonnes={validation.entetesPertesAssuranceVie} />
           </SousSection>
           <SousSection titre="Plus-values de cession de valeurs mobilières">
             <Montant code="3VG">Plus-value sans application d&apos;abattement</Montant>
+            <Montant code="3VH">Moins-value de l&apos;année</Montant>
           </SousSection>
           <Case code="2OP">Option pour le barème progressif de l&apos;ensemble des revenus et gains</Case>
           <Montant code="2CK">Prélèvement forfaitaire non libératoire déjà versé</Montant>
+          <SousSection titre="Prélèvements sociaux déjà payés à la banque">
+            <Montant code="2BH">Revenus ci-dessus déjà soumis aux prélèvements sociaux, avec CSG déductible</Montant>
+            <Montant code="2CG">Revenus ci-dessus déjà soumis aux prélèvements sociaux, sans CSG déductible</Montant>
+            <Montant code="2DF">Autres revenus déjà soumis aux prélèvements sociaux, avec CSG déductible</Montant>
+            <Montant code="2DG">Revenus déjà soumis au seul prélèvement de solidarité de 7,5 %</Montant>
+            <Montant code="2DI">Revenus soumis au seul prélèvement de solidarité, à soumettre à la CSG et à la CRDS</Montant>
+            <Alerte>{t.preleves}</Alerte>
+          </SousSection>
           <SousSection titre="Frais, déficits, crédits">
             <Montant code="2CA">Frais et charges déductibles</Montant>
             <span className="label">Déficits des années antérieures non encore déduits</span>
@@ -146,6 +173,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <Montant code="4BB">Déficit imputable sur les revenus fonciers</Montant>
           <Montant code="4BC">Déficit imputable sur le revenu global</Montant>
           <Montant code="4BD">Déficits antérieurs non encore imputés</Montant>
+          <Case code="4BN">Vous ne percevez plus de revenus fonciers en {validation.p.revenus + 1}</Case>
         </Section>
 
         <Section num={6} titre="Revenus exceptionnels ou différés">
@@ -163,6 +191,7 @@ export function Formulaire({ valeurs, changer, validation, base }: {
           <span className="label">Épargne retraite : PER, PERP, Préfon, Corem, CGOS et assimilés</span>
           <Grille lignes={LIGNES_PER} colonnes={["déclarant 1", "déclarant 2", "pers. à charge"]} />
           <Case code="6QR">Bénéficier du plafond non utilisé de votre conjoint</Case>
+          <Case code="6QW">Nouvellement domicilié en France en {validation.p.revenus}, après trois ans à l&apos;étranger</Case>
           <Alerte>{t.per}</Alerte>
         </Section>
 
@@ -221,11 +250,12 @@ export function Formulaire({ valeurs, changer, validation, base }: {
 
         <Section num={9} titre="Divers et prélèvement à la source">
           <Montant code="8TI">Revenus de source étrangère exonérés, retenus pour le taux effectif (hors salaires et pensions)</Montant>
-          <Montant code="8HV">Prélèvement à la source déjà payé (retenues et acomptes)</Montant>
-          <Grille
-            lignes={[["Acomptes de prélèvements sociaux payés", ["8HX", "8IX"]], ["Régularisations de prélèvements sociaux obtenues", ["8HZ", "8IZ"]]]}
-            colonnes={["déclarant 1", "déclarant 2"]}
-          />
+          <Montant code="8TK">Revenus de source étrangère ouvrant droit à un crédit d&apos;impôt égal à l&apos;impôt français</Montant>
+          <Alerte>{t["8TK"]}</Alerte>
+          <Montant code="8UT">Plus-values en report d&apos;imposition non expiré</Montant>
+          <Montant code="8TF">Reprises de réductions ou de crédits d&apos;impôt</Montant>
+          <span className="label sous-titre">Prélèvement à la source</span>
+          <Grille lignes={LIGNES_PAIEMENTS} colonnes={["déclarant 1", "déclarant 2"]} />
           <Montant code="8EA">Avance de réductions et crédits perçue en janvier</Montant>
         </Section>
       </form>

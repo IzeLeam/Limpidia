@@ -87,6 +87,9 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.pfu > 0 && [`Prélèvement forfaitaire unique sur ${eur(r.basePfu)} de capitaux mobiliers et plus-values`, plus(r.pfu)],
     r.prelevementPensionsCapital > 0 && ["Prélèvement de 7,5 % sur pensions en capital", plus(r.prelevementPensionsCapital)],
     r.creditValeursEtrangeres > 0 && ["Crédit d'impôt sur valeurs étrangères", moins(r.creditValeursEtrangeres)],
+    r.cehr > 0 && ["Contribution exceptionnelle sur les hauts revenus", plus(r.cehr)],
+    r.cdhr > 0 && ["Contribution différentielle sur les hauts revenus", plus(r.cdhr)],
+    lire(s["8TF"]) > 0 && ["Reprise de réductions ou de crédits d'impôt", plus(lire(s["8TF"]))],
     r.nonRecouvre && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.impotAvantCreditsBrut)],
     r.credits > 0 && ["Crédits d'impôt", moins(r.credits)],
     ...([
@@ -98,7 +101,9 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
   ];
 
   const paiement: Ligne[] = [
-    lire(s["8HV"]) > 0 && ["Prélèvement à la source déjà payé", moins(lire(s["8HV"]))],
+    r.retenues > 0 && ["Prélèvement à la source déjà payé", moins(r.retenues)],
+    r.acomptes > 0 && ["Acomptes déjà payés", moins(r.acomptes)],
+    r.regularisations > 0 && ["Impôt déjà rendu", plus(r.regularisations)],
     lire(s["2CK"]) > 0 && ["Acompte de 12,8 % sur capitaux mobiliers", moins(lire(s["2CK"]))],
     lire(s["8EA"]) > 0 && ["Avance de réductions et crédits reçue", plus(lire(s["8EA"]))],
     [r.solde >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.solde)), "total"],
@@ -106,11 +111,14 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
 
   const sociaux: Ligne[] = [
     r.foncierNet > 0 && ["Revenus fonciers nets", eur(r.foncierNet)],
-    r.psBaseMobiliers > 0 && ["Plus-values et rentes viagères", eur(r.psBaseMobiliers)],
+    r.psBaseMobiliers > r.psBaseRcm && ["Plus-values et rentes viagères", eur(r.psBaseMobiliers - r.psBaseRcm)],
+    r.psBaseRcm > 0 && ["Placements non prélevés par la banque", eur(r.psBaseRcm)],
+    lire(s["2DI"]) > 0 && ["Revenus à soumettre à la CSG et à la CRDS (2DI)", eur(lire(s["2DI"]))],
     r.psCsgCrds > 0 && ["CSG et CRDS (9,7 %)", eur(r.psCsgCrds), "detail"],
     r.psCsgCrdsMobiliers > 0 && ["CSG et CRDS (11,1 %)", eur(r.psCsgCrdsMobiliers), "detail"],
     ["Prélèvement de solidarité (7,5 %)", eur(r.psSolidarite), "detail"],
-    r.prelevementsSociaux === 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psTotal)],
+    r.psCreditEtranger > 0 && ["Crédit d'impôt sur vos loyers étrangers", moins(r.psCreditEtranger), "detail"],
+    r.prelevementsSociaux === 0 && r.psTotal > 0 && ["Non mis en recouvrement (inférieur à 61 €)", moins(r.psTotal)],
     ["Prélèvements sociaux", eur(r.prelevementsSociaux), r.psDejaPayes > 0 ? "sous-total" : "total"],
     r.psDejaPayes > 0 && ["Acomptes déjà payés, nets des régularisations", moins(r.psDejaPayes)],
     r.psDejaPayes > 0 && [r.soldePs >= 0 ? "Reste à payer" : "Remboursement", eur(Math.abs(r.soldePs)), "total"],
@@ -124,6 +132,8 @@ export function Detail({ r, s }: { r: Resultat; s: Saisie }) {
     r.deficitRcmReportable > 0 && `Déficit de capitaux mobiliers reportable : ${eur(r.deficitRcmReportable)}.`,
     r.csgDeductibleSuivante > 0 && `CSG déductible de vos revenus de l'an prochain (case 6DE) : ${eur(r.csgDeductibleSuivante)}.`,
     r.deficitReportable > 0 && `Déficit foncier reportable sur les années suivantes : ${eur(r.deficitReportable)}.`,
+    r.membres.some((m) => m.salairesBrut > 0) && `Épargne retraite : vos revenus de ${r.revenus} ouvrent un nouveau plafond de déduction de ${eur(r.nouveauxPlafondsPer[0])}`
+      + (r.couple ? ` pour vous et de ${eur(r.nouveauxPlafondsPer[1])} pour votre conjoint.` : "."),
     r.optionRcmUtile && `Capitaux mobiliers : ${s["2OP"] ? "au prélèvement forfaitaire" : "avec l'option pour le barème"}, l'impôt serait de ${eur(autreOption)}. `
       + (Math.round(ecartRcm) === 0 ? "Les deux régimes sont équivalents."
         : ecartRcm > 0 ? `Avec ${s["2OP"] ? "l'option pour le barème" : "le prélèvement forfaitaire"}, vous économisez ${eur(ecartRcm)}.`

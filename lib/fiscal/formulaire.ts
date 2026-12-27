@@ -13,7 +13,17 @@ export const parametres = (annee: string): Parametres => (PARAMETRES as Record<s
 export const DEFICITS_RCM = ["2AA", "2AL", "2AM", "2AN", "2AQ", "2AR"]; // du plus ancien au plus récent
 export const SCOLARITE = ["7EA", "7EB", "7EC", "7ED", "7EF", "7EG"];
 export const ENTIERS = ["0CF", "0CG", "0CH", "0CI", "0CR", "0DJ", "0DN", "7DL", ...SCOLARITE];
-export const NAISSANCES = ["0DA", "0DB"]; // facultatives : vide = non renseignée
+// Années de naissance des personnes à charge : la case qui en donne le nombre, son libellé et une case par personne.
+// Sans effet sur le calcul, demandées par la déclaration.
+const suite = (lettre: string, premier: number, n: number) => Array.from({ length: n }, (_, i) => `0${lettre}${premier + i}`);
+export const NAISSANCES_CHARGE: [nombre: string, libelle: string, codes: string[]][] = [
+  ["0CF", "Années de naissance des enfants à charge", suite("F", 0, 6)],
+  ["0CG", "Années de naissance des enfants titulaires de la carte d'invalidité", suite("G", 0, 3)],
+  ["0CH", "Années de naissance des enfants en résidence alternée", suite("H", 1, 6)],
+  ["0CI", "Années de naissance des enfants en résidence alternée titulaires de la carte d'invalidité", suite("I", 1, 3)],
+  ["0CR", "Années de naissance des personnes invalides", suite("R", 0, 3)],
+];
+export const NAISSANCES = ["0DA", "0DB", ...NAISSANCES_CHARGE.flatMap(([, , codes]) => codes)]; // facultatives : vide = non renseignée
 export const GARDE = ["7GA", "7GB", "7GC"];
 export const GARDE_ALTERNEE = ["7GE", "7GF", "7GG"];
 export const REPORTS_DONS = ["7XS", "7XT", "7XU", "7XW", "7XY"];
@@ -50,8 +60,20 @@ export const LIGNES_PER: [string, string[]][] = [
   ["Cotisations PERP, Préfon, Corem, CGOS et assimilés", ["6RS", "6RT", "6RU"]],
   ["Cotisations aux plans d'épargne retraite (PER)", ["6NS", "6NT", "6NU"]],
   ["Plafond de déduction indiqué sur l'avis d'imposition", ["6PS", "6PT", "6PU"]],
+  ["Cotisations aux PER déduites de vos bénéfices professionnels", ["6OS", "6OT", "6OU"]],
+  ["Autres cotisations déjà déduites de vos bénéfices ou de votre salaire", ["6QS", "6QT", "6QU"]],
 ];
-export const ACOMPTES_PS = ["8HX", "8IX", "8HZ", "8IZ"];
+// Impôt et prélèvements sociaux déjà payés ou rendus, par déclarant
+export const LIGNES_PAIEMENTS: [string, string[]][] = [
+  ["Impôt retenu sur les salaires et pensions", ["8HV", "8IV"]],
+  ["Acomptes d'impôt sur le revenu payés", ["8HW", "8IW"]],
+  ["Acomptes de prélèvements sociaux payés", ["8HX", "8IX"]],
+  ["Impôt sur le revenu déjà rendu", ["8HY", "8IY"]],
+  ["Prélèvements sociaux déjà rendus", ["8HZ", "8IZ"]],
+];
+export const PERTES_PRETS = ["2TU", "2TV", "2TW", "2TX", "2TY"]; // de N-4 à N
+export const PERTES_ASSURANCE_VIE = ["2VQ", "2VR", "2VS", "2VT", "2VU"]; // de N-5 à N-1
+export const FIN_PENSIONS = ["1HK", "1HL", "1HP", "1HQ"];
 
 export const MEMBRES: Record<string, string>[] = [0, 1, 2, 3].map(casesMembre);
 export const codesLigne = (cle: string) => MEMBRES.map((m) => m[cle]);
@@ -60,15 +82,16 @@ export const MONTANTS = [
   ...CODES_GRILLES, ...RENTES, ...RENTES_CI, "autresRevenus",
   "2DC", "2FU", "2TR", "2TS", "2GO", "2TT", "2TQ", "2TZ", "2DH", "2CH", "2VV", "2WW", "2XX", "2YY", "2ZZ",
   "2VM", "2VN", "2VO", "2VP", "3VG", "2CK", "2CA", ...DEFICITS_RCM, "2AB", "2DM",
+  "2UU", ...PERTES_PRETS, "2CG", "2BH", "2DF", "2DG", "2DI", ...PERTES_ASSURANCE_VIE, "3VH",
   "6DE", "6GI", "6GJ", "6EL", "6EM", "6GP", "6GU", "6DG", "6DD", ...LIGNES_PER.flatMap(([, codes]) => codes),
   "4BE", "4BK", "4EB", "4BA", "4BL", "4EA", "4BB", "4BC", "4BD", "0XX", "8TI",
   "7UD", "7VA", "7UQ", "7UF", "7VC", "7UH", ...REPORTS_DONS, ...SYNDICATS, "7DB", "7DR", "7CD", "7CE", ...GARDE, ...GARDE_ALTERNEE,
   "7GZ", "7WN", "7WO", "7WM", "7WP", ...LOC_ANCIENS, ...LOC_NOUVEAUX, "7WL", "7WR", "autresReductions", "autresCredits",
-  "8HV", "8EA", ...ACOMPTES_PS,
+  "8UT", "8TF", "8TK", "8EA", ...LIGNES_PAIEMENTS.flatMap(([, codes]) => codes),
 ];
 export const NUMERIQUES = [...ENTIERS, ...MONTANTS];
-export const CASES = ["0BT", "0AL", "0AN", "0AP", "0AF", "0AW", "0AS", "0AG", ...codesLigne("ppvMajoree"), "nonImposable2025", "2OP", "6QR", "7DQ", "7DG"];
-const CASES_COUPLE = ["0AF", "0AS", "0DB", "6RT", "6NT", "6PT", "6QR", "7AE", "8IX", "8IZ"];
+export const CASES = ["0BT", "0AL", "0AN", "0AP", "0AF", "0AW", "0AS", "0AG", ...codesLigne("ppvMajoree"), "nonImposable2025", ...FIN_PENSIONS, "2OP", "4BN", "6QR", "6QW", "7DQ", "7DG"];
+const CASES_COUPLE = ["0AF", "0AS", "0DB", "1HL", "6RT", "6NT", "6PT", "6OT", "6QT", "6QR", "7AE", ...LIGNES_PAIEMENTS.map(([, codes]) => codes[1])];
 const CASES_SEUL = ["0BT", "0AL", "0AN", "0AW", "0AG"];
 export const SITUATIONS = { M: "Marié(e)s", O: "Pacsé(e)s", C: "Célibataire ou union libre", D: "Divorcé(e) ou séparé(e)", V: "Veuf ou veuve" };
 export const RESIDENCES = { M: "Métropole", I: "Guadeloupe, Martinique ou Réunion", G: "Guyane, Mayotte" };
@@ -114,6 +137,10 @@ function personnesACharge(s: Saisie) {
   }, 0);
 }
 
+// L'administration exige en 8TK le total exact des revenus étrangers avec crédit d'impôt : sans lui, elle refuse le crédit
+const totalEtrangers = (s: Saisie, ignores: Set<string>) => [...codesLigne("salairesEtrangersCI"), ...codesLigne("pensionsEtrangeresCI"), "4BK", "4BL"]
+  .reduce((t, k) => t + (ignores.has(k) ? 0 : Math.round(lire(s[k])) || 0), 0);
+
 const fmtEur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 export const eur = (x: number) => fmtEur.format(Math.round(x) || 0);
 
@@ -128,7 +155,9 @@ export function valider(s: Saisie) {
     ...(couple ? CASES_SEUL : [...Object.values(MEMBRES[1]), ...CASES_COUPLE]),
     // Colonnes des personnes à charge ouvertes selon leur nombre (enfants, alternée, invalides, rattachés)
     ...MEMBRES.slice(2).filter((_, j) => aCharge <= j).flatMap((m) => Object.values(m)),
-    ...(aCharge < 1 ? ["6RU", "6NU", "6PU", "7AG"] : []),
+    ...(aCharge < 1 ? ["6RU", "6NU", "6PU", "6OU", "6QU", "7AG", "1HP"] : []),
+    ...(aCharge < 2 ? ["1HQ"] : []),
+    ...NAISSANCES_CHARGE.flatMap(([nombre, , codes]) => codes.slice(Math.max(0, Math.trunc(lire(s[nombre]) || 0)))),
     ...(p.revenus < 2026 ? LOC_NOUVEAUX : []),
     ...(p.revenus === 2026 ? [] : ["nonImposable2025"]), // exception limitée aux revenus 2026 (LF 2027 art. 7, II)
     ...(p.reductions.scolarite.college ? [] : SCOLARITE),
@@ -168,11 +197,17 @@ export function valider(s: Saisie) {
   if (nb("4BE") > 0 && nb("4BA") + nb("4BB") + nb("4BC") > 0) signaler("4BE", "Le micro-foncier ne se cumule pas avec le régime réel (4BA à 4BC).");
   if (nb("4BK") > nb("4BE")) signaler("4BK", "Ne peut dépasser les recettes brutes (4BE).");
   if (nb("4BL") > nb("4BA")) signaler("4BL", "Ne peut dépasser les revenus fonciers imposables (4BA).");
+  if (nb("3VG") > 0 && nb("3VH") > 0) signaler("3VH", "Remplissez le gain (3VG) ou la perte (3VH), pas les deux.");
+  if (nb("2TT") > 0 && ["2TU", "2TV", "2TW", "2TX"].some((k) => nb(k) > 0)) signaler("2TU", "Retirez d'abord ces pertes de vos intérêts (2TT), puis inscrivez ce qu'il en reste.");
+  if (nb("2UU") > nb("2VV") + nb("2WW")) signaler("2UU", "Répartissez tout ce montant entre 2VV et 2WW.");
   if (nb("0CG") > enfants) signaler("0CG", "Ne peut dépasser le nombre d'enfants à charge (0CF).");
   if (nb("0CI") > nb("0CH")) signaler("0CI", "Ne peut dépasser le nombre d'enfants en résidence alternée (0CH).");
 
   const sansPlafond = [["6RS", "6NS", "6PS"], ["6RT", "6NT", "6PT"], ["6RU", "6NU", "6PU"]]
-    .some(([a, b, plaf]) => !ignores.has(plaf) && v[a] + v[b] > 0 && !(v[plaf] > 0));
+    .some(([a, b, plaf]) => !cases["6QW"] && !ignores.has(plaf) && v[a] + v[b] > 0 && !(v[plaf] > 0));
+  const etrangers = totalEtrangers(s, ignores);
+  // Revenus de placement et part déclarée comme déjà soumise aux prélèvements sociaux
+  const preleves = nb("2BH") + nb("2CG") + nb("2DF") + nb("2DG");
   const chambord = "chambord" in p.dons75;
   const textes = {
     // code M : la case T ne joue que pour une personne seule non veuve ayant une personne à charge
@@ -181,6 +216,10 @@ export function valider(s: Saisie) {
     per: sansPlafond
       ? "Sans plafond saisi, les cotisations ne sont pas déduites : reportez celui de votre dernier avis d'impôt."
       : "",
+    "8TK": etrangers === 0 || nb("8TK") === etrangers ? ""
+      : nb("8TK") > 0 ? `Vos revenus étrangers avec crédit d'impôt font ${eur(etrangers)} : si le total diffère ici, l'administration peut refuser le crédit.`
+        : `Laissez vide : nous reporterons ${eur(etrangers)}, le total de vos revenus étrangers avec crédit d'impôt.`,
+    preleves: preleves > 0 ? "" : "Aucune de ces cases n'est remplie : nous supposons que votre banque a déjà tout prélevé.",
     "l-7UQ": chambord ? "Dons pour la restauration du château de Chambord" : `Dons aux organismes d'aide aux personnes versés du 14.10 au 31.12.${p.revenus}`,
     scolarite: p.reductions.scolarite.college ? "" : "Réduction supprimée par la loi de finances pour 2027, dès les revenus 2026.",
     "l-7WN": `Sommes versées en ${p.revenus}`,
@@ -192,6 +231,8 @@ export function valider(s: Saisie) {
   return {
     p, ignores, erreurs, textes, ok,
     entetesDeficitsRcm: DEFICITS_RCM.map((_, i) => String(p.revenus - 6 + i)),
+    entetesPertesPrets: PERTES_PRETS.map((_, i) => String(p.revenus - 4 + i)),
+    entetesPertesAssuranceVie: PERTES_ASSURANCE_VIE.map((_, i) => String(p.revenus - 5 + i)),
     entetesReports: REPORTS_DONS.map((_, i) => String(p.revenus - 5 + i)),
     resultat: ok ? calculerImpot(pourCalcul, String(s.annee)) : null,
   };
@@ -217,8 +258,9 @@ const ORDRE = ["État civil et personnes à charge", "Traitements, salaires, pen
 
 export type LigneReport = { code: string; valeur: string; rubrique: string };
 
-export function aReporter(s: Saisie, ignores: Set<string>): LigneReport[] {
+export function aReporter(saisie: Saisie, ignores: Set<string>): LigneReport[] {
   const defaut = vierge();
+  const s = lire(saisie["8TK"]) > 0 ? saisie : { ...saisie, "8TK": String(totalEtrangers(saisie, ignores)) };
   return Object.keys(defaut)
     .filter((k) => /^\d[A-Z0-9]{2}$/.test(k) && !ignores.has(k) && s[k] !== defaut[k])
     .map((code) => {
@@ -234,6 +276,8 @@ export function aReporter(s: Saisie, ignores: Set<string>): LigneReport[] {
 export const champsOfficiels = (s: Saisie, ignores: Set<string>): [string, string][] => [
   ["pre_situation_famille", String(s.situation)],
   ["pre_situation_residence", String(s.residence)],
-  // Plafonds d'épargne retraite : le site nomme APS la case affichée 6PS
-  ...aReporter(s, ignores).map(({ code, valeur }): [string, string] => [code.replace(/^6P(?=[STU]$)/, "AP"), valeur === "cochée" ? "1" : valeur]),
+  // Plafonds d'épargne retraite : le site nomme APS la case affichée 6PS, et refuse la saisie sans BPS, CPS et DPS (années antérieures)
+  ...aReporter(s, ignores).flatMap(({ code, valeur }): [string, string][] => (/^6P[STU]$/.test(code)
+    ? [..."ABCD"].map((x): [string, string] => [x + code.slice(1), x === "A" ? valeur : "0"])
+    : [[code, valeur === "cochée" ? "1" : valeur]])),
 ];
