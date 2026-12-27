@@ -15,7 +15,7 @@ import { seller } from "@/config/seller";
 const vaultKey = process.env.STRIPE_SECRET_KEY ?? "";
 export const PRICE_ID = process.env.STRIPE_PRO_PRICE_ID ?? "";
 // Prix de lancement, réservé aux premiers acheteurs. Vide : pas d'offre.
-export const EARLY_PRICE_ID = process.env.STRIPE_SOUTIEN_PRICE_ID ?? "";
+export const EARLY_PRICE_ID = process.env.STRIPE_EARLY_PRICE_ID ?? "";
 export const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 
 // La saison en vente : la plus récente du moteur de calcul
@@ -102,7 +102,7 @@ export const settleExpiredOrders = () => (balance ??= (async () => {
 })());
 
 // Rejouable sans risque : la même clé ne rembourse qu'une fois
-const refund = (paymentId: string) => stripe.refunds.create({ payment_intent: paymentId }, { idempotencyKey: `remboursement-${paymentId}` });
+const refund = (paymentId: string) => stripe.refunds.create({ payment_intent: paymentId }, { idempotencyKey: `refund-${paymentId}` });
 
 // Remboursé en totalité : l'accès se ferme, la place se libère et une nouvelle page de paiement pourra s'ouvrir
 export async function closePurchase(paymentId: string) {

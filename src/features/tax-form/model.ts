@@ -118,15 +118,26 @@ function isAllowedValue(vaultKey: string, v: unknown): v is AnswerValue {
   return false;
 }
 
+// Tax files are encrypted in the browser, so no migration can rename their keys: those saved before
+// 28 December 2026 are read with these former names, and saved again with the new ones.
+const FORMER_KEYS: Record<string, string> = {
+  annee: "taxYear",
+  situation: "familyStatus",
+  autresRevenus: "otherIncome",
+  autresReductions: "otherReductions",
+  autresCredits: "otherCredits",
+  nonImposable2025: "notTaxable2025",
+};
+
 // Cases modifiées seulement (comparaisons) : les clés inconnues ou mal typées sont écartées.
-export function sanitizePartialAnswers(entryEdge: unknown): Answers {
-  if (!entryEdge || typeof entryEdge !== "object" || Array.isArray(entryEdge)) return {};
-  return Object.fromEntries(Object.entries(entryEdge).filter(([k, v]) => isAllowedValue(k, v))
+export function sanitizePartialAnswers(input: unknown): Answers {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  return Object.fromEntries(Object.entries(input).map(([k, v]) => [FORMER_KEYS[k] ?? k, v] as const).filter(([k, v]) => isAllowedValue(k, v))
     .map(([k, v]) => [k, NUMERIC_BOXES.includes(k) ? emptyIfZero(String(v)) : v]));
 }
 
 // Dossier complet : les cases absentes reçoivent leur valeur par défaut.
-export const sanitizeAnswers = (entryEdge: unknown): Answers => ({ ...blankAnswers(), ...sanitizePartialAnswers(entryEdge) });
+export const sanitizeAnswers = (input: unknown): Answers => ({ ...blankAnswers(), ...sanitizePartialAnswers(input) });
 
 // Écarts d'une comparaison par rapport au dossier.
 export const changedAnswers = (base: Answers, variant: Answers): Answers =>
