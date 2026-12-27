@@ -3,8 +3,9 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NAME_MAX_LENGTH } from "@/config/limits";
-import { changedAnswers, formatEuros, sanitizeAnswers, sanitizePartialAnswers, validateAnswers, blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/model";
+import { changedAnswers, formatEuros, sanitizeAnswers, validateAnswers, blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/model";
 import { encrypt, scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { readStoredScenario } from "@/features/scenarios/stored-scenario";
 import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
 import { Detail, ScenarioTable, totalDifference, formatSigned } from "@/features/tax-statement/components/statement";
@@ -15,9 +16,9 @@ const text = (v: AnswerValue | undefined) => (typeof v === "boolean" ? (v ? "coc
 // Dossier et comparaison chiffrés passés par la page serveur, ouverts dans le navigateur
 export function EncryptedScenario({ id, taxFile, ciphertext }: { id: string; taxFile: string | null; ciphertext: string }) {
   const opened = useDecrypted(`${taxFile}|${ciphertext}`, async (dek, userId) => {
-    const c = await decrypt<{ name: string; changes: Answers }>(dek, ciphertext, scenarioContext(userId, id));
+    const stored = readStoredScenario(await decrypt(dek, ciphertext, scenarioContext(userId, id)));
     const base = taxFile ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId))) : blankAnswers();
-    return { base, name: c.name, changes: sanitizePartialAnswers(c.changes) };
+    return { base, ...stored };
   });
   return opened
     ? <ScenarioEditor id={id} initialName={opened.name} base={opened.base} initialChanges={opened.changes} />

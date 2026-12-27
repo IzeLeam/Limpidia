@@ -79,11 +79,11 @@ export async function getScenario(userId: string, id: string): Promise<Encrypted
 }
 
 // L'id vient du navigateur (il entre dans le contexte chiffré) : un id déjà pris est refusé, jamais écrasé.
-export async function createScenario(userId: string, id: string, ciphertext: string): Promise<"creee" | "limite" | "existe"> {
+export async function createScenario(userId: string, id: string, ciphertext: string): Promise<"created" | "limit-reached" | "id-taken"> {
   const [{ total }] = await db.select({ total: count() }).from(scenario).where(eq(scenario.userId, userId));
-  if (total >= MAX_SCENARIOS) return "limite";
-  const creees = await db.insert(scenario).values({ id, userId, ciphertext }).onConflictDoNothing().returning({ id: scenario.id });
-  return creees.length ? "creee" : "existe";
+  if (total >= MAX_SCENARIOS) return "limit-reached";
+  const created = await db.insert(scenario).values({ id, userId, ciphertext }).onConflictDoNothing().returning({ id: scenario.id });
+  return created.length ? "created" : "id-taken";
 }
 
 // false : comparaison absente ou appartenant à un autre utilisateur

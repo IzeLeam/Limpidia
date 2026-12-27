@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   if (typeof id !== "string" || !UUID.test(id) || !isCiphertext(ciphertext)) return answerText(400, "Requête invalide.");
   if (!(await hasPlusAccess(r.userId))) return answerText(402, "Passez à Plus pour créer une comparaison.");
   const result = await createScenario(r.userId, id, ciphertext);
-  if (result === "limite") return answerText(409, `Limite de ${MAX_SCENARIOS} comparaisons atteinte : supprimez-en une.`);
-  if (result === "existe") return answerText(409, "Création impossible. Réessayez.");
+  if (result === "limit-reached") return answerText(409, `Limite de ${MAX_SCENARIOS} comparaisons atteinte : supprimez-en une.`);
+  if (result === "id-taken") return answerText(409, "Création impossible. Réessayez.");
   return Response.json({ id }, { status: 201 });
 }

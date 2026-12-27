@@ -27,7 +27,7 @@ export async function countSeatsLeft(season: string, exceptUserId = "", base: Ba
 export function openOrder(userId: string, season: string, earlySupporter: boolean) {
   return db.transaction(async (tx) => {
     // Un membre à la fois : deux demandes simultanées ne peuvent pas prendre la même dernière place
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('commande'))`);
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('checkout_order'))`);
     const [inProgress] = await tx.select().from(order).where(and(eq(order.userId, userId), eq(order.season, season)));
     if (inProgress?.earlySupporter === earlySupporter) return inProgress;
     if (earlySupporter && (await countSeatsLeft(season, userId, tx)) === 0) return null;

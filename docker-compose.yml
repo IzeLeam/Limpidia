@@ -70,8 +70,8 @@ services:
 
   # Deletes accounts whose email was never verified, 7 days after sign-up (frees the
   # address for its real owner, keeps no data for nothing). Sessions and accounts
-  # cascade. Runs only with SMTP set, like verification itself (lib/mail.ts).
-  # Un compte qui a un dossier est gardé : créé avant la configuration de SMTP, il n'a jamais été vérifié.
+  # cascade. Runs only with SMTP set, like verification itself (src/features/auth/auth.ts).
+  # An account with a tax file is kept: created before SMTP was set up, it was never verified.
   cleanup:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -96,7 +96,7 @@ services:
           echo "SMTP not configured: unverified accounts are kept"; exec sleep infinity
         fi
         while true; do
-          psql -qtAc "DELETE FROM \"user\" u WHERE email_verified = false AND created_at < now() - interval '7 days' AND NOT EXISTS (SELECT 1 FROM dossier d WHERE d.user_id = u.id) RETURNING id" \
+          psql -qtAc "DELETE FROM \"user\" u WHERE email_verified = false AND created_at < now() - interval '7 days' AND NOT EXISTS (SELECT 1 FROM tax_file t WHERE t.user_id = u.id) RETURNING id" \
             | wc -l | sed 's/^/deleted unverified accounts: /'
           sleep 3600
         done

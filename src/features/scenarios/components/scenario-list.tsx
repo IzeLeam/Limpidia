@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { MAX_SCENARIOS } from "@/config/limits";
-import { changedAnswers, formatEuros, sanitizeAnswers, sanitizePartialAnswers, validateAnswers, blankAnswers, type Answers } from "@/features/tax-form/model";
+import { changedAnswers, formatEuros, sanitizeAnswers, validateAnswers, blankAnswers, type Answers } from "@/features/tax-form/model";
 import { scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { readStoredScenario } from "@/features/scenarios/stored-scenario";
 import { useDecrypted } from "@/features/vault/components/vault-gate";
 import type { Offer } from "@/features/billing/billing";
 import { previewIdeas } from "@/features/scenarios/ideas";
@@ -17,8 +18,7 @@ export function ScenarioList({ taxFile, scenarios, offer }: { taxFile: string | 
   const openedList = useDecrypted(scenarios, async (dek, userId) => {
     const base = taxFile ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId))) : blankAnswers();
     const list = await Promise.all(scenarios.map(async (c) => {
-      const d = await decrypt<{ name: string; changes: Answers }>(dek, c.ciphertext, scenarioContext(userId, c.id));
-      return { id: c.id, name: d.name, changes: sanitizePartialAnswers(d.changes) };
+      return { id: c.id, ...readStoredScenario(await decrypt(dek, c.ciphertext, scenarioContext(userId, c.id))) };
     }));
     return { base, list };
   });

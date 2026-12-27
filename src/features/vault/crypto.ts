@@ -99,5 +99,6 @@ export async function decrypt<T>(dek: CryptoKey, block: string, context: string)
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
+// These contexts are part of what is already encrypted: a changed character makes every saved file unreadable.
 export const taxFileContext = (userId: string) => `dossier:${userId}`;
 export const scenarioContext = (userId: string, id: string) => `comparaison:${userId}:${id}`;
