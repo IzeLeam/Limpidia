@@ -8,7 +8,7 @@ import { useDechiffre } from "@/components/coffre";
 import { Acheter } from "@/components/acheter";
 import { FormulePlus } from "@/components/formule-plus";
 import { EnvoiOfficiel } from "./envoi-officiel";
-import { Reserve } from "./reserve";
+import { BlurredRows, Reserve } from "./reserve";
 
 // Le dossier chiffré passé par la page serveur, ouvert dans le navigateur
 export function DeclarationChiffree({ donnees, offre, admin }: { donnees: string | null; offre: Offre; admin: boolean }) {
@@ -17,6 +17,10 @@ export function DeclarationChiffree({ donnees, offre, admin }: { donnees: string
 }
 
 const APERCU = 3;
+// The locked list always has this many rows, as tall as the offer beside it
+const PREVIEW_ROWS = 10;
+const FILLER = ["Salaires et pensions", "Heures supplémentaires", "Intérêts et dividendes", "Loyers reçus", "Épargne retraite",
+  "Dons aux associations", "Emploi à domicile", "Garde d’enfants", "Prélèvement à la source"];
 
 function Declaration({ s, offre }: { s: Saisie | null; offre: Offre }) {
   const lignes = useMemo(() => (s ? aReporter(s, valider(s).ignores) : []), [s]);
@@ -25,18 +29,19 @@ function Declaration({ s, offre }: { s: Saisie | null; offre: Offre }) {
   const vide = <p className="vide">Aucune case remplie pour l’instant. <Link href="/dossier" className="lien">Remplir mon dossier</Link></p>;
 
   if (!offre.acces) {
-    const reste = lignes.length - APERCU;
+    const shown = lignes.slice(0, APERCU);
+    const reste = lignes.length - shown.length;
     return (
       <div className="mise-en-page">
         <div>
-          {lignes.length === 0 ? vide : (
-            <ul className="lignes-apercu">
-              {lignes.slice(0, APERCU).map((l) => (
-                <li key={l.code}><span><span className="code">{l.code}</span>{l.rubrique}</span><span className="chiffre">{l.valeur}</span></li>
-              ))}
-              {reste > 0 && <li><span>{reste > 1 ? `Et ${reste} autres cases` : "Et une autre case"}</span><Reserve /></li>}
-            </ul>
-          )}
+          {lignes.length === 0 && vide}
+          <ul className="lignes-apercu">
+            {shown.map((l) => (
+              <li key={l.code}><span><span className="code">{l.code}</span>{l.rubrique}</span><span className="chiffre">{l.valeur}</span></li>
+            ))}
+            <li><span>{reste > 1 ? `Et ${reste} autres cases` : reste ? "Et une autre case" : "Les prochaines cases que vous remplirez"}</span><Reserve /></li>
+            <BlurredRows labels={FILLER.slice(0, PREVIEW_ROWS - shown.length - 1)} />
+          </ul>
         </div>
         <FormulePlus titre="Déclarez avec Plus" offre={offre}><Acheter remise={offre.soutien?.remise} /></FormulePlus>
       </div>

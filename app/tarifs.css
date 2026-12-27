@@ -59,6 +59,10 @@ body:has(.bandeau) { --bandeau: 45px; }
 .lignes-apercu .chiffre { font-size: 20px; font-weight: 500; }
 .lignes-apercu .reserve { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 
+.lignes-apercu .blurred > :first-child { filter: blur(5px); opacity: 0.6; user-select: none; }
+/* On small screens the offer comes below: fewer rows before it */
+@media (max-width: 920px) { .lignes-apercu .blurred:nth-last-child(-n + 3) { display: none; } }
+
 /* Sous le relevé du dossier : les étapes suivantes */
 .suite-dossier { margin-top: 28px; border-top: 1px solid var(--rule); }
 .suite-dossier a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding-inline: 4px; border-bottom: 1px solid var(--line); font-weight: 600; transition: background-color 150ms; }

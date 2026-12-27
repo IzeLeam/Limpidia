@@ -278,7 +278,7 @@ Le système est plat. Aucune `box-shadow` n'existe dans le code. La profondeur v
 
 Les angles sont presque droits : 3px pour les boutons, champs, variantes et liens de navigation, 2px pour le soulignement des champs de phrase, des intitulés repliables et de l'anneau du logo. Les traits mesurent 1px pour les filets et les contours, 1.6px pour les pictogrammes et les chevrons, et 2px pour le soulignement des champs de la phrase et du lien de navigation actif.
 
-Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, dans `components/pictos.tsx`) sont dessinés au trait unique de 1.6px sur une grille de 32, avec des bouts arrondis et la couleur du texte. Les chevrons des listes déroulantes et des sections repliables sont en cuivre.
+Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, dans `components/pictos.tsx`) sont dessinés au trait unique de 1.6px sur une grille de 32, avec des bouts arrondis et la couleur du texte. Seul le cadenas est toujours en cuivre : il signale ce que Plus ouvre et ce qui est gardé sous clé. Les chevrons des listes déroulantes et des sections repliables sont en cuivre.
 
 **Assets de marque et provenance :**
 - `public/marque.svg` (logotype au L calligraphique) et `public/monogramme.svg` (L à trois traits) : vectorisations potrace de `docs/charte-graphique.webp`. Ils sont affichés en masque CSS (`.marque`, `.monogramme`) et prennent donc la couleur du texte.

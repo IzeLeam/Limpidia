@@ -8,7 +8,7 @@ import type { Offre } from "@/lib/paiement";
 import { apercuIdees } from "@/lib/fiscal/idees";
 import { Acheter } from "@/components/acheter";
 import { FormulePlus } from "@/components/formule-plus";
-import { Reserve } from "./reserve";
+import { BlurredRows, Reserve } from "./reserve";
 import { NouvelleComparaison } from "./nouvelle-comparaison";
 import { ecartTotal, signe } from "./resultat";
 
@@ -95,6 +95,9 @@ export function ListeComparaisons({ dossier, comparaisons, offre }: { dossier: s
   );
 }
 
+// Other changes a comparison can hold, blurred below the priced ideas
+const MORE_IDEAS = ["Se marier ou se pacser", "Accueillir un enfant", "Déclarer ses frais réels", "Louer un logement vide", "Faire garder son enfant", "Verser une pension alimentaire"];
+
 // Sans Plus : une idée chiffrée pour de vrai sur le dossier du membre, les autres réservées
 function Apercu({ base }: { base: Saisie }) {
   return (
@@ -107,6 +110,7 @@ function Apercu({ base }: { base: Saisie }) {
             {i.effet === null ? <Reserve /> : <span className={`chiffre ${i.effet < 0 ? "favorable" : "defavorable"}`}>{signe(i.effet)} d’impôt</span>}
           </li>
         ))}
+        <BlurredRows labels={MORE_IDEAS} />
       </ul>
     </section>
   );

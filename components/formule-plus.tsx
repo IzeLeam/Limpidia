@@ -41,7 +41,7 @@ export function FormulePlus({ titre = "Plus", niveau: Titre = "h2", offre: { pri
       <Points liste={[
         "Tout ce qui est gratuit",
         `Jusqu’à ${MAX_COMPARAISONS} comparaisons, avec l’écart ligne par ligne`,
-        "Votre déclaration case par case, à recopier sur impots.gouv.fr",
+        "Votre déclaration remplie automatiquement sur impots.gouv.fr avec notre extension",
       ]} />
       <div className="action">{prix ? children : <p role="alert">Le paiement ne répond pas. Réessayez dans un instant.</p>}</div>
       <p className="note">

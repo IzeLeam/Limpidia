@@ -59,7 +59,7 @@ export default async function Compte() {
             <section className="border-t border-rule pt-5" aria-labelledby="suppression">
               <h2 id="suppression" className="titre mb-2 text-[22px]">Supprimer le compte</h2>
               <p className="mb-5 flex items-start gap-3 text-[15px] text-muted">
-                <Picto nom="securite" className="size-6 shrink-0 text-foreground" />
+                <Picto nom="securite" className="size-6 shrink-0 text-(--accent)" />
                 Vos données sont chiffrées dans votre navigateur : sans votre mot de passe ou votre kit de secours, personne ne peut les lire, pas même nous.
               </p>
               <DeleteAccount hasPassword={hasPassword} />
