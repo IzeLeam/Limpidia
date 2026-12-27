@@ -23,10 +23,18 @@ export function FormField({
 }
 
 /** Announced to screen readers as soon as it appears. Renders nothing without a message. */
-export function FormError({ children, className }: { children?: ReactNode; className?: string }) {
+export function FormError({
+  children,
+  id,
+  className,
+}: {
+  children?: ReactNode;
+  id?: string;
+  className?: string;
+}) {
   if (!children) return null;
   return (
-    <p role="alert" className={cn("text-sm text-danger", className)}>
+    <p id={id} role="alert" className={cn("text-sm text-danger", className)}>
       {children}
     </p>
   );

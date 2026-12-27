@@ -2,12 +2,9 @@
 import { useMemo, useRef, useState } from "react";
 
 import { AnimatedAmount } from "@/components/ui/animated-amount";
-import {
-  TAX_YEARS,
-  getTaxParameters,
-  validateAnswers,
-  blankAnswers,
-} from "@/features/tax-form/model";
+import { TAX_YEARS, getTaxParameters } from "@/features/tax-engine/tax-years";
+import { blankAnswers } from "@/features/tax-form/answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { formatEuros } from "@/lib/format";
 
 import { useScene } from "./mascot-director";

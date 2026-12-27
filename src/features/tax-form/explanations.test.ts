@@ -2,21 +2,16 @@ import assert from "node:assert/strict";
 
 import { test } from "vitest";
 
-import { explanations } from "./explanations";
+import { TAX_YEARS, getTaxParameters } from "@/features/tax-engine/tax-years";
+
 import {
-  TAX_YEARS,
   CHECKBOXES,
   INVESTMENT_LOSS_BOXES,
   PENSION_END_BOXES,
   CHILDCARE_BOXES,
   SHARED_CHILDCARE_BOXES,
-  PAYMENT_ROWS,
-  PENSION_ROWS,
-  RETIREMENT_ROWS,
-  WAGE_ROWS,
   OLD_LEASE_BOXES,
   NEW_LEASE_BOXES,
-  DEPENDANT_BIRTH_YEARS,
   NUMERIC_BOXES,
   LIFE_INSURANCE_LOSS_BOXES,
   LOAN_LOSS_BOXES,
@@ -24,13 +19,20 @@ import {
   ANNUITY_CREDIT_BOXES,
   DONATION_CARRY_BOXES,
   UNION_DUES_BOXES,
+} from "./boxes";
+import { explanations } from "./explanations";
+import {
+  PAYMENT_ROWS,
+  PENSION_ROWS,
+  RETIREMENT_ROWS,
+  WAGE_ROWS,
+  DEPENDANT_BIRTH_YEARS,
   rowCodes,
-  getTaxParameters,
-} from "./model";
+} from "./grid-rows";
 
-// Une ligne de grille (ou une paire) est expliquée une fois, sous sa première case
+// A row of a grid, or a pair of boxes, is explained once, under its first box
 const ROWS = [
-  ...[...WAGE_ROWS, ...PENSION_ROWS].map(([vaultKey]) => rowCodes(vaultKey)),
+  ...[...WAGE_ROWS, ...PENSION_ROWS].map(([row]) => rowCodes(row)),
   ...RETIREMENT_ROWS.map(([, codes]) => codes),
   ANNUITY_BOXES,
   ANNUITY_CREDIT_BOXES,
@@ -54,9 +56,9 @@ const ROWS = [
 ];
 
 for (const taxYear of TAX_YEARS) {
-  test(`${taxYear} : chaque case a son explication, une question puis une réponse courte`, () => {
-    const e = explanations(getTaxParameters(taxYear));
-    const suivantes = new Set(ROWS.flatMap((l) => l.slice(1)));
+  test(`${taxYear}: every box has its explanation, a question then a short answer`, () => {
+    const byCode = explanations(getTaxParameters(taxYear));
+    const otherBoxesOfRows = new Set(ROWS.flatMap((codes) => codes.slice(1)));
     for (const code of [
       ...NUMERIC_BOXES,
       ...CHECKBOXES,
@@ -65,13 +67,13 @@ for (const taxYear of TAX_YEARS) {
       "familyStatus",
       "residence",
     ]) {
-      assert.ok(e[code] || suivantes.has(code), `case ${code} sans explication`);
+      assert.ok(byCode[code] || otherBoxesOfRows.has(code), `box ${code} has no explanation`);
     }
-    for (const [code, [familyStatus, answerText]] of Object.entries(e)) {
-      assert.match(familyStatus, /\?$/, code);
-      assert.ok(familyStatus.length <= 90, `${code} : question de ${familyStatus.length} signes`);
-      assert.ok(answerText.length <= 215, `${code} : réponse de ${answerText.length} signes`);
-      assert.doesNotMatch(answerText, /NaN|undefined|\b0\s€/, code);
+    for (const [code, [question, answer]] of Object.entries(byCode)) {
+      assert.match(question, /\?$/, code);
+      assert.ok(question.length <= 90, `${code}: question of ${question.length} characters`);
+      assert.ok(answer.length <= 215, `${code}: answer of ${answer.length} characters`);
+      assert.doesNotMatch(answer, /NaN|undefined|\b0\s€/, code);
     }
   });
 }

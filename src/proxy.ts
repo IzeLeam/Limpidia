@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { auth } from "@/features/auth/auth";
-import { safeNext } from "@/features/auth/safe-next";
+import { auth } from "./features/auth/auth";
+import { safeNext } from "./features/auth/safe-next";
 
 // path prefix -> required role (undefined = any signed-in user)
 const protectedRoutes: Record<string, string | undefined> = {

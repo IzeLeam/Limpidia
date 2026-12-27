@@ -7,13 +7,9 @@ import type { GoogleProfile } from "better-auth/social-providers";
 
 import { db } from "@/db";
 import * as schema from "@/db/auth-schema";
-import {
-  VERIFICATION_CODE_MINUTES,
-  sendResetPasswordEmail,
-  sendVerificationCode,
-} from "@/features/auth/emails";
 import { mailEnabled } from "@/lib/email/mailer";
 
+import { VERIFICATION_CODE_MINUTES, sendResetPasswordEmail, sendVerificationCode } from "./emails";
 import { identify, identifyPath } from "./identify";
 import { MIN_PASSWORD_LENGTH, checkPassword } from "./password";
 import { ac, roles } from "./permissions";

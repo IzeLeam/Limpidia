@@ -1,0 +1,21 @@
+.bar {
+  display: none;
+}
+/* Reaches the edges of the page container and covers its bottom padding */
+@media (max-width: 920px) {
+  .bar {
+    --page-margin: clamp(1.25rem, 4vw, 4.5rem);
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--page-margin)) -6rem;
+    padding: 12px var(--page-margin) calc(12px + env(safe-area-inset-bottom));
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 15px;
+  }
+}

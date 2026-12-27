@@ -8,7 +8,7 @@ import { seller } from "@/config/seller";
 import { db } from "@/db";
 import { purchase } from "@/db/app-schema";
 import { user } from "@/db/auth-schema";
-import { TAX_YEARS } from "@/features/tax-form/model";
+import { TAX_YEARS } from "@/features/tax-engine/tax-years";
 
 import { sendWithdrawalReceipt, sendPurchaseConfirmation } from "./emails";
 import {

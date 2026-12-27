@@ -5,7 +5,8 @@ import { seller } from "@/config/seller";
 import { LegalPage } from "@/features/legal/components/legal-page";
 import { ARTICLES, SOURCES } from "@/features/methodology/sources";
 import { TAX_PARAMETERS } from "@/features/tax-engine/parameters";
-import { validateAnswers, blankAnswers, type Answers } from "@/features/tax-form/model";
+import { blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { formatEuros } from "@/lib/format";
 
 export const metadata: Metadata = {

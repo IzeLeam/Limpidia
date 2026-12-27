@@ -5,15 +5,12 @@ import { useCallback, useMemo, useState } from "react";
 import { AutosaveIndicator, useAutosave } from "@/components/autosave";
 import { PageHeader } from "@/components/layout/page-header";
 import { Icon } from "@/components/ui/icon";
-import { Guide, readGuideProgress, saveGuideProgress } from "@/features/guide/components/guide";
+import { Guide } from "@/features/guide/components/guide";
+import { readGuideProgress, saveGuideProgress } from "@/features/guide/guide-progress";
+import { blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/answers";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
-import {
-  sanitizeAnswers,
-  validateAnswers,
-  blankAnswers,
-  type Answers,
-  type AnswerValue,
-} from "@/features/tax-form/model";
+import { sanitizeAnswers } from "@/features/tax-form/stored-answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { Statement } from "@/features/tax-statement/components/statement";
 import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
 import { encrypt, taxFileContext, decrypt } from "@/features/vault/crypto";
@@ -52,7 +49,7 @@ function TaxFileEditor({ initial, isNew }: { initial: Answers; isNew: boolean })
   if (guide) {
     return (
       <Guide
-        s={values}
+        answers={values}
         onAnswersChange={setValeurs}
         validation={validation}
         userId={userId}

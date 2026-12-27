@@ -1,9 +1,6 @@
-import {
-  officialFields,
-  parseAmount,
-  validateAnswers,
-  type Answers,
-} from "@/features/tax-form/model";
+import { parseAmount, type Answers } from "@/features/tax-form/answers";
+import { officialFields } from "@/features/tax-form/declaration-lines";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { formatEuros } from "@/lib/format";
 
 // Essai réservé à l'administrateur : le navigateur envoie les cases au simulateur officiel, qui répond dans un nouvel

@@ -8,13 +8,9 @@ import { BlurredRows, PlusOnly } from "@/features/billing/components/plus-only";
 import { PlusPlan } from "@/features/billing/components/plus-plan";
 import { previewIdeas } from "@/features/scenarios/ideas";
 import { readStoredScenario } from "@/features/scenarios/stored-scenario";
-import {
-  changedAnswers,
-  sanitizeAnswers,
-  validateAnswers,
-  blankAnswers,
-  type Answers,
-} from "@/features/tax-form/model";
+import { changedAnswers, blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { sanitizeAnswers } from "@/features/tax-form/stored-answers";
+import { validateAnswers } from "@/features/tax-form/validation";
 import { totalDifference, formatSigned } from "@/features/tax-statement/components/statement";
 import { useDecrypted } from "@/features/vault/components/vault-gate";
 import { scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
