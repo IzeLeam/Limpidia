@@ -4,50 +4,50 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, exists, isNull, lt, ne, not, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { achat, commande } from "@/db/app-schema";
-import { PLACES_SOUTIEN } from "@/config/limits";
+import { purchase, order } from "@/db/app-schema";
+import { EARLY_SUPPORTER_SEATS } from "@/config/limits";
 
-const DUREE = 35 * 60_000; // Stripe garde une page ouverte 30 minutes au moins
+const DURATION_MS = 35 * 60_000; // Stripe garde une page ouverte 30 minutes au moins
 
 type Base = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
-export type Commande = typeof commande.$inferSelect;
+export type Order = typeof order.$inferSelect;
 
-const dejaPaye = (base: Base) =>
-  exists(base.select({ un: sql`1` }).from(achat).where(and(eq(achat.userId, commande.userId), eq(achat.saison, commande.saison))));
+const alreadyPaid = (base: Base) =>
+  exists(base.select({ un: sql`1` }).from(purchase).where(and(eq(purchase.userId, order.userId), eq(purchase.season, order.season))));
 
-export async function placesRestantes(saison: string, sauf = "", base: Base = db) {
-  const vendues = await base.$count(achat, and(eq(achat.saison, saison), eq(achat.soutien, true)));
-  const reservees = await base.$count(commande, and(
-    eq(commande.saison, saison), eq(commande.soutien, true), ne(commande.userId, sauf), not(dejaPaye(base)),
+export async function countSeatsLeft(season: string, exceptUserId = "", base: Base = db) {
+  const vendues = await base.$count(purchase, and(eq(purchase.season, season), eq(purchase.earlySupporter, true)));
+  const reservees = await base.$count(order, and(
+    eq(order.season, season), eq(order.earlySupporter, true), ne(order.userId, exceptUserId), not(alreadyPaid(base)),
   ));
-  return Math.max(0, PLACES_SOUTIEN - vendues - reservees);
+  return Math.max(0, EARLY_SUPPORTER_SEATS - vendues - reservees);
 }
 
 // La commande en cours du membre, ou une nouvelle. null : il ne reste plus de place au prix de lancement.
-export function ouvrirCommande(userId: string, saison: string, soutien: boolean) {
+export function openOrder(userId: string, season: string, earlySupporter: boolean) {
   return db.transaction(async (tx) => {
     // Un membre à la fois : deux demandes simultanées ne peuvent pas prendre la même dernière place
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('commande'))`);
-    const [enCours] = await tx.select().from(commande).where(and(eq(commande.userId, userId), eq(commande.saison, saison)));
-    if (enCours?.soutien === soutien) return enCours;
-    if (soutien && (await placesRestantes(saison, userId, tx)) === 0) return null;
-    const neuve = { id: randomUUID(), soutien, expire: new Date(Date.now() + DUREE) };
-    const [c] = await tx.insert(commande).values({ userId, saison, ...neuve })
-      .onConflictDoUpdate({ target: [commande.userId, commande.saison], set: neuve }).returning();
+    const [inProgress] = await tx.select().from(order).where(and(eq(order.userId, userId), eq(order.season, season)));
+    if (inProgress?.earlySupporter === earlySupporter) return inProgress;
+    if (earlySupporter && (await countSeatsLeft(season, userId, tx)) === 0) return null;
+    const newOrder = { id: randomUUID(), earlySupporter, expiresAt: new Date(Date.now() + DURATION_MS) };
+    const [c] = await tx.insert(order).values({ userId, season, ...newOrder })
+      .onConflictDoUpdate({ target: [order.userId, order.season], set: newOrder }).returning();
     return c;
   });
 }
 
-const de = (userId: string, saison: string) => and(eq(commande.userId, userId), eq(commande.saison, saison));
-export const lireCommande = async (userId: string, saison: string) => (await db.select().from(commande).where(de(userId, saison)))[0];
+const de = (userId: string, season: string) => and(eq(order.userId, userId), eq(order.season, season));
+export const getOrder = async (userId: string, season: string) => (await db.select().from(order).where(de(userId, season)))[0];
 // Dépassées et sans achat : il reste à demander à Stripe si la page a été payée
-export const commandesDepassees = (saison: string) =>
-  db.select().from(commande).where(and(eq(commande.saison, saison), lt(commande.expire, new Date()), not(dejaPaye(db))));
-export const noterSession = (id: string, session: string) => db.update(commande).set({ session }).where(eq(commande.id, id)).returning();
-export const effacerCommande = (id: string) => db.delete(commande).where(eq(commande.id, id));
+export const listExpiredOrders = (season: string) =>
+  db.select().from(order).where(and(eq(order.season, season), lt(order.expiresAt, new Date()), not(alreadyPaid(db))));
+export const attachSession = (id: string, session: string) => db.update(order).set({ session }).where(eq(order.id, id)).returning();
+export const deleteOrder = (id: string) => db.delete(order).where(eq(order.id, id));
 // Stripe n'a pas ouvert de page : rien à payer, sauf si un autre onglet l'a obtenue entre-temps
-export const abandonnerCommande = (id: string) => db.delete(commande).where(and(eq(commande.id, id), isNull(commande.session)));
-export const annulerCommande = (userId: string, saison: string) => db.delete(commande).where(de(userId, saison));
+export const abandonOrder = (id: string) => db.delete(order).where(and(eq(order.id, id), isNull(order.session)));
+export const cancelOrder = (userId: string, season: string) => db.delete(order).where(de(userId, season));
 // Prélèvement ou virement : payé, mais confirmé des jours plus tard. La place attend la réponse de la banque.
-export const garderCommande = (userId: string, saison: string) =>
-  db.update(commande).set({ expire: new Date(Date.now() + 14 * 86_400_000) }).where(de(userId, saison));
+export const holdOrder = (userId: string, season: string) =>
+  db.update(order).set({ expiresAt: new Date(Date.now() + 14 * 86_400_000) }).where(de(userId, season));

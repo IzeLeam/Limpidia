@@ -1,34 +1,34 @@
 import Link from "next/link";
 import { requireSession } from "@/features/auth/session";
-import { aMotDePasse, lireCle, lireDossier, listerComparaisons } from "@/features/vault/queries";
-import { SAISON, lireOffre } from "@/features/billing/billing";
+import { hasPasswordAccount, getVaultKey, getTaxFile, listScenarios } from "@/features/vault/queries";
+import { CURRENT_SEASON, getOffer } from "@/features/billing/billing";
 import { SiteHeader } from "@/features/navigation/components/site-header";
-import { EntetePage } from "@/components/layout/page-header";
-import { Coffre } from "@/features/vault/components/vault-gate";
-import { ListeComparaisons } from "@/features/scenarios/components/scenario-list";
+import { PageHeader } from "@/components/layout/page-header";
+import { VaultGate } from "@/features/vault/components/vault-gate";
+import { ScenarioList } from "@/features/scenarios/components/scenario-list";
 
 export const metadata = { title: "Comparaisons" };
 
-export default async function PageComparaisons({ searchParams }: PageProps<"/comparaisons">) {
+export default async function ScenariosPage({ searchParams }: PageProps<"/comparaisons">) {
   const { user } = await requireSession();
-  const [cle, hasPassword, dossier, comparaisons, offre] = await Promise.all([
-    lireCle(user.id), aMotDePasse(user.id), lireDossier(user.id), listerComparaisons(user.id), lireOffre(user.id),
+  const [vaultKey, hasPassword, taxFile, scenarios, offer] = await Promise.all([
+    getVaultKey(user.id), hasPasswordAccount(user.id), getTaxFile(user.id), listScenarios(user.id), getOffer(user.id),
   ]);
   const { merci } = await searchParams; // retour d'un paiement confirmé
 
   return (
     <>
       <SiteHeader user={user} />
-      <main className="simu cadre flex-1 pt-6 pb-24">
-        {merci && offre.acces && (
+      <main className="simu page-container flex-1 pt-6 pb-24">
+        {merci && offer.hasAccess && (
           <p role="status" className="mb-8 border-y border-rule py-4 text-[17px]">
-            <strong className="font-semibold">Merci, Plus est ouvert pour la saison {SAISON}.</strong> Créez une comparaison, ou préparez votre <Link href="/declaration" className="lien">déclaration</Link>.
+            <strong className="font-semibold">Merci, Plus est ouvert pour la saison {CURRENT_SEASON}.</strong> Créez une comparaison, ou préparez votre <Link href="/declaration" className="text-link">déclaration</Link>.
           </p>
         )}
-        <EntetePage titre="Comparaisons" texte="Changez une case et voyez l’écart. Votre dossier, lui, ne bouge pas." />
-        <Coffre userId={user.id} cle={cle} hasPassword={hasPassword}>
-          <ListeComparaisons dossier={dossier} comparaisons={comparaisons} offre={offre} />
-        </Coffre>
+        <PageHeader title="Comparaisons" text="Changez une case et voyez l’écart. Votre dossier, lui, ne bouge pas." />
+        <VaultGate userId={user.id} vaultKey={vaultKey} hasPassword={hasPassword}>
+          <ScenarioList taxFile={taxFile} scenarios={scenarios} offer={offer} />
+        </VaultGate>
       </main>
     </>
   );

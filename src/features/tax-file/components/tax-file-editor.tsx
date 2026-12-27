@@ -1,67 +1,67 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { eur, nettoyer, valider, vierge, type Saisie, type Valeur } from "@/features/tax-form/model";
-import { chiffrer, contexteDossier, dechiffrer } from "@/features/vault/crypto";
-import { useCoffre, useDechiffre } from "@/features/vault/components/vault-gate";
-import { EntetePage } from "@/components/layout/page-header";
-import { Formulaire } from "@/features/tax-form/components/tax-form";
-import { Releve } from "@/features/tax-statement/components/statement";
-import { Statut, useEnregistrement } from "@/components/autosave";
-import { Guide, lireGuide, noterGuide } from "@/features/guide/components/guide";
-import { Picto } from "@/components/ui/icon";
+import { formatEuros, sanitizeAnswers, validateAnswers, blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/model";
+import { encrypt, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
+import { PageHeader } from "@/components/layout/page-header";
+import { TaxForm } from "@/features/tax-form/components/tax-form";
+import { Statement } from "@/features/tax-statement/components/statement";
+import { AutosaveIndicator, useAutosave } from "@/components/autosave";
+import { Guide, readGuideProgress, saveGuideProgress } from "@/features/guide/components/guide";
+import { Icon } from "@/components/ui/icon";
 
 // Le dossier chiffré passé par la page serveur, ouvert dans le navigateur (null : rien d'enregistré)
-export function DossierChiffre({ donnees }: { donnees: string | null }) {
+export function EncryptedTaxFile({ ciphertext }: { ciphertext: string | null }) {
   // nettoyer : un dossier enregistré avant l'ajout d'une case la reçoit à sa valeur par défaut
-  const initial = useDechiffre(donnees, async (dek, userId) =>
-    donnees ? nettoyer(await dechiffrer(dek, donnees, contexteDossier(userId))) : vierge());
-  return initial ? <EditeurDossier initial={initial} neuf={!donnees} /> : null;
+  const initial = useDecrypted(ciphertext, async (dek, userId) =>
+    ciphertext ? sanitizeAnswers(await decrypt(dek, ciphertext, taxFileContext(userId))) : blankAnswers());
+  return initial ? <TaxFileEditor initial={initial} isNew={!ciphertext} /> : null;
 }
 
-function EditeurDossier({ initial, neuf }: { initial: Saisie; neuf: boolean }) {
-  const { dek, userId } = useCoffre();
-  const [valeurs, setValeurs] = useState(initial);
-  const validation = useMemo(() => valider(valeurs), [valeurs]);
-  const changer = useCallback((code: string, v: Valeur) => setValeurs((s) => ({ ...s, [code]: v })), []);
-  const { etat, erreur } = useEnregistrement("/api/tax-file", "PUT", valeurs, async (v) => ({ donnees: await chiffrer(dek, v, contexteDossier(userId)) }));
+function TaxFileEditor({ initial, isNew }: { initial: Answers; isNew: boolean }) {
+  const { dek, userId } = useVault();
+  const [values, setValeurs] = useState(initial);
+  const validation = useMemo(() => validateAnswers(values), [values]);
+  const onChange = useCallback((code: string, v: AnswerValue) => setValeurs((s) => ({ ...s, [code]: v })), []);
+  const { status, error } = useAutosave("/api/tax-file", "PUT", values, async (v) => ({ ciphertext: await encrypt(dek, v, taxFileContext(userId)) }));
   // Le guide s'ouvre seul sur un dossier jamais rempli, et se rouvre là où il en était s'il n'a pas été fermé
-  const [guide, setGuide] = useState(() => lireGuide(userId)?.ouvert ?? neuf);
-  const ouvrirGuide = (ouvert: boolean) => {
-    noterGuide(userId, ouvert);
-    setGuide(ouvert);
+  const [guide, setGuide] = useState(() => readGuideProgress(userId)?.isOpen ?? isNew);
+  const openGuide = (isOpen: boolean) => {
+    saveGuideProgress(userId, isOpen);
+    setGuide(isOpen);
     scrollTo({ top: 0 });
   };
 
   if (guide) {
-    return <Guide s={valeurs} modifier={setValeurs} validation={validation} userId={userId}
-      statut={<Statut etat={etat} erreur={erreur} />} fermer={() => ouvrirGuide(false)} />;
+    return <Guide s={values} onAnswersChange={setValeurs} validation={validation} userId={userId}
+      statusIndicator={<AutosaveIndicator status={status} error={error} />} onClose={() => openGuide(false)} />;
   }
   return (
     <div className="simu">
-      <EntetePage titre="Mon dossier">
-        <Statut etat={etat} erreur={erreur} />
-        <button type="button" className="btn" onClick={() => ouvrirGuide(true)}>Remplir avec le guide</button>
-      </EntetePage>
+      <PageHeader title="Mon dossier">
+        <AutosaveIndicator status={status} error={error} />
+        <button type="button" className="btn" onClick={() => openGuide(true)}>Remplir avec le guide</button>
+      </PageHeader>
 
       <div className="mise-en-page">
-        <aside><Formulaire valeurs={valeurs} changer={changer} validation={validation} /></aside>
+        <aside><TaxForm values={values} onChange={onChange} validation={validation} /></aside>
         <section className="releve" id="releve" aria-label="Résultat">
-          {validation.resultat
-            ? <Releve r={validation.resultat} s={valeurs} />
+          {validation.result
+            ? <Statement r={validation.result} s={values} />
             : <p className="vide">Le calcul reprendra une fois les champs signalés corrigés.</p>}
           <nav className="suite-dossier" aria-label="Et ensuite">
-            <Suite href="/comparaisons" picto="variantes">Comparer une idée</Suite>
-            <Suite href="/declaration" picto="dossier">Reporter sur ma déclaration</Suite>
+            <NextStep href="/comparaisons" icon="variants">Comparer une idée</NextStep>
+            <NextStep href="/declaration" icon="taxFile">Reporter sur ma déclaration</NextStep>
           </nav>
         </section>
       </div>
 
       {/* Petits écrans : le relevé est sous le formulaire, l'impôt reste en vue pendant la saisie */}
-      {validation.resultat && (
+      {validation.result && (
         <a href="#releve" className="barre-impot">
-          <span>{validation.resultat.impotNet < 0 ? "Crédits restitués" : `Impôt ${validation.resultat.millesime}`}</span>
-          <strong className="chiffre">{eur(Math.abs(validation.resultat.impotNet))}</strong>
+          <span>{validation.result.netTax < 0 ? "Crédits restitués" : `Impôt ${validation.result.taxYear}`}</span>
+          <strong className="numeral">{formatEuros(Math.abs(validation.result.netTax))}</strong>
           <span className="voir">Relevé</span>
         </a>
       )}
@@ -69,9 +69,9 @@ function EditeurDossier({ initial, neuf }: { initial: Saisie; neuf: boolean }) {
   );
 }
 
-const Suite = ({ href, picto, children }: { href: string; picto: "variantes" | "dossier"; children: string }) => (
+const NextStep = ({ href, icon, children }: { href: string; icon: "variants" | "taxFile"; children: string }) => (
   <Link href={href}>
-    <Picto nom={picto} className="size-5" />
+    <Icon name={icon} className="size-5" />
     {children}
     <svg viewBox="0 0 12 12" aria-hidden><path d="M4.5 2.5 8 6l-3.5 3.5" /></svg>
   </Link>

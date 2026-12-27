@@ -1,174 +1,174 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
-import { emptyIfZero, type Saisie, type Validation, type Valeur } from "@/features/tax-form/model";
-import type { Explication } from "@/features/tax-form/explanations";
+import { emptyIfZero, type Answers, type Validation, type AnswerValue } from "@/features/tax-form/model";
+import type { Explanation } from "@/features/tax-form/explanations";
 
 // Valeurs, validation et, pour une comparaison, le dossier de base (les cases qui en diffèrent sont signalées).
 // expliquee : la case où la mascotte est venue ; appeler la fait venir, ou repartir si elle y est déjà.
-type Contexte = {
-  valeurs: Saisie; changer: (code: string, v: Valeur) => void; validation: Validation; base?: Saisie;
-  explications: Record<string, Explication>; expliquee: string | null; appeler: (code: string) => void;
+type Context = {
+  values: Answers; onChange: (code: string, v: AnswerValue) => void; validation: Validation; base?: Answers;
+  explanations: Record<string, Explanation>; explainedCode: string | null; callMascot: (code: string) => void;
 };
-const SaisieContexte = createContext<Contexte | null>(null);
-export const FournisseurSaisie = SaisieContexte.Provider;
+const TaxFormContext = createContext<Context | null>(null);
+export const TaxFormProvider = TaxFormContext.Provider;
 
-function useChamp(code: string) {
-  const ctx = useContext(SaisieContexte);
+function useField(code: string) {
+  const ctx = useContext(TaxFormContext);
   if (!ctx) throw new Error("Champ hors du formulaire");
-  const { valeurs, changer, validation, base } = ctx;
-  const desactive = validation.ignores.has(code);
+  const { values, onChange, validation, base } = ctx;
+  const disabled = validation.disabledBoxes.has(code);
   return {
-    valeur: valeurs[code],
-    changer: (v: Valeur) => changer(code, v),
-    retablir: () => base && changer(code, base[code]),
-    desactive,
-    erreur: desactive ? undefined : validation.erreurs[code],
-    notice: desactive ? undefined : validation.notices[code],
-    modifie: base !== undefined && base[code] !== valeurs[code],
-    valeurBase: base?.[code],
+    value: values[code],
+    onChange: (v: AnswerValue) => onChange(code, v),
+    restore: () => base && onChange(code, base[code]),
+    disabled,
+    error: disabled ? undefined : validation.errors[code],
+    notice: disabled ? undefined : validation.notices[code],
+    isChanged: base !== undefined && base[code] !== values[code],
+    baseValue: base?.[code],
   };
 }
 
-const OFFICIEL = /^\d[A-Z][A-Z0-9]$/;
-const Code = ({ code }: { code: string }) => (OFFICIEL.test(code) ? <span className="code">{code}</span> : null);
-const texteBase = (v: Valeur | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
+const OFFICIAL_CODE = /^\d[A-Z][A-Z0-9]$/;
+const Code = ({ code }: { code: string }) => (OFFICIAL_CODE.test(code) ? <span className="code">{code}</span> : null);
+const describeValue = (v: AnswerValue | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
 
-function Origine({ champ }: { champ: ReturnType<typeof useChamp> }) {
-  if (!champ.modifie) return null;
+function OriginalValue({ field }: { field: ReturnType<typeof useField> }) {
+  if (!field.isChanged) return null;
   return (
     <p className="origine">
-      Dossier : {texteBase(champ.valeurBase)}
-      <button type="button" className="retablir" onClick={champ.retablir}>Rétablir</button>
+      Dossier : {describeValue(field.baseValue)}
+      <button type="button" className="retablir" onClick={field.restore}>Rétablir</button>
     </p>
   );
 }
 
-function Erreur({ code, champ: { erreur, notice } }: { code: string; champ: ReturnType<typeof useChamp> }) {
-  return erreur ? <p className="err" id={`e-${code}`}>{erreur}</p> : <Alerte>{notice}</Alerte>;
+function FieldError({ code, field: { error, notice } }: { code: string; field: ReturnType<typeof useField> }) {
+  return error ? <p className="err" id={`e-${code}`}>{error}</p> : <Alerte>{notice}</Alerte>;
 }
 
 // Le libellé d'une case et son « ? » : la mascotte vient s'y poser, sa bulle s'ouvre par-dessus la page
-function AvecAide({ code, children }: { code: string; children: ReactNode }) {
-  const { explications, expliquee, appeler } = useContext(SaisieContexte)!;
-  const texte = explications[code];
-  if (!texte) return children;
-  const ici = expliquee === code;
+function WithHelp({ code, children }: { code: string; children: ReactNode }) {
+  const { explanations, explainedCode, callMascot } = useContext(TaxFormContext)!;
+  const text = explanations[code];
+  if (!text) return children;
+  const stepId = explainedCode === code;
   return (
     <div className="avec-aide">
       {children}
-      <button type="button" className="appel-aide" aria-expanded={ici} aria-controls={ici ? `x-${code}` : undefined}
-        aria-label={OFFICIEL.test(code) ? `Expliquer la case ${code}` : "Expliquer cette case"} onClick={() => appeler(code)}>
+      <button type="button" className="appel-aide" aria-expanded={stepId} aria-controls={stepId ? `x-${code}` : undefined}
+        aria-label={OFFICIAL_CODE.test(code) ? `Expliquer la case ${code}` : "Expliquer cette case"} onClick={() => callMascot(code)}>
         ?
       </button>
-      {ici && <p className="explication" id={`x-${code}`}><strong>{texte[0]}</strong>{texte[1]}</p>}
+      {stepId && <p className="explication" id={`x-${code}`}><strong>{text[0]}</strong>{text[1]}</p>}
     </div>
   );
 }
 
-function Entree({ code, entier, label, maxLength, placeholder }: { code: string; entier?: boolean; label?: string; maxLength?: number; placeholder?: string }) {
-  const c = useChamp(code);
+function Entree({ code, integer, label, maxLength, placeholder }: { code: string; integer?: boolean; label?: string; maxLength?: number; placeholder?: string }) {
+  const c = useField(code);
   return (
     <input
       id={code}
       name={code}
-      inputMode={entier ? "numeric" : "decimal"}
+      inputMode={integer ? "numeric" : "decimal"}
       autoComplete="off"
-      value={String(c.valeur ?? "")}
+      value={String(c.value ?? "")}
       onFocus={(e) => e.target.select()}
-      onBlur={(e) => emptyIfZero(e.target.value) !== e.target.value && c.changer("")}
-      onChange={(e) => c.changer(e.target.value)}
-      disabled={c.desactive}
+      onBlur={(e) => emptyIfZero(e.target.value) !== e.target.value && c.onChange("")}
+      onChange={(e) => c.onChange(e.target.value)}
+      disabled={c.disabled}
       maxLength={maxLength ?? 32}
       placeholder={placeholder}
       aria-label={label}
-      aria-invalid={c.erreur ? true : undefined}
-      aria-describedby={c.erreur ? `e-${code}` : undefined}
+      aria-invalid={c.error ? true : undefined}
+      aria-describedby={c.error ? `e-${code}` : undefined}
     />
   );
 }
 
 // Montant en euros (ou nombre entier) avec son libellé sur toute la largeur
-export function Montant({ code, children, entier }: { code: string; children: ReactNode; entier?: boolean }) {
-  const c = useChamp(code);
+export function AmountBox({ code, children, integer }: { code: string; children: ReactNode; integer?: boolean }) {
+  const c = useField(code);
   return (
-    <div className={`champ${c.modifie ? " modifie" : ""}`}>
-      <AvecAide code={code}><label htmlFor={code}><Code code={code} />{children}</label></AvecAide>
-      {entier ? <Entree code={code} entier /> : <div className="montant"><Entree code={code} /><span>€</span></div>}
-      <Erreur code={code} champ={c} />
-      <Origine champ={c} />
+    <div className={`champ${c.isChanged ? " modifie" : ""}`}>
+      <WithHelp code={code}><label htmlFor={code}><Code code={code} />{children}</label></WithHelp>
+      {integer ? <Entree code={code} integer /> : <div className="montant"><Entree code={code} /><span>€</span></div>}
+      <FieldError code={code} field={c} />
+      <OriginalValue field={c} />
     </div>
   );
 }
 
 // Plusieurs cases côte à côte sous un même libellé (années de naissance, enfants, personnes)
-export function Paire({ label, champs, annee }: { label: ReactNode; champs: [string, ReactNode][]; annee?: boolean }) {
+export function FieldPair({ label, fields, isYear }: { label: ReactNode; fields: [string, ReactNode][]; isYear?: boolean }) {
   return (
     <div className="champ">
-      <AvecAide code={champs[0][0]}><span className="label">{label}</span></AvecAide>
+      <WithHelp code={fields[0][0]}><span className="label">{label}</span></WithHelp>
       <div className="deux">
-        {champs.map(([code, sousLabel]) => <CelluleNommee key={code} code={code} sousLabel={sousLabel} annee={annee} />)}
+        {fields.map(([code, subLabel]) => <CelluleNommee key={code} code={code} subLabel={subLabel} isYear={isYear} />)}
       </div>
     </div>
   );
 }
 
-function CelluleNommee({ code, sousLabel, annee }: { code: string; sousLabel: ReactNode; annee?: boolean }) {
-  const c = useChamp(code);
+function CelluleNommee({ code, subLabel, isYear }: { code: string; subLabel: ReactNode; isYear?: boolean }) {
+  const c = useField(code);
   return (
-    <div className={c.modifie ? "modifie" : undefined}>
-      <label htmlFor={code} className="sous-label"><Code code={code} />{sousLabel}</label>
-      {annee
-        ? <Entree code={code} entier maxLength={4} placeholder="aaaa" />
+    <div className={c.isChanged ? "modifie" : undefined}>
+      <label htmlFor={code} className="sous-label"><Code code={code} />{subLabel}</label>
+      {isYear
+        ? <Entree code={code} integer maxLength={4} placeholder="aaaa" />
         : <div className="montant"><Entree code={code} /><span>€</span></div>}
-      <Erreur code={code} champ={c} />
-      <Origine champ={c} />
+      <FieldError code={code} field={c} />
+      <OriginalValue field={c} />
     </div>
   );
 }
 
-export function Case({ code, children }: { code: string; children: ReactNode }) {
-  const c = useChamp(code);
+export function CheckboxField({ code, children }: { code: string; children: ReactNode }) {
+  const c = useField(code);
   return (
     <>
-      <AvecAide code={code}>
-        <label className={`case${c.modifie ? " modifie" : ""}`}>
-          <input type="checkbox" id={code} name={code} checked={c.valeur === true} disabled={c.desactive} onChange={(e) => c.changer(e.target.checked)} />
+      <WithHelp code={code}>
+        <label className={`case${c.isChanged ? " modifie" : ""}`}>
+          <input type="checkbox" id={code} name={code} checked={c.value === true} disabled={c.disabled} onChange={(e) => c.onChange(e.target.checked)} />
           <span><Code code={code} />{children}</span>
         </label>
-      </AvecAide>
+      </WithHelp>
       <Alerte>{c.notice}</Alerte>
-      {c.modifie && <Origine champ={c} />}
+      {c.isChanged && <OriginalValue field={c} />}
     </>
   );
 }
 
-export function Choix({ code, label, options, children }: { code: string; label: ReactNode; options: [string, string][]; children?: ReactNode }) {
-  const c = useChamp(code);
+export function Choices({ code, label, options, children }: { code: string; label: ReactNode; options: [string, string][]; children?: ReactNode }) {
+  const c = useField(code);
   return (
-    <div className={`champ${c.modifie ? " modifie" : ""}`}>
-      <AvecAide code={code}><label htmlFor={code}>{label}</label></AvecAide>
-      <select id={code} name={code} value={String(c.valeur)} onChange={(e) => c.changer(e.target.value)}>
+    <div className={`champ${c.isChanged ? " modifie" : ""}`}>
+      <WithHelp code={code}><label htmlFor={code}>{label}</label></WithHelp>
+      <select id={code} name={code} value={String(c.value)} onChange={(e) => c.onChange(e.target.value)}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       {children}
-      <Origine champ={c} />
+      <OriginalValue field={c} />
     </div>
   );
 }
 
-type TypeCellule = "case" | "entier" | "annee";
-const COLONNES = ["", "", "deux", "trois", "quatre", "cinq", "six"];
+type CellType = "case" | "entier" | "annee";
+const COLUMNS = ["", "", "deux", "trois", "quatre", "cinq", "six"];
 
 // Grille : une ligne par libellé, une case par colonne (membre du foyer, année, catégorie…)
-export function Grille({ lignes, colonnes, entetes = true }: { lignes: [string, string[], TypeCellule?][]; colonnes: string[]; entetes?: boolean }) {
+export function Grid({ rows, columns, headers = true }: { rows: [string, string[], CellType?][]; columns: string[]; headers?: boolean }) {
   return (
     <>
-      {entetes && <Entetes textes={colonnes} />}
-      {lignes.map(([libelle, codes, type]) => (
-        <div className="grille" key={libelle}>
-          <AvecAide code={codes[0]}><span className="label">{libelle}</span></AvecAide>
-          <div className={COLONNES[colonnes.length]}>
-            {codes.map((code, i) => <Cellule key={code} code={code} nom={`${libelle}, ${colonnes[i]} (${code})`} type={type} />)}
+      {headers && <ColumnHeaders texts={columns} />}
+      {rows.map(([label, codes, type]) => (
+        <div className="grille" key={label}>
+          <WithHelp code={codes[0]}><span className="label">{label}</span></WithHelp>
+          <div className={COLUMNS[columns.length]}>
+            {codes.map((code, i) => <Cellule key={code} code={code} name={`${label}, ${columns[i]} (${code})`} type={type} />)}
           </div>
         </div>
       ))}
@@ -176,34 +176,34 @@ export function Grille({ lignes, colonnes, entetes = true }: { lignes: [string, 
   );
 }
 
-export function Entetes({ textes }: { textes: string[] }) {
+export function ColumnHeaders({ texts }: { texts: string[] }) {
   return (
-    <div className={`${COLONNES[textes.length]} entetes`} aria-hidden>
-      {textes.map((t) => <span key={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</span>)}
+    <div className={`${COLUMNS[texts.length]} entetes`} aria-hidden>
+      {texts.map((t) => <span key={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</span>)}
     </div>
   );
 }
 
-function Cellule({ code, nom, type }: { code: string; nom: string; type?: TypeCellule }) {
-  const c = useChamp(code);
-  const titre = c.modifie ? `Dossier : ${texteBase(c.valeurBase)}` : undefined;
+function Cellule({ code, name, type }: { code: string; name: string; type?: CellType }) {
+  const c = useField(code);
+  const title = c.isChanged ? `Dossier : ${describeValue(c.baseValue)}` : undefined;
   if (type === "case") {
     return (
-      <div className={c.modifie ? "modifie" : undefined} title={titre}>
+      <div className={c.isChanged ? "modifie" : undefined} title={title}>
         <label className="case">
-          <input type="checkbox" id={code} name={code} aria-label={nom} checked={c.valeur === true} disabled={c.desactive} onChange={(e) => c.changer(e.target.checked)} />
+          <input type="checkbox" id={code} name={code} aria-label={name} checked={c.value === true} disabled={c.disabled} onChange={(e) => c.onChange(e.target.checked)} />
           <span className="code">{code}</span>
         </label>
       </div>
     );
   }
   return (
-    <div className={c.modifie ? "modifie" : undefined} title={titre}>
+    <div className={c.isChanged ? "modifie" : undefined} title={title}>
       <label htmlFor={code} className="code">{code}</label>
       {type === "annee"
-        ? <Entree code={code} entier maxLength={4} placeholder="aaaa" label={nom} />
-        : <Entree code={code} entier={type === "entier"} label={nom} />}
-      <Erreur code={code} champ={c} />
+        ? <Entree code={code} integer maxLength={4} placeholder="aaaa" label={name} />
+        : <Entree code={code} integer={type === "entier"} label={name} />}
+      <FieldError code={code} field={c} />
     </div>
   );
 }
@@ -211,19 +211,19 @@ function Cellule({ code, nom, type }: { code: string; nom: string; type?: TypeCe
 // Ce qui dépend de la saisie ou du millésime, et qu'il faut savoir sans le demander
 export const Alerte = ({ children }: { children: ReactNode }) => (children ? <p className="aide" role="status">{children}</p> : null);
 
-export function Section({ num, titre, ouvert, children }: { num: number; titre: string; ouvert?: boolean; children: ReactNode }) {
+export function Section({ num, title, isOpen, children }: { num: number; title: string; isOpen?: boolean; children: ReactNode }) {
   return (
-    <details className="section" open={ouvert}>
-      <summary><span className="num">{num}</span>{titre}</summary>
+    <details className="section" open={isOpen}>
+      <summary><span className="num">{num}</span>{title}</summary>
       {children}
     </details>
   );
 }
 
-export function SousSection({ titre, children }: { titre: string; children: ReactNode }) {
+export function SubSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="sous-section">
-      <summary>{titre}</summary>
+      <summary>{title}</summary>
       {children}
     </details>
   );

@@ -1,6 +1,6 @@
 // Limites partagées par le serveur et le navigateur
-export const MAX_COMPARAISONS = 50;
-export const NOM_MAX = 80;
-export const PLACES_SOUTIEN = 50; // achats au prix de lancement
-export const RETRACTATION_JOURS = 14;
-export const AVIS_MAX = 3000; // caractères d'un avis
+export const MAX_SCENARIOS = 50;
+export const NAME_MAX_LENGTH = 80;
+export const EARLY_SUPPORTER_SEATS = 50; // achats au prix de lancement
+export const WITHDRAWAL_DAYS = 14;
+export const FEEDBACK_MAX_LENGTH = 3000; // caractères d'un avis

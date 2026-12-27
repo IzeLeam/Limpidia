@@ -10,7 +10,7 @@ import { VERIFICATION_CODE_MINUTES, mailEnabled, sendResetPasswordEmail, sendVer
 import { identify, identifyPath } from "./identify";
 import { ac, roles } from "./permissions";
 import { MIN_PASSWORD_LENGTH, checkPassword } from "./password";
-import { inscriptionAutorisee } from "./sign-up-access";
+import { isSignUpAllowed } from "./sign-up-access";
 
 const env = process.env;
 
@@ -106,7 +106,7 @@ export const auth = betterAuth({
       // Private app: only invited addresses (SIGNUP_ALLOWED_EMAILS) get an account, by email or OAuth.
       create: {
         before: async (user) => {
-          if (!inscriptionAutorisee(user.email)) {
+          if (!isSignUpAllowed(user.email)) {
             throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Cette adresse n'est pas invitée." });
           }
         },

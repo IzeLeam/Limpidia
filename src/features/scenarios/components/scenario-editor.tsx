@@ -2,66 +2,66 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { NOM_MAX } from "@/config/limits";
-import { ecarts, eur, nettoyer, nettoyerPartiel, valider, vierge, type Saisie, type Valeur } from "@/features/tax-form/model";
-import { chiffrer, contexteComparaison, contexteDossier, dechiffrer } from "@/features/vault/crypto";
-import { useCoffre, useDechiffre } from "@/features/vault/components/vault-gate";
-import { Formulaire } from "@/features/tax-form/components/tax-form";
-import { Detail, TableauComparaison, ecartTotal, signe } from "@/features/tax-statement/components/statement";
-import { Statut, useEnregistrement } from "@/components/autosave";
+import { NAME_MAX_LENGTH } from "@/config/limits";
+import { changedAnswers, formatEuros, sanitizeAnswers, sanitizePartialAnswers, validateAnswers, blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/model";
+import { encrypt, scenarioContext, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
+import { TaxForm } from "@/features/tax-form/components/tax-form";
+import { Detail, ScenarioTable, totalDifference, formatSigned } from "@/features/tax-statement/components/statement";
+import { AutosaveIndicator, useAutosave } from "@/components/autosave";
 
-const texte = (v: Valeur | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
+const text = (v: AnswerValue | undefined) => (typeof v === "boolean" ? (v ? "cochée" : "non cochée") : v?.trim() ? v : "vide");
 
 // Dossier et comparaison chiffrés passés par la page serveur, ouverts dans le navigateur
-export function ComparaisonChiffree({ id, dossier, donnees }: { id: string; dossier: string | null; donnees: string }) {
-  const ouverte = useDechiffre(`${dossier}|${donnees}`, async (dek, userId) => {
-    const c = await dechiffrer<{ nom: string; modifications: Saisie }>(dek, donnees, contexteComparaison(userId, id));
-    const base = dossier ? nettoyer(await dechiffrer(dek, dossier, contexteDossier(userId))) : vierge();
-    return { base, nom: c.nom, modifications: nettoyerPartiel(c.modifications) };
+export function EncryptedScenario({ id, taxFile, ciphertext }: { id: string; taxFile: string | null; ciphertext: string }) {
+  const opened = useDecrypted(`${taxFile}|${ciphertext}`, async (dek, userId) => {
+    const c = await decrypt<{ name: string; changes: Answers }>(dek, ciphertext, scenarioContext(userId, id));
+    const base = taxFile ? sanitizeAnswers(await decrypt(dek, taxFile, taxFileContext(userId))) : blankAnswers();
+    return { base, name: c.name, changes: sanitizePartialAnswers(c.changes) };
   });
-  return ouverte
-    ? <EditeurComparaison id={id} nomInitial={ouverte.nom} base={ouverte.base} modificationsInitiales={ouverte.modifications} />
+  return opened
+    ? <ScenarioEditor id={id} initialName={opened.name} base={opened.base} initialChanges={opened.changes} />
     : null;
 }
 
-function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
+function ScenarioEditor({ id, initialName, base, initialChanges }: {
   id: string;
-  nomInitial: string;
-  base: Saisie;
-  modificationsInitiales: Saisie;
+  initialName: string;
+  base: Answers;
+  initialChanges: Answers;
 }) {
   const router = useRouter();
-  const { dek, userId } = useCoffre();
-  const [nom, setNom] = useState(nomInitial);
+  const { dek, userId } = useVault();
+  const [name, setNom] = useState(initialName);
   // Seules les cases qui diffèrent du dossier sont gardées : revenir à la valeur du dossier efface la modification.
-  const [modifications, setModifications] = useState(() => ecarts(base, { ...base, ...modificationsInitiales }));
-  const valeurs = useMemo(() => ({ ...base, ...modifications }), [base, modifications]);
-  const validationBase = useMemo(() => valider(base), [base]);
-  const validation = useMemo(() => valider(valeurs), [valeurs]);
-  const changer = useCallback((code: string, v: Valeur) => setModifications((m) => {
+  const [changes, setModifications] = useState(() => changedAnswers(base, { ...base, ...initialChanges }));
+  const values = useMemo(() => ({ ...base, ...changes }), [base, changes]);
+  const validationBase = useMemo(() => validateAnswers(base), [base]);
+  const validation = useMemo(() => validateAnswers(values), [values]);
+  const onChange = useCallback((code: string, v: AnswerValue) => setModifications((m) => {
     const reste = { ...m };
     delete reste[code];
     return base[code] === v ? reste : { ...reste, [code]: v };
   }), [base]);
-  const { etat, erreur } = useEnregistrement(`/api/scenarios/${id}`, "PATCH", { nom, modifications }, async (c) => ({
+  const { status, error } = useAutosave(`/api/scenarios/${id}`, "PATCH", { name, changes }, async (c) => ({
     // nom vidé : on garde le précédent
-    donnees: await chiffrer(dek, { nom: c.nom.trim().slice(0, NOM_MAX) || nomInitial, modifications: c.modifications }, contexteComparaison(userId, id)),
+    ciphertext: await encrypt(dek, { name: c.name.trim().slice(0, NAME_MAX_LENGTH) || initialName, changes: c.changes }, scenarioContext(userId, id)),
   }));
-  const [suppression, setSuppression] = useState("");
+  const [deleteError, setSuppression] = useState("");
 
-  async function supprimer() {
-    if (!confirm(`Supprimer la comparaison « ${nom || nomInitial} » ?`)) return;
+  async function remove() {
+    if (!confirm(`Supprimer la comparaison « ${name || initialName} » ?`)) return;
     const rep = await fetch(`/api/scenarios/${id}`, { method: "DELETE" }).catch(() => null);
     if (!rep?.ok) return setSuppression("Suppression impossible. Réessayez.");
     router.push("/comparaisons");
     router.refresh();
   }
 
-  const codes = Object.keys(modifications);
-  const rBase = validationBase.resultat;
-  const rVariante = validation.resultat;
-  const ecart = rBase && rVariante ? Math.round(ecartTotal(rBase, rVariante)) : 0;
-  const montant = ecart === 0 ? eur(0) : signe(ecart);
+  const codes = Object.keys(changes);
+  const rBase = validationBase.result;
+  const rVariante = validation.result;
+  const difference = rBase && rVariante ? Math.round(totalDifference(rBase, rVariante)) : 0;
+  const amount = difference === 0 ? formatEuros(0) : formatSigned(difference);
 
   return (
     <div className="simu">
@@ -72,18 +72,18 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
       <div className="mb-8 mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="w-full max-w-3xl">
           <label htmlFor="nom-comparaison" className="sr-only">Nom de la comparaison</label>
-          <input id="nom-comparaison" value={nom} maxLength={NOM_MAX} onChange={(e) => setNom(e.target.value)} className="titre-editable" />
+          <input id="nom-comparaison" value={name} maxLength={NAME_MAX_LENGTH} onChange={(e) => setNom(e.target.value)} className="titre-editable" />
         </div>
         <div className="flex items-center gap-5">
-          <Statut etat={etat} erreur={erreur} />
-          <button type="button" className="btn btn-quiet px-3 text-danger" onClick={supprimer}>Supprimer</button>
+          <AutosaveIndicator status={status} error={error} />
+          <button type="button" className="btn btn-quiet px-3 text-danger" onClick={remove}>Supprimer</button>
         </div>
-        {suppression && <p role="alert" className="w-full text-sm text-danger">{suppression}</p>}
+        {deleteError && <p role="alert" className="w-full text-sm text-danger">{deleteError}</p>}
       </div>
 
       <div className="mise-en-page">
         <aside>
-          <Formulaire valeurs={valeurs} changer={changer} validation={validation} base={base} />
+          <TaxForm values={values} onChange={onChange} validation={validation} base={base} />
         </aside>
         <section className="releve" id="releve" aria-label="Comparaison">
           {codes.length === 0 ? (
@@ -95,10 +95,10 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
           ) : (
             <>
               <div className="chapeau" aria-live="polite">
-                <div className={`net ${ecart < 0 ? "favorable" : ecart > 0 ? "defavorable" : ""}`}>{montant}</div>
+                <div className={`net ${difference < 0 ? "favorable" : difference > 0 ? "defavorable" : ""}`}>{amount}</div>
                 <div className="etiquette">par rapport au dossier</div>
               </div>
-              <TableauComparaison base={rBase} variante={rVariante} />
+              <ScenarioTable base={rBase} variant={rVariante} />
             </>
           )}
 
@@ -110,8 +110,8 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
                   {codes.map((code) => (
                     <tr key={code}>
                       <td><span className="code">{code}</span></td>
-                      <td className="m">{texte(base[code])} → {texte(modifications[code])}</td>
-                      <td className="m"><button type="button" className="retablir" onClick={() => changer(code, base[code])}>Rétablir</button></td>
+                      <td className="m">{text(base[code])} → {text(changes[code])}</td>
+                      <td className="m"><button type="button" className="retablir" onClick={() => onChange(code, base[code])}>Rétablir</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -122,7 +122,7 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
           {rVariante && codes.length > 0 && (
             <details className="releve-complet">
               <summary>Détail du calcul</summary>
-              <Detail r={rVariante} s={valeurs} />
+              <Detail r={rVariante} s={values} />
             </details>
           )}
         </section>
@@ -132,7 +132,7 @@ function EditeurComparaison({ id, nomInitial, base, modificationsInitiales }: {
       {rBase && rVariante && codes.length > 0 && (
         <a href="#releve" className="barre-impot">
           <span>Écart avec le dossier</span>
-          <strong className="chiffre">{montant}</strong>
+          <strong className="numeral">{amount}</strong>
           <span className="voir">Relevé</span>
         </a>
       )}

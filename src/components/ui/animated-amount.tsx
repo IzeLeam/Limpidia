@@ -1,40 +1,40 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { eur } from "@/features/tax-form/model";
+import { formatEuros } from "@/features/tax-form/model";
 
-const DUREE = 450;
+const DURATION_MS = 450;
 
 // Le montant défile de l'ancienne valeur à la nouvelle ; les lecteurs d'écran n'entendent que la valeur finale.
-export function Defilant({ valeur, depuis = valeur }: { valeur: number; depuis?: number }) {
+export function AnimatedAmount({ value, from = value }: { value: number; from?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const affiche = useRef(depuis);
+  const displayed = useRef(from);
   // Texte écrit une seule fois par React : l'animation le pilote ensuite
-  const [initiale] = useState(depuis);
+  const [initiale] = useState(from);
   useEffect(() => {
     const el = ref.current;
-    const depart = affiche.current;
-    if (!el || depart === valeur) return;
+    const startAmount = displayed.current;
+    if (!el || startAmount === value) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      affiche.current = valeur;
-      el.textContent = eur(valeur);
+      displayed.current = value;
+      el.textContent = formatEuros(value);
       el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
       return;
     }
     const t0 = performance.now();
     let raf = 0;
     const pas = (t: number) => {
-      const p = Math.min(1, (t - t0) / DUREE);
-      affiche.current = p < 1 ? depart + (valeur - depart) * (1 - (1 - p) ** 3) : valeur;
-      el.textContent = eur(affiche.current);
+      const p = Math.min(1, (t - t0) / DURATION_MS);
+      displayed.current = p < 1 ? startAmount + (value - startAmount) * (1 - (1 - p) ** 3) : value;
+      el.textContent = formatEuros(displayed.current);
       if (p < 1) raf = requestAnimationFrame(pas);
     };
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
-  }, [valeur]);
+  }, [value]);
   return (
     <>
-      <span className="sr-only">{eur(valeur)}</span>
-      <span ref={ref} aria-hidden>{eur(initiale)}</span>
+      <span className="sr-only">{formatEuros(value)}</span>
+      <span ref={ref} aria-hidden>{formatEuros(initiale)}</span>
     </>
   );
 }

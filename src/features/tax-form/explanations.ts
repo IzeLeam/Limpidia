@@ -1,25 +1,25 @@
 // Ce que dit la mascotte sur une case : une situation vécue, puis ce que la case change et où trouver le chiffre.
 // Une ligne de grille est expliquée une fois, sous le code de sa première case. Les montants viennent du millésime.
-import { eur, type parametres } from "./model";
+import { formatEuros, type getTaxParameters } from "./model";
 
-export type Explication = [situation: string, reponse: string];
+export type Explanation = [familyStatus: string, answerText: string];
 
 const IFU = "l'imprimé fiscal (IFU) envoyé par votre banque en début d'année";
 const AV_AVANT = "versements faits avant le 27 septembre 2017";
 const AV_DEPUIS = "versements faits depuis le 27 septembre 2017";
 
-export function explications(p: ReturnType<typeof parametres>): Record<string, Explication> {
-  const { credits, reductions, rcm, foncier, salaires } = p;
-  const dons = p.dons75 as { plafond: number; chambord?: number; plafondFinAnnee?: number };
-  const plafondPensions = ("plafondRetraites" in p.pensions && p.pensions.plafondRetraites) || p.pensions.plafond;
-  const abattementAV = `${eur(rcm.abattementAssuranceVie)} (${eur(rcm.abattementAssuranceVie * 2)} en couple)`;
-  const scolarite = (montant: number) => (montant
-    ? `Comptez vos enfants concernés : ${eur(montant)} d'impôt en moins pour chacun, la moitié en garde alternée. Aucun justificatif à envoyer.`
-    : `Cette réduction n'existe plus pour les revenus ${p.revenus} : il n'y a rien à remplir.`);
+export function explanations(p: ReturnType<typeof getTaxParameters>): Record<string, Explanation> {
+  const { credits, reductions, investmentIncome, rental, wages } = p;
+  const donations = p.donations75 as { cap: number; chambord?: number; yearEndCap?: number };
+  const pensionCap = ("retirementPensionCap" in p.pensions && p.pensions.retirementPensionCap) || p.pensions.cap;
+  const abattementAV = `${formatEuros(investmentIncome.lifeInsuranceAllowance)} (${formatEuros(investmentIncome.lifeInsuranceAllowance * 2)} en couple)`;
+  const schooling = (amount: number) => (amount
+    ? `Comptez vos enfants concernés : ${formatEuros(amount)} d'impôt en moins pour chacun, la moitié en garde alternée. Aucun justificatif à envoyer.`
+    : `Cette réduction n'existe plus pour les revenus ${p.incomeYear} : il n'y a rien à remplir.`);
 
   return {
     // État civil
-    situation: ["Étiez-vous marié, pacsé ou seul cette année ?",
+    familyStatus: ["Étiez-vous marié, pacsé ou seul cette année ?",
       "En couple sans mariage ni pacs, choisissez « Célibataire » : pour les impôts, chacun fait sa propre déclaration."],
     residence: ["Habitez-vous en métropole ou outre-mer ?",
       "En Guadeloupe, en Martinique, à La Réunion, en Guyane ou à Mayotte, l'impôt baisse de 30 ou 40 %, jusqu'à un plafond."],
@@ -40,7 +40,7 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
     "0DJ": ["Avez-vous un enfant majeur, par exemple étudiant ?",
       "Il peut rester sur votre déclaration jusqu'à 21 ans, ou 25 ans s'il fait des études. Ses revenus s'ajoutent alors aux vôtres."],
     "0DN": ["Un enfant marié, pacsé ou déjà parent est-il rattaché à votre foyer ?",
-      `Comptez toute sa petite famille : lui, son conjoint, leurs enfants. Chaque personne retire ${eur(p.abattementEnfantMarie)} de votre revenu.`],
+      `Comptez toute sa petite famille : lui, son conjoint, leurs enfants. Chaque personne retire ${formatEuros(p.marriedChildAllowance)} de votre revenu.`],
     "0F0": ["Quand vos enfants sont-ils nés ?",
       "Indiquez l'année de chacun. Elle ne change pas notre calcul, mais la déclaration la demande."],
     "0G0": ["Quand est né l'enfant qui a une carte d'invalidité ?",
@@ -52,7 +52,7 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
     "0R0": ["Quand est né le proche invalide qui vit chez vous ?",
       "Indiquez son année. Elle ne change pas notre calcul, mais la déclaration la demande."],
     "0AL": ["Vivez-vous seul, après avoir élevé seul un enfant aujourd'hui parti ?",
-      `Il faut l'avoir élevé seul pendant au moins cinq ans. Vous gagnez une demi-part, soit ${eur(p.plafondDemiPartL)} d'impôt en moins au plus.`],
+      `Il faut l'avoir élevé seul pendant au moins cinq ans. Vous gagnez une demi-part, soit ${formatEuros(p.halfShareCapBoxL)} d'impôt en moins au plus.`],
     "0AN": ["Viviez-vous avec quelqu'un au 1er janvier ?",
       "En concubinage, par exemple. L'avantage de la case L tombe alors : il est réservé aux personnes qui vivent seules."],
     "0AP": ["Avez-vous une carte d'invalidité, ou une pension d'accident du travail ?",
@@ -72,13 +72,13 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
     "1GA": ["Êtes-vous assistante maternelle, famille d'accueil ou journaliste ?",
       "Votre métier a droit à un abattement spécial. Inscrivez ici son montant, après l'avoir déjà retiré de votre salaire en 1AJ."],
     "1GH": ["Avez-vous fait des heures supplémentaires ou revendu des jours de RTT ?",
-      `Jusqu'à ${eur(salaires.heuresSupExonerees)}, elles ne sont pas imposées. Le montant est sur la fiche de paie de décembre.`],
+      `Jusqu'à ${formatEuros(wages.exemptOvertime)}, elles ne sont pas imposées. Le montant est sur la fiche de paie de décembre.`],
     "1PB": ["Vos clients vous laissent-ils des pourboires ?",
       "Serveur, coiffeur, livreur… Ils ne sont pas imposés si votre salaire reste modeste. Inscrivez ici cette part exonérée."],
     "1AD": ["Votre employeur vous a-t-il versé une prime de partage de la valeur ?",
-      `C'est l'ancienne « prime Macron ». Sous conditions, elle n'est pas imposée jusqu'à ${eur(salaires.ppvExoneree)}. Elle est sur votre fiche de paie.`],
+      `C'est l'ancienne « prime Macron ». Sous conditions, elle n'est pas imposée jusqu'à ${formatEuros(wages.exemptValueSharingBonus)}. Elle est sur votre fiche de paie.`],
     "1AV": ["Votre entreprise a-t-elle un accord d'intéressement ou de participation ?",
-      `La prime de partage de la valeur est alors exonérée jusqu'à ${eur(salaires.ppvExoneree * 2)}, au lieu de ${eur(salaires.ppvExoneree)}.`],
+      `La prime de partage de la valeur est alors exonérée jusqu'à ${formatEuros(wages.exemptValueSharingBonus * 2)}, au lieu de ${formatEuros(wages.exemptValueSharingBonus)}.`],
     "1GF": ["Avez-vous publié un livre, un article ou de la musique ?",
       "Inscrivez les droits d'auteur versés par votre éditeur. Certaines primes de chercheurs fonctionnaires vont aussi ici."],
     "1AP": ["Avez-vous été au chômage cette année ?",
@@ -89,12 +89,12 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
       "Cette ligne vaut pour les pays dont l'accord fiscal avec la France prévoit un crédit d'impôt : il évite de payer deux fois."],
     "1AG": ["Êtes-vous payé par un employeur étranger, mais imposé en France ?",
       "C'est le cas de certains frontaliers, qui travaillent en Suisse et rentrent chaque soir. Convertissez le salaire en euros."],
-    autresRevenus: ["Un de vos revenus ne trouve sa place nulle part ?",
+    otherIncome: ["Un de vos revenus ne trouve sa place nulle part ?",
       "Inscrivez son montant net imposable pour l'estimation. Cette case est propre à Limpidia, elle n'existe pas sur la déclaration."],
 
     // Pensions et rentes
     "1AS": ["Êtes-vous à la retraite ?",
-      `Reportez le montant imposable indiqué par vos caisses. 10 % se retirent tout seuls, en général ${eur(plafondPensions)} au plus pour le foyer.`],
+      `Reportez le montant imposable indiqué par vos caisses. 10 % se retirent tout seuls, en général ${formatEuros(pensionCap)} au plus pour le foyer.`],
     "1AT": ["Avez-vous touché votre retraite en une seule fois ?",
       "Un capital versé d'un coup peut être taxé à 7,5 %, si vous en avez fait la demande. Sinon, il va avec vos retraites."],
     "1AI": ["Avez-vous retiré l'argent de votre PER ?",
@@ -107,9 +107,9 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
       "Cette ligne vaut si l'accord fiscal avec ce pays prévoit un crédit d'impôt : il évite de payer deux fois."],
     "1AM": ["Touchez-vous une retraite étrangère, imposée seulement en France ?",
       "Elle est traitée comme une retraite française, avec les mêmes 10 % en moins. Convertissez-la en euros."],
-    nonImposable2025: ["Étiez-vous déjà à la retraite en 2025, sans impôt à payer ?",
+    notTaxable2025: ["Étiez-vous déjà à la retraite en 2025, sans impôt à payer ?",
       "Vous gardez alors l'abattement complet sur vos retraites. Votre avis d'impôt 2026 affiche zéro, ou moins de 61 €."],
-    "1HK": [`Votre pension alimentaire ou étrangère s'arrête-t-elle en ${p.revenus + 1} ?`,
+    "1HK": [`Votre pension alimentaire ou étrangère s'arrête-t-elle en ${p.incomeYear + 1} ?`,
       "Cochez pour que les impôts cessent de prélever des acomptes sur votre compte. Votre impôt de cette année ne change pas."],
     "1AW": ["Avez-vous vendu un logement en viager ?",
       "Seule une partie de la rente est imposée : 70 % si elle a commencé avant vos 50 ans, 30 % après 70 ans. Choisissez la colonne de votre âge à ce moment-là."],
@@ -190,7 +190,7 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
 
     // Revenus fonciers
     "4BE": ["Louez-vous un logement vide ?",
-      `Additionnez les loyers de l'année, sans les charges : 30 % se retirent pour vos frais. Au-delà de ${eur(foncier.microPlafond)}, passez au régime réel. Un meublé ne va pas ici.`],
+      `Additionnez les loyers de l'année, sans les charges : 30 % se retirent pour vos frais. Au-delà de ${formatEuros(rental.microCap)}, passez au régime réel. Un meublé ne va pas ici.`],
     "4BK": ["Le logement que vous louez est-il à l'étranger ?",
       "Inscrivez la part de ces loyers déjà comptée en 4BE, si l'accord fiscal avec le pays prévoit un crédit d'impôt."],
     "4EB": ["Vos loyers étrangers sont-ils imposés seulement dans l'autre pays ?",
@@ -204,10 +204,10 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
     "4BB": ["Votre crédit immobilier coûte-t-il plus que vos loyers ne rapportent ?",
       "Cette perte, calculée sur la déclaration 2044, se retire de vos loyers, cette année puis pendant dix ans."],
     "4BC": ["Avez-vous fait de gros travaux dans un logement que vous louez ?",
-      `S'ils dépassent vos loyers, la perte se retire de vos autres revenus, salaire compris, en principe jusqu'à ${eur(foncier.deficitImputableMax)}. Elle sort de la déclaration 2044.`],
+      `S'ils dépassent vos loyers, la perte se retire de vos autres revenus, salaire compris, en principe jusqu'à ${formatEuros(rental.rentalLossCap)}. Elle sort de la déclaration 2044.`],
     "4BD": ["Vous reste-t-il des pertes de location des années passées ?",
       "Elles se retirent des loyers de cette année. Le montant est sur votre dernier avis d'impôt."],
-    "4BN": [`Avez-vous fini de louer ce logement en ${p.revenus + 1} ?`,
+    "4BN": [`Avez-vous fini de louer ce logement en ${p.incomeYear + 1} ?`,
       "Cochez pour que les impôts cessent de prélever des acomptes sur vos loyers. Votre impôt de cette année ne change pas."],
     "0XX": ["Avez-vous reçu une grosse somme inhabituelle ?",
       "Prime de départ, rappel de salaire… Ici, elle ne vous fait pas basculer d'un coup dans une tranche plus haute. Ne la comptez pas aussi dans vos salaires."],
@@ -216,9 +216,9 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
     "6DE": ["Avez-vous payé la CSG sur des loyers ou des placements l'an dernier ?",
       "Une partie se retire de vos revenus de cette année. Le montant est sur votre dernier avis d'impôt."],
     "6GI": ["Un jugement d'avant 2006 vous fait-il verser une pension à un enfant majeur ?",
-      `La somme est augmentée de 25 %, puis retirée de vos revenus, jusqu'à ${eur(p.abattementEnfantMarie)} par enfant.`],
+      `La somme est augmentée de 25 %, puis retirée de vos revenus, jusqu'à ${formatEuros(p.marriedChildAllowance)} par enfant.`],
     "6EL": ["Aidez-vous un enfant majeur qui fait sa propre déclaration ?",
-      `Loyer payé, virements, courses : la somme se retire de vos revenus, jusqu'à ${eur(p.abattementEnfantMarie)} par enfant. Il ne doit pas être rattaché à votre foyer.`],
+      `Loyer payé, virements, courses : la somme se retire de vos revenus, jusqu'à ${formatEuros(p.marriedChildAllowance)} par enfant. Il ne doit pas être rattaché à votre foyer.`],
     "6GP": ["Un jugement d'avant 2006 vous fait-il verser une pension à votre ex-conjoint ?",
       "Ou pour un enfant mineur. La somme est augmentée de 25 %, puis retirée de vos revenus."],
     "6GU": ["Versez-vous une pension à votre ex, ou aidez-vous un parent dans le besoin ?",
@@ -244,46 +244,46 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
 
     // Réductions et crédits
     "7UD": ["Avez-vous donné aux Restos du cœur, au Secours populaire ou à la Croix-Rouge ?",
-      `75 % sont retirés de votre impôt jusqu'à ${eur(dons.plafond)} de dons, 66 % au-delà. Le total est sur les reçus fiscaux.`],
+      `75 % sont retirés de votre impôt jusqu'à ${formatEuros(donations.cap)} de dons, 66 % au-delà. Le total est sur les reçus fiscaux.`],
     "7VA": ["Avez-vous aidé des personnes en difficulté ailleurs en Europe ?",
       "Une association européenne du même type que les Restos du cœur donne le même avantage, si elle est reconnue par la France."],
-    "7UQ": "chambord" in dons
-      ? ["Avez-vous donné pour restaurer le château de Chambord ?", `75 % sont retirés de votre impôt, jusqu'à ${eur(dons.chambord ?? 0)} de dons.`]
+    "7UQ": "chambord" in donations
+      ? ["Avez-vous donné pour restaurer le château de Chambord ?", `75 % sont retirés de votre impôt, jusqu'à ${formatEuros(donations.chambord ?? 0)} de dons.`]
       : ["Avez-vous donné aux Restos du cœur ou au Secours populaire en fin d'année ?",
-        `Du 14 octobre au 31 décembre, ces dons relèvent le plafond à ${eur(dons.plafondFinAnnee ?? 0)}. Ne les comptez pas aussi en 7UD.`],
+        `Du 14 octobre au 31 décembre, ces dons relèvent le plafond à ${formatEuros(donations.yearEndCap ?? 0)}. Ne les comptez pas aussi en 7UD.`],
     "7UF": ["Avez-vous donné pour la recherche, les animaux, la culture ou un club de sport ?",
       "66 % sont retirés de votre impôt, dans la limite de 20 % de votre revenu. Il faut un reçu fiscal ; le surplus se garde cinq ans."],
     "7VC": ["Avez-vous donné à une association ailleurs en Europe ?",
       "Même avantage qu'en France, 66 %, si elle est reconnue par la France."],
     "7UH": ["Avez-vous cotisé à un parti politique ?",
-      `66 % sont retirés de votre impôt, jusqu'à ${eur(reductions.donsInteretGeneral.plafondPartis)} versés par foyer.`],
+      `66 % sont retirés de votre impôt, jusqu'à ${formatEuros(reductions.publicInterestDonations.politicalPartyCap)} versés par foyer.`],
     "7XS": ["Avez-vous fait de très gros dons les années passées ?",
       "La part qui dépassait 20 % de votre revenu n'est pas perdue : elle se garde cinq ans. Les montants sont sur votre dernier avis d'impôt."],
     "7AC": ["Êtes-vous syndiqué ?",
       "66 % de la cotisation vous reviennent, dans la limite de 1 % de votre salaire. Rien si vous avez choisi les frais réels."],
     "7DB": ["Avez-vous payé une femme de ménage, un jardinier ou des cours à la maison ?",
-      `La moitié vous revient, même sans impôt à payer, jusqu'à ${eur(credits.emploiDomicile.plafond)} de dépenses, un peu plus avec des enfants ou après 65 ans. Le total est sur l'attestation du Cesu ou du prestataire.`],
+      `La moitié vous revient, même sans impôt à payer, jusqu'à ${formatEuros(credits.homeHelp.cap)} de dépenses, un peu plus avec des enfants ou après 65 ans. Le total est sur l'attestation du Cesu ou du prestataire.`],
     "7DR": ["Vous a-t-on aidé à payer cette personne ?",
       "APA, PCH, chèques Cesu offerts par votre employeur : cette part ne vous a rien coûté, elle se retire du calcul."],
     "7DL": ["Payez-vous une aide à domicile pour un parent âgé ?",
-      `S'il a plus de 65 ans et touche l'APA, comptez-le ici : la limite de dépenses monte de ${eur(credits.emploiDomicile.majoration)}.`],
+      `S'il a plus de 65 ans et touche l'APA, comptez-le ici : la limite de dépenses monte de ${formatEuros(credits.homeHelp.increase)}.`],
     "7DQ": ["Est-ce la première fois que vous embauchez quelqu'un chez vous ?",
-      `La limite de dépenses monte à ${eur(credits.emploiDomicile.plafondPremiereAnnee)}. Il faut être l'employeur : passer par une entreprise ne compte pas.`],
+      `La limite de dépenses monte à ${formatEuros(credits.homeHelp.firstYearCap)}. Il faut être l'employeur : passer par une entreprise ne compte pas.`],
     "7DG": ["Quelqu'un dans votre foyer a-t-il une carte d'invalidité ?",
-      `La limite de dépenses pour l'aide à domicile monte à ${eur(credits.emploiDomicile.plafondInvalidite)}.`],
+      `La limite de dépenses pour l'aide à domicile monte à ${formatEuros(credits.homeHelp.disabilityCap)}.`],
     "7CD": ["Vous ou votre conjoint vivez-vous en Ehpad ?",
-      `25 % des frais de dépendance et d'hébergement sont retirés de votre impôt, jusqu'à ${eur(reductions.hebergement.plafond)} de frais par personne.`],
+      `25 % des frais de dépendance et d'hébergement sont retirés de votre impôt, jusqu'à ${formatEuros(reductions.nursingHome.cap)} de frais par personne.`],
     "7GA": ["Avez-vous payé une crèche, une nounou ou une garderie ?",
-      `Pour un enfant de moins de 6 ans, une fois les aides de la CAF retirées. La moitié vous revient, jusqu'à ${eur(credits.gardeEnfants.plafondParEnfant)} de frais. Une garde chez vous va en 7DB.`],
+      `Pour un enfant de moins de 6 ans, une fois les aides de la CAF retirées. La moitié vous revient, jusqu'à ${formatEuros(credits.childcare.perChildCap)} de frais. Une garde chez vous va en 7DB.`],
     "7GE": ["Avez-vous payé la garde d'un petit en garde alternée ?",
-      `La moitié de votre part vous revient, jusqu'à ${eur(credits.gardeEnfants.plafondAlternee)} de frais par enfant, une fois les aides de la CAF retirées.`],
-    "7EA": ["Avez-vous un enfant au collège ?", scolarite(reductions.scolarite.college)],
-    "7EC": ["Avez-vous un enfant au lycée ?", scolarite(reductions.scolarite.lycee)],
-    "7EF": ["Avez-vous un enfant à l'université, en BTS ou en école ?", scolarite(reductions.scolarite.superieur)],
+      `La moitié de votre part vous revient, jusqu'à ${formatEuros(credits.childcare.sharedCustodyCap)} de frais par enfant, une fois les aides de la CAF retirées.`],
+    "7EA": ["Avez-vous un enfant au collège ?", schooling(reductions.schooling.middleSchool)],
+    "7EC": ["Avez-vous un enfant au lycée ?", schooling(reductions.schooling.highSchool)],
+    "7EF": ["Avez-vous un enfant à l'université, en BTS ou en école ?", schooling(reductions.schooling.higherEducation)],
     "7GZ": ["Avez-vous pris une assurance pour protéger un enfant handicapé ?",
       "Rente-survie ou épargne handicap : 25 % des primes versées sont retirés de votre impôt, dans une certaine limite."],
     "7WN": ["Avez-vous versé une somme à votre ex-conjoint au moment du divorce ?",
-      `C'est la prestation compensatoire. Payée en moins d'un an, elle retire 25 % de votre impôt, jusqu'à ${eur(reductions.prestationCompensatoire.plafond)} versés.`],
+      `C'est la prestation compensatoire. Payée en moins d'un an, elle retire 25 % de votre impôt, jusqu'à ${formatEuros(reductions.compensatoryAllowance.cap)} versés.`],
     "7WO": ["Combien le divorce vous demande-t-il de verser en tout ?",
       "Inscrivez le total fixé par le jugement ou la convention, même si vous n'avez pas encore tout payé."],
     "7WM": ["Versiez-vous une rente à votre ex, remplacée par une seule somme ?",
@@ -295,12 +295,12 @@ export function explications(p: ReturnType<typeof parametres>): Record<string, E
     "7AK": ["Avez-vous signé cette année une convention avec l'Anah ?",
       "Même principe que la ligne du dessus, pour les conventions enregistrées à partir du 1er janvier 2026."],
     "7WL": ["Habitez-vous près d'une usine classée à risque ?",
-      `Si la préfecture vous impose des travaux de protection, 40 % vous reviennent, jusqu'à ${eur(credits.pprt.plafond)} de dépenses sur plusieurs années.`],
+      `Si la préfecture vous impose des travaux de protection, 40 % vous reviennent, jusqu'à ${formatEuros(credits.riskPrevention.cap)} de dépenses sur plusieurs années.`],
     "7WR": ["Louez-vous un logement près d'une usine classée à risque ?",
       "Si la préfecture vous y impose des travaux de protection, 40 % vous reviennent."],
-    autresReductions: ["Avez-vous une réduction d'impôt absente de cette page ?",
+    otherReductions: ["Avez-vous une réduction d'impôt absente de cette page ?",
       "Un investissement Pinel, par exemple. Inscrivez la réduction elle-même, pas la dépense. Cette case est propre à Limpidia."],
-    autresCredits: ["Avez-vous un crédit d'impôt absent de cette page ?",
+    otherCredits: ["Avez-vous un crédit d'impôt absent de cette page ?",
       "Inscrivez le crédit lui-même, pas la dépense. Cette case est propre à Limpidia, elle n'existe pas sur la déclaration."],
 
     // Divers

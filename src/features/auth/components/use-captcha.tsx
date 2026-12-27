@@ -39,7 +39,7 @@ export function useCaptcha(siteKey: string) {
   const ref = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const [token, setToken] = useState("");
-  const [bloque, setBloque] = useState(false);
+  const [blocked, setBloque] = useState(false);
 
   useEffect(() => {
     if (!siteKey) return;
@@ -68,7 +68,7 @@ export function useCaptcha(siteKey: string) {
   }, []);
 
   return {
-    widget: !siteKey ? null : bloque ? (
+    widget: !siteKey ? null : blocked ? (
       <p role="alert" className="text-sm text-danger">Le contrôle anti-robot ne se charge pas. Autorisez challenges.cloudflare.com dans votre bloqueur de publicités, puis rechargez la page.</p>
     ) : <div ref={ref} className="min-h-[65px]" />,
     ready: !siteKey || !!token,

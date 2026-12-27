@@ -1,14 +1,14 @@
 // Liens vers les textes cités par la page. Les identifiants d'articles viennent des liens du Bulletin officiel (BOFiP),
 // relevés le 26 décembre 2026 : Légifrance refuse les contrôles automatiques.
 export const SOURCES = {
-  loi: "https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf",
-  loi2026: "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053508326", // art. 28
+  law: "https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf",
+  law2026: "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053508326", // art. 28
   secu2026: "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452", // art. 12
   cgi: "https://www.legifrance.gouv.fr/codes/id/LEGITEXT000006069577",
   css: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051218166", // art. L136-6
   brochure: "https://www.impots.gouv.fr/actualite/publication-de-la-brochure-pratique-impot-sur-le-revenu-2026",
   code: "https://gitlab.adullact.net/dgfip/impots-nationaux-revenu-patrimoine-particuliers/calculette-ir",
-  simulateur: "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2027/index.htm",
+  simulator: "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2027/index.htm",
   bofip: "https://bofip.impots.gouv.fr/",
 };
 

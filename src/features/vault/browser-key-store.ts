@@ -14,6 +14,6 @@ function stock<T>(mode: IDBTransactionMode, action: (s: IDBObjectStore) => IDBRe
   });
 }
 
-export const garder = (userId: string, dek: CryptoKey) => stock("readwrite", (s) => s.put(dek, userId));
-export const reprendre = (userId: string) => stock<CryptoKey | undefined>("readonly", (s) => s.get(userId));
-export const oublier = () => stock("readwrite", (s) => s.clear()).catch(() => undefined);
+export const storeKey = (userId: string, dek: CryptoKey) => stock("readwrite", (s) => s.put(dek, userId));
+export const loadKey = (userId: string) => stock<CryptoKey | undefined>("readonly", (s) => s.get(userId));
+export const forgetKeys = () => stock("readwrite", (s) => s.clear()).catch(() => undefined);

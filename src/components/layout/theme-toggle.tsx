@@ -35,7 +35,7 @@ export function ThemeToggle() {
 }
 
 // Les trois choix côte à côte, dans le menu du compte
-export function ThemeChoix() {
+export function ThemePicker() {
   const pref = usePref();
   return (
     <span role="group" aria-label="Thème" className="flex gap-1">

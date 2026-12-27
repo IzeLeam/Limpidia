@@ -4,18 +4,18 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/features/auth/auth-client";
 import { authErrorMessage } from "@/features/auth/auth-errors";
 import { NewPasswordField } from "@/features/auth/components/password-field";
-import { reemballer, type Cle } from "@/features/vault/crypto";
+import { rewrapKey, type VaultKey } from "@/features/vault/crypto";
 
 // La clé des données est emballée par le mot de passe : elle est réemballée avec le nouveau dans la même requête
 // (app/api/vault-key/password). Rend le message d'erreur, ou null.
-async function changerMotDePasse(currentPassword: string, newPassword: string) {
-  const lecture = await fetch("/api/vault-key").catch(() => null);
-  if (!lecture?.ok) return "Connexion perdue. Réessayez.";
-  const { cle } = (await lecture.json()) as { cle: Cle | null };
-  let nouvelle: Cle | undefined;
-  if (cle) {
+async function changePassword(currentPassword: string, newPassword: string) {
+  const reading = await fetch("/api/vault-key").catch(() => null);
+  if (!reading?.ok) return "Connexion perdue. Réessayez.";
+  const { vaultKey } = (await reading.json()) as { vaultKey: VaultKey | null };
+  let rewrappedKey: VaultKey | undefined;
+  if (vaultKey) {
     try {
-      nouvelle = await reemballer(cle, { secret: currentPassword }, newPassword);
+      rewrappedKey = await rewrapKey(vaultKey, { secret: currentPassword }, newPassword);
     } catch {
       // mauvais mot de passe actuel, ou clé encore emballée par un ancien mot de passe (oublié puis réinitialisé)
       return "Mot de passe actuel incorrect. Si vous l'avez réinitialisé, ouvrez d'abord vos données avec votre kit de secours.";
@@ -24,11 +24,11 @@ async function changerMotDePasse(currentPassword: string, newPassword: string) {
   const rep = await fetch("/api/vault-key/password", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ currentPassword, newPassword, cle: nouvelle }),
+    body: JSON.stringify({ currentPassword, newPassword, vaultKey: rewrappedKey }),
   }).catch(() => null);
   if (rep?.ok) return null;
-  const corps = await rep?.json().catch(() => null);
-  return authErrorMessage({ code: corps?.code, message: corps?.erreur, status: rep?.status });
+  const body = await rep?.json().catch(() => null);
+  return authErrorMessage({ code: body?.code, message: body?.error, status: rep?.status });
 }
 
 export function ChangePasswordForm() {
@@ -44,7 +44,7 @@ export function ChangePasswordForm() {
     if (newPassword !== String(f.get("confirm"))) return setMessage({ tone: "error", text: "Les mots de passe ne correspondent pas." });
     setPending(true);
     setMessage(null);
-    const error = await changerMotDePasse(String(f.get("current")), newPassword);
+    const error = await changePassword(String(f.get("current")), newPassword);
     setPending(false);
     if (error) return setMessage({ tone: "error", text: error });
     form.reset();

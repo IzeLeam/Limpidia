@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 export function Logo({ className = "h-[30px]" }: { className?: string }) {
   return (
     <Link href="/" aria-label={`${siteConfig.name}, accueil`} className="inline-flex shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage">
-      <span className={`marque ${className}`} aria-hidden />
+      <span className={`wordmark ${className}`} aria-hidden />
     </Link>
   );
 }

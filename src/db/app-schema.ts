@@ -5,19 +5,19 @@ import type { Kdf } from "@/features/vault/crypto";
 import { user } from "./auth-schema";
 
 // Un dossier par utilisateur : toutes les cases du formulaire, chiffrées dans le navigateur (lib/coffre.ts).
-export const dossier = pgTable("dossier", {
+export const taxFile = pgTable("dossier", {
   userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
-  donnees: text("donnees").notNull(),
+  ciphertext: text("donnees").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
 });
 
 // Comparaisons : le dossier avec quelques cases modifiées. Nom et modifications sont chiffrés ensemble.
-export const comparaison = pgTable(
+export const scenario = pgTable(
   "comparaison",
   {
     id: text("id").primaryKey(),
     userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-    donnees: text("donnees").notNull(),
+    ciphertext: text("donnees").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
   },
@@ -26,42 +26,42 @@ export const comparaison = pgTable(
 
 // Enveloppe de la clé de données du membre (lib/coffre.ts) : emballée par son secret et par son kit de secours.
 // Rien ici ne permet de la déballer sans l'un des deux.
-export const cle = pgTable("cle", {
+export const vaultKey = pgTable("cle", {
   userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
-  sel: text("sel").notNull(),
+  salt: text("sel").notNull(),
   kdf: jsonb("kdf").$type<Kdf>().notNull(),
-  enveloppe: text("enveloppe").notNull(),
-  enveloppeSecours: text("enveloppe_secours").notNull(),
+  wrappedKey: text("enveloppe").notNull(),
+  recoveryWrappedKey: text("enveloppe_secours").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
 });
 
 // Saisons payées (lib/paiement.ts). `paiement` : l'identifiant Stripe, pour retrouver l'achat lors d'un remboursement.
-export const achat = pgTable(
+export const purchase = pgTable(
   "achat",
   {
     userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-    saison: text("saison").notNull(),
-    paiement: text("paiement"),
+    season: text("saison").notNull(),
+    paymentId: text("paiement"),
     // Payé au prix de lancement : occupe une des places (lib/commandes.ts)
-    soutien: boolean("soutien").default(false).notNull(),
+    earlySupporter: boolean("soutien").default(false).notNull(),
     // Rétractation demandée ; la ligne disparaît quand Stripe a remboursé
-    retracteLe: timestamp("retracte_le"),
+    withdrawnAt: timestamp("retracte_le"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.saison] })],
+  (t) => [primaryKey({ columns: [t.userId, t.season] })],
 );
 
 // Page de paiement ouverte par un membre : une seule à la fois, et la place au prix de lancement qu'elle réserve.
-export const commande = pgTable(
+export const order = pgTable(
   "commande",
   {
     userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-    saison: text("saison").notNull(),
+    season: text("saison").notNull(),
     id: text("id").notNull(),
     // Page Stripe ouverte pour cette commande ; vide tant que Stripe n'a pas répondu
     session: text("session"),
-    soutien: boolean("soutien").notNull(),
-    expire: timestamp("expire").notNull(),
+    earlySupporter: boolean("soutien").notNull(),
+    expiresAt: timestamp("expire").notNull(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.saison] })],
+  (t) => [primaryKey({ columns: [t.userId, t.season] })],
 );

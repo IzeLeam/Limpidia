@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageLegale } from "@/features/legal/components/legal-page";
-import { vendeur } from "@/config/seller";
+import { LegalPage } from "@/features/legal/components/legal-page";
+import { seller } from "@/config/seller";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
-export default function MentionsLegales() {
-  const { nom, contact, adresse, telephone } = vendeur;
+export default function LegalNoticePage() {
+  const { legalName, contact, address, phone } = seller;
   return (
-    <PageLegale titre="Mentions légales">
+    <LegalPage title="Mentions légales">
       <h2>Éditeur</h2>
-      {nom ? (
-        <p>{siteConfig.name} est édité par {nom}, aussi directeur de la publication.{adresse && <> Adresse : {adresse}.</>}</p>
+      {legalName ? (
+        <p>{siteConfig.name} est édité par {legalName}, aussi directeur de la publication.{address && <> Adresse : {address}.</>}</p>
       ) : (
         <p>{siteConfig.name} est un site personnel, édité à titre non professionnel. L’éditeur reste anonyme et tient ses coordonnées à la disposition de l’hébergeur, comme le permet l’article 1-1 de la loi n° 2004-575 du 21 juin 2004.</p>
       )}
-      {contact && <p>Contact : <a href={`mailto:${contact}`}>{contact}</a>{telephone && <>, {telephone}</>}</p>}
+      {contact && <p>Contact : <a href={`mailto:${contact}`}>{contact}</a>{phone && <>, {phone}</>}</p>}
 
       <h2>Hébergeur</h2>
       <p>OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Téléphone : 1007, ou +33 9 72 10 10 07 depuis l’étranger. <a href="https://www.ovhcloud.com/fr/">ovhcloud.com</a></p>
@@ -27,6 +27,6 @@ export default function MentionsLegales() {
 
       <h2>Données personnelles</h2>
       <p>Ce que le site garde, et pourquoi, est décrit dans la page <Link href="/confidentialite">Confidentialité</Link>.</p>
-    </PageLegale>
+    </LegalPage>
   );
 }

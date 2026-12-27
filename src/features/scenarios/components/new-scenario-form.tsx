@@ -1,45 +1,45 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { NOM_MAX } from "@/config/limits";
-import { chiffrer, contexteComparaison } from "@/features/vault/crypto";
-import { useCoffre } from "@/features/vault/components/vault-gate";
+import { NAME_MAX_LENGTH } from "@/config/limits";
+import { encrypt, scenarioContext } from "@/features/vault/crypto";
+import { useVault } from "@/features/vault/components/vault-gate";
 
 const SUGGESTIONS = ["Rattacher un enfant", "Opter pour le barème", "Faire un don", "Frais réels"];
 
-export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) {
+export function NewScenarioForm({ suggestions }: { suggestions?: boolean }) {
   const router = useRouter();
-  const { dek, userId } = useCoffre();
+  const { dek, userId } = useVault();
   const [pending, setPending] = useState(false);
-  const [erreur, setErreur] = useState("");
-  const champ = useRef<HTMLInputElement>(null);
+  const [error, setErreur] = useState("");
+  const field = useRef<HTMLInputElement>(null);
 
-  async function creer(e: React.FormEvent<HTMLFormElement>) {
+  async function createVault(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPending(true);
     setErreur("");
-    const nom = String(new FormData(e.currentTarget).get("nom")).trim().slice(0, NOM_MAX) || "Comparaison";
+    const name = String(new FormData(e.currentTarget).get("nom")).trim().slice(0, NAME_MAX_LENGTH) || "Comparaison";
     // l'id entre dans le contexte chiffré : il est choisi ici, avant de chiffrer
     const id = crypto.randomUUID();
-    const donnees = await chiffrer(dek, { nom, modifications: {} }, contexteComparaison(userId, id));
+    const ciphertext = await encrypt(dek, { name, changes: {} }, scenarioContext(userId, id));
     const rep = await fetch("/api/scenarios", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, donnees }),
+      body: JSON.stringify({ id, ciphertext }),
     }).catch(() => null);
-    const corps = await rep?.json().catch(() => null);
-    if (!rep?.ok || !corps?.id) {
+    const body = await rep?.json().catch(() => null);
+    if (!rep?.ok || !body?.id) {
       setPending(false);
-      return setErreur(corps?.erreur ?? "Création impossible. Réessayez.");
+      return setErreur(body?.error ?? "Création impossible. Réessayez.");
     }
-    router.push(`/comparaisons/${corps.id}`);
+    router.push(`/comparaisons/${body.id}`);
   }
 
   return (
-    <form onSubmit={creer} className="space-y-3">
-      <label htmlFor="nom" className="titre block text-[22px]">Nouvelle comparaison</label>
+    <form onSubmit={createVault} className="space-y-3">
+      <label htmlFor="nom" className="heading block text-[22px]">Nouvelle comparaison</label>
       <div className="flex flex-wrap items-center gap-2">
-        <input ref={champ} id="nom" name="nom" required maxLength={NOM_MAX} placeholder="Ex. : rattacher Léa au foyer" className="input w-full max-w-md" />
+        <input ref={field} id="nom" name="nom" required maxLength={NAME_MAX_LENGTH} placeholder="Ex. : rattacher Léa au foyer" className="input w-full max-w-md" />
         <button className="btn btn-primary" disabled={pending}>Créer</button>
       </div>
       {suggestions && (
@@ -50,9 +50,9 @@ export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) 
               type="button"
               className="h-9 cursor-pointer rounded-[3px] border border-dashed border-(--field-border) px-3 text-sm text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-sage"
               onClick={() => {
-                if (!champ.current) return;
-                champ.current.value = s;
-                champ.current.focus();
+                if (!field.current) return;
+                field.current.value = s;
+                field.current.focus();
               }}
             >
               {s}
@@ -60,7 +60,7 @@ export function NouvelleComparaison({ suggestions }: { suggestions?: boolean }) 
           ))}
         </div>
       )}
-      {erreur && <p role="alert" className="text-sm text-danger">{erreur}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </form>
   );
 }
