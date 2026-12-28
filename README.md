@@ -26,7 +26,7 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 
 ## Ce que fait l'application
 
-- **Un calcul en direct sur la page d'accueil.** Une phrase dont les blancs sont des réglages (« Avec 42 000 € de salaires… seul(e) / en couple et 0 enfant ») et l'équation qui en découle, des salaires jusqu'à l'impôt. Une petite bulle joue avec les réglages tant que personne n'y touche, pour montrer qu'ils se manipulent. Rien n'est envoyé : le moteur tourne dans le navigateur.
+- **Un calcul en direct sur la page d'accueil.** Une phrase dont les blancs sont des réglages (« Avec 42 000 € de salaires… seul(e) / en couple et 0 enfant ») et l'équation qui en découle, des salaires jusqu'à l'impôt. La mascotte joue avec les réglages tant que personne n'y touche, pour montrer qu'ils se manipulent. Rien n'est envoyé : le moteur tourne dans le navigateur.
 - **Le dossier.** Toutes les cases du modèle simplifié du simulateur officiel (codes 1AJ, 7UF…), groupées en sections, validées dans le navigateur, enregistrées automatiquement. À côté, le relevé complet : revenus, abattements, quotient familial, barème tranche par tranche, décote, réductions, crédits, prélèvements sociaux.
 - **La mascotte.** Un « ? » par case l'appelle : elle explique la case avec une situation de la vie courante, puis dit ce qu'elle change et où trouver le chiffre.
 - **Le guide.** Pour la première fois : une question à la fois (situation, salaire, enfants, puis seulement ce qui vous concerne), l'impôt qui bouge à chaque réponse et l'effet de chacune. Tout peut être passé, quitté et repris ; les réponses remplissent directement les cases du dossier.
@@ -35,14 +35,13 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 
 | Le dossier et son relevé | Une comparaison |
 | --- | --- |
-| ![Le dossier : formulaire à gauche, impôt et relevé détaillé à droite](docs/captures/dossier.png) | ![Une comparaison : 660 € de moins que le dossier, tableau des écarts](docs/captures/comparaison.png) |
+| ![Le dossier : formulaire à gauche, impôt et taux à droite](docs/captures/dossier.png) | ![Une comparaison : 660 € de moins que le dossier, avec la case modifiée](docs/captures/comparaison.png) |
 
 ## Le moteur de calcul
 
-`src/features/tax-engine` contient le calcul, une fonction pure par étape, et les paramètres sourcés de chaque millésime ; `src/features/tax-form`, le modèle du formulaire et sa validation. Le simulateur officiel calcule côté serveur sans publier ses règles : elles ont été reconstruites depuis la brochure pratique de la DGFiP, le code source officiel du calcul (langage M) et le texte du projet de loi de finances, puis couvertes par des cas de test chiffrés. Le résultat est aussi comparé aux réponses du simulateur officiel 2026 sur **224 foyers inventés**, dont 115 tirés au hasard.
+`src/features/tax-engine` contient le calcul, une fonction pure par étape, et les paramètres sourcés de chaque millésime ; `src/features/tax-form`, le modèle du formulaire et sa validation. Le simulateur officiel calcule côté serveur sans publier ses règles : elles ont été reconstruites depuis la brochure pratique de la DGFiP, le code source officiel du calcul (langage M) et le texte de la loi de finances, puis couvertes par des cas de test chiffrés. Le résultat est aussi comparé aux réponses du simulateur officiel 2026 sur **224 foyers inventés**, dont 115 tirés au hasard.
 
 - [docs/regles-de-calcul.md](docs/regles-de-calcul.md) : chaque règle retenue, dans l'ordre du calcul, avec ses sources.
-- [docs/plan-simulation-officielle.md](docs/plan-simulation-officielle.md) : l'inventaire des cases du simulateur officiel, dressé avant le développement (archive).
 
 Simulation indicative, sans valeur d'avis d'imposition.
 
