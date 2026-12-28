@@ -9,7 +9,7 @@ colors:
   gris-encre: "#55675f"
   filet-papier: "#e6dccc"
   filet-cuivre: "#d9b799"
-  bord-champ: "#cbbda7"
+  bord-champ: "#9a8b74"
   cuivre: "#b57142"
   cuivre-texte: "#8e5229"
   lavis-cuivre: "#f6e8da"
@@ -18,13 +18,14 @@ colors:
   encre-survol: "#154a3b"
   favorable: "#2e6b4a"
   alerte: "#b42318"
+  focus: "#2e6b4a"
   nuit: "#081f1a"
   nuit-papier: "#0b2a22"
   ivoire-nuit: "#f3ede1"
   gris-nuit: "#9db3a8"
   filet-nuit: "#1d3a32"
   filet-cuivre-nuit: "#6e4c35"
-  bord-champ-nuit: "#2f5248"
+  bord-champ-nuit: "#4f7568"
   champ-nuit: "#0a2620"
   cuivre-nuit: "#d4936a"
   cuivre-texte-nuit: "#dba27c"
@@ -35,40 +36,40 @@ colors:
 typography:
   display:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(3rem, 7vw, 6rem)"
+    fontSize: "48px, 60px, 72px puis 96px"
     fontWeight: 420
-    lineHeight: 0.98
+    lineHeight: 1
     letterSpacing: "-0.025em"
   headline:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(2.25rem, 3.4vw, 3rem)"
+    fontSize: "36px puis 48px"
     fontWeight: 450
     lineHeight: 1.08
     letterSpacing: "-0.012em"
   title:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "22px"
+    fontSize: "24px"
     fontWeight: 450
-    lineHeight: 1.2
+    lineHeight: 1.08
     letterSpacing: "-0.012em"
   phrase:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(1.5rem, 2.55vw, 2.5rem)"
+    fontSize: "24px, 30px puis 36px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.625
     letterSpacing: "-0.01em"
   total:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(44px, 4.6vw, 64px)"
+    fontSize: "48px"
     fontWeight: 500
     lineHeight: 1
     letterSpacing: "-0.02em"
     fontFeature: "\"lnum\", \"tnum\""
   montant:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "16.5px"
+    fontSize: "18px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.5
     fontFeature: "\"lnum\", \"tnum\""
   body:
     fontFamily: "Source Sans 3, system-ui, sans-serif"
@@ -77,31 +78,30 @@ typography:
     lineHeight: 1.5
   body-saisie:
     fontFamily: "Source Sans 3, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.5
   label:
     fontFamily: "Source Sans 3, system-ui, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.3
+    lineHeight: 1.43
   code-case:
     fontFamily: "Source Sans 3, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 700
-    lineHeight: 1.3
+    lineHeight: 1.33
     letterSpacing: "0.02em"
 rounded:
-  trait: "2px"
-  angle: "3px"
-  encart: "4px"
+  angle: "4px"
+  encart: "8px"
 spacing:
   serre: "8px"
   champ: "16px"
-  section: "22px"
-  colonnes: "clamp(40px, 5vw, 96px)"
+  section: "24px"
+  colonnes: "64px"
   gouttiere: "clamp(1.25rem, 4vw, 4.5rem)"
-  bande: "clamp(4rem, 10vh, 7rem)"
+  bande: "64px"
 components:
   button-primary:
     backgroundColor: "{colors.encre}"
@@ -131,7 +131,7 @@ components:
     backgroundColor: "{colors.champ}"
     textColor: "{colors.encre}"
     rounded: "{rounded.angle}"
-    padding: "0 11px"
+    padding: "0 12px"
     height: "40px"
   input-modifie:
     backgroundColor: "{colors.lavis-cuivre}"
@@ -139,7 +139,7 @@ components:
   champ-phrase:
     textColor: "{colors.encre}"
     typography: "{typography.phrase}"
-    rounded: "{rounded.trait}"
+    rounded: "{rounded.angle}"
   champ-phrase-hover:
     backgroundColor: "{colors.lavis-cuivre}"
   variante:
@@ -187,7 +187,7 @@ Le système refuse ce que PRODUCT.md exclut : l'esthétique « IA » (dégradés
 - Les totaux portent un double trait comptable de 4px.
 - Un filigrane de ruban guilloché sauge sous l'équation de l'accueil, dans la bande Encre et sur le panneau de connexion.
 - Des bandes Encre pleine largeur, qui restent Encre dans les deux thèmes, portent le chiffrement et la clôture.
-- Les angles sont presque droits (3px), comme le coin d'un formulaire imprimé.
+- Les angles sont presque droits (4px), comme le coin d'un formulaire imprimé.
 
 ## Colors
 
@@ -203,12 +203,12 @@ La palette compte cinq couleurs de charte (Encre, Ivoire, Sauge, Cuivre, Nuit). 
 - **Lavis cuivre** (#f6e8da) : le fond d'un champ survolé ou modifié, d'une variante active ou d'un bouton discret survolé.
 
 ### Tertiary
-- **Sauge** (#a6c6aa) : le filigrane guilloché et l'anneau de focus (2px), qui est le même partout. Le **Lavis sauge** (#e3ede0) sert à la sélection de texte. En thème sombre, la sauge devient la couleur d'action (bouton principal, solde favorable).
+- **Sauge** (#a6c6aa) : le filigrane guilloché et l'anneau de focus (2px) en thème sombre et sur l'Encre. Sur le papier, trop pâle, il laisse la place au Favorable (#2e6b4a). Le **Lavis sauge** (#e3ede0) sert à la sélection de texte. En thème sombre, la sauge devient la couleur d'action (bouton principal, solde favorable).
 
 ### Neutral
 - **Gris encre** (#55675f) : libellés, aides, légendes et texte secondaire.
 - **Filet papier** (#e6dccc) : les filets entre les lignes de tableau et les cellules du relevé.
-- **Bord de champ** (#cbbda7) : le contour des champs, des boutons secondaires et des variantes.
+- **Bord de champ** (#9a8b74, au moins 3:1 sur le papier) : le contour des champs, des boutons secondaires et des variantes.
 - **Favorable** (#2e6b4a) et **Alerte** (#b42318) : sens d'un écart (impôt en baisse, impôt en hausse) et erreurs. Ces deux couleurs ne servent jamais à décorer.
 
 ### Thème sombre (Nuit)
@@ -229,15 +229,18 @@ Le fond est **Nuit** (#081f1a), les surfaces **Nuit papier** (#0b2a22) et le tex
 Les montants sont toujours en Newsreader avec `font-variant-numeric: lining-nums tabular-nums` (utilitaire `numeral`), pour que les colonnes s'alignent à l'euro près. Les titres passent par l'utilitaire `heading` (Newsreader 450, interlettrage -0.012em, interligne 1.08, `text-wrap: balance`).
 
 ### Hierarchy
-- **Display** (Newsreader italique 420, clamp(3rem, 7vw, 6rem), interligne 0.98, -0.025em) : la signature de l'accueil seulement. Le panneau de connexion la reprend en italique à clamp(3rem, 4.6vw, 4.75rem).
-- **Headline** (Newsreader 450, clamp(2.25rem, 3.4vw, 3rem), interligne 1.08) : le titre H1 des pages membres (Mon dossier, Comparaisons, Compte, Utilisateurs). Les titres de section de l'accueil montent à clamp(2.25rem, 4.2vw, 4rem) en 420, la clôture à clamp(2.75rem, 6vw, 5.25rem).
-- **Title** (Newsreader 450, 22px ; 21px pour les sections du formulaire, 20px en italique pour les intertitres du relevé) : les titres de section.
-- **Phrase** (Newsreader 400, clamp(1.5rem, 2.55vw, 2.5rem), interligne 1.45) : la phrase-calculateur, sur 34em au plus.
-- **Total** (Newsreader 500, clamp(44px, 4.6vw, 64px), interligne 1) : le montant de l'impôt, toujours doublement souligné. Sur l'accueil, le total de l'équation monte à clamp(2.25rem, 3.9vw, 3.75rem) en 520.
-- **Montant** (Newsreader 400, 16.5px dans les tableaux ; 24px en 500 pour les chiffres clés ; clamp(1.5rem, 2.3vw, 2.3rem) pour les étapes de l'équation) : chaque ligne chiffrée.
-- **Body** (Source Sans 3 400, 16px/1.5 ; 15px/1.45 dans le simulateur) : le texte courant et les champs. Les paragraphes sont limités à 58 à 72ch.
-- **Label** (Source Sans 3 400, 13 à 14px, Gris encre) : libellés de champs, en-têtes de tableau, étiquettes des chiffres clés.
-- **Code de case** (Source Sans 3 700, 12px, +0.02em, Cuivre texte) : le code officiel de la case (0DA, 1AJ, 7UF), placé en ligne avec son libellé pour recopier la déclaration.
+
+Tailles, espacements, angles et points de rupture sont ceux de Tailwind, sans valeur écrite à la main : 12, 14, 16, 18, 20, 24, 30, 36, 48, 60, 72 et 96px (`text-xs` à `text-8xl`). Une taille qui change avec l'écran change à un point de rupture. Seules les grilles et les positions calculées gardent une valeur entre crochets.
+
+- **Display** (Newsreader italique 400, `text-5xl` puis 6xl, 7xl et 8xl, interligne 1) : la signature de l'accueil seulement. Le panneau de connexion la reprend en `text-6xl`.
+- **Headline** (`heading`, `text-4xl` puis 5xl dès 1024px) : le titre H1 de toutes les pages. Les titres de section de l'accueil montent à `text-6xl` dès 1280px.
+- **Title** (`heading`, `text-2xl`, ou `text-xl` pour les sections du formulaire et les intertitres du relevé) : les titres de section.
+- **Phrase** (`text-2xl`, 3xl puis 4xl, interligne 1.625) : la phrase-calculateur.
+- **Total** (`TotalFigure`, Newsreader 500, `text-5xl`, interligne 1) : le montant de l'impôt, toujours doublement souligné.
+- **Montant** (`numeral`, `text-lg` dans les tableaux, 2xl pour les chiffres clés, 2xl à 4xl pour les étapes de l'équation) : chaque ligne chiffrée.
+- **Body** (Source Sans 3 400, `text-base`) : le texte courant et les champs. Les paragraphes sont limités par `max-w-prose` (65 caractères).
+- **Label** (`text-sm`, Gris encre) : libellés de champs, en-têtes de tableau, étiquettes des chiffres clés.
+- **Code de case** (`text-xs`, 700, Cuivre texte) : le code officiel de la case (0DA, 1AJ, 7UF), placé en ligne avec son libellé pour recopier la déclaration.
 
 ### Named Rules
 **The Label Under the Number Rule.** Un montant se lit d'abord, son libellé vient dessous, en Label Gris encre. Aucun surtitre, petite capitale espacée ou « eyebrow » ne se place au-dessus d'un titre ou d'un montant.
@@ -246,16 +249,16 @@ Les montants sont toujours en Newsreader avec `font-variant-numeric: lining-nums
 
 ## Layout
 
-La largeur de page est l'utilitaire `page-container` : 100 % jusqu'à 1680px, centré, avec une gouttière de clamp(1.25rem, 4vw, 4.5rem). Les éléments prennent la place disponible et les textes gardent leur mesure (lede 34ch, paragraphes 58 à 72ch).
+La largeur de page est l'utilitaire `page-container` : 100 % jusqu'à 1680px, centré, avec une gouttière de clamp(1.25rem, 4vw, 4.5rem) (`--page-gutter`). Les éléments prennent la place disponible et les textes gardent leur mesure (`max-w-sm` à côté d'un titre, `max-w-prose` pour les paragraphes).
 
-- **Accueil** : à partir de 1024px, l'ouverture est une grille 1.7fr / minmax(18rem, 1fr). Le titre est à gauche et le lede est aligné sur le bord droit de la page. La phrase-calculateur suit, puis l'équation en pleine largeur (étapes à gauche, total à droite derrière un filet cuivre vertical), puis les variantes et l'appel sous un filet cuivre. Ce premier écran occupe toute la hauteur de la fenêtre ; les trois chiffres viennent dessous, puis les scènes en pleine largeur, avec un padding vertical de clamp(3rem, 8vh, 5rem).
-- **Simulateur** (dossier, comparaison) : la saisie d'abord. Une grille formulaire minmax(0, 1fr) et relevé clamp(320px, 27vw, 420px), séparés par clamp(44px, 4.5vw, 80px). À partir de 1100px, les cases du formulaire vont par deux, champs alignés d'une colonne à l'autre. Le relevé est collant (top 24px). Sous 920px, tout passe en une colonne et une barre d'impôt Encre se colle en bas de l'écran.
+- **Accueil** : à partir de 1024px, l'ouverture est une grille 1.7fr / minmax(18rem, 1fr). Le titre est à gauche et le lede est aligné sur le bord droit de la page. La phrase-calculateur suit, puis l'équation en pleine largeur (étapes à gauche, total à droite derrière un filet cuivre vertical), puis les variantes et l'appel sous un filet cuivre. Ce premier écran occupe toute la hauteur de la fenêtre ; les trois chiffres viennent dessous, puis les scènes en pleine largeur, avec un padding vertical de 64px.
+- **Simulateur** (dossier, comparaison) : la saisie d'abord. Une grille formulaire minmax(0, 1fr) et relevé de 320px (384px dès 1280px), séparés par un espace fixe. À partir de 1280px, les cases du formulaire vont par deux, champs alignés d'une colonne à l'autre. Le relevé est collant (top 24px) et défile seul quand il dépasse la hauteur de l'écran. Sous 1024px, tout passe en une colonne et une barre d'impôt Encre se colle en bas de l'écran.
 - **Pages membres** : H1, lede éventuel, puis des sections ouvertes sous un filet cuivre (`border-top 1px` en Filet cuivre, `padding-top 20px`). Le Compte les répartit sur deux colonnes à partir de 1024px (espacement 64px / 48px).
 - **Connexion** : à partir de 1024px, une grille 5fr / 6fr, avec le panneau Encre à gauche et le formulaire à droite sur 24rem au plus.
-- **Pages légales** : une colonne centrée de 50rem, titre compris, texte de 18px.
+- **Pages légales** : une colonne centrée de 48rem, titre compris, texte de 18px.
 - **Téléphone** : rien n'élargit la page (`overflow-x: clip` sur `html` et `body`, `hidden` pour les Safari d'avant iOS 16). Une entrée animée glisse de moins que la marge. Dans le guide, le bandeau de l'offre disparaît.
-- **Rythme** : 16px entre les champs, 22px en haut d'une section du formulaire, 8px dans les grilles de cases. Les marges de section s'expriment en clamp() sur la hauteur de la fenêtre.
-- **Points de rupture observés** : 640px (`sm`, en-tête), 900px (l'équation devient un relevé vertical), 920px (le simulateur passe en une colonne), 1024px (grilles à deux colonnes), 1100px (cases du formulaire par deux).
+- **Rythme** : 16px entre les champs, 24px en haut d'une section du formulaire, 8px dans les grilles de cases, 64px au-dessus et au-dessous des sections de l'accueil.
+- **Points de rupture** : ceux de Tailwind. 640px (`sm`, en-tête), 1024px (`lg`, deux colonnes, équation en ligne), 1280px (`xl`, cases du formulaire par deux).
 
 ### Named Rules
 **The Hairline Section Rule.** Une section s'ouvre sous un filet cuivre de 1px et s'en tient là : pas de fond, pas de bordure sur les quatre côtés, pas d'ombre. Les lignes à l'intérieur d'une section se séparent par un filet papier de 1px.
@@ -276,7 +279,7 @@ Le système est plat. Aucune `box-shadow` n'existe dans le code. La profondeur v
 
 ## Shapes
 
-Les angles sont presque droits : 3px pour les boutons, champs, variantes et liens de navigation, 2px pour le soulignement des champs de phrase, des intitulés repliables et de l'anneau du logo. Les traits mesurent 1px pour les filets et les contours, 1.6px pour les pictogrammes et les chevrons, et 2px pour le soulignement des champs de la phrase et du lien de navigation actif.
+Les angles sont presque droits : 4px (`rounded`) partout, 8px (`rounded-lg`) pour le menu du compte et la fausse fenêtre de navigateur. Les traits mesurent 1px pour les filets et les contours, 1.6px pour les pictogrammes et les chevrons, et 2px pour le soulignement des champs de la phrase et du lien de navigation actif.
 
 Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, composant `Icon`) sont dessinés au trait unique de 1.6px sur une grille de 32, avec des bouts arrondis et la couleur du texte. Seul le cadenas est toujours en cuivre : il signale ce que Plus ouvre et ce qui est gardé sous clé. Les chevrons des listes déroulantes et des sections repliables sont en cuivre.
 
@@ -290,27 +293,27 @@ Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, composant
 
 ### Buttons
 *Des boutons nets, presque carrés, à l'encre.*
-- **Forme** : 44px de haut, padding horizontal de 20px, angle de 3px, Source Sans 3 600 à 15px (+0.01em), contour de 1px.
+- **Forme** : quatre tailles (`size` : 32, 40, 44 et 48px de haut), 44px par défaut avec un padding horizontal de 20px, angle de 4px, Source Sans 3 600 à 16px, contour de 1px.
 - **Primaire** (`Button`, `variant="primary"`) : fond et contour Encre, texte Ivoire. Au survol, fond Encre survol. En thème sombre, fond Sauge et texte Nuit.
 - **Secondaire** (`Button`) : transparent, avec un contour Bord de champ qui passe en Encre au survol.
 - **Discret** (`variant="quiet"`) : sans contour, avec un fond Lavis cuivre au survol. Il sert au bouton de thème (40×40px).
-- **Destructif** : un `Button` en texte Alerte, dont le contour passe en Alerte au survol. Il n'existe pas de bouton plein rouge.
-- **États** : focus en anneau Sauge de 2px décalé de 2px, désactivé à 50 % d'opacité, transitions de 150ms.
+- **Destructif** : un `Button` en texte Alerte, dont le contour passe en Alerte au survol. La variante `danger`, pleine, est réservée à la confirmation d'une suppression définitive.
+- **États** : focus en anneau de 2px décalé de 2px (variable `--focus`, une seule règle dans `globals.css`), désactivé à 50 % d'opacité, transitions de 150ms.
 - **Sur la bande Encre** : fond Ivoire, texte Encre, 48px de haut, padding de 28px, survol Sauge.
 
 ### Inputs
 *Des cases de formulaire fiscal, sobres et alignées à droite quand elles portent un montant.*
-- **Champ** (`Input`) : 44px, fond Champ, contour Bord de champ de 1px, angle de 3px, 15px. Au focus, le contour passe en Encre et l'anneau Sauge apparaît. Un champ invalide (`aria-invalid`) a un contour Alerte.
-- **Champ de saisie** (formulaire du dossier) : 40px, padding de 11px. Les montants sont alignés à droite avec un suffixe « € » en Gris encre. Au survol, le contour passe en Gris encre. Un champ désactivé est transparent avec un contour en tirets.
-- **Liste déroulante** : sans apparence native, avec un chevron cuivre de 11 à 12px à droite.
+- **Champ** (`Input`) : 44px, fond Champ, contour Bord de champ de 1px, angle de 4px, 16px. Au focus, le contour passe en Encre et l'anneau de focus apparaît. Un champ invalide (`aria-invalid`) a un contour Alerte.
+- **Champ de saisie** (formulaire du dossier) : 40px, padding de 12px. Les montants sont alignés à droite avec un suffixe « € » en Gris encre. Au survol, le contour passe en Gris encre. Un champ désactivé est transparent avec un contour en tirets.
+- **Liste déroulante** : sans apparence native, avec un chevron cuivre de 12px à droite.
 - **Case modifiée** (comparaisons) : contour Cuivre, fond Lavis cuivre, libellé en Cuivre texte, et un lien « rétablir » souligné de Filet cuivre.
 - **Code à usage unique** : six cases de 56px, montant en Newsreader 28px, case courante bordée d'Encre avec un curseur cuivre.
 
 ### Navigation
 - **Trois places, une par nature** : une section de l'outil va dans l'en-tête (`MemberNav`), l'action d'une page à droite de son titre (`PageHeader`), ce qui touche à la personne dans le menu du compte (`AccountMenu`). Jusqu'à six sections ; au-delà, une colonne à gauche.
 - **En-tête** (`SiteHeader`) : logotype de 30px de haut, sections, puis un filet cuivre de 1px qui s'étend jusqu'aux actions, comme l'en-tête de la charte. Le visiteur voit « Tarifs » (dès 640px), le bouton de thème, « Se connecter » en discret et « Commencer gratuitement » en primaire de 40px ; le membre voit « Passer à Plus » s'il ne l'a pas, et son initiale cerclée de cuivre. Sur téléphone, il tient sur une ligne : les sections passent dans le menu, et « Se connecter » s'écrit « Connexion ».
-- **Menu du compte** : 288px, fond Papier, contour Bord de champ, angles de 6px, sans ombre. Il s'ouvre et se ferme en 200 ms (fondu, légère montée). Sur téléphone, le bouton devient un burger et le menu commence par les sections. Nom et adresse, formule, compte, thème en trois icônes, déconnexion en dernier. Échap, clic ou focus dehors le ferment.
-- **Liens membres** : 15px en Gris encre, qui passent en Encre au survol. Le lien de la page courante est en Encre 600, souligné de 2px en cuivre avec un décalage de 7px.
+- **Menu du compte** : 288px, fond Papier, contour Bord de champ, angles de 8px, sans ombre. Il s'ouvre et se ferme en 200 ms (fondu, légère montée). Sur téléphone, le bouton devient un burger et le menu commence par les sections. Nom et adresse, formule, compte, thème en trois icônes, déconnexion en dernier. Échap, clic ou focus dehors le ferment.
+- **Liens membres** : 16px en Gris encre, qui passent en Encre au survol. Le lien de la page courante est en Encre 600, souligné de 2px en cuivre avec un décalage de 7px.
 - **Liens de texte** (`TextLink`) : en 600, soulignés d'un Filet cuivre de 1px décalé de 4px. Au survol, le soulignement passe en Encre.
 
 ### Formules
@@ -321,32 +324,32 @@ Les pictogrammes de la charte (Dossier, Calcul, Variantes, Sécurité, composant
 - **Fonction réservée** : jamais une page vide avec un bouton. À gauche, un aperçu calculé sur le dossier du membre, le reste marqué « Avec Plus » ; à droite, le bloc Plus et l'achat en un clic. Pas de fenêtre surgissante, pas de compte à rebours, pas de gain promis.
 
 ### Phrase-calculateur (signature)
-*Une phrase dont les blancs sont des champs.* Les champs s'insèrent dans la phrase Newsreader et sont soulignés de 2px en cuivre. Le montant est aligné à droite et garde la largeur de sa plus longue valeur (150 000), mesurée par une valeur invisible dans la même cellule : changer un paramètre ne fait jamais bouger la phrase. Pas de liste déroulante dans la phrase : la situation est une bascule, dont les deux mots restent visibles et où le choisi passe à l'encre et se souligne de cuivre ; les enfants se règlent avec un compteur (`Stepper`), où seul le chiffre souligné change entre deux boutons ronds − et + (zone de toucher élargie, effacés mais focusables aux bornes). « enfant » s'accorde seul dans une place réservée au pluriel, calée à droite. Le soulignement du salaire est lui-même un curseur (`RangeSlider`), du SMIC (18 000 €) à 150 000 € par pas de 1 000 €, sans bornes affichées : rail de 2px cuivre jusqu'au pouce puis filet clair, pouce de 16px cerclé de cuivre. Le montant n'est pas un champ de saisie : pas de fond ni de cadre au survol, le focus clavier se montre par un anneau Sauge autour du pouce. L'interligne de la phrase (1.85) laisse la place au pouce. Démonstration automatique : 2,5 s après l'arrivée, la mascotte entre par la droite de la page, va vers une commande, appuie (onde cuivre, lavis cuivre sur l'élément) et change un seul paramètre, puis s'écarte de 30 à 60px au hasard comme une main qui se relâche (1,4 s, lente au départ et à l'arrivée) ; seul le bout rétrécit à l'appui, jamais la position ; elle a un peu de vie : elle respire (échelle 1,07 sur 3,4 s) et cligne des yeux toutes les 4,7 s ; après son geste elle regarde le total ; sur le salaire, elle tient le pouce et le fait glisser en 1,6 s. Un geste toutes les 4,5 s (5,5 s après une variante). Elle s'arrête au premier vrai contact avec une commande (clic, toucher, touche ; le survol ne compte pas), reprend 60 s après le dernier contact, se suspend hors écran ou onglet caché, ne joue jamais avec « réduire les animations », et coupe l'annonce du total aux lecteurs d'écran tant qu'elle tourne. Le même langage sert au nom modifiable d'une comparaison.
+*Une phrase dont les blancs sont des champs.* Les champs s'insèrent dans la phrase Newsreader et sont soulignés de 2px en cuivre. Le montant est aligné à droite et garde la largeur de sa plus longue valeur (150 000), mesurée par une valeur invisible dans la même cellule : changer un paramètre ne fait jamais bouger la phrase. Pas de liste déroulante dans la phrase : la situation est une bascule, dont les deux mots restent visibles et où le choisi passe à l'encre et se souligne de cuivre ; les enfants se règlent avec un compteur (`Stepper`), où seul le chiffre souligné change entre deux boutons ronds − et + (zone de toucher élargie, effacés mais focusables aux bornes). « enfant » s'accorde seul dans une place réservée au pluriel, calée à droite. Le soulignement du salaire est lui-même un curseur (`RangeSlider`), du SMIC (18 000 €) à 150 000 € par pas de 1 000 €, sans bornes affichées : rail de 2px cuivre jusqu'au pouce puis filet clair, pouce de 16px cerclé de cuivre. Le montant n'est pas un champ de saisie : pas de fond ni de cadre au survol, le focus clavier se montre par un anneau autour du pouce. L'interligne de la phrase (1.625) laisse la place au pouce. Démonstration automatique : 2,5 s après l'arrivée, la mascotte entre par la droite de la page, va vers une commande, appuie (onde cuivre, lavis cuivre sur l'élément) et change un seul paramètre, puis s'écarte de 30 à 60px au hasard comme une main qui se relâche (1,4 s, lente au départ et à l'arrivée) ; seul le bout rétrécit à l'appui, jamais la position ; elle a un peu de vie : elle respire (échelle 1,07 sur 3,4 s) et cligne des yeux toutes les 4,7 s ; après son geste elle regarde le total ; sur le salaire, elle tient le pouce et le fait glisser en 1,6 s. Un geste toutes les 4,5 s (5,5 s après une variante). Elle s'arrête au premier vrai contact avec une commande (clic, toucher, touche ; le survol ne compte pas), reprend 60 s après le dernier contact, se suspend hors écran ou onglet caché, ne joue jamais avec « réduire les animations », et coupe l'annonce du total aux lecteurs d'écran tant qu'elle tourne. Le même langage sert au nom modifiable d'une comparaison.
 
 ### Équation (signature)
 L'équation a toujours les mêmes cinq étapes, dans le même ordre : salaires, abattement, revenu net imposable, barème (montré par son graphique), décote, réductions et crédits. Une étape à zéro reste affichée. Les étapes occupent cinq colonnes égales, et le total a une colonne réservée à six chiffres, alignée à droite. Un montant qui s'allonge ne pousse donc jamais ses voisins, et la ligne d'écart d'une variante a sa place réservée sous le total. Chaque étape montre son opérateur en Cuivre texte, son montant en Newsreader 500 et son libellé dessous en Gris encre. Le total est séparé des étapes par un filet cuivre vertical et doublement souligné. Les étapes entrent en 500ms (fondu et montée de 0.35rem). Sous 1024px, l'équation devient un relevé vertical, avec un libellé à gauche, le montant à droite dans une colonne de largeur fixe et un filet papier entre les lignes. L'étape « Barème » n'a pas de libellé écrit (il reste pour les lecteurs d'écran) : à sa place, un barème en retrait (une marche par tranche, hauteur selon le taux, remplissage Encre selon le quotient). Toutes les tranches sont à 40 % d'opacité, sauf celle où tombe le quotient, nette et avec son taux en Cuivre texte. Les taux sont posés sous les barres sans compter dans la largeur, et chaque libellé réserve deux lignes : rien ne se décale.
 
 ### Variantes
-Les boutons de variante font 40px avec un contour Bord de champ de 1px et un angle de 3px. Une variante active (`aria-pressed`) prend un fond Lavis cuivre, un contour Cuivre et un texte Cuivre texte en 600. Une valeur qui change entre le dossier et la variante passe en Cuivre texte, et l'écart s'écrit en Favorable ou en Alerte. Les suggestions de comparaison sont des boutons de 36px au contour en tirets.
+Les boutons de variante font 40px avec un contour Bord de champ de 1px et un angle de 4px. Une variante active (`aria-pressed`) prend un fond Lavis cuivre, un contour Cuivre et un texte Cuivre texte en 600. Une valeur qui change entre le dossier et la variante passe en Cuivre texte, et l'écart s'écrit en Favorable ou en Alerte. Les suggestions de comparaison sont des boutons de 36px au contour en tirets.
 
 ### Relevé
 Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libellé dessous, et se ferme par un filet cuivre. Viennent ensuite quatre chiffres clés, deux par deux, séparés par des filets papier, puis « Détail du calcul », replié. Les tableaux ont des lignes de 8px séparées par un filet papier, des montants alignés à droite en Newsreader, des sous-lignes en retrait de 16px en Gris encre, un sous-total sous un filet Encre de 1px et un total sous un double trait de 4px. Les intertitres sont en Newsreader italique. Une comparaison s'ouvre sur son seul écart signé (« − 380 € »), en Favorable ou en Alerte, puis ne liste que les chiffres qui changent.
 
 ### Guide de remplissage (signature)
-*Une question à la fois, et le relevé qui s'écrit à côté* (`src/features/guide`). La question est en Newsreader italique (2.125 à 3.75rem), sans numéro ni surtitre. Elle entre en 520ms du côté où l'on va (36px, léger flou), et de l'autre côté au retour.
+*Une question à la fois, et le relevé qui s'écrit à côté* (`src/features/guide`). La question est en Newsreader italique (`text-4xl` à `text-6xl`), sans numéro ni surtitre. Elle entre en 520ms du côté où l'on va (36px, léger flou), et de l'autre côté au retour.
 - **Progression** : le ruban guilloché, presque effacé, se trace à pleine opacité de gauche à droite à mesure des réponses, avec un fondu au bout . En haut, un trait de 6px par question, séparés par des espaces : une seule progression cuivre les traverse l'un après l'autre en 560ms, sur la même courbe que l'entrée de la question, et s'arrête à 20 % de l'étape en cours (elle n'est donc jamais vide). Seule l'étape en cours est nommée, sous son trait, en 14px. Cocher une ligne ouvre un trait de plus.
 - **Actions** : « Continuer » et « Passer », rien d'autre. Une question à chiffre passée revient à la fin, dans « À compléter ». « Finir plus tard » reste en haut à droite, cerné.
-- **Choix** : boutons de 68px au contour Bord de champ, libellé Newsreader 21px. Le choix pris suit le langage des variantes, avec un soulignement cuivre qui se trace en 380ms avant de passer à la suite.
+- **Choix** : boutons de 68px au contour Bord de champ, libellé Newsreader 20px. Le choix pris suit le langage des variantes, avec un soulignement cuivre qui se trace en 380ms avant de passer à la suite.
 - **Liste à cocher** : lignes de 52px séparées par un filet papier, case de 22px dont la coche se trace au trait.
 - **Montant** : chiffre Newsreader jusqu'à 3.75rem posé sur un trait cuivre de 2px, qui devient le rail d'un curseur pour les salaires. Les nombres d'enfants reprennent le compteur de l'accueil (`Stepper`).
-- **Relevé** : le total, doublement souligné, reste en place et défile vers sa nouvelle valeur ; les lignes s'ajoutent dessous, chacune avec son effet sur l'impôt (Favorable quand il baisse), et ramènent à leur question. Sous 920px il attend l'écran de fin, et une barre Encre garde l'impôt en vue.
+- **Relevé** : le total, doublement souligné, reste en place et défile vers sa nouvelle valeur ; les lignes s'ajoutent dessous, chacune avec son effet sur l'impôt (Favorable quand il baisse), et ramènent à leur question. Sous 1024px il attend l'écran de fin, et une barre Encre garde l'impôt en vue.
 
 ### Mascotte (signature)
 *Le bout d'encre de l'accueil, devenu l'interlocuteur du membre* (`src/features/mascot`). C'est la seule mascotte du site : un rond d'encre translucide de 30px à deux yeux, sans bouche, sans membres, sans nom affiché.
 - **Un seul comportement** (`src/features/mascot/motion.ts`), que les pages pilotent (aller, appuyer, suivre, flâner, sortir) sans jamais le réécrire. Elle regarde sa cible 0,3 s, y va d'un trait courbe et finit sur sa lancée, sans saut. Pendant un geste elle ignore la souris ; ensuite elle garde les yeux sur sa destination ou sur le résultat 1,7 s, puis regarde la souris, même immobile.
 - **Allure** : la durée d'un trajet de 400px, réglée en dur par chaque page. Accueil 900ms (vif), guide 900ms, formulaire 1200ms (posé).
 - **Dans le formulaire** : elle entre par un bord et se balade de place en place, avec 3 à 6 secondes de repos entre deux trajets : le blanc à droite des intitulés, la gouttière avant le relevé. Elle vit dans la page : si on défile, elle reste où elle est.
-- **Sur une case** : chaque libellé porte à droite un « ? » Newsreader en Cuivre texte. Au clic, elle presse le pas (allure 700ms, par le bord de l'écran si elle était hors de vue), se pose sur le « ? » avec une onde cuivre, et sa bulle s'ouvre à droite (au-dessus sous 920px), sur Lavis sauge cerné d'un filet Sauge de 1px. La bulle passe par-dessus la page : le formulaire ne bouge jamais. Elle reste le temps de lire et se ferme quand on touche autre chose que sa case, au second clic ou avec Échap. Une ligne de grille n'a qu'un « ? ».
+- **Sur une case** : chaque libellé porte à droite un « ? » Newsreader en Cuivre texte. Au clic, elle presse le pas (allure 700ms, par le bord de l'écran si elle était hors de vue), se pose sur le « ? » avec une onde cuivre, et sa bulle s'ouvre à droite (au-dessus sous 1024px), sur Lavis sauge cerné d'un filet Sauge de 1px. La bulle passe par-dessus la page : le formulaire ne bouge jamais. Elle reste le temps de lire et se ferme quand on touche autre chose que sa case, au second clic ou avec Échap. Une ligne de grille n'a qu'un « ? ».
 - **Les yeux** : toujours identiques, posés sur des pixels entiers ; seul le disque respire.
 - **Ce qu'elle dit** (`src/features/tax-form`) : une question tirée de la vie courante en Newsreader (« Avez-vous payé une femme de ménage… ? », 90 signes au plus), puis ce que la case change et où trouver le chiffre (215 signes au plus). Pas de terme fiscal sans exemple ; les montants viennent du millésime.
 - **Dans le guide** : elle se tient à gauche de ce qu'elle dit ; où trouver le chiffre se déplie à la demande.
@@ -354,13 +357,13 @@ Le relevé s'ouvre sur le total Newsreader doublement souligné, avec son libell
 - **Conséquence** : le formulaire n'a plus de texte d'aide permanent. Ne restent affichées que les alertes qui dépendent de la saisie ou du millésime (en Cuivre texte).
 
 ### Sections repliables
-Les sections du formulaire sont des `details` ouverts. L'intitulé est en Newsreader 21px, précédé de son numéro en italique Cuivre texte, avec à droite un chevron cuivre en trait de 1.6px qui pivote en 200ms. La première section s'ouvre sous un filet cuivre, les suivantes sont séparées par un filet papier.
+Les sections du formulaire sont des `details` ouverts. L'intitulé est en Newsreader 20px, précédé de son numéro en italique Cuivre texte, avec à droite un chevron cuivre en trait de 1.6px qui pivote en 200ms. La première section s'ouvre sous un filet cuivre, les suivantes sont séparées par un filet papier.
 
 ### Bande Encre (signature)
 Deux aplats Encre rythment l'accueil : le chiffrement, puis la clôture avec le filigrane à 0.2, suivie du pied de page (logotype Ivoire, liens légaux, mention indicative). Titre Newsreader, partie en italique en Sauge.
 
 ### Scènes de l'accueil (signature)
-Sous le héros, chaque section tient en un titre de deux temps (le second en italique, Cuivre texte ou Sauge), une ou deux phrases à droite, et une scène en pleine largeur que le visiteur peut manipuler. Les sections sont serrées : clamp(3rem, 8vh, 5rem) en haut et en bas. Dans l'ordre :
+Sous le héros, chaque section tient en un titre de deux temps (le second en italique, Cuivre texte ou Sauge), une ou deux phrases à droite, et une scène en pleine largeur que le visiteur peut manipuler. Les sections sont serrées : 64px en haut et en bas. Dans l'ordre :
 - **Trois chiffres**, centrés, sans filet, juste sous le premier écran : inscrits, clients de la saison, 0 €. Vrais effectifs lus en base, arrondis vers le bas (158 donne « 150+ », 12 « 10+ », chacun masqué sous 10). Ils comptent depuis zéro en 1,4 s.
 - **Dossier sous clé** (bande Encre) : un seul bloc et un cadenas cuivre à faire glisser. À sa gauche, « Votre navigateur », le papier et ses valeurs réglables ; à sa droite, « Notre serveur », le même dossier réellement chiffré (AES-256-GCM dans le navigateur). Chaque valeur modifiée verdit sa ligne et affiche « Enregistré » pendant 2,2 s, et sa ligne chiffrée se réécrit.
 - **Comparaison** : des idées à cocher (« Et si… »), et l'impôt du dossier au-dessus de l'impôt avec ces changements, à la même échelle. L'écart est rouge s'il dépasse, vert s'il se retire. Les montants viennent du moteur.
@@ -375,7 +378,7 @@ Sous le héros, chaque section tient en un titre de deux temps (le second en ita
 - **Do** ouvrir chaque section sous un filet cuivre de 1px (Filet cuivre #d9b799 ; #6e4c35 sur Nuit) et séparer les lignes par un filet papier (#e6dccc).
 - **Do** fermer chaque total par un double trait de 4px dans la couleur du texte, et placer le libellé du montant dessous.
 - **Do** composer tous les montants en Newsreader avec des chiffres alignés et de même chasse (`numeral`).
-- **Do** utiliser l'anneau de focus Sauge de 2px partout, sans exception.
+- **Do** laisser l'anneau de focus commun (`--focus`, 2px) partout, sans le redessiner.
 - **Do** écrire en Cuivre texte (#8e5229) les mentions de prudence qui ne sont pas des erreurs, comme « paramètres provisoires ».
 - **Do** effacer le filigrane à mesure que l'écran rétrécit (× 0.6 sur ordinateur, × 0.35 sur mobile sous l'équation).
 - **Do** garder la bande Encre et le panneau de connexion en Encre sur Ivoire dans les deux thèmes.

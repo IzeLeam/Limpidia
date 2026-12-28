@@ -10,14 +10,11 @@ export default function NotFound() {
         <Logo />
       </div>
       <div className="flex max-w-xl flex-1 flex-col items-start justify-center pb-24">
-        <p
-          className="heading text-[clamp(5rem,12vw,9rem)] leading-none text-rule italic"
-          aria-hidden
-        >
+        <p className="heading text-8xl leading-none text-rule italic lg:text-9xl" aria-hidden>
           404
         </p>
-        <h1 className="mt-4 heading text-[clamp(2rem,3.4vw,3rem)]">Cette page n’existe pas</h1>
-        <p className="mt-3 text-[17px] text-muted">
+        <h1 className="mt-4 heading text-4xl lg:text-5xl">Cette page n’existe pas</h1>
+        <p className="mt-3 text-lg text-muted">
           Le lien est peut-être incomplet, ou la page a été supprimée.
         </p>
         <ButtonLink href="/" variant="primary" className="mt-8">

@@ -6,7 +6,7 @@ import { TextButton } from "@/components/ui/text-button";
  */
 export function AccountEmail({ email, onChange }: { email: string; onChange: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[3px] border border-line bg-surface px-3 py-2.5 text-[15px]">
+    <div className="flex items-center justify-between gap-3 rounded border border-line bg-surface px-3 py-2.5 text-base">
       <span className="truncate">{email}</span>
       <TextButton className="shrink-0 text-muted" onClick={onChange}>
         Modifier

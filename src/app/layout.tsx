@@ -7,7 +7,7 @@ import { ThemeSync } from "@/components/layout/theme-toggle";
 import { siteConfig } from "@/config/site";
 import { themeScript } from "@/lib/theme";
 
-// Typographies de la charte : Newsreader (titres, montants), Source Sans 3 (interface)
+// Typefaces of the brand guidelines: Newsreader for titles and amounts, Source Sans 3 for the rest
 const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
@@ -21,7 +21,7 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  // URL absolue de l'image de partage (app/opengraph-image.png) ; BETTER_AUTH_URL vaut https://APP_DOMAIN en production
+  // Address of the sharing image (app/opengraph-image.png). In production BETTER_AUTH_URL is https://APP_DOMAIN
   metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
   // pages set `export const metadata = { title: "Mon dossier" }` -> "Mon dossier · Limpidia"
   title: {

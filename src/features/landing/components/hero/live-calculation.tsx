@@ -2,13 +2,13 @@
 import { useMemo, useRef, useState } from "react";
 
 import { Watermark } from "@/components/ui/watermark";
+import { GetStartedLink } from "@/features/auth/components/get-started-link";
 import {
   calculateTax,
   INITIAL_HOUSEHOLD,
   type Household,
   type VariantId,
 } from "@/features/landing/demo-household";
-import { GetStartedLink } from "@/features/navigation/components/get-started-link";
 
 import { Equation } from "./equation";
 import { HouseholdSentence } from "./household-sentence";
@@ -29,11 +29,11 @@ export function LiveCalculation({ isSignUpOpen }: { isSignUpOpen: boolean }) {
   const isDemoPlaying = useLiveCalculationScene(zone, household, setHousehold, setVariant);
 
   return (
-    <div ref={zone} className="relative mt-[clamp(2.25rem,6vh,3.75rem)]">
+    <div ref={zone} className="relative mt-12">
       <HouseholdSentence household={household} onChange={setHousehold} />
 
-      <div className="relative mt-[clamp(2rem,5vh,3.25rem)] py-[clamp(1.75rem,4vh,2.75rem)]">
-        <Watermark className="absolute top-1/2 left-[calc(50%-140vw)] h-[170px] w-[280vw] max-w-none -translate-y-1/2 opacity-[calc(var(--watermark-opacity)*0.35)] lg:left-[calc(50%-50vw)] lg:h-[clamp(220px,34vh,320px)] lg:w-screen lg:opacity-[calc(var(--watermark-opacity)*0.6)]" />
+      <div className="relative mt-10 py-9">
+        <Watermark className="absolute top-1/2 left-[calc(50%-140vw)] h-44 w-[280vw] max-w-none -translate-y-1/2 opacity-[calc(var(--watermark-opacity)*0.35)] lg:left-[calc(50%-50vw)] lg:h-72 lg:w-screen lg:opacity-[calc(var(--watermark-opacity)*0.6)]" />
         {result && (
           <Equation
             result={result}
@@ -47,7 +47,7 @@ export function LiveCalculation({ isSignUpOpen }: { isSignUpOpen: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 border-t border-rule pt-7">
         <VariantPicker selected={variant} onChange={setVariant} />
         <div className="ml-auto flex max-lg:w-full max-lg:flex-col">
-          <GetStartedLink isOpen={isSignUpOpen} variant="primary" className="h-12 px-7 text-base">
+          <GetStartedLink isOpen={isSignUpOpen} variant="primary" size="lg">
             Créer mon dossier gratuit
           </GetStartedLink>
         </div>

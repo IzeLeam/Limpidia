@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-import { ExternalLink } from "@/features/legal/components/prose";
+import { ExternalLink } from "@/components/ui/text-link";
 import { articleUrl, splitArticles } from "@/features/methodology/tax-code";
 
 /** `articles`: "81, 81 quater et 83". Each one links to its text. */

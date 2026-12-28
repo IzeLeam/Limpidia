@@ -1,6 +1,8 @@
 import { test, expect } from "vitest";
 
-import { type Email, type Site, renderHtml, renderText, splitLinks } from "./template";
+import { splitLinks } from "@/lib/split-links";
+
+import { type Email, type Site, renderHtml, renderText } from "./template";
 
 const site: Site = {
   name: "Limpidia",

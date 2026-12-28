@@ -1,12 +1,14 @@
 import { Fragment, type ReactNode } from "react";
 
-import { ExternalLink, Paragraph } from "@/features/legal/components/prose";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Paragraph } from "@/components/ui/prose";
+import { ExternalLink } from "@/components/ui/text-link";
 
 /** A subject and its page number in the official tax bulletin (BOFiP). */
 type Commentary = [subject: string, page: number];
 
 const SUMMARY =
-  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-3 rounded-[2px] font-semibold text-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage [&::-webkit-details-marker]:hidden";
+  "min-h-11 w-fit items-center gap-3 font-semibold text-accent after:size-2 after:border-current hover:text-foreground";
 
 /** Folded details, for professionals and the curious. */
 export function LearnMore({
@@ -20,14 +22,14 @@ export function LearnMore({
   children: ReactNode;
 }) {
   return (
-    <details className="group mt-3 text-base/[1.6] open:border-b open:border-rule open:pb-4">
-      <summary className={SUMMARY}>
-        En savoir plus sur {about}
-        <Arrow />
-      </summary>
+    <Disclosure
+      summary={<>En savoir plus sur {about}</>}
+      summaryClassName={SUMMARY}
+      className="mt-3 text-base/relaxed open:border-b open:border-rule open:pb-4"
+    >
       {children}
       {commentaries && <Commentaries list={commentaries} />}
-    </details>
+    </Disclosure>
   );
 }
 
@@ -45,15 +47,5 @@ function Commentaries({ list }: { list: Commentary[] }) {
       ))}
       .
     </Paragraph>
-  );
-}
-
-/** Down when folded, up when open: the corner of a rotated square. */
-function Arrow() {
-  return (
-    <span
-      className="size-2 flex-none translate-y-[-3px] rotate-45 border-r-[1.6px] border-b-[1.6px] border-current group-open:translate-y-[2px] group-open:rotate-[225deg]"
-      aria-hidden
-    />
   );
 }

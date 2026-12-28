@@ -12,7 +12,7 @@ export function MemberNav() {
           key={href}
           href={href}
           aria-current={isActive ? "page" : undefined}
-          className="rounded-[3px] px-2.5 py-2 text-[15px] whitespace-nowrap text-muted underline-offset-[7px] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sage aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2"
+          className="rounded px-2.5 py-2 text-base whitespace-nowrap text-muted underline-offset-8 transition-colors hover:text-foreground focus-visible:-outline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2"
         >
           {label}
         </Link>

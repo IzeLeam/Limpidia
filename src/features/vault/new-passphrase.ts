@@ -7,7 +7,7 @@ export async function readNewPassphrase(form: FormData) {
   if (passphrase !== String(form.get("confirmation")))
     throw new Error("Les deux phrases ne correspondent pas.");
   // Loaded on demand: it comes with large dictionaries
-  const { checkPassword } = await import("@/features/auth/password");
+  const { checkPassword } = await import("@/lib/password");
   const check = checkPassword(passphrase);
   if (!check.ok) throw new Error(check.message);
   return passphrase;

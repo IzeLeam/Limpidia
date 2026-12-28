@@ -7,7 +7,7 @@ import { FieldName } from "./field-name";
 
 const MAX_COUNT = 9;
 
-export function CountField({
+export function GuideCountField({
   field,
   value,
   error,
@@ -20,7 +20,7 @@ export function CountField({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-b border-line py-3.5">
-      <span className="font-serif text-[1.25rem]">
+      <span className="font-serif text-xl">
         <FieldName field={field} />
       </span>
       <Stepper
@@ -30,7 +30,7 @@ export function CountField({
         decrementLabel={`En retirer : ${field.label}`}
         incrementLabel={`En ajouter : ${field.label}`}
         onChange={(count) => onChange(emptyIfZero(String(count)))}
-        className="font-serif text-[2.125rem] leading-[1.2] [&_button:focus-visible]:outline-offset-2"
+        className="font-serif text-4xl leading-tight [&_button:focus-visible]:outline-offset-2"
       />
       <FormError className="basis-full leading-normal">{error}</FormError>
     </div>

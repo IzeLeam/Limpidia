@@ -1,8 +1,8 @@
 "use client";
 import { useRef } from "react";
 
+import { GetStartedLink } from "@/features/auth/components/get-started-link";
 import { useScene } from "@/features/landing/scene";
-import { GetStartedLink } from "@/features/navigation/components/get-started-link";
 
 export function FinalCall({ isSignUpOpen }: { isSignUpOpen: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
@@ -22,7 +22,8 @@ export function FinalCall({ isSignUpOpen }: { isSignUpOpen: boolean }) {
       <span data-demo="start" className="flex">
         <GetStartedLink
           isOpen={isSignUpOpen}
-          className="h-12 border-ivory bg-ivory px-7 text-base text-ink hover:border-sage hover:bg-sage"
+          size="lg"
+          className="border-ivory bg-ivory text-ink hover:border-sage hover:bg-sage"
         >
           Calculer mon impôt
         </GetStartedLink>

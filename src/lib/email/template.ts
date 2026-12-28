@@ -1,5 +1,6 @@
 // The one template of the emails: the HTML and the plain text come from the same data, and every value is escaped here.
 // Tables and inline styles are what Outlook and Gmail read. No image, no script, no tracking of who opens it.
+import { splitLinks } from "@/lib/split-links";
 
 /** A titled group of paragraphs, also used by the page of the terms of sale (`id` is its anchor there). */
 export type Section = { title: string; texts: string[]; id?: string };
@@ -34,21 +35,6 @@ const HTML_ENTITIES: Record<string, string> = {
 };
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
-
-const LINK = /\[([^\]]+)\]\(((?:https:\/\/|mailto:|\/)[^)\s]*)\)/g;
-
-/** In legal texts, [word](address) is a link. An address starting with / is on the site. */
-export function splitLinks(text: string): { text: string; url?: string }[] {
-  const parts: { text: string; url?: string }[] = [];
-  let position = 0;
-  for (const match of text.matchAll(LINK)) {
-    const [markup, label, url] = match;
-    parts.push({ text: text.slice(position, match.index) }, { text: label, url });
-    position = match.index + markup.length;
-  }
-  parts.push({ text: text.slice(position) });
-  return parts.filter((part) => part.text);
-}
 
 const absoluteUrl = (url: string, site: Site) => (url.startsWith("/") ? site.url + url : url);
 

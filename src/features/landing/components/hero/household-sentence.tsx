@@ -23,7 +23,7 @@ export function HouseholdSentence({
 }) {
   const update = (change: Partial<Household>) => onChange((current) => ({ ...current, ...change }));
   return (
-    <p className="max-w-[34em] heading text-[clamp(1.5rem,2.55vw,2.5rem)] leading-[1.85] font-normal tracking-[-0.01em]">
+    <p className="max-w-7xl heading text-2xl leading-relaxed font-normal lg:text-3xl xl:text-4xl">
       Avec <WageField value={household.wages} onChange={(wages) => update({ wages })} /> de salaires
       nets imposables par an,{" "}
       <FamilyStatusToggle
@@ -56,7 +56,7 @@ function WageField({ value, onChange }: { value: number; onChange: (value: numbe
       data-demo="wages"
       className="relative inline-flex items-baseline border-b-2 border-transparent font-medium whitespace-nowrap lining-nums tabular-nums"
     >
-      <ReservedWidth widest={numberFormat.format(MAX_WAGES)} className="px-[0.08em]">
+      <ReservedWidth widest={numberFormat.format(MAX_WAGES)}>
         <span>{numberFormat.format(value)}</span>
       </ReservedWidth>
       &nbsp;€
@@ -84,7 +84,7 @@ function FamilyStatusToggle({
       <StatusOption name="single" isSelected={!isCouple} onSelect={() => onChange(false)}>
         seul(e)
       </StatusOption>
-      <span className="mx-[0.12em] text-rule" aria-hidden>
+      <span className="mx-1 text-rule" aria-hidden>
         /
       </span>
       <StatusOption name="couple" isSelected={isCouple} onSelect={() => onChange(true)}>
@@ -110,7 +110,7 @@ function StatusOption({
     <button
       type="button"
       data-demo={name}
-      className="cursor-pointer rounded-t-[2px] border-b-2 border-transparent px-[0.08em] font-medium text-muted transition-[color,border-color,background-color] duration-150 ease-[ease] hover:bg-accent-wash hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sage aria-pressed:border-copper aria-pressed:text-foreground"
+      className="cursor-pointer rounded-t border-b-2 border-transparent px-0.5 font-medium text-muted transition-colors duration-150 hover:bg-accent-wash hover:text-foreground aria-pressed:border-copper aria-pressed:text-foreground"
       aria-pressed={isSelected}
       onClick={onSelect}
     >

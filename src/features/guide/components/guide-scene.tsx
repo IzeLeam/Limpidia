@@ -4,8 +4,8 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode, type SubmitEvent
 import { cn } from "@/lib/cn";
 
 // On one column, with the blur, less than the page margin: the page does not widen during the entrance
-const ENTER_FROM_RIGHT = "[--enter-from:8px] min-[921px]:[--enter-from:36px]";
-const ENTER_FROM_LEFT = "[--enter-from:-8px] min-[921px]:[--enter-from:-36px]";
+const ENTER_FROM_RIGHT = "[--enter-from:8px] lg:[--enter-from:36px]";
+const ENTER_FROM_LEFT = "[--enter-from:-8px] lg:[--enter-from:-36px]";
 
 /** The stage of the current step: it enters from the side the member is heading to, takes the focus, and Enter moves on. */
 export function GuideScene({
@@ -54,7 +54,7 @@ export function GuideScene({
       key={stepId}
       ref={form}
       className={cn(
-        "max-w-[720px] animate-enter-step",
+        "max-w-3xl animate-enter-step",
         isGoingBack ? ENTER_FROM_LEFT : ENTER_FROM_RIGHT,
       )}
       noValidate
@@ -71,7 +71,7 @@ export function SceneTitle({ children }: { children: ReactNode }) {
   return (
     <h1
       tabIndex={-1}
-      className="font-serif text-[clamp(2.125rem,4.2vw,3.75rem)] leading-[1.05] font-[420] tracking-[-0.02em] text-balance italic outline-none"
+      className="font-serif text-4xl leading-none font-normal tracking-tight text-balance italic outline-none lg:text-5xl xl:text-6xl"
     >
       {children}
     </h1>
@@ -81,7 +81,7 @@ export function SceneTitle({ children }: { children: ReactNode }) {
 /** The buttons at the bottom of a step, the main one first. */
 export function SceneActions({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-9 flex flex-wrap items-center gap-2.5 max-[481px]:*:flex-1 max-[481px]:*:first:flex-[1_0_100%]">
+    <div className="mt-9 flex flex-wrap items-center gap-2.5 max-sm:*:flex-1 max-sm:*:first:flex-[1_0_100%]">
       {children}
     </div>
   );

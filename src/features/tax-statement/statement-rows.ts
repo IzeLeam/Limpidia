@@ -1,9 +1,9 @@
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { type ReductionAmounts } from "@/features/tax-engine/steps/reductions";
+import { getTaxParameters } from "@/features/tax-engine/tax-years";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
-import { formatEuros, formatNumber } from "@/lib/format";
-
-import { formatDecrease, formatIncrease } from "./signed-amount";
+import { formatEuros, formatNumber, formatRate } from "@/lib/format";
+import { formatDecrease, formatIncrease } from "@/lib/signed-amount";
 
 export type RowKind = "plain" | "detail" | "subtotal" | "total";
 export type StatementRow = { label: string; amount: string; kind: RowKind };
@@ -117,7 +117,8 @@ function creditRows(result: TaxResult): StatementRow[] {
 /** From the scale to the net tax. */
 export function taxRows(result: TaxResult, answers: Answers): StatementRow[] {
   const { shares } = result;
-  const overseasRate = answers.residence === "G" ? "40" : "30";
+  const { overseas, lumpSumPensions, taxBreaksCap } = getTaxParameters(result.taxYear);
+  const overseasRate = overseas[answers.residence === "G" ? "G" : "I"]?.rate ?? 0;
   return [
     row(
       `Quotient familial (${formatNumber(shares)} part${shares > 1 ? "s" : ""})`,
@@ -131,15 +132,21 @@ export function taxRows(result: TaxResult, answers: Answers): StatementRow[] {
     ...added("Impôt sur les revenus exceptionnels (quotient 4)", result.exceptionalIncomeTax),
     ...removed("Application du taux effectif", result.effectiveRateEffect),
     row("Impôt brut", formatEuros(result.grossTax), "subtotal"),
-    ...removed(`Réduction outre-mer (${overseasRate} %)`, result.overseasReduction),
+    ...removed(`Réduction outre-mer (${formatRate(overseasRate)})`, result.overseasReduction),
     ...removed("Décote", result.lowIncomeDiscount),
     ...reductionRows(result),
-    ...added("Plafonnement global des avantages fiscaux (10 000 €)", result.taxBreaksClawback),
+    ...added(
+      `Plafonnement global des avantages fiscaux (${formatEuros(taxBreaksCap)})`,
+      result.taxBreaksClawback,
+    ),
     ...added(
       `Prélèvement forfaitaire unique sur ${formatEuros(result.flatTaxBase)} de capitaux mobiliers et plus-values`,
       result.flatTax,
     ),
-    ...added("Prélèvement de 7,5 % sur pensions en capital", result.lumpSumPensionTax),
+    ...added(
+      `Prélèvement de ${formatRate(lumpSumPensions)} sur pensions en capital`,
+      result.lumpSumPensionTax,
+    ),
     ...added("Contribution exceptionnelle sur les hauts revenus", result.cehr),
     ...added("Contribution différentielle sur les hauts revenus", result.cdhr),
     ...added("Reprise de réductions ou de crédits d'impôt", parseAmount(answers["8TF"])),
@@ -157,17 +164,22 @@ export function taxRows(result: TaxResult, answers: Answers): StatementRow[] {
 
 /** What is already paid, down to what is left to pay. */
 export function paymentRows(result: TaxResult, answers: Answers): StatementRow[] {
+  const { investmentIncome } = getTaxParameters(result.taxYear);
   return [
     ...removed("Prélèvement à la source déjà payé", result.withheldTax),
     ...removed("Acomptes déjà payés", result.instalmentsPaid),
     ...added("Impôt déjà rendu", result.refundsReceived),
-    ...removed("Acompte de 12,8 % sur capitaux mobiliers", parseAmount(answers["2CK"])),
+    ...removed(
+      `Acompte de ${formatRate(investmentIncome.flatTax)} sur capitaux mobiliers`,
+      parseAmount(answers["2CK"]),
+    ),
     ...added("Avance de réductions et crédits reçue", parseAmount(answers["8EA"])),
     balanceRow(result.balance),
   ];
 }
 
 export function socialLevyRows(result: TaxResult, answers: Answers): StatementRow[] {
+  const { socialLevies, collectionThreshold } = getTaxParameters(result.taxYear);
   const uncollected = result.socialLevies === 0 ? result.totalLevies : 0;
   const hasInstalments = result.leviesAlreadyPaid > 0;
   return [
@@ -178,11 +190,22 @@ export function socialLevyRows(result: TaxResult, answers: Answers): StatementRo
     ),
     ...shown("Placements non prélevés par la banque", result.unwithheldInvestmentIncome),
     ...shown("Revenus à soumettre à la CSG et à la CRDS (2DI)", parseAmount(answers["2DI"])),
-    ...shown("CSG et CRDS (9,7 %)", result.rentalCsgCrds, "detail"),
-    ...shown("CSG et CRDS (11,1 %)", result.investmentCsgCrdsDue, "detail"),
-    row("Prélèvement de solidarité (7,5 %)", formatEuros(result.solidarityLevy), "detail"),
+    ...shown(`CSG et CRDS (${formatRate(socialLevies.csgCrds)})`, result.rentalCsgCrds, "detail"),
+    ...shown(
+      `CSG et CRDS (${formatRate(socialLevies.investmentCsgCrds)})`,
+      result.investmentCsgCrdsDue,
+      "detail",
+    ),
+    row(
+      `Prélèvement de solidarité (${formatRate(socialLevies.solidarity)})`,
+      formatEuros(result.solidarityLevy),
+      "detail",
+    ),
     ...removed("Crédit d'impôt sur vos loyers étrangers", result.foreignLevyCredit, "detail"),
-    ...removed("Non mis en recouvrement (inférieur à 61 €)", uncollected),
+    ...removed(
+      `Non mis en recouvrement (inférieur à ${formatEuros(collectionThreshold)})`,
+      uncollected,
+    ),
     row(
       "Prélèvements sociaux",
       formatEuros(result.socialLevies),

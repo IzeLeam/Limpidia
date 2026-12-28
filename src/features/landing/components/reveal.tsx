@@ -6,12 +6,12 @@ import { cn } from "@/lib/cn";
 // --order delays an element after its neighbours.
 
 const BLOCK =
-  "data-[reveal=hidden]:translate-y-7 data-[reveal=hidden]:opacity-0 data-[reveal=shown]:transition-[opacity,translate] data-[reveal=shown]:delay-[calc(var(--order)*90ms)] data-[reveal=shown]:duration-[900ms,1100ms] data-[reveal=shown]:ease-out-expo";
+  "data-[reveal=hidden]:translate-y-7 data-[reveal=hidden]:opacity-0 data-[reveal=shown]:transition data-[reveal=shown]:delay-[calc(var(--order)*90ms)] data-[reveal=shown]:duration-[900ms,1100ms] data-[reveal=shown]:ease-out-expo";
 
 /** The window behind which a text rises. */
 const MASK = "[clip-path:inset(-0.1em_-0.3em_-0.16em)]";
 const RISING =
-  "group-data-[reveal=hidden]/reveal:translate-y-[125%] group-data-[reveal=shown]/reveal:transition-[translate] group-data-[reveal=shown]/reveal:delay-[calc(var(--order,0)*70ms)] group-data-[reveal=shown]/reveal:duration-900 group-data-[reveal=shown]/reveal:ease-out-expo";
+  "group-data-[reveal=hidden]/reveal:translate-y-5/4 group-data-[reveal=shown]/reveal:transition-transform group-data-[reveal=shown]/reveal:delay-[calc(var(--order,0)*70ms)] group-data-[reveal=shown]/reveal:duration-900 group-data-[reveal=shown]/reveal:ease-out-expo";
 
 /** A block that fades in while it rises. `order`: its turn among its neighbours. */
 export function RevealBlock({
@@ -58,22 +58,17 @@ export function RevealHeading({
   title,
   emphasis,
   onInk,
-  className,
 }: {
   id: string;
   title: string;
   emphasis: string;
   onInk?: boolean;
-  className?: string;
 }) {
   return (
     <h2
       id={id}
       data-reveal=""
-      className={cn(
-        "group/reveal heading text-[clamp(2.25rem,4.2vw,4rem)] leading-[1.04] font-[420] tracking-[-0.02em]",
-        className,
-      )}
+      className="group/reveal heading text-4xl leading-none font-normal tracking-tight lg:text-5xl xl:text-6xl"
     >
       <RisingWords text={title} firstOrder={0} />
       <em className={cn("italic", onInk ? "text-sage" : "text-accent")}>

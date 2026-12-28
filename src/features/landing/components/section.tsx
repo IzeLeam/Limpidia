@@ -15,11 +15,11 @@ type SectionHeaderProps = {
 
 export function SectionHeader({ id, title, emphasis, lead, onInk }: SectionHeaderProps) {
   return (
-    <div className="mb-[clamp(1.75rem,4vh,2.5rem)] grid items-end gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)]">
+    <div className="mb-8 grid items-end gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)]">
       <RevealHeading id={id} title={title} emphasis={emphasis} onInk={onInk} />
       <RevealText
         className={cn(
-          "max-w-[38ch] text-[clamp(1.0625rem,1.2vw,1.1875rem)] text-balance lg:justify-self-end lg:pb-[0.35rem]",
+          "max-w-sm text-lg text-balance lg:justify-self-end lg:pb-1.5",
           onInk ? "text-sage" : "text-muted",
         )}
       >
@@ -36,10 +36,7 @@ export function Section({
   ...header
 }: SectionHeaderProps & { className?: string; children: ReactNode }) {
   return (
-    <section
-      className={cn("page-container py-[clamp(3rem,8vh,5rem)]", className)}
-      aria-labelledby={header.id}
-    >
+    <section className={cn("page-container py-16", className)} aria-labelledby={header.id}>
       <SectionHeader {...header} />
       {children}
     </section>
@@ -58,10 +55,7 @@ export function InkSection({
 }) {
   return (
     <section
-      className={cn(
-        "relative overflow-clip bg-ink py-[clamp(3rem,8vh,5rem)] text-ivory",
-        className,
-      )}
+      className={cn("relative overflow-clip py-16 ink-panel", className)}
       aria-labelledby={labelledBy}
     >
       {children}

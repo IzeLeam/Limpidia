@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SpeechBubble } from "@/features/mascot/components/speech-bubble";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { useTaxForm } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 
@@ -10,12 +11,12 @@ type Placement = "row" | "field" | "checkbox";
 
 /** Fields go side by side on large screens and a label may take two lines: the "?" is then at the bottom, its bubble too. */
 const PLACEMENTS: Record<Placement, { row?: string; button: string; bubble?: string }> = {
-  row: { button: "-mt-[5px] -mb-[3px]" },
-  checkbox: { button: "-mb-[3px]" },
+  row: { button: "-mt-1.5 -mb-1" },
+  checkbox: { button: "-mb-1" },
   field: {
-    row: "min-[1100px]:items-end",
-    button: "-mt-[5px] -mb-[3px] min-[1100px]:-mt-2 min-[1100px]:mb-0",
-    bubble: "min-[1100px]:top-[calc(100%-39px)]",
+    row: "xl:items-end",
+    button: "-mt-1.5 -mb-1 xl:-mt-2 xl:mb-0",
+    bubble: "xl:top-[calc(100%-39px)]",
   },
 };
 
@@ -25,7 +26,7 @@ export function WithHelp({
   placement = "row",
   children,
 }: {
-  code: string;
+  code: AnswerCode;
   placement?: Placement;
   children: ReactNode;
 }) {
@@ -43,7 +44,7 @@ export function WithHelp({
       <button
         type="button"
         className={cn(
-          "grid size-[30px] flex-none cursor-pointer place-items-center rounded-full font-serif text-[17px] leading-none text-accent transition-[background-color] duration-150 hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage aria-expanded:text-transparent",
+          "grid size-8 flex-none cursor-pointer place-items-center rounded-full font-serif text-lg leading-none text-accent transition-colors duration-150 hover:bg-foreground/10 aria-expanded:text-transparent",
           placed.button,
         )}
         data-mascot-target
@@ -58,7 +59,7 @@ export function WithHelp({
         <SpeechBubble
           floating
           heading={question}
-          className={cn("text-[15px]", placed.bubble)}
+          className={cn("text-base", placed.bubble)}
           id={bubbleId}
         >
           {answer}

@@ -47,7 +47,7 @@ export function WithdrawalForm({
   return (
     <div className="max-w-2xl">
       <ContractDetails contract={contract} />
-      <p className="mt-6 text-[17px]">
+      <p className="mt-6 text-lg">
         Vous serez remboursé en totalité et Plus se refermera. Votre dossier et vos comparaisons
         restent dans votre compte.
       </p>
@@ -74,7 +74,7 @@ function ContractDetails({ contract }: { contract: Contract }) {
       {rows.map(([label, value]) => (
         <div
           key={label}
-          className="flex flex-wrap items-center justify-between gap-x-4 py-4 text-[15px]"
+          className="flex flex-wrap items-center justify-between gap-x-4 py-4 text-base"
         >
           <dt className="text-muted">{label}</dt>
           <dd className="font-semibold">{value}</dd>

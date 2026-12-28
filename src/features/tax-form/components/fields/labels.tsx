@@ -12,7 +12,7 @@ export function BoxCode({ code, className }: { code: string; className?: string 
   return (
     <span
       className={cn(
-        "mr-2 inline-block min-w-[2.7em] text-[12px] font-bold tracking-[0.02em] text-accent",
+        "mr-2 inline-block min-w-8 text-xs font-bold tracking-wide text-accent",
         className,
       )}
     >
@@ -21,7 +21,7 @@ export function BoxCode({ code, className }: { code: string; className?: string 
   );
 }
 
-export const FIELD_LABEL = "mb-1.5 block text-[14px] text-muted";
+export const FIELD_LABEL = "mb-1.5 block text-sm text-muted";
 
 /** Says what the boxes below have in common. */
 export function GroupLabel({ children }: { children: ReactNode }) {

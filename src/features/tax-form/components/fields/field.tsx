@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
+import { entriesOf } from "@/lib/entries-of";
 
 import { BoxInput, EuroInput } from "./box-input";
 import { BoxCode, FIELD_LABEL, isOfficialCode } from "./labels";
@@ -15,7 +17,7 @@ import { WithHelp } from "./with-help";
 export function FieldFrame({ isChanged, children }: { isChanged?: boolean; children: ReactNode }) {
   return (
     <div
-      className="mb-4 min-[1100px]:row-span-4 min-[1100px]:grid min-[1100px]:grid-rows-subgrid"
+      className="mb-4 xl:row-span-4 xl:grid xl:grid-rows-subgrid"
       data-field
       data-half-width
       data-changed={isChanged || undefined}
@@ -31,7 +33,7 @@ export function Field({
   label,
   children,
 }: {
-  code: string;
+  code: AnswerCode;
   label: ReactNode;
   children: ReactNode;
 }) {
@@ -52,7 +54,7 @@ export function Field({
 }
 
 /** An amount in euros. */
-export function AmountField({ code, children }: { code: string; children: ReactNode }) {
+export function AmountField({ code, children }: { code: AnswerCode; children: ReactNode }) {
   return (
     <Field code={code} label={children}>
       <EuroInput code={code} />
@@ -61,8 +63,8 @@ export function AmountField({ code, children }: { code: string; children: ReactN
 }
 
 /** Amounts one after the other: their labels, by box code. */
-export function AmountFields({ labels }: { labels: Record<string, ReactNode> }) {
-  return Object.entries(labels).map(([code, label]) => (
+export function AmountFields({ labels }: { labels: Partial<Record<AnswerCode, ReactNode>> }) {
+  return entriesOf(labels).map(([code, label]) => (
     <AmountField key={code} code={code}>
       {label}
     </AmountField>
@@ -70,7 +72,7 @@ export function AmountFields({ labels }: { labels: Record<string, ReactNode> }) 
 }
 
 /** A number of people. */
-export function CountField({ code, children }: { code: string; children: ReactNode }) {
+export function CountField({ code, children }: { code: AnswerCode; children: ReactNode }) {
   return (
     <Field code={code} label={children}>
       <BoxInput code={code} kind="count" />

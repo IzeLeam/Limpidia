@@ -1,11 +1,5 @@
-import {
-  ExternalLink,
-  List,
-  ListItem,
-  Paragraph,
-  ProseSection,
-  Subheading,
-} from "@/features/legal/components/prose";
+import { List, ListItem, Paragraph, ProseSection, Subheading } from "@/components/ui/prose";
+import { ExternalLink } from "@/components/ui/text-link";
 import { listSources } from "@/features/methodology/sources";
 
 export function SourcesSection() {

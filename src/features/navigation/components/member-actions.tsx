@@ -8,7 +8,7 @@ export function MemberActions({ account }: { account: Account }) {
   return (
     <>
       {account.plan === "free" && (
-        <ButtonLink href="/tarifs" className="hidden h-10 px-4 md:inline-flex">
+        <ButtonLink href="/tarifs" size="sm" className="hidden md:inline-flex">
           Passer à Plus
         </ButtonLink>
       )}

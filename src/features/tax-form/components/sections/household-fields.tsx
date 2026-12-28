@@ -1,4 +1,5 @@
 import { FAMILY_STATUSES, RESIDENCES } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { BoxGrid } from "@/features/tax-form/components/fields/box-grid";
 import {
   CheckboxField,
@@ -12,6 +13,7 @@ import { Notice } from "@/features/tax-form/components/fields/messages";
 import { SelectField } from "@/features/tax-form/components/fields/select-field";
 import { useTaxForm } from "@/features/tax-form/components/tax-form-context";
 import { DEPENDANT_BIRTH_YEARS } from "@/features/tax-form/grid-rows";
+import { entriesOf } from "@/lib/entries-of";
 
 const ORDINALS = ["1er", "2e", "3e", "4e", "5e", "6e"];
 
@@ -67,7 +69,7 @@ export function HouseholdFields() {
       <Notice>{texts["0BT"]}</Notice>
 
       <GroupLabel>Personnes à charge</GroupLabel>
-      {Object.entries(DEPENDANTS).map(([code, label]) => (
+      {entriesOf(DEPENDANTS).map(([code, label]) => (
         <DependantField key={code} code={code} label={label} />
       ))}
 
@@ -79,7 +81,7 @@ export function HouseholdFields() {
 }
 
 /** How many dependants of one kind, then the birth year of each when the official form asks for it. */
-function DependantField({ code, label }: { code: string; label: string }) {
+function DependantField({ code, label }: { code: AnswerCode; label: string }) {
   return (
     <>
       <CountField code={code}>{label}</CountField>

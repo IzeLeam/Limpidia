@@ -1,5 +1,6 @@
+import { Paragraph, ProseSection } from "@/components/ui/prose";
+import { TextLink } from "@/components/ui/text-link";
 import { seller } from "@/config/seller";
-import { Paragraph, ProseLink, ProseSection } from "@/features/legal/components/prose";
 
 import { LearnMore } from "./learn-more";
 
@@ -37,7 +38,7 @@ export function VerificationSection() {
       {contact && (
         <Paragraph>
           Un montant vous semble faux ? Écrivez à{" "}
-          <ProseLink href={`mailto:${contact}`}>{contact}</ProseLink>, sans joindre de document
+          <TextLink href={`mailto:${contact}`}>{contact}</TextLink>, sans joindre de document
           fiscal. Nous vérifions et corrigeons si besoin.
         </Paragraph>
       )}

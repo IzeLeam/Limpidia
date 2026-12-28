@@ -7,7 +7,7 @@ type User = { id: string; email: string; role?: string | null };
 export function UserTable({ users, currentUserId }: { users: User[]; currentUserId: string }) {
   return (
     <div className="overflow-x-auto border-t border-rule">
-      <table className="w-full text-left text-[15px]">
+      <table className="w-full text-left text-base">
         <thead>
           <tr className="border-b border-rule text-muted">
             <th className="py-3 pr-6 font-medium">Adresse e-mail</th>

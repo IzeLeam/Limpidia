@@ -12,3 +12,6 @@ export const CURRENT_VERSION: CiphertextVersion = "v2";
 
 export const isKnownVersion = (version: string): version is CiphertextVersion =>
   CIPHERTEXT_VERSIONS.some((known) => known === version);
+
+/** Identifies one encrypted block: its initialisation vector, drawn at random for each. */
+export const revisionOf = (ciphertext: string) => ciphertext.split(".")[1];

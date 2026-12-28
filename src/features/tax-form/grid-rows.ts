@@ -7,7 +7,7 @@ export const MEMBER_BOXES = [0, 1, 2, 3].map((member) => memberBoxes(member));
 export type MemberRow = keyof (typeof MEMBER_BOXES)[number];
 
 /** One box per member of the household. */
-export const rowCodes = (row: MemberRow): string[] => MEMBER_BOXES.map((boxes) => boxes[row]);
+export const rowCodes = (row: MemberRow) => MEMBER_BOXES.map((boxes) => boxes[row]);
 
 // Wages and pensions, in the order of the official form
 export const WAGE_ROWS: [row: MemberRow, label: string, type?: "checkbox"][] = [
@@ -44,25 +44,25 @@ export const PENSION_ROWS: [row: MemberRow, label: string][] = [
 ];
 
 /** Columns: first declarant, second declarant, dependant. */
-export const RETIREMENT_ROWS: [label: string, codes: string[]][] = [
+export const RETIREMENT_ROWS = [
   ["Cotisations PERP, Préfon, Corem, CGOS et assimilés", ["6RS", "6RT", "6RU"]],
   ["Cotisations aux plans d'épargne retraite (PER)", ["6NS", "6NT", "6NU"]],
   ["Plafond de déduction indiqué sur l'avis d'imposition", ["6PS", "6PT", "6PU"]],
   ["Cotisations aux PER déduites de vos bénéfices professionnels", ["6OS", "6OT", "6OU"]],
   ["Autres cotisations déjà déduites de vos bénéfices ou de votre salaire", ["6QS", "6QT", "6QU"]],
-];
+] as const;
 
 /** Tax and social levies already paid or refunded. Columns: first declarant, second declarant. */
-export const PAYMENT_ROWS: [label: string, codes: [string, string]][] = [
+export const PAYMENT_ROWS = [
   ["Impôt retenu sur les salaires et pensions", ["8HV", "8IV"]],
   ["Acomptes d'impôt sur le revenu payés", ["8HW", "8IW"]],
   ["Acomptes de prélèvements sociaux payés", ["8HX", "8IX"]],
   ["Impôt sur le revenu déjà rendu", ["8HY", "8IY"]],
   ["Prélèvements sociaux déjà rendus", ["8HZ", "8IZ"]],
-];
+] as const;
 
 /** One birth year per dependant declared in the count box. The return asks for them, the calculation ignores them. */
-export const DEPENDANT_BIRTH_YEARS: [countCode: string, label: string, codes: string[]][] = [
+export const DEPENDANT_BIRTH_YEARS = [
   ["0CF", "Années de naissance des enfants à charge", ["0F0", "0F1", "0F2", "0F3", "0F4", "0F5"]],
   [
     "0CG",
@@ -80,4 +80,4 @@ export const DEPENDANT_BIRTH_YEARS: [countCode: string, label: string, codes: st
     ["0I1", "0I2", "0I3"],
   ],
   ["0CR", "Années de naissance des personnes invalides", ["0R0", "0R1", "0R2"]],
-];
+] as const;

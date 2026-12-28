@@ -1,6 +1,5 @@
-import { formatEuros } from "@/lib/format";
+import { formatEuros, formatRate } from "@/lib/format";
 
-import { formatRate } from "./format-rate";
 import { CURRENT_RULES, PREVIOUS_RULES } from "./tax-years";
 
 type TaxYear = typeof CURRENT_RULES | typeof PREVIOUS_RULES;

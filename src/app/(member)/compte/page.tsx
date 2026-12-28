@@ -10,9 +10,9 @@ import { auth } from "@/features/auth/auth";
 import { roleName } from "@/features/auth/permissions";
 import { requireSession } from "@/features/auth/session";
 import { billingEnabled } from "@/features/billing/config";
-import { getPurchase, hasPlusAccess } from "@/features/billing/purchases";
+import { hasPlusAccess } from "@/features/billing/purchases";
 import { CURRENT_SEASON } from "@/features/billing/season";
-import { canWithdraw } from "@/features/billing/withdrawal-period";
+import { findWithdrawablePurchase } from "@/features/billing/withdrawal";
 
 export const metadata = { title: "Mon compte" };
 
@@ -36,7 +36,7 @@ export default async function AccountPage() {
             </AccountSection>
           )}
           <AccountSection id="deletion-title" title="Supprimer le compte">
-            <p className="mb-5 flex items-start gap-3 text-[15px] text-muted">
+            <p className="mb-5 flex items-start gap-3 text-base text-muted">
               <Icon name="security" className="size-6 shrink-0 text-copper" />
               Vos données sont chiffrées dans votre navigateur : sans votre mot de passe ou votre
               kit de secours, personne ne peut les lire, pas même nous.
@@ -59,7 +59,7 @@ function IdentitySection({ name, email, role }: { name: string; email: string; r
     <AccountSection id="identity-title" title="Identité">
       <dl className="divide-y divide-line">
         {rows.map(({ label, value }) => (
-          <div key={label} className="flex items-center justify-between gap-4 py-4 text-[15px]">
+          <div key={label} className="flex items-center justify-between gap-4 py-4 text-base">
             <dt className="text-muted">{label}</dt>
             <dd className="truncate font-semibold">{value}</dd>
           </div>
@@ -70,15 +70,18 @@ function IdentitySection({ name, email, role }: { name: string; email: string; r
 }
 
 async function PlanSection({ userId }: { userId: string }) {
-  const [hasPlus, purchase] = await Promise.all([hasPlusAccess(userId), getPurchase(userId)]);
+  const [hasPlus, withdrawable] = await Promise.all([
+    hasPlusAccess(userId),
+    findWithdrawablePurchase(userId),
+  ]);
   return (
     <AccountSection id="plan-title" title={`Formule ${hasPlus ? "Plus" : "gratuite"}`}>
-      <p className="text-[15px] text-muted">
+      <p className="text-base text-muted">
         {hasPlus
           ? `Ouverte pour la saison ${CURRENT_SEASON}. Rien n’est reconduit.`
           : "Votre dossier et son calcul. Plus ajoute les comparaisons et la déclaration case par case."}
       </p>
-      {hasPlus && canWithdraw(purchase) && (
+      {withdrawable && (
         <ButtonLink href="/retractation" className="mt-5">
           Renoncer au contrat ici
         </ButtonLink>

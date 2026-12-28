@@ -1,8 +1,8 @@
-import { Paragraph, ProseSection } from "@/features/legal/components/prose";
+import { Paragraph, ProseSection } from "@/components/ui/prose";
 
 export function EstimateSection() {
   return (
-    <ProseSection id="valeur" title="Ce que vaut le résultat">
+    <ProseSection id="estimate" title="Ce que vaut le résultat">
       <Paragraph>
         C’est une estimation. Seule l’administration fixe le montant que vous devez, dans votre avis
         d’impôt. Limpidia n’a aucun lien avec elle et ne donne pas de conseil fiscal personnalisé.

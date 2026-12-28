@@ -1,6 +1,5 @@
 // The building blocks of a long text: legal notices, terms of sale, methodology. Margins depend on what comes before.
-import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -23,7 +22,7 @@ export function ProseSection({
 }
 
 export function Heading({ children }: { children: ReactNode }) {
-  return <h2 className="mt-10 font-serif text-2xl/[1.2] font-[450]">{children}</h2>;
+  return <h2 className="mt-10 font-serif text-2xl/[1.2] font-normal">{children}</h2>;
 }
 
 export function Subheading({ children }: { children: ReactNode }) {
@@ -41,19 +40,5 @@ export function List({ children }: { children: ReactNode }) {
 }
 
 export function ListItem({ children }: { children: ReactNode }) {
-  return <li className="mt-[0.4rem] pl-1 text-pretty marker:text-copper">{children}</li>;
-}
-
-export function ProseLink(props: ComponentProps<typeof Link>) {
-  return (
-    <Link
-      className="font-semibold underline decoration-rule decoration-auto underline-offset-4 hover:decoration-current"
-      {...props}
-    />
-  );
-}
-
-/** Opens in a new tab, so that the reader keeps their place in the text. */
-export function ExternalLink(props: ComponentProps<typeof Link>) {
-  return <ProseLink target="_blank" rel="noreferrer" {...props} />;
+  return <li className="mt-1.5 pl-1 text-pretty marker:text-copper">{children}</li>;
 }

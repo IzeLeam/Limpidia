@@ -2,41 +2,47 @@
 import { useEffect, useRef, useState } from "react";
 
 import { formatEuros } from "@/lib/format";
+import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
 
 const DURATION_MS = 450;
 
-// Le montant défile de l'ancienne valeur à la nouvelle ; les lecteurs d'écran n'entendent que la valeur finale.
+const easeOut = (progress: number) => 1 - (1 - progress) ** 3;
+
+/** An amount that runs from its former value to the new one. Screen readers only hear the final one. */
 export function AnimatedAmount({ value, from = value }: { value: number; from?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const displayed = useRef(from);
-  // Texte écrit une seule fois par React : l'animation le pilote ensuite
-  const [initiale] = useState(from);
+  // React writes this text only once: the animation takes over from there
+  const [initialAmount] = useState(from);
+
   useEffect(() => {
-    const el = ref.current;
+    const element = ref.current;
     const startAmount = displayed.current;
-    if (!el || startAmount === value) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!element || startAmount === value) return;
+    if (prefersReducedMotion()) {
       displayed.current = value;
-      el.textContent = formatEuros(value);
-      el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+      element.textContent = formatEuros(value);
+      element.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
       return;
     }
-    const t0 = performance.now();
-    let raf = 0;
-    const pas = (t: number) => {
-      const p = Math.min(1, (t - t0) / DURATION_MS);
-      displayed.current = p < 1 ? startAmount + (value - startAmount) * (1 - (1 - p) ** 3) : value;
-      el.textContent = formatEuros(displayed.current);
-      if (p < 1) raf = requestAnimationFrame(pas);
+    const startTime = performance.now();
+    let frame = 0;
+    const step = (time: number) => {
+      const progress = Math.min(1, (time - startTime) / DURATION_MS);
+      displayed.current =
+        progress < 1 ? startAmount + (value - startAmount) * easeOut(progress) : value;
+      element.textContent = formatEuros(displayed.current);
+      if (progress < 1) frame = requestAnimationFrame(step);
     };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
   }, [value]);
+
   return (
     <>
       <span className="sr-only">{formatEuros(value)}</span>
       <span ref={ref} aria-hidden>
-        {formatEuros(initiale)}
+        {formatEuros(initialAmount)}
       </span>
     </>
   );

@@ -10,5 +10,5 @@ export function DecryptedTaxFile({ ciphertext }: { ciphertext: string | null }) 
     decryptTaxFile(ciphertext, key, userId),
   );
   if (!answers) return null;
-  return <TaxFileEditor initialAnswers={answers} isNew={!ciphertext} />;
+  return <TaxFileEditor initialAnswers={answers} savedCiphertext={ciphertext} />;
 }

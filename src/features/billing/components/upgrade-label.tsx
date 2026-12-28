@@ -4,7 +4,7 @@ export function UpgradeLabel({ discount }: { discount?: number }) {
     <>
       Passer à Plus
       {discount && (
-        <span className="rounded-[3px] bg-on-primary px-2 py-0.5 text-[0.875rem] font-bold text-primary">
+        <span className="rounded bg-on-primary px-2 py-0.5 text-sm font-bold text-primary">
           −{discount} %
         </span>
       )}

@@ -15,10 +15,10 @@ export function VaultForm({
   return (
     <section className="max-w-md" aria-labelledby="vault-title">
       <form onSubmit={onSubmit} className="space-y-3">
-        <h2 id="vault-title" className="heading text-[22px]">
+        <h2 id="vault-title" className="heading text-2xl">
           {title}
         </h2>
-        <p className="text-[15px] text-muted">{description}</p>
+        <p className="text-base text-muted">{description}</p>
         {children}
       </form>
     </section>

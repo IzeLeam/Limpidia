@@ -20,11 +20,14 @@ export function VaultGate({
   userId,
   vaultKey: serverKey,
   hasPassword,
+  title,
   children,
 }: {
   userId: string;
   vaultKey: VaultKey | null;
   hasPassword: boolean;
+  /** For screen readers, on a page whose own title comes with its content. */
+  title?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -55,38 +58,54 @@ export function VaultGate({
     router.refresh();
   }
 
+  const lockedTitle = title && <h1 className="sr-only">{title}</h1>;
+
   switch (state.status) {
     case "loading":
       return null;
 
     case "create":
-      return <CreateVaultForm hasPassword={hasPassword} onCreated={showKit} />;
+      return (
+        <>
+          {lockedTitle}
+          <CreateVaultForm hasPassword={hasPassword} onCreated={showKit} />
+        </>
+      );
 
     case "unlock":
       return (
-        <UnlockForm
-          vaultKey={state.vaultKey}
-          hasPassword={hasPassword}
-          onUnlocked={(dek) => openVault(dek, state.vaultKey)}
-          onUseKit={() => setState({ ...state, status: "recover" })}
-        />
+        <>
+          {lockedTitle}
+          <UnlockForm
+            vaultKey={state.vaultKey}
+            hasPassword={hasPassword}
+            onUnlocked={(dek) => openVault(dek, state.vaultKey)}
+            onUseKit={() => setState({ ...state, status: "recover" })}
+          />
+        </>
       );
 
     case "recover":
       return (
-        <RecoverForm
-          vaultKey={state.vaultKey}
-          hasPassword={hasPassword}
-          onRecovered={openVault}
-          onBack={() => setState({ ...state, status: "unlock" })}
-          onDeleted={onVaultDeleted}
-        />
+        <>
+          {lockedTitle}
+          <RecoverForm
+            vaultKey={state.vaultKey}
+            hasPassword={hasPassword}
+            onRecovered={openVault}
+            onBack={() => setState({ ...state, status: "unlock" })}
+            onDeleted={onVaultDeleted}
+          />
+        </>
       );
 
     case "show-kit": {
       const { kit, dek, vaultKey } = state;
       return (
-        <RecoveryKit kit={kit} onContinue={() => setState({ status: "open", vaultKey, dek })} />
+        <>
+          {lockedTitle}
+          <RecoveryKit kit={kit} onContinue={() => setState({ status: "open", vaultKey, dek })} />
+        </>
       );
     }
 

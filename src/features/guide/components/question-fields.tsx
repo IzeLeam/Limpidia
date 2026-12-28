@@ -1,14 +1,14 @@
 import { activeFields } from "@/features/guide/questionnaire";
 import { type Field, type Question } from "@/features/guide/questions/question";
 import { type Answers } from "@/features/tax-form/answers";
-import { INTEGER_BOXES } from "@/features/tax-form/boxes";
+import { INTEGER_BOXES, isOneOf } from "@/features/tax-form/boxes";
 import { type Validation } from "@/features/tax-form/validation";
 import { cn } from "@/lib/cn";
 
-import { AmountField } from "./amount-field";
-import { CountField } from "./count-field";
+import { GuideAmountField } from "./guide-amount-field";
+import { GuideCountField } from "./guide-count-field";
 
-const isCount = (field: Field) => INTEGER_BOXES.includes(field.code);
+const isCount = (field: Field) => isOneOf(INTEGER_BOXES, field.code);
 
 export function QuestionFields({
   question,
@@ -30,7 +30,7 @@ export function QuestionFields({
     <div
       className={cn("mt-9", {
         "border-t border-rule": isCountList,
-        "max-w-[460px]": isSingle,
+        "max-w-md": isSingle,
         "grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-end gap-x-10 gap-y-7":
           !isCountList && !isSingle,
       })}
@@ -43,9 +43,9 @@ export function QuestionFields({
           onChange: (value: string) => onChange(field.code, value),
         };
         return isCount(field) ? (
-          <CountField key={field.code} {...fieldProps} />
+          <GuideCountField key={field.code} {...fieldProps} />
         ) : (
-          <AmountField
+          <GuideAmountField
             key={field.code}
             {...fieldProps}
             size={isSingle ? "large" : "normal"}

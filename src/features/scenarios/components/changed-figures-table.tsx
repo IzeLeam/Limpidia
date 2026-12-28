@@ -1,6 +1,6 @@
 import { Cell, FigureTable, HeadCell } from "@/components/ui/figure-table";
+import { PanelHeading } from "@/components/ui/panel-text";
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
-import { PanelHeading } from "@/features/tax-statement/components/panel-text";
 import { formatEuros, formatNumber, formatPercent } from "@/lib/format";
 
 const FIGURES: { label: string; format: (result: TaxResult) => string }[] = [

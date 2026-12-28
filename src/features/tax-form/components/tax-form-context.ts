@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 
 import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { describeAnswer } from "@/features/tax-form/describe-answer";
 import { type Explanation } from "@/features/tax-form/explanations/explanation";
 import { type Validation } from "@/features/tax-form/validation";
@@ -28,7 +29,7 @@ export function useTaxForm() {
 }
 
 /** Everything a field needs to know about its box. */
-export function useBox(code: string) {
+export function useBox(code: AnswerCode) {
   const { answers, onChange, validation, baseAnswers } = useTaxForm();
   const isDisabled = validation.disabledBoxes.has(code);
   const setValue = (value: AnswerValue) => onChange(code, value);

@@ -1,4 +1,5 @@
 import { Disclosure } from "@/components/ui/disclosure";
+import { PanelHeading, PanelNote } from "@/components/ui/panel-text";
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { type Answers } from "@/features/tax-form/answers";
 import { statementNotes } from "@/features/tax-statement/statement-notes";
@@ -9,7 +10,6 @@ import {
   taxRows,
 } from "@/features/tax-statement/statement-rows";
 
-import { PanelHeading, PanelNote } from "./panel-text";
 import { StatementTable } from "./statement-table";
 import { TaxBandsTable } from "./tax-bands-table";
 
@@ -19,8 +19,8 @@ export function StatementDetails({ result, answers }: { result: TaxResult; answe
   const hasSocialLevies = result.totalLevies > 0 || result.leviesAlreadyPaid > 0;
   return (
     <Disclosure
-      className="mt-[22px] open:[&>summary]:mb-[18px]"
-      summaryClassName="items-center gap-2 font-serif text-[20px] after:ml-2 after:size-2"
+      className="mt-6 open:[&>summary]:mb-5"
+      summaryClassName="items-center gap-2 font-serif text-xl after:ml-2 after:size-2"
       summary="Détail du calcul"
     >
       <PanelHeading>Revenus</PanelHeading>

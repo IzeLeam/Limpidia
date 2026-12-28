@@ -1,7 +1,13 @@
-import { getTaxParameters } from "@/features/tax-engine/tax-years";
+import { TAX_PARAMETERS } from "@/features/tax-engine/parameters";
+import { getTaxParameters, TAX_YEARS } from "@/features/tax-engine/tax-years";
 import { amountOf, isCouple } from "@/features/tax-form/answers";
+import { formatEuros, formatRate } from "@/lib/format";
 
 import { type Question } from "./question";
+
+const { rental } = getTaxParameters(TAX_YEARS[0]);
+// The question on 2025 only exists for the 2027 return
+const { collectionThreshold, pensions } = TAX_PARAMETERS[2027];
 
 export const INCOME_QUESTIONS: Question[] = [
   {
@@ -25,9 +31,8 @@ export const INCOME_QUESTIONS: Question[] = [
       getTaxParameters(String(answers.taxYear)).incomeYear === 2026 &&
       amountOf(answers, "1AS") + amountOf(answers, "1BS") > 0,
     title: () => "Étiez-vous déjà à la retraite en 2025, sans impôt à payer cette année-là ?",
-    help: "Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à 1 000 € pour le foyer.",
-    where:
-      "Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à 61 €.",
+    help: `Si oui, vous gardez cette année l'abattement complet sur vos retraites. Sinon, il est limité à ${formatEuros(pensions.retirementPensionCap)} pour le foyer.`,
+    where: `Sur votre avis d'impôt 2026 sur les revenus 2025 : l'impôt sur le revenu y est nul ou inférieur à ${formatEuros(collectionThreshold)}.`,
     options: [
       { id: "yes", label: "Oui", answers: { notTaxable2025: true } },
       { id: "no", label: "Non", answers: { notTaxable2025: false } },
@@ -38,7 +43,7 @@ export const INCOME_QUESTIONS: Question[] = [
     name: "Loyers reçus",
     item: "reçu des loyers",
     title: () => "Combien de loyers avez-vous reçus ?",
-    help: "Un appartement que vous louez vide, par exemple : 30 % se retirent pour vos frais. Au-delà de 15 000 € de loyers, passez : cela se remplit dans le dossier.",
+    help: `Un appartement que vous louez vide, par exemple : ${formatRate(rental.microAllowance)} se retirent pour vos frais. Au-delà de ${formatEuros(rental.microCap)} de loyers, passez : cela se remplit dans le dossier.`,
     where: "Additionnez les loyers encaissés dans l'année, sans les charges.",
     fields: [{ code: "4BE", label: "Loyers bruts" }],
   },

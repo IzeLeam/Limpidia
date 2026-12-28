@@ -20,7 +20,7 @@ export function EncryptionDemo() {
     <RevealBlock
       ref={zone}
       // Both sides share the height of a line, so that they face each other
-      className="relative rounded-[3px] border border-bronze/55 [--row-height:5.5rem] [--side-padding:clamp(1.25rem,3vw,2.5rem)] md:[--row-height:clamp(3.5rem,8vh,4.5rem)]"
+      className="relative rounded border border-bronze/55 [--row-height:5.5rem] [--side-padding:clamp(1.25rem,3vw,2.5rem)] md:[--row-height:clamp(3.5rem,8vh,4.5rem)]"
       style={{ "--share": share / 100 } as CSSProperties}
     >
       <ServerSide ciphertexts={taxFile.ciphertexts} />

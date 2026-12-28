@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-const CELL = "py-[0.6rem] text-left not-first:pl-3 not-first:text-right max-[480px]:not-first:pl-2";
+const CELL = "py-2.5 text-left not-first:pl-3 not-first:text-right max-sm:not-first:pl-2";
 const HEADER_CELL = cn(CELL, "border-b border-rule align-bottom font-semibold");
 const BODY_CELL = cn(CELL, "border-b border-line align-top font-normal");
 
@@ -17,7 +17,7 @@ export function ComparisonTable({
   rows: { label: string; note?: ReactNode; values: string[] }[];
 }) {
   return (
-    <table className="mt-5 w-full border-collapse text-base/[1.4] tabular-nums max-[480px]:text-[0.9375rem]">
+    <table className="mt-5 w-full border-collapse text-base/[1.4] tabular-nums max-sm:text-base">
       {caption && <caption className="pb-2 text-left text-muted">{caption}</caption>}
       <thead>
         <tr>
@@ -33,7 +33,7 @@ export function ComparisonTable({
           <tr key={label}>
             <th scope="row" className={BODY_CELL}>
               {label}
-              {note && <small className="block text-[0.875rem] text-muted">{note}</small>}
+              {note && <small className="block text-sm text-muted">{note}</small>}
             </th>
             {values.map((value, index) => (
               <td key={columns[index + 1]} className={BODY_CELL}>

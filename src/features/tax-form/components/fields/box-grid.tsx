@@ -1,3 +1,4 @@
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 
@@ -8,14 +9,18 @@ import { BoxMessage } from "./messages";
 import { WithHelp } from "./with-help";
 
 /** One question asked for each column. */
-export type GridRow = { label: string; codes: string[]; kind?: InputKind | "checkbox" };
+export type GridRow = {
+  label: string;
+  codes: readonly AnswerCode[];
+  kind?: InputKind | "checkbox";
+};
 
 const COLUMNS: Record<number, string> = {
   2: "grid-cols-2 gap-2",
   3: "grid-cols-3 gap-2",
   4: "grid-cols-4 gap-1.5",
-  5: "grid-cols-5 gap-[5px]",
-  6: "grid-cols-6 gap-1",
+  5: "grid-cols-3 gap-1.5 sm:grid-cols-5",
+  6: "grid-cols-3 gap-1.5 sm:grid-cols-6",
 };
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -35,7 +40,7 @@ export function BoxGrid({
   return (
     <>
       {!hideHeaders && (
-        <div className={cn(layout, "mb-2.5 items-end text-[12px]/[1.25] text-muted")} aria-hidden>
+        <div className={cn(layout, "mb-2.5 items-end text-xs/[1.25] text-muted")} aria-hidden>
           {columns.map((column) => (
             <span key={column}>{capitalize(column)}</span>
           ))}
@@ -67,13 +72,13 @@ function GridBox({
   name,
   kind,
 }: {
-  code: string;
+  code: AnswerCode;
   /** For screen readers: the row, the column and the code. */
   name: string;
   kind: InputKind | "checkbox";
 }) {
   const box = useBox(code);
-  const boxCode = <BoxCode code={code} className="mr-0 mb-[3px] block min-w-0" />;
+  const boxCode = <BoxCode code={code} className="mr-0 mb-1 block min-w-0" />;
   return (
     <div
       data-changed={box.isChanged || undefined}
@@ -89,8 +94,8 @@ function GridBox({
           <label htmlFor={code} className="block">
             {boxCode}
           </label>
-          <BoxInput code={code} kind={kind} label={name} className="px-[7px] text-right" />
-          <BoxMessage code={code} box={box} className="text-[12px]" />
+          <BoxInput code={code} kind={kind} label={name} className="px-2 text-right" />
+          <BoxMessage code={code} box={box} className="text-xs" />
         </>
       )}
     </div>

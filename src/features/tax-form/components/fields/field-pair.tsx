@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 
@@ -10,7 +11,7 @@ import { BaseAnswer, BoxMessage } from "./messages";
 import { WithHelp } from "./with-help";
 
 type PairKind = "amount" | "year";
-type PairedBox = { code: string; label: ReactNode };
+type PairedBox = { code: AnswerCode; label: ReactNode };
 
 /** Two boxes under one label: the same question for two people. */
 export function FieldPair({
@@ -42,7 +43,7 @@ function PairedField({ code, label, kind }: PairedBox & { kind: PairKind }) {
     <div data-changed={box.isChanged || undefined}>
       <label
         htmlFor={code}
-        className={cn("mb-1 block text-[13px]", box.isChanged ? "text-accent" : "text-muted")}
+        className={cn("mb-1 block text-sm", box.isChanged ? "text-accent" : "text-muted")}
       >
         <BoxCode code={code} />
         {label}

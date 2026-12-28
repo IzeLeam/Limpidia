@@ -1,10 +1,8 @@
 import { Cell, FigureTable, HeadCell } from "@/components/ui/figure-table";
 import { TextLink } from "@/components/ui/text-link";
 import type { ScenarioSummary } from "@/features/scenarios/summarize-scenarios";
-import { formatDifference } from "@/features/tax-statement/signed-amount";
 import { formatEuros } from "@/lib/format";
-
-import { differenceColor } from "./difference-color";
+import { differenceColor, formatDifference } from "@/lib/signed-amount";
 
 /** Each scenario against the tax file, which comes first. */
 export function ScenarioTable({

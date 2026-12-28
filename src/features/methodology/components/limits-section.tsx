@@ -1,11 +1,11 @@
-import { List, ListItem, Paragraph, ProseSection } from "@/features/legal/components/prose";
+import { List, ListItem, Paragraph, ProseSection } from "@/components/ui/prose";
 
 import { LearnMore } from "./learn-more";
 import { SourceLink } from "./source-link";
 
 export function LimitsSection() {
   return (
-    <ProseSection id="limites" title="Ce que nous ne calculons pas">
+    <ProseSection id="limits" title="Ce que nous ne calculons pas">
       <Paragraph>
         Si vous êtes dans l’un de ces cas, l’impôt affiché sera incomplet ou faux. Utilisez plutôt
         le <SourceLink to="officialSimulator">simulateur officiel</SourceLink> ou demandez à votre

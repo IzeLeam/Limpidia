@@ -3,6 +3,7 @@ import { and, asc, count, eq } from "drizzle-orm";
 import { MAX_SCENARIOS } from "@/config/limits";
 import { db } from "@/db";
 import { scenario } from "@/db/app-schema";
+import { isRevision } from "@/db/saved-revision";
 
 export type EncryptedScenario = { id: string; ciphertext: string };
 
@@ -41,12 +42,17 @@ export async function createScenario(
   return created.length ? "created" : "id-taken";
 }
 
-/** False: no such scenario, or it belongs to someone else. */
-export async function updateScenario(userId: string, id: string, ciphertext: string) {
+/** False: the scenario is gone, or it was changed elsewhere since the browser read it. */
+export async function updateScenario(
+  userId: string,
+  id: string,
+  ciphertext: string,
+  replaces: string[],
+) {
   const updated = await db
     .update(scenario)
     .set({ ciphertext, updatedAt: new Date() })
-    .where(ownedBy(userId, id))
+    .where(and(ownedBy(userId, id), isRevision(scenario.ciphertext, replaces)))
     .returning({ id: scenario.id });
   return updated.length > 0;
 }

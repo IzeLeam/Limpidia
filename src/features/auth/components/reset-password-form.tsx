@@ -5,11 +5,11 @@ import { type SubmitEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormError, FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { NewPasswordField } from "@/components/ui/new-password-field";
 import { authClient } from "@/features/auth/auth-client";
 import { authErrorMessage } from "@/features/auth/auth-errors";
 
 import { AuthHeading } from "./auth-heading";
-import { NewPasswordField } from "./password-field";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const router = useRouter();

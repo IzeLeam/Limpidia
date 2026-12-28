@@ -15,7 +15,7 @@ export type Account = {
 };
 
 const ROW =
-  "flex h-11 w-full cursor-pointer items-center rounded-[3px] px-3 text-left text-[15px] transition-colors hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-sage aria-[current=page]:font-semibold";
+  "flex h-11 w-full cursor-pointer items-center rounded px-3 text-left text-base transition-colors hover:bg-accent-wash aria-[current=page]:font-semibold";
 
 /** Always rendered, inert when closed: it is animated both ways. */
 export function AccountMenuPanel({
@@ -38,7 +38,7 @@ export function AccountMenuPanel({
     <div
       id={id}
       inert={!isOpen}
-      className="absolute top-[calc(100%+8px)] right-0 z-20 w-72 origin-top-right rounded-[6px] border border-field-border bg-surface p-2 transition-[opacity,scale,translate,visibility] duration-200 ease-out inert:invisible inert:-translate-y-1.5 inert:scale-[0.97] inert:opacity-0"
+      className="absolute top-[calc(100%+8px)] right-0 z-20 w-72 origin-top-right rounded border border-field-border bg-surface p-2 transition-[opacity,scale,translate,visibility] duration-200 ease-out inert:invisible inert:-translate-y-1.5 inert:scale-[0.97] inert:opacity-0"
     >
       <SectionLinks onClose={onClose} />
       <div className="px-3 pt-2 pb-3">
@@ -53,7 +53,7 @@ export function AccountMenuPanel({
           </Link>
         ))}
       </div>
-      <div className="flex items-center justify-between border-t border-line px-3 py-2 text-[15px]">
+      <div className="flex items-center justify-between border-t border-line px-3 py-2 text-base">
         Thème
         <ThemePicker />
       </div>
@@ -85,10 +85,10 @@ function SectionLinks({ onClose }: { onClose: () => void }) {
 
 function PlanRow({ plan, onClose }: { plan: "free" | "plus"; onClose: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-3 text-[15px]">
+    <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-3 text-base">
       <span>Formule {plan === "plus" ? "Plus" : "gratuite"}</span>
       {plan === "free" && (
-        <ButtonLink href="/tarifs" variant="primary" className="h-9 px-3 text-sm" onClick={onClose}>
+        <ButtonLink href="/tarifs" variant="primary" size="xs" onClick={onClose}>
           Passer à Plus
         </ButtonLink>
       )}

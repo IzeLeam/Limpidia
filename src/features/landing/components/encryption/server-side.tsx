@@ -13,7 +13,7 @@ export function ServerSide({ ciphertexts }: { ciphertexts: string[] }) {
           {/* A new element for each new ciphertext: its animation plays again */}
           <span
             key={ciphertexts[index]}
-            className="animate-rewrite font-mono text-[1.0625rem] tracking-[0.05em] whitespace-nowrap text-sage"
+            className="animate-rewrite font-mono text-lg tracking-wider whitespace-nowrap text-sage"
           >
             {ciphertexts[index]}
           </span>

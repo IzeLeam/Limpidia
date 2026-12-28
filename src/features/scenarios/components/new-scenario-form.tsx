@@ -50,18 +50,18 @@ export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean
 
   return (
     <form onSubmit={createScenario} className="space-y-3">
-      <label htmlFor="nom" className="block heading text-[22px]">
+      <label htmlFor="scenario-name" className="block heading text-2xl">
         Nouvelle comparaison
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <Input
           ref={nameRef}
-          id="nom"
+          id="scenario-name"
           name="nom"
           required
           maxLength={NAME_MAX_LENGTH}
           placeholder="Ex. : rattacher Léa au foyer"
-          className="h-10 max-w-md px-[11px] hover:border-muted"
+          className="h-10 max-w-md px-3 hover:border-muted"
         />
         <Button variant="primary" disabled={isPending}>
           Créer
@@ -73,7 +73,7 @@ export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean
             <button
               key={suggestion}
               type="button"
-              className="h-9 cursor-pointer rounded-[3px] border border-dashed border-field-border px-3 text-sm text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-sage"
+              className="h-9 cursor-pointer rounded border border-dashed border-field-border px-3 text-sm text-muted transition-colors hover:border-foreground hover:text-foreground"
               onClick={() => fillName(suggestion)}
             >
               {suggestion}

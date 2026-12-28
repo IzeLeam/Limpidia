@@ -2,6 +2,7 @@
 import { Fragment, useState } from "react";
 
 import { Button, buttonClass } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { siteConfig } from "@/config/site";
 
 const kitFile = (kit: string) =>
@@ -20,15 +21,15 @@ export function RecoveryKit({ kit, onContinue }: { kit: string; onContinue: () =
 
   return (
     <section className="max-w-xl space-y-4" aria-labelledby="recovery-kit-title">
-      <h2 id="recovery-kit-title" className="heading text-[22px]">
+      <h2 id="recovery-kit-title" className="heading text-2xl">
         Votre kit de secours
       </h2>
-      <p className="text-[15px] text-muted">
+      <p className="text-base text-muted">
         Vos données sont chiffrées dans votre navigateur : personne ne peut les lire sans votre mot
         de passe, pas même nous. Si vous l&apos;oubliez, ce kit est le seul moyen de les retrouver.
         Rangez-le maintenant, il ne sera plus affiché.
       </p>
-      <p className="rounded-[3px] border border-rule px-4 py-3 text-center font-mono text-lg tracking-wider text-balance select-all">
+      <p className="rounded border border-rule px-4 py-3 text-center font-mono text-lg tracking-wider text-balance select-all">
         <KitGroups kit={kit} />
       </p>
       <div className="flex flex-wrap gap-2">
@@ -43,9 +44,8 @@ export function RecoveryKit({ kit, onContinue }: { kit: string; onContinue: () =
           Télécharger
         </a>
       </div>
-      <label className="flex items-center gap-2 text-[15px]">
-        <input
-          type="checkbox"
+      <label className="flex items-center gap-2 text-base">
+        <Checkbox
           checked={storedSafely}
           onChange={(event) => setStoredSafely(event.target.checked)}
         />

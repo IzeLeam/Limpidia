@@ -7,10 +7,10 @@ import { admin, captcha, emailOTP } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/auth-schema";
 import { mailEnabled } from "@/lib/email/mailer";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 import { VERIFICATION_CODE_MINUTES, sendResetPasswordEmail, sendVerificationCode } from "./emails";
 import { IDENTIFY_PATH, identify } from "./identify";
-import { MIN_PASSWORD_LENGTH } from "./password";
 import { passwordHook } from "./password-hook";
 import { ac, roles } from "./permissions";
 import { isSignUpAllowed } from "./sign-up-access";

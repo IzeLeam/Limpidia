@@ -7,11 +7,11 @@ import type { StoredScenario } from "@/features/scenarios/stored-scenario";
 import { type Answers } from "@/features/tax-form/answers";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
 import { validateAnswers } from "@/features/tax-form/validation";
-import { formatDifference } from "@/features/tax-statement/signed-amount";
 import { totalDue } from "@/features/tax-statement/total-due";
+import { useAutosave } from "@/features/vault/use-autosave";
 import { useVault } from "@/features/vault/vault-context";
 import { formatEuros } from "@/lib/format";
-import { useAutosave } from "@/lib/use-autosave";
+import { formatDifference } from "@/lib/signed-amount";
 
 import { ScenarioHeader } from "./scenario-header";
 import { ScenarioResult } from "./scenario-result";
@@ -21,10 +21,12 @@ import { useScenarioAnswers } from "./use-scenario-answers";
 export function ScenarioEditor({
   id,
   initial,
+  savedCiphertext,
   baseAnswers,
 }: {
   id: string;
   initial: StoredScenario;
+  savedCiphertext: string;
   baseAnswers: Answers;
 }) {
   const { dek: key, userId } = useVault();
@@ -33,17 +35,17 @@ export function ScenarioEditor({
   const baseResult = useMemo(() => validateAnswers(baseAnswers).result, [baseAnswers]);
   const validation = useMemo(() => validateAnswers(answers), [answers]);
 
-  const autosave = useAutosave(
-    `/api/scenarios/${id}`,
-    "PATCH",
-    { name, changes },
-    async (content) => {
+  const autosave = useAutosave({
+    path: `/api/scenarios/${id}`,
+    method: "PATCH",
+    content: { name, changes },
+    savedCiphertext,
+    encrypt: (content) => {
       // An emptied name keeps the former one
       const savedName = content.name.trim().slice(0, NAME_MAX_LENGTH) || initial.name;
-      const scenario = { name: savedName, changes: content.changes };
-      return { ciphertext: await encryptScenario(id, scenario, key, userId) };
+      return encryptScenario(id, { name: savedName, changes: content.changes }, key, userId);
     },
-  );
+  });
 
   const { result } = validation;
   const hasChanges = Object.keys(changes).length > 0;
@@ -60,14 +62,14 @@ export function ScenarioEditor({
         autosave={autosave}
       />
       <WorkspaceColumns>
-        <aside>
+        <div>
           <TaxForm
             answers={answers}
             onChange={changeAnswer}
             validation={validation}
             baseAnswers={baseAnswers}
           />
-        </aside>
+        </div>
         <ScenarioResult
           baseAnswers={baseAnswers}
           baseResult={baseResult}

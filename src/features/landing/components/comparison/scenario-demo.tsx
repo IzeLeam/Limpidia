@@ -39,7 +39,7 @@ export function ScenarioDemo() {
   return (
     <div
       ref={zone}
-      className="grid items-center gap-x-[clamp(3rem,7vw,7rem)] gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
+      className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:gap-x-24"
     >
       <IdeaList ideas={ideas} selected={selected} onToggle={toggle} />
       <TaxBars

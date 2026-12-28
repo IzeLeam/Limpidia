@@ -1,14 +1,14 @@
 import { type TaxParameters } from "@/features/tax-engine/parameters";
 
 import { amountOf, isCouple, parseAmount, type Answers } from "./answers";
-import { NEW_LEASE_BOXES, SCHOOLING_BOXES } from "./boxes";
+import { type AnswerCode, NEW_LEASE_BOXES, SCHOOLING_BOXES } from "./boxes";
 import { DEPENDANT_BIRTH_YEARS, MEMBER_BOXES, PAYMENT_ROWS } from "./grid-rows";
 
-const DEPENDANT_COUNT_BOXES = ["0CF", "0CH", "0CR", "0DJ", "0DN"];
+const DEPENDANT_COUNT_BOXES: AnswerCode[] = ["0CF", "0CH", "0CR", "0DJ", "0DN"];
 const [, SECOND_DECLARANT, FIRST_DEPENDANT, SECOND_DEPENDANT] = MEMBER_BOXES.map((boxes) =>
   Object.values(boxes),
 );
-const COUPLE_ONLY_BOXES = [
+const COUPLE_ONLY_BOXES: AnswerCode[] = [
   ...SECOND_DECLARANT,
   "0AF",
   "0AS",
@@ -25,7 +25,7 @@ const COUPLE_ONLY_BOXES = [
 ];
 
 type Household = { answers: Answers; dependants: number; taxParameters: TaxParameters };
-type DisablingRule = { codes: string[]; when: (household: Household) => boolean };
+type DisablingRule = { codes: readonly AnswerCode[]; when: (household: Household) => boolean };
 
 const DISABLING_RULES: DisablingRule[] = [
   { codes: COUPLE_ONLY_BOXES, when: ({ answers }) => !isCouple(answers) },

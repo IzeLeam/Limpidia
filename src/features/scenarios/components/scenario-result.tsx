@@ -6,10 +6,10 @@ import { HeadlineFigure } from "@/components/ui/headline-figure";
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { type Answers } from "@/features/tax-form/answers";
 import { StatementDetails } from "@/features/tax-statement/components/statement-details";
+import { differenceColor } from "@/lib/signed-amount";
 
 import { ChangedAnswersTable } from "./changed-answers-table";
 import { ChangedFiguresTable } from "./changed-figures-table";
-import { differenceColor } from "./difference-color";
 
 type Props = {
   baseAnswers: Answers;

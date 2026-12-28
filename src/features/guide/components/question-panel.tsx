@@ -39,7 +39,7 @@ export function QuestionPanel({
         />
       )}
       {choiceNote && (
-        <p className="mt-5 max-w-[56ch] animate-write border-t border-rule pt-4" role="status">
+        <p className="mt-5 max-w-prose animate-write border-t border-rule pt-4" role="status">
           {choiceNote}
         </p>
       )}
@@ -63,12 +63,13 @@ export function QuestionPanel({
         <Button
           type="submit"
           variant="primary"
-          className="h-12 min-w-[150px]"
+          size="lg"
+          className="min-w-36"
           disabled={guide.hasError}
         >
           Continuer
         </Button>
-        <Button type="button" className="h-12" onClick={() => guide.skip(question)}>
+        <Button type="button" size="lg" onClick={() => guide.skip(question)}>
           Passer
         </Button>
       </SceneActions>

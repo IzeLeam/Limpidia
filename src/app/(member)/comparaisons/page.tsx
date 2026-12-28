@@ -7,16 +7,13 @@ import { CURRENT_SEASON } from "@/features/billing/season";
 import { DecryptedScenarioList } from "@/features/scenarios/components/decrypted-scenario-list";
 import { listScenarios } from "@/features/scenarios/queries";
 import { getTaxFile } from "@/features/tax-file/queries";
-import { VaultGate } from "@/features/vault/components/vault-gate";
-import { hasPasswordAccount, getVaultKey } from "@/features/vault/queries";
+import { MemberVault } from "@/features/vault/components/member-vault";
 
 export const metadata = { title: "Comparaisons" };
 
 export default async function ScenariosPage({ searchParams }: PageProps<"/comparaisons">) {
   const { user } = await requireSession();
-  const [vaultKey, hasPassword, taxFile, scenarios, offer] = await Promise.all([
-    getVaultKey(user.id),
-    hasPasswordAccount(user.id),
+  const [taxFile, scenarios, offer] = await Promise.all([
     getTaxFile(user.id),
     listScenarios(user.id),
     getOffer(user.id),
@@ -26,7 +23,7 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/compar
   return (
     <Workspace>
       {thanks && offer.hasAccess && (
-        <p role="status" className="mb-8 border-y border-rule py-4 text-[17px]">
+        <p role="status" className="mb-8 border-y border-rule py-4 text-lg">
           <strong className="font-semibold">
             Merci, Plus est ouvert pour la saison {CURRENT_SEASON}.
           </strong>{" "}
@@ -38,9 +35,9 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/compar
         title="Comparaisons"
         text="Changez une case et voyez l’écart. Votre dossier, lui, ne bouge pas."
       />
-      <VaultGate userId={user.id} vaultKey={vaultKey} hasPassword={hasPassword}>
+      <MemberVault userId={user.id}>
         <DecryptedScenarioList taxFile={taxFile} scenarios={scenarios} offer={offer} />
-      </VaultGate>
+      </MemberVault>
     </Workspace>
   );
 }
