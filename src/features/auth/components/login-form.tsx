@@ -61,12 +61,12 @@ export function LoginForm({
 
   /** Opens the data key with the password, or creates it on the first visit. On failure the member pages ask again. */
   async function finishSignIn() {
-    request.setPending(true);
+    request.setIsPending(true);
     const kit = password.current
       ? await unlockAfterSignIn(password.current).catch(() => null)
       : null;
     password.current = "";
-    request.setPending(false);
+    request.setIsPending(false);
     if (kit) return setStep({ name: "recovery-kit", kit });
     enterSite();
   }

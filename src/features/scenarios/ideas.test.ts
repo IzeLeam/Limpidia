@@ -17,6 +17,5 @@ test("the amount adds to the one of the tax file, which is left untouched", () =
 
 test("without tax, the preview goes on to the first idea that changes something", () => {
   const effects = previewIdeas(blankAnswers()).map((i) => i.effect);
-  expect(effects[0]).toBeNull();
-  expect(effects.filter((e) => e !== null).length).toBeLessThanOrEqual(1);
+  expect(effects).toStrictEqual([null, null, -500, null]); // home help: 50% of 1,000 €, refunded
 });

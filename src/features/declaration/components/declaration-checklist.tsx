@@ -12,7 +12,7 @@ import { type DeclarationLine } from "@/features/tax-form/declaration-lines";
 import { cn } from "@/lib/cn";
 
 /** Answers the official form has no box for. */
-const UNOFFICIAL_BOXES = ["otherIncome", "otherReductions", "otherCredits"];
+const UNOFFICIAL_BOXES = ["otherIncome", "otherReductions", "otherCredits"] as const;
 
 /** The boxes to copy on impots.gouv.fr, ticked one by one. */
 export function DeclarationChecklist({

@@ -2,11 +2,6 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-const OFFICIAL_CODE = /^\d[A-Z][A-Z0-9]$/;
-
-/** False for our own boxes (`otherIncome`…), which the official form does not have. */
-export const isOfficialCode = (code: string) => OFFICIAL_CODE.test(code);
-
 /** Code of a box on the official form (1AJ, 7UF…), to find it there when copying the declaration. */
 export function BoxCode({ code, className }: { code: string; className?: string }) {
   return (

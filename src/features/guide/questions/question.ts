@@ -1,4 +1,4 @@
-import { amountOf, type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { amountOf, type Answers, type PartialAnswers } from "@/features/tax-form/answers";
 import { type AnswerCode } from "@/features/tax-form/boxes";
 
 /** One amount to type, written in the box `code` of the form. */
@@ -9,7 +9,7 @@ export type Option = {
   id: string;
   label: string;
   note?: string;
-  answers: Partial<Record<AnswerCode, AnswerValue>>;
+  answers: PartialAnswers;
 };
 
 /** Option picked for each question during this visit. */

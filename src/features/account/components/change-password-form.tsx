@@ -8,7 +8,7 @@ import { NewPasswordField } from "@/components/ui/new-password-field";
 import { changePassword } from "@/features/account/change-password";
 
 export function ChangePasswordForm() {
-  const [pending, setPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
   const [changeCount, setChangeCount] = useState(0);
   const [changed, setChanged] = useState(false);
@@ -21,10 +21,10 @@ export function ChangePasswordForm() {
     setChanged(false);
     if (newPassword !== String(values.get("confirm")))
       return setError("Les mots de passe ne correspondent pas.");
-    setPending(true);
+    setIsPending(true);
     setError("");
     const failure = await changePassword(String(values.get("current")), newPassword);
-    setPending(false);
+    setIsPending(false);
     if (failure) return setError(failure);
     form.reset();
     setChangeCount(changeCount + 1);
@@ -53,7 +53,7 @@ export function ChangePasswordForm() {
           Mot de passe modifié. Vos autres sessions ont été déconnectées.
         </p>
       )}
-      <Button variant="primary" disabled={pending}>
+      <Button variant="primary" disabled={isPending}>
         Modifier le mot de passe
       </Button>
     </form>

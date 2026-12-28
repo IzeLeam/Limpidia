@@ -37,7 +37,7 @@ export function Plans({ offer, member, headingLevel }: Props) {
 const CurrentPlan = () => <p className="flex h-12 items-center font-semibold">Votre formule</p>;
 
 function UpgradeAction({ offer, isMember }: { offer: Offer; isMember: boolean }) {
-  const discount = offer.earlySupporter?.discount;
+  const discount = offer.launchOffer?.discount;
   if (isMember) return <CheckoutButton discount={discount} />;
   return (
     <ButtonLink

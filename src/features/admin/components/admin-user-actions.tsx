@@ -30,15 +30,15 @@ export function AdminUserActions({
   isSelf: boolean;
 }) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
-  const disabled = pending || isSelf;
+  const disabled = isPending || isSelf;
 
   async function send(request: () => Result) {
-    setPending(true);
+    setIsPending(true);
     setError("");
     const { error } = await request();
-    setPending(false);
+    setIsPending(false);
     if (error) return setError(authErrorMessage(error));
     router.refresh();
   }

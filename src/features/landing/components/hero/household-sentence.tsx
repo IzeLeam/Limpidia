@@ -10,8 +10,7 @@ import {
   WAGE_STEP,
   type Household,
 } from "@/features/landing/demo-household";
-
-const numberFormat = new Intl.NumberFormat("fr-FR");
+import { formatNumber } from "@/lib/format";
 
 /** The household in one sentence, whose blanks are the controls. */
 export function HouseholdSentence({
@@ -56,8 +55,8 @@ function WageField({ value, onChange }: { value: number; onChange: (value: numbe
       data-demo="wages"
       className="relative inline-flex items-baseline border-b-2 border-transparent font-medium whitespace-nowrap lining-nums tabular-nums"
     >
-      <ReservedWidth widest={numberFormat.format(MAX_WAGES)}>
-        <span>{numberFormat.format(value)}</span>
+      <ReservedWidth widest={formatNumber(MAX_WAGES)}>
+        <span>{formatNumber(value)}</span>
       </ReservedWidth>
       &nbsp;€
       <RangeSlider

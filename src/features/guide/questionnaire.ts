@@ -3,9 +3,12 @@ import {
   blankAnswers,
   type Answers,
   type AnswerValue,
+  type PartialAnswers,
+  parseAmount,
 } from "@/features/tax-form/answers";
 import { INTEGER_BOXES, isOneOf } from "@/features/tax-form/boxes";
 import { validateAnswers } from "@/features/tax-form/validation";
+import { entriesOf } from "@/lib/entries-of";
 import { formatEuros } from "@/lib/format";
 
 import { QUESTIONS } from "./questions";
@@ -14,16 +17,16 @@ import { type Choices, type Field, type Question } from "./questions/question";
 const BLANK_ANSWERS = blankAnswers();
 
 /** Every answer a question can write in the form. */
-export const questionCodes = ({ options = [], fields = [] }: Question): string[] => [
+export const questionCodes = ({ options = [], fields = [] }: Question): (keyof Answers)[] => [
   ...new Set([
-    ...options.flatMap(({ answers }) => Object.keys(answers)),
+    ...options.flatMap(({ answers }) => entriesOf(answers).map(([code]) => code)),
     ...fields.map(({ code }) => code),
   ]),
 ];
 const GUIDE_CODES = QUESTIONS.flatMap(questionCodes);
 
-const pickAnswers = (answers: Answers, codes: string[]): Answers =>
-  Object.fromEntries(codes.map((code) => [code, answers[code]]));
+export const pickAnswers = (answers: PartialAnswers, codes: (keyof Answers)[]): PartialAnswers =>
+  Object.fromEntries(codes.filter((code) => code in answers).map((code) => [code, answers[code]]));
 
 /** Puts the answers of one question back to blank. */
 export const eraseAnswers = (answers: Answers, question: Question): Answers => ({
@@ -31,10 +34,10 @@ export const eraseAnswers = (answers: Answers, question: Question): Answers => (
   ...pickAnswers(BLANK_ANSWERS, questionCodes(question)),
 });
 
-function isFilled(code: string, value: AnswerValue) {
+function isFilled(code: keyof Answers, value: AnswerValue) {
   if (typeof BLANK_ANSWERS[code] === "boolean") return value === true;
   if (code === "familyStatus") return value !== BLANK_ANSWERS[code];
-  return amountOf({ [code]: value }, code) > 0;
+  return parseAmount(value) > 0;
 }
 
 export const isAnswered = (answers: Answers, question: Question) =>
@@ -100,7 +103,7 @@ export function questionEffects(answers: Answers, questions: Question[]): (numbe
 const currentOption = (answers: Answers, { id, options = [] }: Question, choices: Choices) =>
   options.find((option) => option.id === choices[id]) ??
   options.find((option) =>
-    Object.entries(option.answers).every(([code, value]) => answers[code] === value),
+    entriesOf(option.answers).every(([code, value]) => answers[code] === value),
   );
 
 /** The answer in a few words, for the statement. */

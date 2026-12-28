@@ -1,4 +1,4 @@
-import { blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { blankAnswers, type PartialAnswers } from "@/features/tax-form/answers";
 import { validateAnswers } from "@/features/tax-form/validation";
 
 import { DEMO_TAX_YEAR } from "./demo-tax-year";
@@ -8,13 +8,13 @@ const IDEAS = {
   bonus: { label: "je touchais 3 000 € de prime", boxes: { "1AJ": "45000" } },
   expenses: { label: "je déclarais 6 000 € de frais réels", boxes: { "1AK": "6000" } },
   rent: { label: "je louais un studio 3 000 € par an", boxes: { "4BE": "3000" } },
-} satisfies Record<string, { label: string; boxes: Answers }>;
+} satisfies Record<string, { label: string; boxes: PartialAnswers }>;
 
 export type IdeaId = keyof typeof IDEAS;
 const IDEA_IDS = Object.keys(IDEAS) as IdeaId[];
 
 /** The engine of the tax file, in the browser: a single person who earns 42,000 €. */
-function calculateTax(changes: Answers) {
+function calculateTax(changes: PartialAnswers) {
   const { result } = validateAnswers({
     ...blankAnswers(),
     taxYear: DEMO_TAX_YEAR,

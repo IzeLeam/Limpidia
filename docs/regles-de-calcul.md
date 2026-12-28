@@ -137,7 +137,16 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 
 **Retraités non imposables en 2025** (LF 2027 art. 7, II) : pour les revenus 2026 seulement, l'abattement reste celui des revenus 2025, sans sous-plafond de 1 000 €, pour les foyers qui ont perçu une retraite en 2025 et dont l'impôt 2025 était inférieur à 61 €. L'application ne connaît pas cet impôt : case `notTaxable2025`, sans code officiel. On garde alors le minimum et le plafond indexés (464 / 4 537) ; une lecture littérale donnerait 454 / 4 439, à confirmer.
 
+**Relu le 28 décembre 2026** face au texte n° 413, en y cherchant chaque article du CGI utilisé par le moteur : les montants fixés par la loi sont ceux du tableau. Les autres mentions ne changent pas le calcul (crédit d'impôt PPRT prolongé jusqu'en 2029), sauf l'assurance-vie : l'abattement et le taux de 7,5 % sont retirés à certains contrats atypiques (CGI art. 125-0 A et 122), cas non repris. La loi de financement de la Sécurité sociale pour 2027 (texte n° 412) ne change aucun des taux de prélèvements sociaux utilisés.
+
 **À faire à la promulgation** : vérifier la décision du Conseil constitutionnel et le texte du Journal officiel, renuméroter les articles si besoin, puis passer `provisional` à `false` dans `parameters.ts` (textes à adapter : `taxYear` dans `src/features/tax-form/form-texts.ts`, README, ce fichier).
+
+## Ajouter une année
+
+1. Une entrée dans `src/features/tax-engine/parameters.ts`, **pas avant le 1er janvier** : l'accès Plus suit l'année la plus récente (vérifié par `tax-years.test.ts`).
+2. Les textes propres à une année : `src/features/tax-form/form-texts.ts`, `src/features/guide/questions/income.ts` (question sur l'impôt 2025), `src/features/billing/terms-of-sale.ts` (dates de la campagne).
+3. La page « Comment on calcule » : `src/features/methodology/tax-years.ts`, puis relire ses textes et `sources.ts`.
+4. Le tableau du millésime dans ce fichier, puis la comparaison avec le simulateur officiel quand il applique les nouvelles règles.
 
 ## Simplifications connues
 
@@ -165,4 +174,4 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 ## Comparaison avec le simulateur officiel (26 et 27 décembre 2026)
 
 224 foyers inventés, envoyés un par un au simulateur officiel : 109 choisis pour couvrir les règles, 115 tirés au hasard (cases et montants) en trois séries. Écart restant connu : les prélèvements sociaux sur les placements quand 2BH, 2CG, 2DF et 2DG sont vides (nous supposons que la banque les a retenus). Les dossiers que le site refuse donnent un avertissement sous la case (`notices`, dans `src/features/tax-form`). Les réponses 2026 sont gardées dans `src/features/tax-form/official-2026.json` et vérifiées à chaque passage des tests.
-Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là, puis retirer `officialSiteBehind` de `parameters.ts` et mettre à jour la page « Comment on calcule ».
+Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là, puis retirer `officialSiteTaxYear` de `parameters.ts` et mettre à jour la page « Comment on calcule ».

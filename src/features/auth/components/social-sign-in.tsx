@@ -56,7 +56,7 @@ export function SocialSignIn({
 
   async function signInWith(provider: SocialProvider) {
     request.setNotice(undefined);
-    request.setPending(true);
+    request.setIsPending(true);
     const { error } = await authClient.signIn.social({
       provider,
       callbackURL: next,
@@ -64,7 +64,7 @@ export function SocialSignIn({
     });
     // on success the browser is already navigating to the provider: the buttons stay disabled
     if (!error) return;
-    request.setPending(false);
+    request.setIsPending(false);
     request.showError(error);
   }
 
@@ -75,7 +75,7 @@ export function SocialSignIn({
           <Button
             key={provider}
             type="button"
-            disabled={request.pending}
+            disabled={request.isPending}
             onClick={() => signInWith(provider)}
           >
             {PROVIDERS[provider].mark}

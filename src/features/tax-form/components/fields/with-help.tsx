@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 
 import { SpeechBubble } from "@/features/mascot/components/speech-bubble";
-import { type AnswerCode } from "@/features/tax-form/boxes";
+import { type AnswerCode, isOfficialCode } from "@/features/tax-form/boxes";
 import { useTaxForm } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
-
-import { isOfficialCode } from "./labels";
 
 type Placement = "row" | "field" | "checkbox";
 

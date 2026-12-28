@@ -1,12 +1,17 @@
 import { parseAmount, type Answers } from "./answers";
-import { BIRTH_YEAR_BOXES, CHECKBOXES, NUMERIC_BOXES } from "./boxes";
+import {
+  type AnswerCode,
+  BIRTH_YEAR_BOXES,
+  CHECKBOXES,
+  isOfficialCode,
+  NUMERIC_BOXES,
+} from "./boxes";
 import { foreignIncomeWithCredit } from "./foreign-income";
 
 export type DeclarationLine = { code: string; value: string; heading: string };
 
-const OFFICIAL_CODE = /^\d[A-Z0-9]{2}$/;
-const DECLARED_BOXES = [...NUMERIC_BOXES, ...BIRTH_YEAR_BOXES, ...CHECKBOXES].filter((code) =>
-  OFFICIAL_CODE.test(code),
+const DECLARED_BOXES = [...NUMERIC_BOXES, ...BIRTH_YEAR_BOXES, ...CHECKBOXES].filter(
+  isOfficialCode,
 );
 const EXCEPTIONAL_INCOME_BOX = "0XX";
 const CHECKED = "cochée";
@@ -34,7 +39,7 @@ const HEADINGS: { heading: string; includes: (code: string) => boolean }[] = [
 ];
 
 /** Whole euros, as the official site wants them. Empty when there is nothing to declare. */
-const declaredValue = (answers: Answers, code: string) =>
+const declaredValue = (answers: Answers, code: AnswerCode) =>
   answers[code] === true ? CHECKED : String(Math.round(parseAmount(answers[code])) || "");
 
 function withForeignIncome(answers: Answers, disabledBoxes: Set<string>): Answers {

@@ -1,7 +1,7 @@
 import { type Residence } from "./answers";
 import { type RentalSchemeBox } from "./boxes";
 
-// Legal amounts by tax year. Adding a year means adding an entry.
+// Legal amounts by tax year. To add one, follow « Ajouter une année » in docs/regles-de-calcul.md.
 // Each amount carries its source. "Brochure 2026" = Brochure pratique IR 2026 (DGFiP, 2025 income);
 // "code M 2025" = the official source code of the computation, with the name of its variables.
 
@@ -239,7 +239,7 @@ export const TAX_PARAMETERS = {
     ...COMMON,
     incomeYear: 2026,
     // Loi de finances pour 2027 ("LF 2027"): final text no. 413 of 18.12.2026, article numbers of that text.
-    // Not enacted yet on 22.12.2026: set to false after the decision of the Conseil constitutionnel and the publication in the JO.
+    // Not enacted yet on 28.12.2026: set to false after the decision of the Conseil constitutionnel and the publication in the JO.
     provisional: true,
     // The official simulator 2027 still computes with the 2026 parameters (seen on 26.12.2026): remove once it is updated.
     officialSiteTaxYear: "2026",

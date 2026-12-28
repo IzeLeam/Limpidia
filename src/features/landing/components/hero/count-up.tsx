@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
 
+import { formatNumber } from "@/lib/format";
 import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
 
 const DURATION_MS = 1400;
-const numberFormat = new Intl.NumberFormat("fr-FR");
 
 const easeOut = (progress: number) => 1 - (1 - progress) ** 4;
 
@@ -21,7 +21,7 @@ export function CountUp({ value }: { value: number }) {
       return;
     let frame = 0;
     const write = (count: number) => {
-      element.textContent = numberFormat.format(Math.round(count));
+      element.textContent = formatNumber(Math.round(count));
     };
     const startCounting = () => {
       const start = performance.now();
@@ -49,5 +49,5 @@ export function CountUp({ value }: { value: number }) {
       write(value);
     };
   }, [value]);
-  return <span ref={ref}>{numberFormat.format(value)}</span>;
+  return <span ref={ref}>{formatNumber(value)}</span>;
 }

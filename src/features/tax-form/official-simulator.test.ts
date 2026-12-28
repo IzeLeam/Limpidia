@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { assert, test, expect } from "vitest";
 
-import { blankAnswers, parseAmount, type Answers } from "./answers";
+import { blankAnswers, parseAmount, type Answers, type AnswerValue } from "./answers";
+import { CHECKBOXES, isOneOf } from "./boxes";
 import { validateAnswers } from "./validation";
 
 // Invented households, answers of the official 2026 simulator (simplified form) collected on 26 and 27 December 2026
@@ -20,12 +21,11 @@ const OFFICIAL_NAMES: Record<string, string> = {
 };
 
 function answersFrom(fields: Household["fields"]): Answers {
-  const answers: Answers = { ...blankAnswers(), taxYear: "2026" };
-  for (const [name, value] of Object.entries(fields)) {
+  const filled = Object.entries(fields).map(([name, value]): [string, AnswerValue] => {
     const code = OFFICIAL_NAMES[name] ?? name;
-    answers[code] = typeof answers[code] === "boolean" ? value === "1" : value;
-  }
-  return answers;
+    return [code, isOneOf(CHECKBOXES, code) ? value === "1" : value];
+  });
+  return { ...blankAnswers(), ...Object.fromEntries(filled), taxYear: "2026" };
 }
 
 for (const [name, { fields, expected }] of Object.entries(households)) {

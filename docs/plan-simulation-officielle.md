@@ -4,6 +4,8 @@ Cible : <https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2027/simplifie/in
 Intitulé officiel : *Calcul de l'impôt 2027 sur les revenus 2026, modèle simplifié* (`Millesime = 2026` dans `calc_data.js`).
 Le calcul officiel est fait côté serveur : la page envoie le formulaire, le JavaScript ne fait que des contrôles de saisie. Il faut donc reconstruire les règles nous-mêmes.
 
+> **Document d'archive**, écrit avant le développement (décembre 2026) pour choisir les cases à reprendre. L'état des cases n'est plus tenu à jour ici : le code (`src/features/tax-form/boxes.ts`) et [regles-de-calcul.md](regles-de-calcul.md) font foi.
+
 Chaque case officielle y est rattachée à sa règle, à ses paramètres et à son état dans l'application. Les règles retenues sont détaillées dans `docs/regles-de-calcul.md`.
 
 ---

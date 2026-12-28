@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 
 import { WanderingMascot } from "@/features/mascot/components/wandering-mascot";
 import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { explanations } from "@/features/tax-form/explanations";
 import { type Validation } from "@/features/tax-form/validation";
 
@@ -20,7 +21,7 @@ export function TaxForm({
   baseAnswers,
 }: {
   answers: Answers;
-  onChange: (code: string, value: AnswerValue) => void;
+  onChange: (code: AnswerCode, value: AnswerValue) => void;
   validation: Validation;
   baseAnswers?: Answers;
 }) {

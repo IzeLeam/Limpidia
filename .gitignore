@@ -42,6 +42,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# coordonnées du vendeur, à ne pas publier dans le dépôt
+# contact details of the seller, never published here
 /infos-legales.md
 *.sw?

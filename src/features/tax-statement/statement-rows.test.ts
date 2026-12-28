@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
-import { blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { blankAnswers, type Answers, type PartialAnswers } from "@/features/tax-form/answers";
 import { validateAnswers } from "@/features/tax-form/validation";
 
 import { statementNotes } from "./statement-notes";
 import { incomeRows, paymentRows, socialLevyRows, taxRows } from "./statement-rows";
 
-function compute(changes: Answers): [TaxResult, Answers] {
+function compute(changes: PartialAnswers): [TaxResult, Answers] {
   const answers = { ...blankAnswers(), ...changes };
   const { result } = validateAnswers(answers);
   if (!result) throw new Error("These answers should hold no error");

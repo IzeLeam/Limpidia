@@ -4,7 +4,7 @@ import { ResultPanel } from "@/components/layout/workspace";
 import { EmptyMessage } from "@/components/ui/empty-message";
 import { HeadlineFigure } from "@/components/ui/headline-figure";
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
-import { type Answers } from "@/features/tax-form/answers";
+import { type Answers, type PartialAnswers } from "@/features/tax-form/answers";
 import { StatementDetails } from "@/features/tax-statement/components/statement-details";
 import { differenceColor } from "@/lib/signed-amount";
 
@@ -15,13 +15,13 @@ type Props = {
   baseAnswers: Answers;
   /** Null: the tax file holds an error. */
   baseResult: TaxResult | null;
-  changes: Answers;
+  changes: PartialAnswers;
   answers: Answers;
   /** Null: the scenario holds an error. */
   result: TaxResult | null;
   difference: number;
   differenceText: string;
-  onRestore: (code: string) => void;
+  onRestore: (code: keyof Answers) => void;
 };
 
 /** What the changes are worth, which boxes they touch, and the whole calculation on demand. */

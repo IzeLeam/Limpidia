@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-import { type Answers } from "@/features/tax-form/answers";
+import { type Answers, type PartialAnswers } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { type Validation } from "@/features/tax-form/validation";
 
 import { readGuideProgress, saveGuideProgress } from "./guide-progress";
@@ -11,6 +12,7 @@ import {
   clearInvalidAnswers,
   eraseAnswers,
   isAnswered,
+  pickAnswers,
   questionCodes,
 } from "./questionnaire";
 import { QUESTIONS } from "./questions";
@@ -18,9 +20,6 @@ import { type Choices, type Option, type Question } from "./questions/question";
 
 // Time to see the choice being marked
 const ADVANCE_DELAY_MS = 420;
-
-const pickAnswers = (answers: Answers, codes: string[]): Answers =>
-  Object.fromEntries(codes.filter((code) => code in answers).map((code) => [code, answers[code]]));
 
 const without = (ids: string[], id: string) => ids.filter((other) => other !== id);
 
@@ -50,7 +49,7 @@ export function useGuide({
     resumeStep(questions, readGuideProgress(userId)?.stepId),
   );
   const [isGoingBack, setIsGoingBack] = useState(false);
-  const uncheckedAnswers = useRef<Answers>({});
+  const uncheckedAnswers = useRef<PartialAnswers>({});
   const advanceTimer = useRef(0);
 
   const stepIndex = indexOfStep(questions, stepId);
@@ -94,7 +93,7 @@ export function useGuide({
     );
   };
 
-  const changeField = (from: Question, code: string, value: string) => {
+  const changeField = (from: Question, code: AnswerCode, value: string) => {
     onAnswersChange({ ...answers, [code]: value });
     setSkippedIds((ids) => without(ids, from.id));
   };

@@ -26,7 +26,7 @@ export function RecoverForm({
   onBack: () => void;
   onDeleted: () => Promise<void>;
 }) {
-  const { pending, error, setError, onSubmit } = useVaultForm(async (form) => {
+  const { isPending, error, setError, onSubmit } = useVaultForm(async (form) => {
     const kit = String(form.get("kit"));
     if (!isRecoveryKit(kit))
       throw new Error("Un kit de secours compte 32 caractères (lettres et chiffres 2 à 7).");
@@ -73,8 +73,8 @@ export function RecoverForm({
       <ProtectingSecretFields hasPassword={hasPassword} passwordLabel="Mot de passe actuel" />
       <FormError>{error}</FormError>
       <div className="flex flex-wrap items-center gap-4">
-        <Button variant="primary" disabled={pending}>
-          {pending ? "Ouverture…" : "Ouvrir mes données"}
+        <Button variant="primary" disabled={isPending}>
+          {isPending ? "Ouverture…" : "Ouvrir mes données"}
         </Button>
         <TextButton className="text-sm" onClick={onBack}>
           Retour

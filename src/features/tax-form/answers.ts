@@ -1,10 +1,14 @@
 import { TAX_YEARS } from "@/features/tax-engine/tax-years";
+import { entriesOf } from "@/lib/entries-of";
+import { recordOf } from "@/lib/record-of";
 
-import { BIRTH_YEAR_BOXES, CHECKBOXES, NUMERIC_BOXES } from "./boxes";
+import { type AnswerCode, BIRTH_YEAR_BOXES, CHECKBOXES, NUMERIC_BOXES } from "./boxes";
 
 export type AnswerValue = string | boolean;
-/** What the visitor typed or ticked, by box code, plus taxYear, familyStatus and residence. */
-export type Answers = Record<string, AnswerValue>;
+/** A whole tax file: what the visitor typed or ticked in every box, blank ones included. */
+export type Answers = Record<AnswerCode | "taxYear", AnswerValue>;
+/** Some answers only: what a comparison changes, what a question writes. */
+export type PartialAnswers = Partial<Answers>;
 
 export const FAMILY_STATUSES = {
   M: "Marié(e)s",
@@ -31,7 +35,7 @@ export const parseAmount = (value: unknown) =>
 export const emptyIfZero = (value: string) => (parseAmount(value) === 0 ? "" : value);
 
 /** Amount of a box, 0 when it is empty or unreadable. */
-export const amountOf = (answers: Answers, code: string) => parseAmount(answers[code]) || 0;
+export const amountOf = (answers: Answers, code: AnswerCode) => parseAmount(answers[code]) || 0;
 
 /** Married or in a civil partnership: one return for two. */
 export const isCouple = (answers: Answers) =>
@@ -41,10 +45,10 @@ export const blankAnswers = (): Answers => ({
   taxYear: TAX_YEARS[0],
   familyStatus: "C",
   residence: "M",
-  ...Object.fromEntries([...NUMERIC_BOXES, ...BIRTH_YEAR_BOXES].map((code) => [code, ""])),
-  ...Object.fromEntries(CHECKBOXES.map((code) => [code, false])),
+  ...recordOf([...NUMERIC_BOXES, ...BIRTH_YEAR_BOXES], () => ""),
+  ...recordOf(CHECKBOXES, () => false),
 });
 
 /** Answers of a variant that differ from the base. */
-export const changedAnswers = (base: Answers, variant: Answers): Answers =>
-  Object.fromEntries(Object.entries(variant).filter(([code, value]) => base[code] !== value));
+export const changedAnswers = (base: Answers, variant: Answers): PartialAnswers =>
+  Object.fromEntries(entriesOf(variant).filter(([code, value]) => base[code] !== value));

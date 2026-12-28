@@ -57,7 +57,7 @@ export function DeclarationPreview({ lines, offer }: { lines: DeclarationLine[];
         </PreviewList>
       </div>
       <PlusPlan title="Déclarez avec Plus" offer={offer}>
-        <CheckoutButton discount={offer.earlySupporter?.discount} />
+        <CheckoutButton discount={offer.launchOffer?.discount} />
       </PlusPlan>
     </WorkspaceColumns>
   );

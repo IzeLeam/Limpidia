@@ -8,7 +8,7 @@ import { type Validation } from "@/features/tax-form/validation";
 
 type TaxFormContextValue = {
   answers: Answers;
-  onChange: (code: string, value: AnswerValue) => void;
+  onChange: (code: AnswerCode, value: AnswerValue) => void;
   validation: Validation;
   /** The tax file a scenario starts from: the boxes that differ from it are marked. */
   baseAnswers?: Answers;

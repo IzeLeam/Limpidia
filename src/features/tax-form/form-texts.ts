@@ -8,7 +8,7 @@ const RETIREMENT_BOXES = [
   { payments: ["6RS", "6NS"], cap: "6PS" },
   { payments: ["6RT", "6NT"], cap: "6PT" },
   { payments: ["6RU", "6NU"], cap: "6PU" },
-];
+] as const;
 
 function singleParentText({ answers, checkboxes, total }: FormState) {
   // Box T only helps someone who lives alone, is not widowed and has a dependant (tax administration's own program)
