@@ -1,66 +1,51 @@
 "use client";
-import { useState } from "react";
+import { type ChangeEvent, useState } from "react";
 
-// One-time code field shown as boxes. It is a single real input laid over the boxes,
-// so typing, Backspace, paste and the OS code suggestion (autocomplete="one-time-code",
-// iOS/macOS read it from Mail and Messages) all behave natively. Submits the form
-// once every digit is in.
-export function CodeInput({
-  length = 6,
-  name = "code",
-  disabled,
-}: {
-  length?: number;
-  name?: string;
-  disabled?: boolean;
-}) {
+import { cn } from "@/lib/cn";
+
+const CODE_LENGTH = 6;
+
+/**
+ * One-time code field shown as boxes. It is a single real input laid over the boxes, so typing, Backspace, paste and
+ * the code suggested by the system (autocomplete="one-time-code", read from Mail and Messages on iOS and macOS) all
+ * behave natively. Submits the form once every digit is in.
+ */
+export function CodeInput({ disabled }: { disabled?: boolean }) {
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
+  const activeBox = focused ? Math.min(value.length, CODE_LENGTH - 1) : -1;
 
-  // keep the caret at the end: boxes fill left to right, Backspace empties the last one
-  const caretToEnd = (el: HTMLInputElement) =>
-    el.setSelectionRange(el.value.length, el.value.length);
+  function onChange({ target }: ChangeEvent<HTMLInputElement>) {
+    // digits only; a pasted "123 456" or "123-456" still works
+    const digits = target.value.replace(/\D/g, "").slice(0, CODE_LENGTH);
+    setValue(digits);
+    if (digits.length < CODE_LENGTH) return;
+    // React hasn't re-rendered yet: clean the DOM value too, or `pattern` blocks the submit
+    target.value = digits;
+    target.form?.requestSubmit();
+  }
 
   return (
     <div className="relative">
       <div className="flex justify-between gap-2" aria-hidden>
-        {Array.from({ length }, (_, i) => {
-          const current = focused && i === Math.min(value.length, length - 1);
-          return (
-            <div
-              key={i}
-              className={`flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-(--field) numeral text-[28px] transition-colors ${
-                current ? "border-foreground" : "border-(--field-border)"
-              }`}
-            >
-              {value[i] ?? (current && <span className="h-6 w-px animate-pulse bg-(--accent)" />)}
-            </div>
-          );
-        })}
+        {Array.from({ length: CODE_LENGTH }, (_, index) => (
+          <CodeBox key={index} digit={value[index]} active={index === activeBox} />
+        ))}
       </div>
       <input
-        name={name}
+        name="code"
         aria-label="Code de vérification"
         value={value}
-        onChange={(e) => {
-          // digits only; a pasted "123 456" or "123-456" still works
-          const digits = e.target.value.replace(/\D/g, "").slice(0, length);
-          setValue(digits);
-          if (digits.length === length) {
-            // React hasn't re-rendered yet: clean the DOM value too, or `pattern` blocks the submit
-            e.target.value = digits;
-            e.target.form?.requestSubmit();
-          }
-        }}
-        onFocus={(e) => {
+        onChange={onChange}
+        onFocus={(event) => {
           setFocused(true);
-          caretToEnd(e.currentTarget);
+          moveCaretToEnd(event.currentTarget);
         }}
         onBlur={() => setFocused(false)}
-        onSelect={(e) => caretToEnd(e.currentTarget)}
+        onSelect={(event) => moveCaretToEnd(event.currentTarget)}
         inputMode="numeric"
         autoComplete="one-time-code"
-        pattern={`[0-9]{${length}}`}
+        pattern={`[0-9]{${CODE_LENGTH}}`}
         required
         autoFocus
         disabled={disabled}
@@ -70,3 +55,20 @@ export function CodeInput({
     </div>
   );
 }
+
+function CodeBox({ digit, active }: { digit?: string; active: boolean }) {
+  return (
+    <div
+      className={cn(
+        "flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-field numeral text-[28px] transition-colors",
+        active ? "border-foreground" : "border-field-border",
+      )}
+    >
+      {digit ?? (active && <span className="h-6 w-px animate-pulse bg-copper" />)}
+    </div>
+  );
+}
+
+// Boxes fill left to right, and Backspace empties the last one
+const moveCaretToEnd = (input: HTMLInputElement) =>
+  input.setSelectionRange(input.value.length, input.value.length);

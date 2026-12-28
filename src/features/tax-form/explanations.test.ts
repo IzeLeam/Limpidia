@@ -1,6 +1,4 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { TAX_YEARS, getTaxParameters } from "@/features/tax-engine/tax-years";
 
@@ -67,13 +65,21 @@ for (const taxYear of TAX_YEARS) {
       "familyStatus",
       "residence",
     ]) {
-      assert.ok(byCode[code] || otherBoxesOfRows.has(code), `box ${code} has no explanation`);
+      expect(
+        byCode[code] || otherBoxesOfRows.has(code),
+        `box ${code} has no explanation`,
+      ).toBeTruthy();
     }
     for (const [code, [question, answer]] of Object.entries(byCode)) {
-      assert.match(question, /\?$/, code);
-      assert.ok(question.length <= 90, `${code}: question of ${question.length} characters`);
-      assert.ok(answer.length <= 215, `${code}: answer of ${answer.length} characters`);
-      assert.doesNotMatch(answer, /NaN|undefined|\b0\s€/, code);
+      expect(question, code).toMatch(/\?$/);
+      expect(
+        question.length,
+        `${code}: question of ${question.length} characters`,
+      ).toBeLessThanOrEqual(90);
+      expect(answer.length, `${code}: answer of ${answer.length} characters`).toBeLessThanOrEqual(
+        215,
+      );
+      expect(answer, code).not.toMatch(/NaN|undefined|\b0\s€/);
     }
   });
 }

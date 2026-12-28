@@ -1,57 +1,51 @@
-import Link from "next/link";
-
+import { ButtonLink } from "@/components/ui/button";
 import { isSignUpOpen } from "@/features/auth/sign-up-access";
-import type { Offer } from "@/features/billing/billing";
+import type { Offer } from "@/features/billing/offer";
 import { GetStartedLink } from "@/features/navigation/components/get-started-link";
 
 import { CheckoutButton } from "./checkout-button";
-import { PlusPlan, FeatureList, UpgradeLabel } from "./plus-plan";
+import { FreePlan } from "./free-plan";
+import { PlusPlan } from "./plus-plan";
+import { UpgradeLabel } from "./upgrade-label";
 
-// Les deux formules côte à côte. membre : null pour un visiteur.
-export function Plans({
-  offer,
-  member,
-  headingLevel,
-}: {
+type Props = {
   offer: Offer;
+  /** Null: a visitor. */
   member: { plus: boolean } | null;
   headingLevel: "h2" | "h3";
-}) {
-  const Heading = headingLevel;
-  const currentQuestion = <p className="actuelle">Votre formule</p>;
+};
+
+/** Both plans side by side. */
+export function Plans({ offer, member, headingLevel }: Props) {
   return (
-    <div className="formules">
-      <section className="formule" aria-label="Gratuit">
-        <Heading className="heading">Gratuit</Heading>
-        <p className="prix">
-          <span className="numeral">0 €</span> chaque saison
-        </p>
-        <FeatureList
-          list={[
-            "Votre dossier, rempli question par question",
-            "Votre impôt recalculé à chaque saisie, ligne par ligne",
-            "Vos données chiffrées dans votre navigateur",
-          ]}
-        />
-        <div className="action">
-          {!member ? (
-            <GetStartedLink isOpen={isSignUpOpen()}>Commencer gratuitement</GetStartedLink>
-          ) : (
-            !member.plus && currentQuestion
-          )}
-        </div>
-      </section>
-      <PlusPlan headingLevel={headingLevel} offer={offer}>
-        {!member ? (
-          <Link href={`/login?next=/tarifs${isSignUpOpen() ? "&signup=1" : ""}`} className="btn">
-            <UpgradeLabel discount={offer.earlySupporter?.discount} />
-          </Link>
-        ) : member.plus ? (
-          currentQuestion
-        ) : (
-          <CheckoutButton discount={offer.earlySupporter?.discount} />
+    <div className="grid gap-6 min-[900px]:grid-cols-[1fr_1.15fr] min-[900px]:gap-[clamp(1.5rem,4vw,4rem)]">
+      <FreePlan headingLevel={headingLevel}>
+        {!member && (
+          <GetStartedLink isOpen={isSignUpOpen()} className="h-12 px-7 text-base">
+            Commencer gratuitement
+          </GetStartedLink>
         )}
+        {member && !member.plus && <CurrentPlan />}
+      </FreePlan>
+      <PlusPlan headingLevel={headingLevel} offer={offer}>
+        {member?.plus ? <CurrentPlan /> : <UpgradeAction offer={offer} isMember={!!member} />}
       </PlusPlan>
     </div>
+  );
+}
+
+const CurrentPlan = () => <p className="flex h-12 items-center font-semibold">Votre formule</p>;
+
+function UpgradeAction({ offer, isMember }: { offer: Offer; isMember: boolean }) {
+  const discount = offer.earlySupporter?.discount;
+  if (isMember) return <CheckoutButton discount={discount} />;
+  return (
+    <ButtonLink
+      href={`/login?next=/tarifs${isSignUpOpen() ? "&signup=1" : ""}`}
+      variant="primary"
+      className="h-12 w-full px-7 text-[1rem]"
+    >
+      <UpgradeLabel discount={discount} />
+    </ButtonLink>
   );
 }

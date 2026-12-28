@@ -1,6 +1,6 @@
-// Conditions de vente : affichées sur le site et recopiées dans l'e-mail d'achat, car un lien vers une page qui peut
-// changer ne suffit pas comme preuve (art. L221-13 du code de la consommation).
-// La garantie et le formulaire reprennent les modèles officiels (annexes des art. D211-2 et R221-1) : ne pas les reformuler.
+// Terms of sale: shown on the site and copied into the purchase email, because a link to a page that can change is not
+// enough as proof (art. L221-13 of the French consumer code).
+// The warranty and the form follow the official models (annexes to art. D211-2 and R221-1): do not reword them.
 import { EARLY_SUPPORTER_SEATS, WITHDRAWAL_DAYS } from "@/config/limits";
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/config/site";

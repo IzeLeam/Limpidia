@@ -1,123 +1,93 @@
-"use client";
-import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
-import { AutosaveIndicator, useAutosave } from "@/components/autosave";
 import { PageHeader } from "@/components/layout/page-header";
-import { Icon } from "@/components/ui/icon";
+import { ResultBar, ResultPanel, Workspace, WorkspaceColumns } from "@/components/layout/workspace";
+import { AutosaveIndicator } from "@/components/ui/autosave-indicator";
+import { Button } from "@/components/ui/button";
+import { EmptyMessage } from "@/components/ui/empty-message";
 import { Guide } from "@/features/guide/components/guide";
 import { readGuideProgress, saveGuideProgress } from "@/features/guide/guide-progress";
-import { blankAnswers, type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { encryptTaxFile } from "@/features/tax-file/tax-file-cipher";
+import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
-import { sanitizeAnswers } from "@/features/tax-form/stored-answers";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { Statement } from "@/features/tax-statement/components/statement";
-import { useVault, useDecrypted } from "@/features/vault/components/vault-gate";
-import { encrypt, taxFileContext, decrypt } from "@/features/vault/crypto";
+import { useVault } from "@/features/vault/vault-context";
 import { formatEuros } from "@/lib/format";
+import { useAutosave } from "@/lib/use-autosave";
 
-// Le dossier chiffré passé par la page serveur, ouvert dans le navigateur (null : rien d'enregistré)
-export function EncryptedTaxFile({ ciphertext }: { ciphertext: string | null }) {
-  // nettoyer : un dossier enregistré avant l'ajout d'une case la reçoit à sa valeur par défaut
-  const initial = useDecrypted(ciphertext, async (dek, userId) =>
-    ciphertext
-      ? sanitizeAnswers(await decrypt(dek, ciphertext, taxFileContext(userId)))
-      : blankAnswers(),
-  );
-  return initial ? <TaxFileEditor initial={initial} isNew={!ciphertext} /> : null;
-}
+import { NextSteps } from "./next-steps";
 
-function TaxFileEditor({ initial, isNew }: { initial: Answers; isNew: boolean }) {
-  const { dek, userId } = useVault();
-  const [values, setValeurs] = useState(initial);
-  const validation = useMemo(() => validateAnswers(values), [values]);
-  const onChange = useCallback(
-    (code: string, v: AnswerValue) => setValeurs((s) => ({ ...s, [code]: v })),
+/** The member's answers, through the guide or on the whole form, with their result beside. */
+export function TaxFileEditor({
+  initialAnswers,
+  isNew,
+}: {
+  initialAnswers: Answers;
+  isNew: boolean;
+}) {
+  const { dek: key, userId } = useVault();
+  const [answers, setAnswers] = useState(initialAnswers);
+  const validation = useMemo(() => validateAnswers(answers), [answers]);
+  const changeAnswer = useCallback(
+    (code: string, value: AnswerValue) => setAnswers((current) => ({ ...current, [code]: value })),
     [],
   );
-  const { status, error } = useAutosave("/api/tax-file", "PUT", values, async (v) => ({
-    ciphertext: await encrypt(dek, v, taxFileContext(userId)),
+  const autosave = useAutosave("/api/tax-file", "PUT", answers, async (content) => ({
+    ciphertext: await encryptTaxFile(content, key, userId),
   }));
-  // Le guide s'ouvre seul sur un dossier jamais rempli, et se rouvre là où il en était s'il n'a pas été fermé
-  const [guide, setGuide] = useState(() => readGuideProgress(userId)?.isOpen ?? isNew);
-  const openGuide = (isOpen: boolean) => {
-    saveGuideProgress(userId, isOpen);
-    setGuide(isOpen);
-    scrollTo({ top: 0 });
-  };
 
-  if (guide) {
+  // Opens by itself on a tax file never filled in, and comes back where it was unless the member closed it
+  const [isGuideOpen, setIsGuideOpen] = useState(() => readGuideProgress(userId)?.isOpen ?? isNew);
+  function showGuide(isOpen: boolean) {
+    saveGuideProgress(userId, isOpen);
+    setIsGuideOpen(isOpen);
+    scrollTo({ top: 0 });
+  }
+
+  if (isGuideOpen) {
     return (
       <Guide
-        answers={values}
-        onAnswersChange={setValeurs}
+        answers={answers}
+        onAnswersChange={setAnswers}
         validation={validation}
         userId={userId}
-        statusIndicator={<AutosaveIndicator status={status} error={error} />}
-        onClose={() => openGuide(false)}
+        statusIndicator={<AutosaveIndicator {...autosave} />}
+        onClose={() => showGuide(false)}
       />
     );
   }
+
+  const { result } = validation;
   return (
-    <div className="simu">
+    <Workspace>
       <PageHeader title="Mon dossier">
-        <AutosaveIndicator status={status} error={error} />
-        <button type="button" className="btn" onClick={() => openGuide(true)}>
+        <AutosaveIndicator {...autosave} />
+        <Button type="button" onClick={() => showGuide(true)}>
           Remplir avec le guide
-        </button>
+        </Button>
       </PageHeader>
 
-      <div className="mise-en-page">
+      <WorkspaceColumns>
         <aside>
-          <TaxForm values={values} onChange={onChange} validation={validation} />
+          <TaxForm answers={answers} onChange={changeAnswer} validation={validation} />
         </aside>
-        <section className="releve" id="releve" aria-label="Résultat">
-          {validation.result ? (
-            <Statement r={validation.result} s={values} />
+        <ResultPanel label="Résultat">
+          {result ? (
+            <Statement result={result} answers={answers} />
           ) : (
-            <p className="vide">Le calcul reprendra une fois les champs signalés corrigés.</p>
+            <EmptyMessage>Le calcul reprendra une fois les champs signalés corrigés.</EmptyMessage>
           )}
-          <nav className="suite-dossier" aria-label="Et ensuite">
-            <NextStep href="/comparaisons" icon="variants">
-              Comparer une idée
-            </NextStep>
-            <NextStep href="/declaration" icon="taxFile">
-              Reporter sur ma déclaration
-            </NextStep>
-          </nav>
-        </section>
-      </div>
+          <NextSteps />
+        </ResultPanel>
+      </WorkspaceColumns>
 
-      {/* Petits écrans : le relevé est sous le formulaire, l'impôt reste en vue pendant la saisie */}
-      {validation.result && (
-        <a href="#releve" className="barre-impot">
-          <span>
-            {validation.result.netTax < 0
-              ? "Crédits restitués"
-              : `Impôt ${validation.result.taxYear}`}
-          </span>
-          <strong className="numeral">{formatEuros(Math.abs(validation.result.netTax))}</strong>
-          <span className="voir">Relevé</span>
-        </a>
+      {result && (
+        <ResultBar
+          label={result.netTax < 0 ? "Crédits restitués" : `Impôt ${result.taxYear}`}
+          figure={formatEuros(Math.abs(result.netTax))}
+        />
       )}
-    </div>
+    </Workspace>
   );
 }
-
-const NextStep = ({
-  href,
-  icon,
-  children,
-}: {
-  href: string;
-  icon: "variants" | "taxFile";
-  children: string;
-}) => (
-  <Link href={href}>
-    <Icon name={icon} className="size-5" />
-    {children}
-    <svg viewBox="0 0 12 12" aria-hidden>
-      <path d="M4.5 2.5 8 6l-3.5 3.5" />
-    </svg>
-  </Link>
-);

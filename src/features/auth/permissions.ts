@@ -15,3 +15,10 @@ export const adminRole = ac.newRole({
 export const userRole = ac.newRole({ user: [], session: [] });
 
 export const roles = { admin: adminRole, user: userRole };
+export type Role = keyof typeof roles;
+
+export const ROLE_NAMES: Record<Role, string> = { user: "Membre", admin: "Administrateur" };
+
+/** Better Auth stores the role as free text: anything unknown is a plain member. */
+export const roleName = (role?: string | null) =>
+  Object.entries(ROLE_NAMES).find(([known]) => known === role)?.[1] ?? ROLE_NAMES.user;

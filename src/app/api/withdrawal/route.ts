@@ -1,14 +1,15 @@
 import { readMemberRequest } from "@/features/auth/member-request";
-import { billingEnabled, withdraw } from "@/features/billing/billing";
+import { billingEnabled } from "@/features/billing/config";
+import { withdraw } from "@/features/billing/withdrawal";
 import { emptyResponse, errorResponse } from "@/lib/api-response";
 
-// Le membre renonce à son achat : noté, confirmé par e-mail et remboursé
-export async function POST(req: Request) {
-  const r = await readMemberRequest(req);
-  if (r instanceof Response) return r;
+/** The member withdraws from their purchase: recorded, refunded and confirmed by email. */
+export async function POST(request: Request) {
+  const member = await readMemberRequest(request);
+  if (member instanceof Response) return member;
   if (!billingEnabled) return emptyResponse(404);
-  const done = await withdraw(r.userId);
-  return done
-    ? Response.json(done)
+  const withdrawal = await withdraw(member.userId);
+  return withdrawal
+    ? Response.json(withdrawal)
     : errorResponse(409, "Aucun achat à annuler, ou le délai est passé.");
 }

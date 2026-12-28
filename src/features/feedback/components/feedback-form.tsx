@@ -1,38 +1,37 @@
 "use client";
-import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
+import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-field";
+import { Textarea } from "@/components/ui/input";
+import { TextLink } from "@/components/ui/text-link";
 import { FEEDBACK_MAX_LENGTH } from "@/config/limits";
+import { callApi, messageOf } from "@/lib/api-client";
+
+const FALLBACK = "L'envoi a échoué. Votre texte est toujours là, réessayez dans un instant.";
 
 export function FeedbackForm() {
   const [message, setMessage] = useState("");
-  const [status, setEtat] = useState<"saisie" | "envoi" | "envoye">("saisie");
-  const [error, setErreur] = useState("");
+  const [status, setStatus] = useState<"editing" | "sending" | "sent">("editing");
+  const [error, setError] = useState("");
 
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    setEtat("envoi");
-    setErreur("");
-    const rep = await fetch("/api/feedback", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message }),
-    }).catch(() => null);
-    if (rep?.ok) return setEtat("envoye");
-    setErreur(
-      (await rep?.json().catch(() => null))?.error ??
-        "L'envoi a échoué. Votre texte est toujours là, réessayez dans un instant.",
-    );
-    setEtat("saisie");
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    setStatus("sending");
+    setError("");
+    try {
+      await callApi("/api/feedback", { method: "POST", body: { message }, fallback: FALLBACK });
+      setStatus("sent");
+    } catch (caught) {
+      setError(messageOf(caught, FALLBACK));
+      setStatus("editing");
+    }
   }
 
-  if (status === "envoye") {
+  if (status === "sent") {
     return (
       <p role="status" className="text-[17px]">
-        Merci, votre avis est envoyé.{" "}
-        <Link href="/dossier" className="text-link">
-          Revenir à mon dossier
-        </Link>
+        Merci, votre avis est envoyé. <TextLink href="/dossier">Revenir à mon dossier</TextLink>
       </p>
     );
   }
@@ -41,28 +40,24 @@ export function FeedbackForm() {
       <label htmlFor="avis" className="text-sm font-medium">
         Votre avis
       </label>
-      <textarea
+      <Textarea
         id="avis"
         required
         maxLength={FEEDBACK_MAX_LENGTH}
         rows={8}
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        aria-describedby="avis-aide"
-        className="input mt-1.5 block h-auto resize-y py-3 leading-normal"
+        onChange={(event) => setMessage(event.target.value)}
+        aria-describedby="feedback-hint"
+        className="mt-1.5"
       />
-      <p id="avis-aide" className="mt-2 text-sm text-muted">
+      <p id="feedback-hint" className="mt-2 text-sm text-muted">
         Envoyé par e-mail avec l’adresse de votre compte, pour pouvoir vous répondre. N’y mettez pas
         vos revenus.
       </p>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
-        </p>
-      )}
-      <button className="btn btn-primary mt-5" disabled={status === "envoi"}>
+      <FormError className="mt-3">{error}</FormError>
+      <Button variant="primary" className="mt-5" disabled={status === "sending"}>
         Envoyer
-      </button>
+      </Button>
     </form>
   );
 }

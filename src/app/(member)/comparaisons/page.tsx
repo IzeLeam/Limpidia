@@ -1,9 +1,10 @@
-import Link from "next/link";
-
 import { PageHeader } from "@/components/layout/page-header";
+import { Workspace } from "@/components/layout/workspace";
+import { TextLink } from "@/components/ui/text-link";
 import { requireSession } from "@/features/auth/session";
-import { CURRENT_SEASON, getOffer } from "@/features/billing/billing";
-import { ScenarioList } from "@/features/scenarios/components/scenario-list";
+import { getOffer } from "@/features/billing/offer";
+import { CURRENT_SEASON } from "@/features/billing/season";
+import { DecryptedScenarioList } from "@/features/scenarios/components/decrypted-scenario-list";
 import { listScenarios } from "@/features/scenarios/queries";
 import { getTaxFile } from "@/features/tax-file/queries";
 import { VaultGate } from "@/features/vault/components/vault-gate";
@@ -20,20 +21,17 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/compar
     listScenarios(user.id),
     getOffer(user.id),
   ]);
-  const { thanks } = await searchParams; // retour d'un paiement confirmé
+  const { thanks } = await searchParams; // back from a confirmed payment
 
   return (
-    <div className="simu">
+    <Workspace>
       {thanks && offer.hasAccess && (
         <p role="status" className="mb-8 border-y border-rule py-4 text-[17px]">
           <strong className="font-semibold">
             Merci, Plus est ouvert pour la saison {CURRENT_SEASON}.
           </strong>{" "}
           Créez une comparaison, ou préparez votre{" "}
-          <Link href="/declaration" className="text-link">
-            déclaration
-          </Link>
-          .
+          <TextLink href="/declaration">déclaration</TextLink>.
         </p>
       )}
       <PageHeader
@@ -41,8 +39,8 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/compar
         text="Changez une case et voyez l’écart. Votre dossier, lui, ne bouge pas."
       />
       <VaultGate userId={user.id} vaultKey={vaultKey} hasPassword={hasPassword}>
-        <ScenarioList taxFile={taxFile} scenarios={scenarios} offer={offer} />
+        <DecryptedScenarioList taxFile={taxFile} scenarios={scenarios} offer={offer} />
       </VaultGate>
-    </div>
+    </Workspace>
   );
 }

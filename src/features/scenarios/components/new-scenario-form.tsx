@@ -1,85 +1,87 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 
+import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { NAME_MAX_LENGTH } from "@/config/limits";
-import { useVault } from "@/features/vault/components/vault-gate";
-import { encrypt, scenarioContext } from "@/features/vault/crypto";
+import { encryptScenario } from "@/features/scenarios/scenario-cipher";
+import { useVault } from "@/features/vault/vault-context";
+import { callApi, messageOf } from "@/lib/api-client";
 
 const SUGGESTIONS = ["Rattacher un enfant", "Opter pour le barème", "Faire un don", "Frais réels"];
+const CREATION_FAILED = "Création impossible. Réessayez.";
 
-export function NewScenarioForm({ suggestions }: { suggestions?: boolean }) {
+export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean }) {
   const router = useRouter();
-  const { dek, userId } = useVault();
-  const [pending, setPending] = useState(false);
-  const [error, setErreur] = useState("");
-  const field = useRef<HTMLInputElement>(null);
+  const { dek: key, userId } = useVault();
+  const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState("");
+  const nameRef = useRef<HTMLInputElement>(null);
 
-  async function createVault(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setPending(true);
-    setErreur("");
-    const name =
-      String(new FormData(e.currentTarget).get("nom")).trim().slice(0, NAME_MAX_LENGTH) ||
-      "Comparaison";
-    // l'id entre dans le contexte chiffré : il est choisi ici, avant de chiffrer
+  async function createScenario(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const typedName = nameRef.current?.value.trim().slice(0, NAME_MAX_LENGTH);
+    setIsPending(true);
+    setError("");
+    // Chosen here and not by the server: the id is part of what is encrypted
     const id = crypto.randomUUID();
-    const ciphertext = await encrypt(dek, { name, changes: {} }, scenarioContext(userId, id));
-    const rep = await fetch("/api/scenarios", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, ciphertext }),
-    }).catch(() => null);
-    const body = await rep?.json().catch(() => null);
-    if (!rep?.ok || !body?.id) {
-      setPending(false);
-      return setErreur(body?.error ?? "Création impossible. Réessayez.");
+    const scenario = { name: typedName || "Comparaison", changes: {} };
+    try {
+      const ciphertext = await encryptScenario(id, scenario, key, userId);
+      await callApi("/api/scenarios", {
+        method: "POST",
+        body: { id, ciphertext },
+        fallback: CREATION_FAILED,
+      });
+      router.push(`/comparaisons/${id}`);
+    } catch (failure) {
+      setIsPending(false);
+      setError(messageOf(failure, CREATION_FAILED));
     }
-    router.push(`/comparaisons/${body.id}`);
+  }
+
+  function fillName(name: string) {
+    if (!nameRef.current) return;
+    nameRef.current.value = name;
+    nameRef.current.focus();
   }
 
   return (
-    <form onSubmit={createVault} className="space-y-3">
+    <form onSubmit={createScenario} className="space-y-3">
       <label htmlFor="nom" className="block heading text-[22px]">
         Nouvelle comparaison
       </label>
       <div className="flex flex-wrap items-center gap-2">
-        <input
-          ref={field}
+        <Input
+          ref={nameRef}
           id="nom"
           name="nom"
           required
           maxLength={NAME_MAX_LENGTH}
           placeholder="Ex. : rattacher Léa au foyer"
-          className="input w-full max-w-md"
+          className="h-10 max-w-md px-[11px] hover:border-muted"
         />
-        <button className="btn btn-primary" disabled={pending}>
+        <Button variant="primary" disabled={isPending}>
           Créer
-        </button>
+        </Button>
       </div>
-      {suggestions && (
+      {withSuggestions && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Exemples de comparaisons">
-          {SUGGESTIONS.map((s) => (
+          {SUGGESTIONS.map((suggestion) => (
             <button
-              key={s}
+              key={suggestion}
               type="button"
-              className="h-9 cursor-pointer rounded-[3px] border border-dashed border-(--field-border) px-3 text-sm text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-sage"
-              onClick={() => {
-                if (!field.current) return;
-                field.current.value = s;
-                field.current.focus();
-              }}
+              className="h-9 cursor-pointer rounded-[3px] border border-dashed border-field-border px-3 text-sm text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-sage"
+              onClick={() => fillName(suggestion)}
             >
-              {s}
+              {suggestion}
             </button>
           ))}
         </div>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
+      <FormError>{error}</FormError>
     </form>
   );
 }

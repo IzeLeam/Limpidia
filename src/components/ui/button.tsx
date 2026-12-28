@@ -16,7 +16,8 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
-const buttonClass = (variant: Variant = "outline", className?: string) =>
+/** For the rare link that is neither a `Button` nor a page (a download). */
+export const buttonClass = (variant: Variant = "outline", className?: string) =>
   cn(BASE, VARIANTS[variant], className);
 
 export function Button({

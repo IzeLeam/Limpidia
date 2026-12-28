@@ -1,6 +1,6 @@
 // One place to word Better Auth errors for users (and to translate them in a non-English project).
 // Codes: better-auth's BASE_ERROR_CODES plus plugin ones (admin, email OTP) and the app's own.
-const messages: Record<string, string> = {
+const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Adresse e-mail ou mot de passe incorrect.",
   USER_ALREADY_EXISTS: "Un compte existe déjà avec cette adresse.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Un compte existe déjà avec cette adresse.",
@@ -21,13 +21,13 @@ const messages: Record<string, string> = {
   NAME_REQUIRED: "Le prénom et le nom sont obligatoires.",
 };
 
-export function authErrorMessage(
-  error: { code?: string; message?: string; status?: number } | null | undefined,
-) {
+export type AuthError = { code?: string; message?: string; status?: number };
+
+export function authErrorMessage(error: AuthError | null | undefined) {
   if (!error) return "";
   // Better Auth rate-limits auth endpoints in production
   if (error.status === 429) return "Trop de tentatives. Patientez une minute puis réessayez.";
   return (
-    (error.code && messages[error.code]) || error.message || "Une erreur est survenue. Réessayez."
+    (error.code && MESSAGES[error.code]) || error.message || "Une erreur est survenue. Réessayez."
   );
 }

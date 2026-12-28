@@ -3,7 +3,9 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode, type SubmitEvent
 
 import { cn } from "@/lib/cn";
 
-import styles from "./guide-scene.module.css";
+// On one column, with the blur, less than the page margin: the page does not widen during the entrance
+const ENTER_FROM_RIGHT = "[--enter-from:8px] min-[921px]:[--enter-from:36px]";
+const ENTER_FROM_LEFT = "[--enter-from:-8px] min-[921px]:[--enter-from:-36px]";
 
 /** The stage of the current step: it enters from the side the member is heading to, takes the focus, and Enter moves on. */
 export function GuideScene({
@@ -51,7 +53,10 @@ export function GuideScene({
     <form
       key={stepId}
       ref={form}
-      className={cn(styles.scene, isGoingBack && styles.goingBack)}
+      className={cn(
+        "max-w-[720px] animate-enter-step",
+        isGoingBack ? ENTER_FROM_LEFT : ENTER_FROM_RIGHT,
+      )}
       noValidate
       autoComplete="off"
       onSubmit={handleSubmit}
@@ -75,5 +80,9 @@ export function SceneTitle({ children }: { children: ReactNode }) {
 
 /** The buttons at the bottom of a step, the main one first. */
 export function SceneActions({ children }: { children: ReactNode }) {
-  return <div className={styles.actions}>{children}</div>;
+  return (
+    <div className="mt-9 flex flex-wrap items-center gap-2.5 max-[481px]:*:flex-1 max-[481px]:*:first:flex-[1_0_100%]">
+      {children}
+    </div>
+  );
 }

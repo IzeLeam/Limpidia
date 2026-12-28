@@ -1,12 +1,10 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { authErrorMessage } from "./auth-errors";
 import { safeNext } from "./safe-next";
 
 test("safeNext keeps same-origin paths only", () => {
-  assert.equal(safeNext("/dossier?x=1"), "/dossier?x=1");
+  expect(safeNext("/dossier?x=1")).toBe("/dossier?x=1");
   for (const bad of [
     "//evil.com",
     "/\\evil.com",
@@ -16,20 +14,18 @@ test("safeNext keeps same-origin paths only", () => {
     null,
     undefined,
   ]) {
-    assert.equal(safeNext(bad), "/dossier", String(bad));
+    expect(safeNext(bad), String(bad)).toBe("/dossier");
   }
 });
 
 test("authErrorMessage maps codes, rate limits and unknown errors", () => {
-  assert.equal(authErrorMessage(null), "");
-  assert.equal(
-    authErrorMessage({ code: "INVALID_EMAIL_OR_PASSWORD" }),
+  expect(authErrorMessage(null)).toBe("");
+  expect(authErrorMessage({ code: "INVALID_EMAIL_OR_PASSWORD" })).toBe(
     "Adresse e-mail ou mot de passe incorrect.",
   );
-  assert.match(
-    authErrorMessage({ status: 429, code: "INVALID_EMAIL_OR_PASSWORD" }),
+  expect(authErrorMessage({ status: 429, code: "INVALID_EMAIL_OR_PASSWORD" })).toMatch(
     /Trop de tentatives/,
   );
-  assert.equal(authErrorMessage({ code: "SOMETHING_NEW", message: "Raw message" }), "Raw message");
-  assert.match(authErrorMessage({}), /Une erreur est survenue/);
+  expect(authErrorMessage({ code: "SOMETHING_NEW", message: "Raw message" })).toBe("Raw message");
+  expect(authErrorMessage({})).toMatch(/Une erreur est survenue/);
 });

@@ -1,6 +1,4 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { assert, test, expect } from "vitest";
 
 import { blankAnswers } from "@/features/tax-form/answers";
 
@@ -23,43 +21,43 @@ const [first, second] = questions;
 const last = questions[questions.length - 1];
 
 test("the checklist is one of the questions", () => {
-  assert.ok(questions.some((question) => question.id === CHECKLIST_STEP));
+  expect(questions.some((question) => question.id === CHECKLIST_STEP)).toBeTruthy();
 });
 
 test("resumes at the saved step, or at the first question when it is no longer asked", () => {
-  assert.equal(resumeStep(questions, second.id), second.id);
-  assert.equal(resumeStep(questions, "gone"), first.id);
-  assert.equal(resumeStep(questions), first.id);
+  expect(resumeStep(questions, second.id)).toBe(second.id);
+  expect(resumeStep(questions, "gone")).toBe(first.id);
+  expect(resumeStep(questions)).toBe(first.id);
 });
 
 test("the summary follows the last question", () => {
-  assert.equal(stepAfter(questions, first.id), second.id);
-  assert.equal(stepAfter(questions, last.id), SUMMARY_STEP);
-  assert.equal(indexOfStep(questions, SUMMARY_STEP), questions.length);
-  assert.equal(indexOfStep(questions, second.id), 1);
-  assert.equal(indexOfStep(questions, "gone"), 0);
+  expect(stepAfter(questions, first.id)).toBe(second.id);
+  expect(stepAfter(questions, last.id)).toBe(SUMMARY_STEP);
+  expect(indexOfStep(questions, SUMMARY_STEP)).toBe(questions.length);
+  expect(indexOfStep(questions, second.id)).toBe(1);
+  expect(indexOfStep(questions, "gone")).toBe(0);
 });
 
 test("going back means going to a question already listed before the current one", () => {
-  assert.equal(isEarlierStep(questions, first.id, 1), true);
-  assert.equal(isEarlierStep(questions, second.id, 1), false);
-  assert.equal(isEarlierStep(questions, last.id, 1), false);
-  assert.equal(isEarlierStep(questions, "just added", 1), false);
-  assert.equal(isEarlierStep(questions, SUMMARY_STEP, 1), false);
+  expect(isEarlierStep(questions, first.id, 1)).toBe(true);
+  expect(isEarlierStep(questions, second.id, 1)).toBe(false);
+  expect(isEarlierStep(questions, last.id, 1)).toBe(false);
+  expect(isEarlierStep(questions, "just added", 1)).toBe(false);
+  expect(isEarlierStep(questions, SUMMARY_STEP, 1)).toBe(false);
 });
 
 test("the saved step never tells which checklist item was ticked", () => {
-  assert.ok(checklistItem);
-  assert.equal(stepToSave(questions, checklistItem), CHECKLIST_STEP);
-  assert.equal(stepToSave(questions, second), second.id);
-  assert.equal(stepToSave(questions, undefined), first.id);
+  assert(checklistItem);
+  expect(stepToSave(questions, checklistItem)).toBe(CHECKLIST_STEP);
+  expect(stepToSave(questions, second)).toBe(second.id);
+  expect(stepToSave(questions, undefined)).toBe(first.id);
 });
 
 test("the statement lists the answers, and the choices already gone past", () => {
   const ids = (answers = blankAnswers(), currentIndex = 0) =>
     answeredQuestions(questions, answers, currentIndex).map((question) => question.id);
-  assert.deepEqual(ids(), []);
-  assert.deepEqual(ids(blankAnswers(), questions.length), [first.id]);
+  expect(ids()).toStrictEqual([]);
+  expect(ids(blankAnswers(), questions.length)).toStrictEqual([first.id]);
   const salary = questions.find(({ fields }) => fields?.some(({ code }) => code === "1AJ"));
-  assert.deepEqual(ids({ ...blankAnswers(), "1AJ": "30000" }), [salary?.id]);
+  expect(ids({ ...blankAnswers(), "1AJ": "30000" })).toStrictEqual([salary?.id]);
 });

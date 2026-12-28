@@ -39,7 +39,7 @@ SaaS dont Limpidia est issu (en anglais).
 ### Modifié
 
 - Code réorganisé et passé en anglais : `src/`, un dossier par domaine, moteur de calcul en TypeScript avec une fonction par étape,
-  styles à côté de chaque composant. Prettier, ESLint et les tests tournent sur GitHub à chaque envoi. Voir `docs/architecture.md`.
+  mise en forme avec Tailwind seulement. Prettier, ESLint et les tests tournent sur GitHub à chaque envoi. Voir `docs/architecture.md`.
 - API et base renommées en anglais ; la migration `0007` renomme les tables et colonnes sur place, sans perte. **À faire en mettant à
   jour** : dans `.env`, `EDITEUR_ADRESSE` devient `SELLER_ADDRESS`, `EDITEUR_TELEPHONE` devient `SELLER_PHONE` et
   `STRIPE_SOUTIEN_PRICE_ID` devient `STRIPE_EARLY_PRICE_ID` ; dans Stripe, le webhook va vers `/api/webhooks/stripe`.

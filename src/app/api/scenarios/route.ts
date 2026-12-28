@@ -1,6 +1,6 @@
 import { MAX_SCENARIOS } from "@/config/limits";
 import { readMemberRequest } from "@/features/auth/member-request";
-import { hasPlusAccess } from "@/features/billing/billing";
+import { hasPlusAccess } from "@/features/billing/purchases";
 import { createScenario } from "@/features/scenarios/queries";
 import { isCiphertext } from "@/features/vault/ciphertext";
 import { errorResponse } from "@/lib/api-response";

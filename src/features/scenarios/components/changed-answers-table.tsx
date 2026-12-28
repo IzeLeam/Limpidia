@@ -1,0 +1,40 @@
+import { Cell, FigureTable } from "@/components/ui/figure-table";
+import { InlineButton } from "@/components/ui/inline-button";
+import { type Answers } from "@/features/tax-form/answers";
+import { BoxCode } from "@/features/tax-form/components/fields/labels";
+import { describeAnswer } from "@/features/tax-form/describe-answer";
+import { PanelHeading } from "@/features/tax-statement/components/panel-text";
+
+/** The boxes that differ from the tax file, each with a way back. */
+export function ChangedAnswersTable({
+  baseAnswers,
+  changes,
+  onRestore,
+}: {
+  baseAnswers: Answers;
+  changes: Answers;
+  onRestore: (code: string) => void;
+}) {
+  return (
+    <>
+      <PanelHeading>Cases modifiées</PanelHeading>
+      <FigureTable>
+        <tbody>
+          {Object.entries(changes).map(([code, answer]) => (
+            <tr key={code}>
+              <Cell>
+                <BoxCode code={code} />
+              </Cell>
+              <Cell numeric>
+                {describeAnswer(baseAnswers[code])} → {describeAnswer(answer)}
+              </Cell>
+              <Cell numeric>
+                <InlineButton onClick={() => onRestore(code)}>Rétablir</InlineButton>
+              </Cell>
+            </tr>
+          ))}
+        </tbody>
+      </FigureTable>
+    </>
+  );
+}

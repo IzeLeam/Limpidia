@@ -6,9 +6,7 @@ import { type Answers } from "@/features/tax-form/answers";
 import { cn } from "@/lib/cn";
 import { formatEuros } from "@/lib/format";
 
-import styles from "./guide-statement.module.css";
 import { NetTaxAmount } from "./net-tax-amount";
-import revealStyles from "./reveal.module.css";
 
 /** The total stays in place, the answers write themselves below, each with what it adds to the tax. */
 export function GuideStatement({
@@ -32,7 +30,14 @@ export function GuideStatement({
 }) {
   const effects = questionEffects(answers, questions);
   return (
-    <aside className={cn(styles.statement, isSummary && styles.final)} aria-label="Votre relevé">
+    // On one column it waits for the summary
+    <aside
+      className={cn(
+        "min-[921px]:sticky min-[921px]:top-8 min-[921px]:block",
+        isSummary ? "block" : "hidden",
+      )}
+      aria-label="Votre relevé"
+    >
       {isSummary && <h2 className="heading text-[1.375rem]">Ce qui compose ce montant</h2>}
       {!isSummary && isTaxVisible && <Total result={result} />}
       {!isSummary && !isTaxVisible && (
@@ -87,10 +92,7 @@ function StatementLine({
 }) {
   return (
     <li
-      className={cn(
-        revealStyles.reveal,
-        "border-t border-line [animation-duration:520ms] first:border-t-rule last:border-b",
-      )}
+      className="animate-write border-t border-line [animation-duration:520ms] first:border-t-rule last:border-b"
       aria-current={isCurrent ? "step" : undefined}
     >
       <button

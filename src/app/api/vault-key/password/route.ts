@@ -1,32 +1,43 @@
 import { APIError } from "better-auth/api";
+import * as z from "zod";
 
 import { auth } from "@/features/auth/auth";
 import { readMemberRequest } from "@/features/auth/member-request";
 import { saveVaultKey, vaultKeySchema } from "@/features/vault/queries";
 import { emptyResponse, errorResponse } from "@/lib/api-response";
 
-// Changement de mot de passe et nouvelle enveloppe de la clé dans la même requête : l'enveloppe n'est écrite
-// que si Better Auth a accepté le changement (politique de mot de passe comprise, lib/auth.ts).
-export async function POST(req: Request) {
-  const r = await readMemberRequest(req);
-  if (r instanceof Response) return r;
-  const { currentPassword, newPassword } = r.body;
-  const c = r.body.vaultKey === undefined ? null : vaultKeySchema.safeParse(r.body.vaultKey);
-  if (typeof currentPassword !== "string" || typeof newPassword !== "string" || (c && !c.success))
-    return errorResponse(400, "Requête invalide.");
+const bodySchema = z.object({
+  currentPassword: z.string(),
+  newPassword: z.string(),
+  /** The data key wrapped with the new password. Absent when the member has no vault yet. */
+  vaultKey: vaultKeySchema.optional(),
+});
+
+/**
+ * Password change and rewrapped key in the same request: the key is only written once Better Auth has accepted the
+ * change, password policy included (features/auth/password-hook.ts).
+ */
+export async function POST(request: Request) {
+  const member = await readMemberRequest(request);
+  if (member instanceof Response) return member;
+  const body = bodySchema.safeParse(member.body);
+  if (!body.success) return errorResponse(400, "Requête invalide.");
+  const { currentPassword, newPassword, vaultKey } = body.data;
+
   try {
-    // nextCookies (lib/auth.ts) pose le cookie de la nouvelle session
+    // The cookie of the new session is set by the nextCookies plugin (features/auth/auth.ts)
     await auth.api.changePassword({
-      headers: req.headers,
+      headers: request.headers,
       body: { currentPassword, newPassword, revokeOtherSessions: true },
     });
-  } catch (e) {
-    if (!(e instanceof APIError)) throw e;
+  } catch (error) {
+    if (!(error instanceof APIError)) throw error;
     return Response.json(
-      { error: e.message, code: (e.body as { code?: string } | undefined)?.code },
-      { status: e.statusCode },
+      { error: error.message, code: error.body?.code },
+      { status: error.statusCode },
     );
   }
-  if (c?.success) await saveVaultKey(r.userId, c.data);
+
+  if (vaultKey) await saveVaultKey(member.userId, vaultKey);
   return emptyResponse(204);
 }

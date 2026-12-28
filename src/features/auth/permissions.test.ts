@@ -1,9 +1,7 @@
-import assert from "node:assert/strict";
-
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { admin } from "better-auth/plugins";
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { ac, adminRole, roles, userRole } from "./permissions";
 
@@ -16,13 +14,13 @@ test("admin role cannot read members' data", () => {
     "update",
     "get",
   ] as const) {
-    assert.equal(adminRole.authorize({ user: [action] }).success, false, action);
+    expect(adminRole.authorize({ user: [action] }).success, action).toBe(false);
   }
-  assert.equal(adminRole.authorize({ user: ["list", "set-role", "delete"] }).success, true);
-  assert.equal(userRole.authorize({ user: ["list"] }).success, false);
+  expect(adminRole.authorize({ user: ["list", "set-role", "delete"] }).success).toBe(true);
+  expect(userRole.authorize({ user: ["list"] }).success).toBe(false);
 });
 
-// the same roles wired into the plugin, as lib/auth.ts does: what /admin uses works, the rest is refused
+// the same roles wired into the plugin, as auth.ts does: what /admin uses works, the rest is refused
 test("admin endpoints follow the roles", async () => {
   const db: Record<string, Record<string, unknown>[]> = {
     user: [],
@@ -62,31 +60,24 @@ test("admin endpoints follow the roles", async () => {
       (e: { statusCode?: number }) => e.statusCode ?? 500,
     );
 
-  assert.equal(await status(auth.api.listUsers({ headers, query: {} })), 200);
-  assert.equal(
+  expect(await status(auth.api.listUsers({ headers, query: {} }))).toBe(200);
+  expect(
     await status(auth.api.setRole({ headers, body: { userId: member.id, role: "admin" } })),
-    200,
-  );
-  assert.equal(
+  ).toBe(200);
+  expect(
     await status(auth.api.setRole({ headers, body: { userId: member.id, role: "user" } })),
-    200,
-  );
-  assert.equal(
-    await status(auth.api.impersonateUser({ headers, body: { userId: member.id } })),
+  ).toBe(200);
+  expect(await status(auth.api.impersonateUser({ headers, body: { userId: member.id } }))).toBe(
     403,
   );
-  assert.equal(
+  expect(
     await status(
       auth.api.setUserPassword({
         headers,
         body: { userId: member.id, newPassword: "another long passphrase here" },
       }),
     ),
-    403,
-  );
-  assert.equal(await status(auth.api.removeUser({ headers, body: { userId: member.id } })), 200);
-  assert.equal(
-    db.user.some((u) => u.id === member.id),
-    false,
-  );
+  ).toBe(403);
+  expect(await status(auth.api.removeUser({ headers, body: { userId: member.id } }))).toBe(200);
+  expect(db.user.some((u) => u.id === member.id)).toBe(false);
 });

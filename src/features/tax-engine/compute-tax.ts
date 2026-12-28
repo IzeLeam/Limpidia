@@ -164,7 +164,7 @@ function computeContributions(
     income: cdhrIncome,
     comparedTax:
       reductions.taxAfterReductions +
-      reductions.breakdown.revenusEtrangers +
+      reductions.breakdown.foreignIncome +
       reductions.breakdown.rentalScheme +
       taxBreaksClawback +
       investments.flatTax +

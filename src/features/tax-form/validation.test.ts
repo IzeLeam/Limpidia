@@ -1,21 +1,19 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { assert, test, expect } from "vitest";
 
 import { blankAnswers } from "./answers";
 import { validateAnswers } from "./validation";
 
 test("a blank tax file has no error and no tax", () => {
   const validation = validateAnswers(blankAnswers());
-  assert.equal(validation.ok, true);
-  assert.equal(validation.result?.netTax, 0);
+  expect(validation.ok).toBe(true);
+  expect(validation.result?.netTax).toBe(0);
 });
 
 test("a single wage: same result as the engine, an empty box counts as zero", () => {
   const result = validateAnswers({ ...blankAnswers(), "1AJ": "30 000", "1BJ": "" }).result;
-  assert.ok(result);
-  assert.equal(result.taxableIncome, 27000);
-  assert.ok(result.netTax > 0);
+  assert(result);
+  expect(result.taxableIncome).toBe(27000);
+  expect(result.netTax).toBeGreaterThan(0);
 });
 
 test("errors stop the calculation and are attached to their box", () => {
@@ -25,22 +23,22 @@ test("errors stop the calculation and are attached to their box", () => {
     "0CF": "1,5",
     "0DA": "1850",
   });
-  assert.equal(validation.ok, false);
-  assert.equal(validation.result, null);
-  assert.deepEqual(Object.keys(validation.errors).sort(), ["0CF", "0DA", "1AJ"]);
+  expect(validation.ok).toBe(false);
+  expect(validation.result).toBeNull();
+  expect(Object.keys(validation.errors).sort()).toStrictEqual(["0CF", "0DA", "1AJ"]);
 });
 
 test("boxes of the second declarant are ignored for a single person", () => {
   const validation = validateAnswers({ ...blankAnswers(), "1BJ": "abc" });
-  assert.equal(validation.disabledBoxes.has("1BJ"), true);
-  assert.equal(validation.ok, true);
+  expect(validation.disabledBoxes.has("1BJ")).toBe(true);
+  expect(validation.ok).toBe(true);
 });
 
 test("combinations the official site refuses are errors", () => {
   const keys = (x: object) => Object.keys(validateAnswers({ ...blankAnswers(), ...x }).errors);
-  assert.deepEqual(keys({ "3VG": "100", "3VH": "50" }), ["3VH"]);
-  assert.deepEqual(keys({ "2TT": "100", "2TX": "50" }), ["2TU"]);
-  assert.deepEqual(keys({ "2UU": "100", "2VV": "50" }), ["2UU"]);
+  expect(keys({ "3VG": "100", "3VH": "50" })).toStrictEqual(["3VH"]);
+  expect(keys({ "2TT": "100", "2TX": "50" })).toStrictEqual(["2TU"]);
+  expect(keys({ "2UU": "100", "2VV": "50" })).toStrictEqual(["2UU"]);
 });
 
 test("2027: no schooling reduction, and the exception for pensioners covers 2026 income only", () => {
@@ -52,29 +50,29 @@ test("2027: no schooling reduction, and the exception for pensioners covers 2026
     notTaxable2025: true,
   };
   const for2027 = validateAnswers({ ...answers, taxYear: "2027" });
-  assert.equal(for2027.disabledBoxes.has("7EC"), true);
-  assert.equal(for2027.result?.pensionAllowance, 4000);
+  expect(for2027.disabledBoxes.has("7EC")).toBe(true);
+  expect(for2027.result?.pensionAllowance).toBe(4000);
   const for2026 = validateAnswers({ ...answers, taxYear: "2026" });
-  assert.equal(for2026.disabledBoxes.has("7EC"), false);
-  assert.equal(for2026.disabledBoxes.has("notTaxable2025"), true);
+  expect(for2026.disabledBoxes.has("7EC")).toBe(false);
+  expect(for2026.disabledBoxes.has("notTaxable2025")).toBe(true);
 });
 
 test("answers the official site refuses get a notice, without stopping the estimate", () => {
   const notices = (x: object) => {
     const validation = validateAnswers({ ...blankAnswers(), ...x });
-    assert.ok(validation.result);
+    expect(validation.result).toBeTruthy();
     return Object.keys(validation.notices);
   };
-  assert.deepEqual(notices({ "1AJ": "30000", "7DB": "500", "7DR": "100", "1AK": "4000" }), []);
-  assert.deepEqual(notices({ "7DR": "100" }), ["7DR"]);
-  assert.deepEqual(notices({ "7WN": "900", "7WO": "800" }), ["7WN"]);
-  assert.deepEqual(notices({ "7WN": "900" }), ["7WN"]);
-  assert.deepEqual(notices({ "1AK": "4000" }), ["1AK"]);
-  assert.deepEqual(notices({ "1AR": "1000" }), ["1AR"]);
+  expect(notices({ "1AJ": "30000", "7DB": "500", "7DR": "100", "1AK": "4000" })).toStrictEqual([]);
+  expect(notices({ "7DR": "100" })).toStrictEqual(["7DR"]);
+  expect(notices({ "7WN": "900", "7WO": "800" })).toStrictEqual(["7WN"]);
+  expect(notices({ "7WN": "900" })).toStrictEqual(["7WN"]);
+  expect(notices({ "1AK": "4000" })).toStrictEqual(["1AK"]);
+  expect(notices({ "1AR": "1000" })).toStrictEqual(["1AR"]);
 });
 
 test("war widows' extra share: widowed households only", () => {
   const shares = (familyStatus: string) =>
     validateAnswers({ ...blankAnswers(), familyStatus, "0DA": "1940", "0AG": true }).result?.shares;
-  assert.deepEqual([shares("V"), shares("C")], [1.5, 1]);
+  expect([shares("V"), shares("C")]).toStrictEqual([1.5, 1]);
 });

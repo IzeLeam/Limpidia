@@ -30,7 +30,7 @@ export function CountField({
         decrementLabel={`En retirer : ${field.label}`}
         incrementLabel={`En ajouter : ${field.label}`}
         onChange={(count) => onChange(emptyIfZero(String(count)))}
-        className="font-serif text-[2.125rem] leading-[1.2] [&_button:focus-visible]:outline-offset-2!"
+        className="font-serif text-[2.125rem] leading-[1.2] [&_button:focus-visible]:outline-offset-2"
       />
       <FormError className="basis-full leading-normal">{error}</FormError>
     </div>

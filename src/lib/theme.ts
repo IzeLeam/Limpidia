@@ -8,8 +8,8 @@ export const THEME_EVENT = "themechange";
 
 export function readThemePref(): ThemePref {
   try {
-    const v = localStorage.getItem(THEME_KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    const stored = localStorage.getItem(THEME_KEY);
+    return stored === "light" || stored === "dark" ? stored : "system";
   } catch {
     return "system"; // storage blocked (privacy mode, sandboxed iframe…)
   }
@@ -25,7 +25,9 @@ export function setThemePref(pref: ThemePref) {
   try {
     if (pref === "system") localStorage.removeItem(THEME_KEY);
     else localStorage.setItem(THEME_KEY, pref);
-  } catch {}
+  } catch {
+    // storage blocked: the choice lasts until the page is left
+  }
   applyTheme(pref);
   window.dispatchEvent(new Event(THEME_EVENT));
 }

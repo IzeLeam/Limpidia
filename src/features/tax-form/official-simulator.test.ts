@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { test } from "vitest";
+import { assert, test, expect } from "vitest";
 
 import { blankAnswers, parseAmount, type Answers } from "./answers";
 import { validateAnswers } from "./validation";
@@ -33,7 +32,7 @@ for (const [name, { fields, expected }] of Object.entries(households)) {
   test(`official 2026 simulator: ${name}`, () => {
     const answers = answersFrom(fields);
     const { result } = validateAnswers(answers);
-    assert.ok(result);
+    assert(result);
     const ours: Record<string, unknown> = {
       ...result,
       // The official site counts the 12.8% prepayment (2CK) in the net tax, we count it in the payment
@@ -41,6 +40,6 @@ for (const [name, { fields, expected }] of Object.entries(households)) {
       totalBalance: result.balance + result.leviesBalance,
     };
     const compared = Object.keys(expected).map((figure) => [figure, ours[figure]]);
-    assert.deepEqual(Object.fromEntries(compared), expected);
+    expect(Object.fromEntries(compared)).toStrictEqual(expected);
   });
 }

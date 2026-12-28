@@ -5,14 +5,12 @@ import { type Question } from "@/features/guide/questions/question";
 import { type GuideState } from "@/features/guide/use-guide";
 import { type Answers } from "@/features/tax-form/answers";
 import { type Validation } from "@/features/tax-form/validation";
-import { cn } from "@/lib/cn";
 
 import { SceneActions, SceneTitle } from "./guide-scene";
 import { QuestionChecklist } from "./question-checklist";
 import { QuestionFields } from "./question-fields";
 import { QuestionHelp } from "./question-help";
 import { QuestionOptions } from "./question-options";
-import revealStyles from "./reveal.module.css";
 
 /** One question: its title, the mascot's help, and the way to answer it. */
 export function QuestionPanel({
@@ -31,7 +29,7 @@ export function QuestionPanel({
 
   return (
     <>
-      <SceneTitle>{question.title(validation.p.incomeYear)}</SceneTitle>
+      <SceneTitle>{question.title(validation.taxParameters.incomeYear)}</SceneTitle>
       <QuestionHelp help={question.help} where={question.where} />
       {question.options && (
         <QuestionOptions
@@ -41,10 +39,7 @@ export function QuestionPanel({
         />
       )}
       {choiceNote && (
-        <p
-          className={cn(revealStyles.reveal, "mt-5 max-w-[56ch] border-t border-rule pt-4")}
-          role="status"
-        >
+        <p className="mt-5 max-w-[56ch] animate-write border-t border-rule pt-4" role="status">
           {choiceNote}
         </p>
       )}

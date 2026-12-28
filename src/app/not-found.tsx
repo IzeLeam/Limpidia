@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 
 export const metadata = { title: "Page introuvable" };
@@ -21,9 +20,9 @@ export default function NotFound() {
         <p className="mt-3 text-[17px] text-muted">
           Le lien est peut-être incomplet, ou la page a été supprimée.
         </p>
-        <Link href="/" className="btn btn-primary mt-8">
+        <ButtonLink href="/" variant="primary" className="mt-8">
           Retour à l’accueil
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );
