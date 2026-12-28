@@ -1,3 +1,5 @@
+import { WITHDRAWAL_DAYS } from "@/config/limits";
+
 const QUESTIONS = [
   ["Est-ce un abonnement ?", "Non. Vous payez une fois pour la saison, rien n’est reconduit."],
   [
@@ -6,7 +8,7 @@ const QUESTIONS = [
   ],
   [
     "Et si je change d’avis ?",
-    "Vous pouvez renoncer à votre achat pendant 14 jours depuis la page Mon compte. Vous êtes remboursé en totalité.",
+    `Vous pouvez renoncer à votre achat pendant ${WITHDRAWAL_DAYS} jours depuis la page Mon compte. Vous êtes remboursé en totalité.`,
   ],
   [
     "Qui voit mes revenus ?",

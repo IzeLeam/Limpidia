@@ -184,13 +184,15 @@ export const CHECKBOXES = [
   "7DG",
 ] as const;
 
+/** Boxes read as a number. */
+export type NumberCode = (typeof NUMERIC_BOXES)[number] | (typeof BIRTH_YEAR_BOXES)[number];
+export type CheckboxCode = (typeof CHECKBOXES)[number];
 /** Everything the form asks: a box missing from the lists above does not compile where it is used. */
-export type AnswerCode =
-  | (typeof NUMERIC_BOXES)[number]
-  | (typeof BIRTH_YEAR_BOXES)[number]
-  | (typeof CHECKBOXES)[number]
-  | "familyStatus"
-  | "residence";
+export type AnswerCode = NumberCode | CheckboxCode | "familyStatus" | "residence";
 
 /** `includes` for a code that may not be one of the list. */
-export const isOneOf = (codes: readonly string[], code: string) => codes.includes(code);
+export const isOneOf = <Code extends string>(codes: readonly Code[], code: string): code is Code =>
+  codes.some((listed) => listed === code);
+
+/** False for our own boxes (`otherIncome`…), which the official form does not have. */
+export const isOfficialCode = (code: string) => /^\d[A-Z][A-Z0-9]$/.test(code);

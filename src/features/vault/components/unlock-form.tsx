@@ -18,7 +18,7 @@ export function UnlockForm({
   onUnlocked: (dek: CryptoKey) => Promise<void>;
   onUseKit: () => void;
 }) {
-  const { pending, error, onSubmit } = useVaultForm(async (form) => {
+  const { isPending, error, onSubmit } = useVaultForm(async (form) => {
     const dek = await unlockKey(vaultKey, String(form.get("secret"))).catch(() => {
       throw new Error(
         hasPassword
@@ -42,8 +42,8 @@ export function UnlockForm({
       <CurrentSecretField label={hasPassword ? "Mot de passe" : "Phrase de chiffrement"} />
       <FormError>{error}</FormError>
       <div className="flex flex-wrap items-center gap-4">
-        <Button variant="primary" disabled={pending}>
-          {pending ? "Ouverture…" : "Déverrouiller"}
+        <Button variant="primary" disabled={isPending}>
+          {isPending ? "Ouverture…" : "Déverrouiller"}
         </Button>
         <TextButton className="text-sm" onClick={onUseKit}>
           Utiliser mon kit de secours

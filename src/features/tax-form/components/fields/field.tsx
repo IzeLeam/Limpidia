@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
-import { type AnswerCode } from "@/features/tax-form/boxes";
+import { type AnswerCode, isOfficialCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 import { entriesOf } from "@/lib/entries-of";
 
 import { BoxInput, EuroInput } from "./box-input";
-import { BoxCode, FIELD_LABEL, isOfficialCode } from "./labels";
+import { BoxCode, FIELD_LABEL } from "./labels";
 import { BaseAnswer, BoxMessage } from "./messages";
 import { WithHelp } from "./with-help";
 

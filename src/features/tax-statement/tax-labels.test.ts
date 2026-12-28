@@ -1,11 +1,11 @@
 import { assert, test, expect } from "vitest";
 
-import { blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { blankAnswers, type PartialAnswers } from "@/features/tax-form/answers";
 import { validateAnswers } from "@/features/tax-form/validation";
 
 import { balanceLabel, hasPrepaidTax, netTaxLabel } from "./tax-labels";
 
-function resultFor(answers: Answers) {
+function resultFor(answers: PartialAnswers) {
   const { result } = validateAnswers({ ...blankAnswers(), ...answers });
   assert(result);
   return result;

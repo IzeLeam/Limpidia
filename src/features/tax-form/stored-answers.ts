@@ -5,6 +5,7 @@ import {
   emptyIfZero,
   type Answers,
   type AnswerValue,
+  type PartialAnswers,
 } from "./answers";
 import { BIRTH_YEAR_BOXES, CHECKBOXES, NUMERIC_BOXES, isOneOf } from "./boxes";
 
@@ -31,9 +32,9 @@ function isAllowedValue(key: string, value: unknown): value is AnswerValue {
 }
 
 /** Changed answers only, as a comparison stores them. Unknown keys and values of the wrong type are dropped. */
-export function sanitizePartialAnswers(input: unknown): Answers {
+export function sanitizePartialAnswers(input: unknown): PartialAnswers {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
-  const answers: Answers = {};
+  const answers: Record<string, AnswerValue> = {};
   for (const [storedKey, value] of Object.entries(input)) {
     const key = FORMER_KEYS[storedKey] ?? storedKey;
     if (!isAllowedValue(key, value)) continue;

@@ -54,9 +54,9 @@ export function VerifyStep({
       <AuthHeading title="Consultez votre messagerie" subtitle={`Code envoyé à ${email}`} />
       <form onSubmit={onSubmit} className="space-y-3">
         {/* key: a wrong or replaced code clears the boxes */}
-        <CodeInput key={codeRound} disabled={request.pending} />
+        <CodeInput key={codeRound} disabled={request.isPending} />
         <AuthNotice notice={request.notice} />
-        <Button variant="primary" className="w-full" disabled={request.pending}>
+        <Button variant="primary" className="w-full" disabled={request.isPending}>
           Vérifier
         </Button>
       </form>

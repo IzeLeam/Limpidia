@@ -7,9 +7,9 @@ import type { Offer } from "@/features/billing/offer";
  * Launch offer at the very top of the site, for those without Plus, while seats are left. Same ink in both themes.
  * The guide and the layout of the public pages find it by `data-launch-banner`.
  */
-export function LaunchOfferBanner({ offer: { price, earlySupporter } }: { offer: Offer }) {
-  if (!price || !earlySupporter) return null;
-  const { seatsLeft } = earlySupporter;
+export function LaunchOfferBanner({ offer: { price, launchOffer } }: { offer: Offer }) {
+  if (!price || !launchOffer) return null;
+  const { seatsLeft } = launchOffer;
   return (
     <aside
       data-launch-banner
@@ -22,7 +22,7 @@ export function LaunchOfferBanner({ offer: { price, earlySupporter } }: { offer:
       >
         <span>
           <span className="max-md:hidden">Offre de lancement : </span>Limpidia Plus à{" "}
-          <strong>{earlySupporter.price}</strong> au lieu de <s className="text-sage">{price}</s>
+          <strong>{launchOffer.price}</strong> au lieu de <s className="text-sage">{price}</s>
         </span>
         <span className="flex-none font-semibold text-sage">
           <span className="max-md:hidden">Il reste </span>

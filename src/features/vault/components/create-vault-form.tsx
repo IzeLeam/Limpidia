@@ -15,7 +15,7 @@ export function CreateVaultForm({
   onCreated: (vault: NewVault) => Promise<void>;
 }) {
   // shortcut: the password typed here is not compared with the sign-in one; if it differs, it is asked again after each sign-in.
-  const { pending, error, onSubmit } = useVaultForm(async (form) => {
+  const { isPending, error, onSubmit } = useVaultForm(async (form) => {
     const vault = await createVaultKey(await readProtectingSecret(form, hasPassword));
     await sendNewKey(vault.vaultKey);
     await onCreated(vault);
@@ -33,8 +33,8 @@ export function CreateVaultForm({
     >
       <ProtectingSecretFields hasPassword={hasPassword} passwordLabel="Mot de passe de connexion" />
       <FormError>{error}</FormError>
-      <Button variant="primary" disabled={pending}>
-        {pending ? "Chiffrement…" : "Continuer"}
+      <Button variant="primary" disabled={isPending}>
+        {isPending ? "Chiffrement…" : "Continuer"}
       </Button>
     </VaultForm>
   );

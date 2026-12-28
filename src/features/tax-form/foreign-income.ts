@@ -6,7 +6,7 @@ const FOREIGN_INCOME_BOXES = [
   ...rowCodes("foreignPensionsWithCredit"),
   "4BK",
   "4BL",
-];
+] as const;
 
 /** Total expected in box 8TK: the tax administration refuses the foreign tax credit unless it is exact. */
 export const foreignIncomeWithCredit = (answers: Answers, disabledBoxes: Set<string>) =>

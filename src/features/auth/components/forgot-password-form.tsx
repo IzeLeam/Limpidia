@@ -19,21 +19,21 @@ export function ForgotPasswordForm({
   captchaSiteKey: string;
 }) {
   const captcha = useCaptcha(captchaSiteKey);
-  const [pending, setPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setPending(true);
+    setIsPending(true);
     const email = String(new FormData(event.currentTarget).get("email")).trim();
     const { error } = await authClient.requestPasswordReset({
       email,
       redirectTo: "/reset-password",
       fetchOptions: captcha.fetchOptions,
     });
-    setPending(false);
+    setIsPending(false);
     captcha.reset();
     if (error) return setError(authErrorMessage(error));
     setSentTo(email);
@@ -60,7 +60,7 @@ export function ForgotPasswordForm({
           />
         </FormField>
         <FormError>{error}</FormError>
-        <Button variant="primary" className="w-full" disabled={pending || !captcha.ready}>
+        <Button variant="primary" className="w-full" disabled={isPending || !captcha.ready}>
           Envoyer le lien
         </Button>
       </form>

@@ -26,7 +26,7 @@ const CARD =
 export function PlusPlan({
   title = "Plus",
   headingLevel: Heading = "h2",
-  offer: { price, earlySupporter },
+  offer: { price, launchOffer },
   children,
 }: {
   title?: string;
@@ -38,21 +38,21 @@ export function PlusPlan({
     <section className={CARD} aria-label={title}>
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
         <Heading className="heading text-3xl">{title}</Heading>
-        {earlySupporter && (
+        {launchOffer && (
           <span className="rounded bg-sage/18 px-2.5 py-1 text-sm font-semibold text-sage">
             Offre des {EARLY_SUPPORTER_SEATS} premiers
           </span>
         )}
       </div>
       {price && (
-        <PlanPrice amount={earlySupporter?.price ?? price} was={earlySupporter ? price : undefined}>
+        <PlanPrice amount={launchOffer?.price ?? price} was={launchOffer ? price : undefined}>
           <span className="inline-block">pour la saison {CURRENT_SEASON}*</span>
         </PlanPrice>
       )}
-      {price && earlySupporter && (
+      {price && launchOffer && (
         <p className="mt-3 font-semibold">
-          Il reste {earlySupporter.seatsLeft} place{earlySupporter.seatsLeft > 1 ? "s" : ""} à ce
-          prix, puis {price}.
+          Il reste {launchOffer.seatsLeft} place{launchOffer.seatsLeft > 1 ? "s" : ""} à ce prix,
+          puis {price}.
         </p>
       )}
       <FeatureList list={FEATURES} />

@@ -29,7 +29,7 @@ export function ScenarioEditor({
   savedCiphertext: string;
   baseAnswers: Answers;
 }) {
-  const { dek: key, userId } = useVault();
+  const { dek, userId } = useVault();
   const [name, setName] = useState(initial.name);
   const { changes, answers, changeAnswer } = useScenarioAnswers(baseAnswers, initial.changes);
   const baseResult = useMemo(() => validateAnswers(baseAnswers).result, [baseAnswers]);
@@ -43,7 +43,7 @@ export function ScenarioEditor({
     encrypt: (content) => {
       // An emptied name keeps the former one
       const savedName = content.name.trim().slice(0, NAME_MAX_LENGTH) || initial.name;
-      return encryptScenario(id, { name: savedName, changes: content.changes }, key, userId);
+      return encryptScenario(id, { name: savedName, changes: content.changes }, dek, userId);
     },
   });
 

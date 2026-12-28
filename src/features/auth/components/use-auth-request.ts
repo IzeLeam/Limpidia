@@ -13,7 +13,7 @@ export type AuthRequest = ReturnType<typeof useAuthRequest>;
 export function useAuthRequest(captchaSiteKey: string, initialNotice?: Notice) {
   const captcha = useCaptcha(captchaSiteKey);
   const [notice, setNotice] = useState(initialNotice);
-  const [pending, setPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
 
   const showError = (error: AuthError) =>
     setNotice({ tone: "error", text: authErrorMessage(error) });
@@ -21,9 +21,9 @@ export function useAuthRequest(captchaSiteKey: string, initialNotice?: Notice) {
   /** Every call that can need the captcha goes through here: its single-use token is renewed after it. */
   async function run<Result extends { error: AuthError | null }>(call: () => Promise<Result>) {
     setNotice(undefined);
-    setPending(true);
+    setIsPending(true);
     const result = await call();
-    setPending(false);
+    setIsPending(false);
     captcha.reset();
     if (result.error) showError(result.error);
     return result;
@@ -34,10 +34,10 @@ export function useAuthRequest(captchaSiteKey: string, initialNotice?: Notice) {
     notice,
     setNotice,
     showError,
-    pending,
-    setPending,
+    isPending,
+    setIsPending,
     /** A request is running, or the captcha has not answered yet. */
-    disabled: pending || !captcha.ready,
+    disabled: isPending || !captcha.ready,
     fetchOptions: captcha.fetchOptions,
     captchaWidget: captcha.widget,
   };

@@ -16,7 +16,8 @@ export type ScenarioSummary = {
   difference: number | null;
 };
 
-function totalOf(answers: Answers) {
+/** Tax and social levies, or null when the answers hold an error. */
+export function totalOf(answers: Answers) {
   const { result } = validateAnswers(answers);
   return result && totalDue(result);
 }

@@ -1,4 +1,4 @@
-import { blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { blankAnswers, type PartialAnswers } from "@/features/tax-form/answers";
 import { validateAnswers } from "@/features/tax-form/validation";
 
 import { DEMO_TAX_YEAR } from "./demo-tax-year";
@@ -15,15 +15,15 @@ export const WAGE_STEP = 1000;
 export const VARIANTS = {
   donation: {
     label: "un don de 500 € à une association",
-    boxes: (): Answers => ({ "7UF": "500" }),
+    boxes: (): PartialAnswers => ({ "7UF": "500" }),
   },
   child: {
     label: "un enfant de plus",
-    boxes: ({ childCount }: Household): Answers => ({ "0CF": String(childCount + 1) }),
+    boxes: ({ childCount }: Household): PartialAnswers => ({ "0CF": String(childCount + 1) }),
   },
   homeHelp: {
     label: "2 000 € d’aide à domicile",
-    boxes: (): Answers => ({ "7DB": "2000" }),
+    boxes: (): PartialAnswers => ({ "7DB": "2000" }),
   },
 };
 export type VariantId = keyof typeof VARIANTS;

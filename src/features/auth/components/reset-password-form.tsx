@@ -13,7 +13,7 @@ import { AuthHeading } from "./auth-heading";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -23,9 +23,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
     const newPassword = String(form.get("password"));
     if (newPassword !== String(form.get("confirm")))
       return setError("Les mots de passe ne correspondent pas.");
-    setPending(true);
+    setIsPending(true);
     const { error } = await authClient.resetPassword({ newPassword, token });
-    setPending(false);
+    setIsPending(false);
     if (error) return setError(authErrorMessage(error));
     router.push("/login?reset=1");
   }
@@ -39,7 +39,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <Input id="confirm" name="confirm" type="password" autoComplete="new-password" required />
         </FormField>
         <FormError>{error}</FormError>
-        <Button variant="primary" className="w-full" disabled={pending}>
+        <Button variant="primary" className="w-full" disabled={isPending}>
           Enregistrer le mot de passe
         </Button>
       </form>

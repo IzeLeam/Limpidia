@@ -9,6 +9,7 @@ import { Guide } from "@/features/guide/components/guide";
 import { readGuideProgress, saveGuideProgress } from "@/features/guide/guide-progress";
 import { encryptTaxFile } from "@/features/tax-file/tax-file-cipher";
 import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { Statement } from "@/features/tax-statement/components/statement";
@@ -27,11 +28,12 @@ export function TaxFileEditor({
   /** Null: a tax file never filled in. */
   savedCiphertext: string | null;
 }) {
-  const { dek: key, userId } = useVault();
+  const { dek, userId } = useVault();
   const [answers, setAnswers] = useState(initialAnswers);
   const validation = useMemo(() => validateAnswers(answers), [answers]);
   const changeAnswer = useCallback(
-    (code: string, value: AnswerValue) => setAnswers((current) => ({ ...current, [code]: value })),
+    (code: AnswerCode, value: AnswerValue) =>
+      setAnswers((current) => ({ ...current, [code]: value })),
     [],
   );
   const autosave = useAutosave({
@@ -39,7 +41,7 @@ export function TaxFileEditor({
     method: "PUT",
     content: answers,
     savedCiphertext,
-    encrypt: (content) => encryptTaxFile(content, key, userId),
+    encrypt: (content) => encryptTaxFile(content, dek, userId),
   });
 
   // Opens by itself on a tax file never filled in, and comes back where it was unless the member closed it

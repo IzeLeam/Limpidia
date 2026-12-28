@@ -14,7 +14,7 @@ import { formatEuros } from "@/lib/format";
  */
 export function OfficialSimulatorForm({ answers }: { answers: Answers }) {
   const { disabledBoxes, result, taxParameters } = validateAnswers(answers);
-  const hasBirthYears = ["0DA", "0DB"].every(
+  const hasBirthYears = (["0DA", "0DB"] as const).every(
     (code) => disabledBoxes.has(code) || parseAmount(answers[code]) > 0,
   );
   if (!result)

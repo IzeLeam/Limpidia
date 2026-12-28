@@ -7,6 +7,7 @@ import {
   CHILDCARE_BOXES,
   INTEGER_BOXES,
   NUMERIC_BOXES,
+  type NumberCode,
   SHARED_CHILDCARE_BOXES,
   isOneOf,
 } from "./boxes";
@@ -30,7 +31,7 @@ function birthYearError(year: number, { incomeYear }: TaxParameters) {
   return isValid ? null : `Année sur 4 chiffres, entre ${EARLIEST_BIRTH_YEAR} et ${incomeYear}.`;
 }
 
-const countFilled = ({ amounts }: FormState, codes: readonly AnswerCode[]) =>
+const countFilled = ({ amounts }: FormState, codes: readonly NumberCode[]) =>
   codes.filter((code) => amounts[code] > 0).length;
 
 /** Boxes that contradict each other. The message goes under the box named by `code`. */

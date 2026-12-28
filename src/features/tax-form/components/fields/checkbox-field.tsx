@@ -1,12 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { type AnswerCode } from "@/features/tax-form/boxes";
+import { type AnswerCode, isOfficialCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 import { entriesOf } from "@/lib/entries-of";
 
-import { BoxCode, isOfficialCode } from "./labels";
+import { BoxCode } from "./labels";
 import { BaseAnswer, Notice } from "./messages";
 import { WithHelp } from "./with-help";
 

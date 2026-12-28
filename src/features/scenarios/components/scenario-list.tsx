@@ -48,7 +48,7 @@ export function ScenarioList({
         <WorkspaceColumns>
           <IdeasPreview baseAnswers={baseAnswers} />
           <PlusPlan title="Comparez avec Plus" offer={offer}>
-            <CheckoutButton discount={offer.earlySupporter?.discount} />
+            <CheckoutButton discount={offer.launchOffer?.discount} />
           </PlusPlan>
         </WorkspaceColumns>
       )}

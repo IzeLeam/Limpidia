@@ -14,13 +14,13 @@ export type Offer = {
   /** Null: nothing is for sale, or Stripe does not answer. */
   price: string | null;
   /** Launch price, for those without Plus, while seats are left. */
-  earlySupporter: LaunchOffer | null;
+  launchOffer: LaunchOffer | null;
 };
 
 /** Cached: the banner and the page show the same number of seats. */
 export const getOffer = cache(async (userId: string | undefined): Promise<Offer> => {
   const hasAccess = !!userId && (await hasPlusAccess(userId));
-  if (!billingEnabled) return { hasAccess, price: null, earlySupporter: null };
+  if (!billingEnabled) return { hasAccess, price: null, launchOffer: null };
   if (EARLY_PRICE_ID) void settleExpiredOrders(); // not awaited: the next page will have the right count
   const [price, earlyPrice, seatsLeft] = await Promise.all([
     getPrice(PRICE_ID),
@@ -30,6 +30,6 @@ export const getOffer = cache(async (userId: string | undefined): Promise<Offer>
   return {
     hasAccess,
     price: price?.text ?? null,
-    earlySupporter: hasAccess ? null : launchOffer(price, earlyPrice, seatsLeft),
+    launchOffer: hasAccess ? null : launchOffer(price, earlyPrice, seatsLeft),
   };
 });

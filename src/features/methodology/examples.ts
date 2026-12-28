@@ -1,9 +1,9 @@
-import { blankAnswers, type Answers } from "@/features/tax-form/answers";
+import { blankAnswers, type PartialAnswers } from "@/features/tax-form/answers";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { formatEuros } from "@/lib/format";
 
 /** Households whose tax differs between the two sets of rules. */
-export const EXAMPLES: { label: string; answers: Answers }[] = [
+export const EXAMPLES: { label: string; answers: PartialAnswers }[] = [
   {
     label: `Personne seule, salaire de ${formatEuros(42000)}`,
     answers: { "0DA": "1985", "1AJ": "42000" },
@@ -26,7 +26,7 @@ export const EXAMPLES: { label: string; answers: Answers }[] = [
 ];
 
 /** Computed by the engine, so that the examples cannot fall behind it. */
-export function netTax(answers: Answers, taxYear: number) {
+export function netTax(answers: PartialAnswers, taxYear: number) {
   const { result } = validateAnswers({ ...blankAnswers(), ...answers, taxYear: `${taxYear}` });
   return result?.netTax ?? 0;
 }

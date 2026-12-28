@@ -1,7 +1,13 @@
 import { type TaxParameters } from "@/features/tax-engine/parameters";
 import { formatEuros } from "@/lib/format";
 
-import { type AnswerCode, ANNUITY_CREDIT_BOXES } from "./boxes";
+import {
+  ANNUITY_CREDIT_BOXES,
+  type CheckboxCode,
+  CHECKBOXES,
+  isOneOf,
+  type NumberCode,
+} from "./boxes";
 import { type FormState } from "./form-state";
 import { MEMBER_BOXES, type MemberRow } from "./grid-rows";
 
@@ -15,9 +21,10 @@ const WAGE_ROWS_WITH_EXPENSES: MemberRow[] = [
   "foreignWages",
 ];
 
+type NoticeCode = NumberCode | CheckboxCode;
 /** A message for each filled box of the list, when the condition holds. */
 type NoticeRule = {
-  codes: readonly AnswerCode[];
+  codes: readonly NoticeCode[];
   when: (form: FormState) => boolean;
   message: string;
 };
@@ -95,7 +102,8 @@ const ACTUAL_EXPENSES_RULES = MEMBER_BOXES.map((boxes): NoticeRule => ({
 /** Answers the official site refuses, by box: shown under it, but the estimate goes on. */
 export function findNotices(form: FormState): Record<string, string> {
   const { amounts, checkboxes, taxParameters } = form;
-  const isFilled = (code: string) => amounts[code] > 0 || checkboxes[code];
+  const isFilled = (code: NoticeCode) =>
+    isOneOf(CHECKBOXES, code) ? checkboxes[code] : amounts[code] > 0;
   const rules = [
     ...HOME_HELP_RULES,
     ...compensatoryAllowanceRules(taxParameters),

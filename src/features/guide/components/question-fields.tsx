@@ -1,7 +1,7 @@
 import { activeFields } from "@/features/guide/questionnaire";
 import { type Field, type Question } from "@/features/guide/questions/question";
 import { type Answers } from "@/features/tax-form/answers";
-import { INTEGER_BOXES, isOneOf } from "@/features/tax-form/boxes";
+import { type AnswerCode, INTEGER_BOXES, isOneOf } from "@/features/tax-form/boxes";
 import { type Validation } from "@/features/tax-form/validation";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +19,7 @@ export function QuestionFields({
   question: Question;
   answers: Answers;
   errors: Validation["errors"];
-  onChange: (code: string, value: string) => void;
+  onChange: (code: AnswerCode, value: string) => void;
 }) {
   const fields = activeFields(answers, question);
   // A question that can only ever ask for one amount shows it larger

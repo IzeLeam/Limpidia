@@ -42,7 +42,7 @@ L'impôt paraît opaque à la plupart des gens. Limpidia le rend lisible : chaqu
 `src/features/tax-engine` contient le calcul, une fonction pure par étape, et les paramètres sourcés de chaque millésime ; `src/features/tax-form`, le modèle du formulaire et sa validation. Le simulateur officiel calcule côté serveur sans publier ses règles : elles ont été reconstruites depuis la brochure pratique de la DGFiP, le code source officiel du calcul (langage M) et le texte du projet de loi de finances, puis couvertes par des cas de test chiffrés. Le résultat est aussi comparé aux réponses du simulateur officiel 2026 sur **224 foyers inventés**, dont 115 tirés au hasard.
 
 - [docs/regles-de-calcul.md](docs/regles-de-calcul.md) : chaque règle retenue, dans l'ordre du calcul, avec ses sources.
-- [docs/plan-simulation-officielle.md](docs/plan-simulation-officielle.md) : l'inventaire des cases du simulateur officiel et l'état de chacune.
+- [docs/plan-simulation-officielle.md](docs/plan-simulation-officielle.md) : l'inventaire des cases du simulateur officiel, dressé avant le développement (archive).
 
 Simulation indicative, sans valeur d'avis d'imposition.
 

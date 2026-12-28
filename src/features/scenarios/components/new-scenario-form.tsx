@@ -15,7 +15,7 @@ const CREATION_FAILED = "Création impossible. Réessayez.";
 
 export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean }) {
   const router = useRouter();
-  const { dek: key, userId } = useVault();
+  const { dek, userId } = useVault();
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
@@ -29,7 +29,7 @@ export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean
     const id = crypto.randomUUID();
     const scenario = { name: typedName || "Comparaison", changes: {} };
     try {
-      const ciphertext = await encryptScenario(id, scenario, key, userId);
+      const ciphertext = await encryptScenario(id, scenario, dek, userId);
       await callApi("/api/scenarios", {
         method: "POST",
         body: { id, ciphertext },
@@ -57,7 +57,6 @@ export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean
         <Input
           ref={nameRef}
           id="scenario-name"
-          name="nom"
           required
           maxLength={NAME_MAX_LENGTH}
           placeholder="Ex. : rattacher Léa au foyer"

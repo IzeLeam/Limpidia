@@ -29,21 +29,21 @@ function DeleteAccountForm({
   onCancel: () => void;
 }) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
   const [word, setWord] = useState("");
   const confirmed = word.trim().toLowerCase() === CONFIRM_WORD;
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
+    setIsPending(true);
     setError("");
     const password = hasPassword
       ? String(new FormData(event.currentTarget).get("password"))
       : undefined;
     const { error } = await authClient.deleteUser(password ? { password } : {});
     if (error) {
-      setPending(false);
+      setIsPending(false);
       return setError(authErrorMessage(error));
     }
     router.push("/");
@@ -84,7 +84,7 @@ function DeleteAccountForm({
       </FormField>
       <FormError>{error}</FormError>
       <div className="flex gap-2">
-        <Button variant="danger" disabled={pending || !confirmed}>
+        <Button variant="danger" disabled={isPending || !confirmed}>
           Supprimer définitivement
         </Button>
         <Button type="button" onClick={onCancel}>

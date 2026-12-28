@@ -26,7 +26,12 @@ const auth = betterAuth({
 
 const STRONG = "velvet orbit cactus lantern";
 
-const signUp = (fields: { password?: string; firstName?: string; lastName?: string }) =>
+const signUp = (fields: {
+  email?: string;
+  password?: string;
+  firstName?: string;
+  lastName?: string;
+}) =>
   auth.api.signUpEmail({
     body: {
       email: "camille.durand@example.com",
@@ -56,8 +61,10 @@ test("the display name is derived from the two names", async () => {
 });
 
 test("a password change follows the same policy", async () => {
+  const email = "alex.martin@example.com";
+  await signUp({ email });
   const { headers } = await auth.api.signInEmail({
-    body: { email: "camille.durand@example.com", password: STRONG },
+    body: { email, password: STRONG },
     returnHeaders: true,
   });
   const cookie = headers
