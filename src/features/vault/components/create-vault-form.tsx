@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-field";
 import { createVaultKey, type NewVault } from "@/features/vault/crypto";
-import { sendVaultKey } from "@/features/vault/vault-key-api";
+import { sendNewKey } from "@/features/vault/vault-key-api";
 
 import { ProtectingSecretFields, readProtectingSecret } from "./secret-fields";
 import { useVaultForm } from "./use-vault-form";
@@ -17,7 +17,7 @@ export function CreateVaultForm({
   // shortcut: the password typed here is not compared with the sign-in one; if it differs, it is asked again after each sign-in.
   const { pending, error, onSubmit } = useVaultForm(async (form) => {
     const vault = await createVaultKey(await readProtectingSecret(form, hasPassword));
-    await sendVaultKey(vault.vaultKey);
+    await sendNewKey(vault.vaultKey);
     await onCreated(vault);
   });
 

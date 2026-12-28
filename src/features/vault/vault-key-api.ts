@@ -9,12 +9,14 @@ export const fetchVaultKey = () =>
     fallback: "Connexion perdue. Réessayez.",
   });
 
-export const sendVaultKey = (vaultKey: VaultKey) =>
-  callApi("/api/vault-key", {
-    method: "PUT",
-    body: vaultKey,
-    fallback: "Enregistrement de la clé impossible. Réessayez.",
-  });
+const NOT_SAVED = "Enregistrement de la clé impossible. Réessayez.";
+
+/** Refused when the member already has a key, created in another tab for instance. */
+export const sendNewKey = (vaultKey: VaultKey) =>
+  callApi("/api/vault-key", { method: "POST", body: vaultKey, fallback: NOT_SAVED });
+
+export const sendRewrappedKey = (vaultKey: VaultKey) =>
+  callApi("/api/vault-key", { method: "PUT", body: vaultKey, fallback: NOT_SAVED });
 
 /** Deletes the key and everything it encrypted. */
 export const deleteVaultData = () =>

@@ -51,6 +51,7 @@ export function AdminUserActions({
       {error && <span className="text-xs text-danger">{error}</span>}
       <Select
         className="h-8 w-auto"
+        aria-label="Rôle"
         value={role}
         disabled={disabled}
         onChange={(event) => setRole(event.target.value as Role)}

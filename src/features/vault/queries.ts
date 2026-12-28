@@ -37,11 +37,24 @@ export async function getVaultKey(userId: string): Promise<VaultKey | null> {
   return row ?? null;
 }
 
-export async function saveVaultKey(userId: string, key: VaultKey) {
-  await db
+/** False: the member already has a key. Replacing it would make everything it encrypted unreadable. */
+export async function addVaultKey(userId: string, key: VaultKey) {
+  const added = await db
     .insert(vaultKey)
     .values({ userId, ...key })
-    .onConflictDoUpdate({ target: vaultKey.userId, set: { ...key, updatedAt: new Date() } });
+    .onConflictDoNothing()
+    .returning({ userId: vaultKey.userId });
+  return added.length > 0;
+}
+
+/** The same key, wrapped by another secret. False: there is no key to replace. */
+export async function replaceVaultKey(userId: string, key: VaultKey) {
+  const replaced = await db
+    .update(vaultKey)
+    .set({ ...key, updatedAt: new Date() })
+    .where(eq(vaultKey.userId, userId))
+    .returning({ userId: vaultKey.userId });
+  return replaced.length > 0;
 }
 
 /** Starting over (password forgotten, no recovery kit): the key and everything it encrypted. */

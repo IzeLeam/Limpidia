@@ -31,10 +31,16 @@ export function useAutosave<T>(
 
   const save = useEffectEvent((keepalive: boolean) => {
     const send = async () => {
-      if (json === savedJson.current) return;
       try {
-        await callApi(path, { method, body: await toBody(content), keepalive, fallback: REFUSED });
-        savedJson.current = json;
+        if (json !== savedJson.current) {
+          await callApi(path, {
+            method,
+            body: await toBody(content),
+            keepalive,
+            fallback: REFUSED,
+          });
+          savedJson.current = json;
+        }
         if (latestJson.current === json) setStatus("saved");
       } catch (failure) {
         setStatus("error");
@@ -45,8 +51,9 @@ export function useAutosave<T>(
   });
 
   useEffect(() => {
+    if (json === latestJson.current) return;
     latestJson.current = json;
-    if (json === savedJson.current) return;
+    // Even back to the saved content: another one may be on its way
     setStatus("saving");
     const timer = setTimeout(() => save(false), DELAY_MS);
     return () => clearTimeout(timer);
@@ -55,8 +62,7 @@ export function useAutosave<T>(
   // The tab may never come back: what is still waiting leaves now, and outlives the page
   useEffect(() => {
     const saveWhenHidden = () => {
-      if (document.visibilityState === "hidden" && latestJson.current !== savedJson.current)
-        save(true);
+      if (document.visibilityState === "hidden") save(true);
     };
     document.addEventListener("visibilitychange", saveWhenHidden);
     return () => document.removeEventListener("visibilitychange", saveWhenHidden);
