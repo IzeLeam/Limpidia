@@ -21,11 +21,12 @@ export function VerificationSection() {
       </Paragraph>
       <LearnMore about="cette comparaison">
         <Paragraph>
-          Pour chaque foyer, six résultats sont comparés : nombre de parts, revenu imposable, revenu
-          fiscal de référence, impôt avant crédits, impôt net et taux de prélèvement à la source.
-          L’impôt net est rapproché après retrait de l’acompte 2CK. Pour 161 d’entre eux, nous
-          comparons aussi les prélèvements sociaux, les contributions sur les hauts revenus et le
-          reste à payer. Ces foyers sont recalculés à chaque modification du programme.
+          Pour chaque foyer, quatre résultats sont comparés : nombre de parts, revenu imposable,
+          revenu fiscal de référence et impôt net, rapproché après retrait de l’acompte 2CK. Nous
+          comparons aussi l’impôt avant crédits (223 foyers), le reste à payer et les prélèvements
+          sociaux (161), les contributions sur les hauts revenus (159) et le taux de prélèvement à
+          la source (158, dont 18 couples). Ces foyers sont recalculés à chaque modification du
+          programme.
         </Paragraph>
         <Paragraph>
           Le tirage au hasard a révélé quelques écarts, dans des cas rares. Nous les avons corrigés

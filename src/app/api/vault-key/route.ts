@@ -1,3 +1,4 @@
+import { auth } from "@/features/auth/auth";
 import { readMemberRequest } from "@/features/auth/member-request";
 import {
   addVaultKey,
@@ -40,10 +41,14 @@ export async function PUT(request: Request) {
     : errorResponse(409, "Vos données ne sont pas encore protégées. Rechargez la page.");
 }
 
-/** Starting over: deletes the key, the tax file and the scenarios. */
+/**
+ * Starting over: deletes the key, the tax file and the scenarios. The other devices are signed out first: the sign-in
+ * page erases the old key they hold, which would encrypt data that nothing can open any more.
+ */
 export async function DELETE(request: Request) {
   const member = await readMemberRequest(request);
   if (member instanceof Response) return member;
+  await auth.api.revokeOtherSessions({ headers: request.headers });
   await deleteVault(member.userId);
   return emptyResponse(204);
 }

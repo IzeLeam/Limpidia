@@ -25,9 +25,9 @@ export function RecoveryKit({ kit, onContinue }: { kit: string; onContinue: () =
         Votre kit de secours
       </h2>
       <p className="text-base text-muted">
-        Vos données sont chiffrées dans votre navigateur : personne ne peut les lire sans votre mot
-        de passe, pas même nous. Si vous l&apos;oubliez, ce kit est le seul moyen de les retrouver.
-        Rangez-le maintenant, il ne sera plus affiché.
+        Vos données sont chiffrées dans votre navigateur, et nous n&apos;enregistrons que cette
+        version illisible. Si vous oubliez votre mot de passe, ce kit est le seul moyen de les
+        retrouver. Rangez-le maintenant, il ne sera plus affiché.
       </p>
       <p className="rounded border border-rule px-4 py-3 text-center font-mono text-lg tracking-wider text-balance select-all">
         <KitGroups kit={kit} />

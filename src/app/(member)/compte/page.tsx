@@ -38,8 +38,8 @@ export default async function AccountPage() {
           <AccountSection id="deletion-title" title="Supprimer le compte">
             <p className="mb-5 flex items-start gap-3 text-base text-muted">
               <Icon name="security" className="size-6 shrink-0 text-copper" />
-              Vos données sont chiffrées dans votre navigateur : sans votre mot de passe ou votre
-              kit de secours, personne ne peut les lire, pas même nous.
+              Vos données sont chiffrées dans votre navigateur, et nous n’enregistrons que cette
+              version. Sans votre mot de passe ou votre kit de secours, elle est illisible.
             </p>
             <DeleteAccount hasPassword={hasPassword} />
           </AccountSection>

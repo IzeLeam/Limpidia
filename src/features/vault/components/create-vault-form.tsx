@@ -26,7 +26,7 @@ export function CreateVaultForm({
       title="Protégez vos données"
       description={
         hasPassword
-          ? "Vos données seront chiffrées dans votre navigateur avec votre mot de passe de connexion : personne d'autre ne peut les lire, pas même nous."
+          ? "Vos données seront chiffrées dans votre navigateur avec votre mot de passe de connexion. Nous n'enregistrons que la version chiffrée."
           : "Choisissez une phrase de chiffrement : vos données seront chiffrées dans votre navigateur avec elle, et personne d'autre ne peut les lire, pas même nous. Elle vous sera demandée à chaque connexion."
       }
       onSubmit={onSubmit}

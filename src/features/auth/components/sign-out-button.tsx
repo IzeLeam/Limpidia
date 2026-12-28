@@ -10,7 +10,8 @@ export function SignOutButton({ className }: { className: string }) {
   async function signOut() {
     // First the data key opened in this browser: nobody must find it after the member has left
     await forgetKeys();
-    await authClient.signOut();
+    const { error } = await authClient.signOut();
+    if (error) return;
     router.push("/");
     router.refresh();
   }

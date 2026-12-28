@@ -74,5 +74,8 @@ export function sendCustomerEmail(
     headers: { "Auto-Submitted": "auto-generated" }, // no out-of-office replies
     text: renderText(email, site),
     html: renderHtml(email, site),
-  }).catch((error) => console.error(`[mail] not sent: ${subject}`, error));
+  }).catch((error) =>
+    // Without the subject: it can hold a verification code
+    console.error(`[mail] ${isSale ? "sale" : "account"} email not sent`, error),
+  );
 }

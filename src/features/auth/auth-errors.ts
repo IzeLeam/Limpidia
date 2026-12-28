@@ -4,6 +4,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Adresse e-mail ou mot de passe incorrect.",
   USER_ALREADY_EXISTS: "Un compte existe déjà avec cette adresse.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Un compte existe déjà avec cette adresse.",
+  INVALID_PASSWORD: "Mot de passe incorrect.",
   PASSWORD_TOO_SHORT: "Ce mot de passe est trop court.",
   EMAIL_NOT_VERIFIED: "Vérifiez d'abord votre adresse : un nouveau code vient de vous être envoyé.",
   INVALID_TOKEN: "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
@@ -19,6 +20,7 @@ const MESSAGES: Record<string, string> = {
     "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
   UNKNOWN_ERROR: "Le contrôle anti-robot a échoué. Patientez quelques secondes puis réessayez.",
   NAME_REQUIRED: "Le prénom et le nom sont obligatoires.",
+  UNREACHABLE: "Connexion perdue. Réessayez.",
 };
 
 export type AuthError = { code?: string; message?: string; status?: number };
@@ -27,7 +29,8 @@ export function authErrorMessage(error: AuthError | null | undefined) {
   if (!error) return "";
   // Better Auth rate-limits auth endpoints in production
   if (error.status === 429) return "Trop de tentatives. Patientez une minute puis réessayez.";
-  return (
-    (error.code && MESSAGES[error.code]) || error.message || "Une erreur est survenue. Réessayez."
-  );
+  // Ours (password-hook.ts): the message says what to change
+  if (error.code === "WEAK_PASSWORD" && error.message) return error.message;
+  // Better Auth words the others in English: never shown
+  return MESSAGES[error.code ?? ""] ?? "Une erreur est survenue. Réessayez.";
 }
