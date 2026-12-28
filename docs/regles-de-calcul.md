@@ -2,7 +2,7 @@
 
 Millésimes disponibles : **2026** (revenus 2025, paramètres définitifs) et **2027** (revenus 2026, loi de finances pour 2027 adoptée le 18 décembre 2026, provisoire jusqu'à sa promulgation).
 Sources : *Brochure pratique IR 2026* (DGFiP), code source officiel du calcul (langage M, `sources2025m_3_11`), [texte définitif n° 413 de la loi de finances pour 2027](https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf) (« LF 2027 », considéré comme adopté le 18 décembre 2026 ; numéros d'articles de ce texte).
-La saisie utilise les codes de cases du simulateur officiel (1AJ, 7UF…) ; voir `docs/plan-simulation-officielle.md`.
+La saisie utilise les codes de cases du simulateur officiel (1AJ, 7UF…).
 Version publique, à garder d'accord avec ce fichier : la page `/comment-on-calcule` (`src/features/methodology` ; ses montants viennent de `parameters.ts`, son texte non).
 Paramètres chiffrés : `src/features/tax-engine/parameters.ts`. Logique : `src/features/tax-engine/compute-tax.ts`, une fonction par étape. Tests : à côté.
 
