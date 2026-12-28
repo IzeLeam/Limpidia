@@ -22,7 +22,7 @@ export async function SiteHeader({ user }: { user?: User | null }) {
     <>
       <LaunchOfferBanner offer={offer} />
       <header className="page-container flex flex-wrap items-center gap-x-2 gap-y-3 pt-5 pb-4 sm:gap-x-6 sm:pt-6 lg:gap-x-8">
-        <Logo className="h-[26px] sm:h-[30px]" />
+        <Logo className="h-7 sm:h-8" />
         {user && <MemberNav />}
         <span className="hidden h-px min-w-4 flex-1 bg-rule sm:block" aria-hidden />
         <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">

@@ -4,24 +4,18 @@ import { requireSession } from "@/features/auth/session";
 import { DecryptedScenario } from "@/features/scenarios/components/decrypted-scenario";
 import { getScenario } from "@/features/scenarios/queries";
 import { getTaxFile } from "@/features/tax-file/queries";
-import { VaultGate } from "@/features/vault/components/vault-gate";
-import { hasPasswordAccount, getVaultKey } from "@/features/vault/queries";
+import { MemberVault } from "@/features/vault/components/member-vault";
 
 export const metadata = { title: "Comparaison" };
 
 export default async function ScenarioPage({ params }: PageProps<"/comparaisons/[id]">) {
   const { user } = await requireSession();
   const { id } = await params;
-  const [vaultKey, hasPassword, taxFile, scenario] = await Promise.all([
-    getVaultKey(user.id),
-    hasPasswordAccount(user.id),
-    getTaxFile(user.id),
-    getScenario(user.id, id),
-  ]);
+  const [taxFile, scenario] = await Promise.all([getTaxFile(user.id), getScenario(user.id, id)]);
   if (!scenario) notFound();
   return (
-    <VaultGate userId={user.id} vaultKey={vaultKey} hasPassword={hasPassword}>
+    <MemberVault userId={user.id} title="Comparaison">
       <DecryptedScenario id={id} taxFile={taxFile} ciphertext={scenario.ciphertext} />
-    </VaultGate>
+    </MemberVault>
   );
 }

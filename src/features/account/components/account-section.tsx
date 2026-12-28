@@ -12,7 +12,7 @@ export function AccountSection({
 }) {
   return (
     <section className="border-t border-rule pt-5" aria-labelledby={id}>
-      <h2 id={id} className="mb-2 heading text-[22px]">
+      <h2 id={id} className="mb-2 heading text-2xl">
         {title}
       </h2>
       {children}

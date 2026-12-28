@@ -22,9 +22,9 @@ export function PreviewRow({
     <li
       aria-hidden={isBlurred}
       className={cn(
-        "flex min-h-[52px] items-center gap-4 border-b border-line py-2.5 text-[16px]",
+        "flex min-h-14 items-center gap-4 border-b border-line py-2.5 text-base",
         // On small screens the offer comes below: fewer rows before it
-        isBlurred && "max-[921px]:nth-last-[-n+3]:hidden",
+        isBlurred && "max-lg:nth-last-[-n+3]:hidden",
       )}
     >
       <span className={cn(isBlurred && "opacity-60 blur-[5px] select-none")}>{label}</span>
@@ -41,7 +41,7 @@ export function PreviewAmount({
   children: ReactNode;
 }) {
   return (
-    <span className={cn("ml-auto numeral text-[20px] font-medium whitespace-nowrap", className)}>
+    <span className={cn("ml-auto numeral text-xl font-medium whitespace-nowrap", className)}>
       {children}
     </span>
   );

@@ -17,14 +17,14 @@ const BAR =
  */
 export function TaxBands({ incomePerShare }: { incomePerShare: number }) {
   return (
-    <span className="mt-[0.15rem] flex items-end gap-1.5" aria-hidden>
+    <span className="mt-0.5 flex items-end gap-1.5" aria-hidden>
       {brackets.map(([lower, upper, rate]) => {
         const isCurrent = incomePerShare >= lower && incomePerShare < upper;
         return (
           <span
             key={lower}
             className={cn(
-              "relative flex flex-none flex-col items-center pb-[1.05rem] transition-opacity duration-300 ease-[ease-out]",
+              "relative flex flex-none flex-col items-center pb-4 transition-opacity duration-300 ease-out",
               !isCurrent && "opacity-40",
             )}
             style={
@@ -38,7 +38,7 @@ export function TaxBands({ incomePerShare }: { incomePerShare: number }) {
             {/* Under its bar without counting in the width: nothing wraps */}
             <span
               className={cn(
-                "absolute bottom-0 left-1/2 -translate-x-1/2 text-[0.6875rem] leading-none whitespace-nowrap tabular-nums",
+                "absolute bottom-0 left-1/2 -translate-x-1/2 text-xs leading-none whitespace-nowrap tabular-nums",
                 isCurrent ? "font-semibold text-accent" : "text-muted",
               )}
             >

@@ -1,10 +1,16 @@
-import { amountOf, type Answers } from "@/features/tax-form/answers";
+import { amountOf, type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 
 /** One amount to type, written in the box `code` of the form. */
-export type Field = { code: string; label: string; when?: (answers: Answers) => boolean };
+export type Field = { code: AnswerCode; label: string; when?: (answers: Answers) => boolean };
 
 /** One answer to pick, and what it writes in the form. */
-export type Option = { id: string; label: string; note?: string; answers: Answers };
+export type Option = {
+  id: string;
+  label: string;
+  note?: string;
+  answers: Partial<Record<AnswerCode, AnswerValue>>;
+};
 
 /** Option picked for each question during this visit. */
 export type Choices = Record<string, string>;

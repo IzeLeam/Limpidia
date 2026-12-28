@@ -16,7 +16,7 @@ import { QuestionPanel } from "./question-panel";
 import { TaxBar } from "./tax-bar";
 
 // On a phone the question comes first: the launch offer of the site header waits until the guide is closed
-const HIDE_LAUNCH_OFFER = "max-sm:[body:has(&)_aside[aria-label='Offre_de_lancement']]:hidden";
+const HIDE_LAUNCH_OFFER = "max-sm:[body:has(&)_[data-launch-banner]]:hidden";
 
 /** Fills the tax file one question at a time, beside a statement that writes itself. */
 export function Guide({
@@ -46,7 +46,7 @@ export function Guide({
   return (
     <div
       className={cn(
-        "relative flex min-h-[calc(100dvh-100px)] flex-col tabular-nums min-[921px]:min-h-[calc(100dvh-150px)]",
+        "relative flex min-h-[calc(100dvh-6rem)] flex-col tabular-nums lg:min-h-[calc(100dvh-9rem)]",
         HIDE_LAUNCH_OFFER,
       )}
     >
@@ -59,7 +59,7 @@ export function Guide({
         onGoTo={guide.goTo}
         onClose={onClose}
       />
-      <div className="grid flex-1 grid-cols-1 items-start gap-[clamp(40px,8vw,150px)] pt-7 pb-10 min-[921px]:flex-initial min-[921px]:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] min-[921px]:pt-[clamp(2rem,8vh,5.5rem)] min-[921px]:pb-16">
+      <div className="grid flex-1 grid-cols-1 items-start gap-10 pt-7 pb-10 lg:flex-initial lg:grid-cols-[minmax(0,1fr)_20rem] lg:pt-16 lg:pb-16 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-24">
         <GuideScene
           stepId={guide.stepId}
           isGoingBack={guide.isGoingBack}

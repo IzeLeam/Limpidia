@@ -13,28 +13,28 @@ import {
 // otherReductions, otherCredits, notTaxable2025.
 
 export { ANNUITY_BOXES, ANNUITY_CREDIT_BOXES };
-export const PENSION_END_BOXES = ["1HK", "1HL", "1HP", "1HQ"];
+export const PENSION_END_BOXES = ["1HK", "1HL", "1HP", "1HQ"] as const;
 
 // Losses and gifts carried forward: one box per year, oldest first
-export const INVESTMENT_LOSS_BOXES = ["2AA", "2AL", "2AM", "2AN", "2AQ", "2AR"];
-export const LOAN_LOSS_BOXES = ["2TU", "2TV", "2TW", "2TX", "2TY"];
-export const LIFE_INSURANCE_LOSS_BOXES = ["2VQ", "2VR", "2VS", "2VT", "2VU"];
-export const DONATION_CARRY_BOXES = ["7XS", "7XT", "7XU", "7XW", "7XY"];
+export const INVESTMENT_LOSS_BOXES = ["2AA", "2AL", "2AM", "2AN", "2AQ", "2AR"] as const;
+export const LOAN_LOSS_BOXES = ["2TU", "2TV", "2TW", "2TX", "2TY"] as const;
+export const LIFE_INSURANCE_LOSS_BOXES = ["2VQ", "2VR", "2VS", "2VT", "2VU"] as const;
+export const DONATION_CARRY_BOXES = ["7XS", "7XT", "7XU", "7XW", "7XY"] as const;
 
-export const SCHOOLING_BOXES = ["7EA", "7EB", "7EC", "7ED", "7EF", "7EG"];
-export const CHILDCARE_BOXES = ["7GA", "7GB", "7GC"];
-export const SHARED_CHILDCARE_BOXES = ["7GE", "7GF", "7GG"];
-export const UNION_DUES_BOXES = ["7AC", "7AE", "7AG"];
-export const OLD_LEASE_BOXES = ["7BK", "7BL", "7BM", "7BN", "7BO"];
+export const SCHOOLING_BOXES = ["7EA", "7EB", "7EC", "7ED", "7EF", "7EG"] as const;
+export const CHILDCARE_BOXES = ["7GA", "7GB", "7GC"] as const;
+export const SHARED_CHILDCARE_BOXES = ["7GE", "7GF", "7GG"] as const;
+export const UNION_DUES_BOXES = ["7AC", "7AE", "7AG"] as const;
+export const OLD_LEASE_BOXES = ["7BK", "7BL", "7BM", "7BN", "7BO"] as const;
 /** Agreements registered since 1 January 2026. */
-export const NEW_LEASE_BOXES = ["7AK", "7AL", "7AM", "7AN", "7AO"];
+export const NEW_LEASE_BOXES = ["7AK", "7AL", "7AM", "7AN", "7AO"] as const;
 
 /** Optional: empty means not given. */
 export const BIRTH_YEAR_BOXES = [
   "0DA",
   "0DB",
   ...DEPENDANT_BIRTH_YEARS.flatMap(([, , codes]) => codes),
-];
+] as const;
 
 /** Numbers of people. */
 export const INTEGER_BOXES = [
@@ -47,16 +47,15 @@ export const INTEGER_BOXES = [
   "0DN",
   "7DL",
   ...SCHOOLING_BOXES,
-];
+] as const;
 
 const INCOME_AMOUNTS = [
-  ...[...WAGE_ROWS, ...PENSION_ROWS]
-    .filter(([, , type]) => type !== "checkbox")
-    .flatMap(([row]) => rowCodes(row)),
+  ...WAGE_ROWS.filter(([, , type]) => type !== "checkbox").flatMap(([row]) => rowCodes(row)),
+  ...PENSION_ROWS.flatMap(([row]) => rowCodes(row)),
   ...ANNUITY_BOXES,
   ...ANNUITY_CREDIT_BOXES,
   "otherIncome",
-];
+] as const;
 const INVESTMENT_AMOUNTS = [
   "2DC",
   "2FU",
@@ -92,7 +91,7 @@ const INVESTMENT_AMOUNTS = [
   "2DI",
   ...LIFE_INSURANCE_LOSS_BOXES,
   "3VH",
-];
+] as const;
 const DEDUCTIBLE_AMOUNTS = [
   "6DE",
   "6GI",
@@ -104,7 +103,7 @@ const DEDUCTIBLE_AMOUNTS = [
   "6DG",
   "6DD",
   ...RETIREMENT_ROWS.flatMap(([, codes]) => codes),
-];
+] as const;
 const RENTAL_AND_EXCEPTIONAL_AMOUNTS = [
   "4BE",
   "4BK",
@@ -117,7 +116,7 @@ const RENTAL_AND_EXCEPTIONAL_AMOUNTS = [
   "4BD",
   "0XX",
   "8TI",
-];
+] as const;
 const REDUCTION_AND_CREDIT_AMOUNTS = [
   "7UD",
   "7VA",
@@ -144,8 +143,14 @@ const REDUCTION_AND_CREDIT_AMOUNTS = [
   "7WR",
   "otherReductions",
   "otherCredits",
-];
-const OTHER_AMOUNTS = ["8UT", "8TF", "8TK", "8EA", ...PAYMENT_ROWS.flatMap(([, codes]) => codes)];
+] as const;
+const OTHER_AMOUNTS = [
+  "8UT",
+  "8TF",
+  "8TK",
+  "8EA",
+  ...PAYMENT_ROWS.flatMap(([, codes]) => codes),
+] as const;
 
 /** In euros. */
 export const AMOUNT_BOXES = [
@@ -155,9 +160,9 @@ export const AMOUNT_BOXES = [
   ...RENTAL_AND_EXCEPTIONAL_AMOUNTS,
   ...REDUCTION_AND_CREDIT_AMOUNTS,
   ...OTHER_AMOUNTS,
-];
+] as const;
 
-export const NUMERIC_BOXES = [...INTEGER_BOXES, ...AMOUNT_BOXES];
+export const NUMERIC_BOXES = [...INTEGER_BOXES, ...AMOUNT_BOXES] as const;
 
 export const CHECKBOXES = [
   "0BT",
@@ -177,4 +182,15 @@ export const CHECKBOXES = [
   "6QW",
   "7DQ",
   "7DG",
-];
+] as const;
+
+/** Everything the form asks: a box missing from the lists above does not compile where it is used. */
+export type AnswerCode =
+  | (typeof NUMERIC_BOXES)[number]
+  | (typeof BIRTH_YEAR_BOXES)[number]
+  | (typeof CHECKBOXES)[number]
+  | "familyStatus"
+  | "residence";
+
+/** `includes` for a code that may not be one of the list. */
+export const isOneOf = (codes: readonly string[], code: string) => codes.includes(code);

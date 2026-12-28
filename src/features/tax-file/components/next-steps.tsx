@@ -15,13 +15,13 @@ export function NextSteps() {
         <Link
           key={href}
           href={href}
-          className="flex min-h-[52px] items-center gap-3 border-b border-line px-1 font-semibold transition-colors duration-150 hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+          className="flex min-h-14 items-center gap-3 border-b border-line px-1 font-semibold transition-colors duration-150 hover:bg-accent-wash"
         >
           <Icon name={icon} className="size-5" />
           {label}
           <svg
             viewBox="0 0 12 12"
-            className="ml-auto size-3 fill-none stroke-copper stroke-[1.6]"
+            className="ml-auto size-3 fill-none stroke-copper stroke-2"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden

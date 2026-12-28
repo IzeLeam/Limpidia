@@ -11,7 +11,7 @@ const PROVIDERS: Record<SocialProvider, { label: string; mark: ReactNode }> = {
   google: {
     label: "Google",
     mark: (
-      <svg viewBox="0 0 48 48" className="size-[18px]" aria-hidden>
+      <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
         <path
           fill="#EA4335"
           d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -34,7 +34,7 @@ const PROVIDERS: Record<SocialProvider, { label: string; mark: ReactNode }> = {
   github: {
     label: "GitHub",
     mark: (
-      <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden>
+      <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
         <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
       </svg>
     ),

@@ -19,7 +19,7 @@ export function QuestionChecklist({
       {checklistItems(answers, choices).map((item) => (
         <label
           key={item.id}
-          className="group relative flex min-h-13 cursor-pointer items-center gap-4 border-b border-line px-2.5 py-2 font-serif text-[1.25rem] leading-tight transition-[background-color,color] duration-150 hover:bg-accent-wash has-checked:text-accent"
+          className="group relative flex min-h-13 cursor-pointer items-center gap-4 border-b border-line px-2.5 py-2 font-serif text-xl leading-tight transition-colors duration-150 hover:bg-accent-wash has-checked:text-accent"
         >
           {/* The native checkbox keeps the keyboard and the screen readers; the box beside it is what is seen */}
           <input
@@ -30,7 +30,7 @@ export function QuestionChecklist({
           />
           <svg
             viewBox="0 0 20 20"
-            className="size-5.5 flex-none rounded-[3px] border border-field-border bg-field fill-none stroke-on-primary stroke-2 transition-[background-color,border-color] duration-150 peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sage"
+            className="size-5.5 flex-none rounded border border-field-border bg-field fill-none stroke-on-primary stroke-2 transition-colors duration-150 peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden

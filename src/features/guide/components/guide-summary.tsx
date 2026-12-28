@@ -1,16 +1,17 @@
+import { AnimatedAmount } from "@/components/ui/animated-amount";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { TotalFigure } from "@/components/ui/total-figure";
 import { type Question } from "@/features/guide/questions/question";
-import { balanceLabel, hasPrepaidTax } from "@/features/guide/tax-labels";
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { EstimateNotes } from "@/features/tax-statement/components/estimate-notes";
+import { balanceLabel, hasPrepaidTax } from "@/features/tax-statement/tax-labels";
 import { cn } from "@/lib/cn";
 import { formatEuros } from "@/lib/format";
 
 import { SceneActions, SceneTitle } from "./guide-scene";
-import { NetTaxAmount } from "./net-tax-amount";
 
-const PARAGRAPH = "max-w-[46ch] text-[1.125rem] text-muted";
-const CAUTION = "mt-3 max-w-[46ch] text-[15px] text-accent";
+const PARAGRAPH = "max-w-md text-lg text-muted";
+const CAUTION = "mt-3 max-w-md text-base text-accent";
 
 function titleFor(result: TaxResult | null) {
   if (result && result.netTax < 0) return "On vous doit de l'argent";
@@ -40,7 +41,7 @@ export function GuideSummary({
       {result ? (
         <Result result={result} taxYear={taxYear} provisionalNote={provisionalNote} />
       ) : (
-        <p className="mt-4 max-w-[56ch] text-[1.125rem] text-pretty text-muted">
+        <p className="mt-4 max-w-prose text-lg text-pretty text-muted">
           Un montant du dossier est à corriger avant de pouvoir calculer l&apos;impôt. Il y est
           signalé.
         </p>
@@ -49,11 +50,11 @@ export function GuideSummary({
         <SkippedQuestions questions={skippedQuestions} onGoTo={onGoTo} />
       )}
       <SceneActions>
-        <Button type="button" variant="primary" className="h-12 min-w-[150px]" onClick={onClose}>
+        <Button type="button" variant="primary" size="lg" className="min-w-36" onClick={onClose}>
           Ouvrir mon dossier
         </Button>
         {result && (
-          <ButtonLink href="/comparaisons" className="h-12" onClick={onClose}>
+          <ButtonLink href="/comparaisons" size="lg" onClick={onClose}>
             Tester une idée
           </ButtonLink>
         )}
@@ -74,7 +75,9 @@ function Result({
   const { netTax, balance, socialLevies } = result;
   return (
     <div className="mt-8">
-      <NetTaxAmount result={result} from={0} className="mb-3.5 text-[clamp(3.75rem,9vw,7rem)]" />
+      <TotalFigure className="mb-3.5 text-6xl lg:text-8xl">
+        <AnimatedAmount value={Math.abs(netTax)} from={0} />
+      </TotalFigure>
       <p className={PARAGRAPH}>
         {netTax < 0
           ? `de crédits d'impôt restitués en ${taxYear}`
@@ -109,19 +112,19 @@ function SkippedQuestions({
 }) {
   return (
     <div className="mt-10 border-t border-rule pt-5">
-      <h2 className="heading text-[1.375rem]">À compléter quand vous aurez les chiffres</h2>
+      <h2 className="heading text-2xl">À compléter quand vous aurez les chiffres</h2>
       {questions.map((question) => (
         <button
           key={question.id}
           type="button"
-          className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-b border-line py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+          className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-b border-line py-3 text-left"
           onClick={() => onGoTo(question.id)}
         >
           <span>{question.name}</span>
           <span className="font-semibold underline decoration-rule underline-offset-4 transition-colors hover:decoration-foreground">
             Compléter
           </span>
-          <small className="text-[14px] text-muted">{question.where}</small>
+          <small className="text-sm text-muted">{question.where}</small>
         </button>
       ))}
     </div>

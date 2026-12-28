@@ -1,6 +1,6 @@
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { NewPasswordField } from "@/features/auth/components/password-field";
+import { NewPasswordField } from "@/components/ui/new-password-field";
 import { readNewPassphrase } from "@/features/vault/new-passphrase";
 
 /** The secret that already protects the vault, or the sign-in password that will. */

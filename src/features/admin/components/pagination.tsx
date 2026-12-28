@@ -15,7 +15,7 @@ export function Pagination({ page, pageCount }: { page: number; pageCount: numbe
 }
 
 const PageLink = ({ page, label }: { page: number; label: string }) => (
-  <ButtonLink href={`/admin?page=${page}`} className="h-8 px-3">
+  <ButtonLink href={`/admin?page=${page}`} size="xs">
     {label}
   </ButtonLink>
 );

@@ -3,12 +3,12 @@ import { type SubmitEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { NewPasswordField } from "@/components/ui/new-password-field";
 import { authClient } from "@/features/auth/auth-client";
 
 import { AccountEmail } from "./account-email";
 import { AuthHeading } from "./auth-heading";
 import { AuthNotice } from "./auth-notice";
-import { NewPasswordField } from "./password-field";
 import type { AuthRequest } from "./use-auth-request";
 
 /** For an address without an account. */

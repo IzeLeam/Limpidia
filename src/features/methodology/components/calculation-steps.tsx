@@ -1,4 +1,4 @@
-import { ProseSection } from "@/features/legal/components/prose";
+import { ProseSection } from "@/components/ui/prose";
 
 import { BalanceStep } from "./steps/balance-step";
 import { CreditsStep } from "./steps/credits-step";
@@ -11,7 +11,7 @@ import { SharesStep } from "./steps/shares-step";
 /** The calculation in the order the engine follows. */
 export function CalculationSteps() {
   return (
-    <ProseSection id="etapes" title="Les étapes du calcul">
+    <ProseSection id="steps" title="Les étapes du calcul">
       <IncomeStep />
       <DeductionsStep />
       <SharesStep />

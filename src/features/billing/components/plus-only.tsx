@@ -5,7 +5,7 @@ import { PreviewRow } from "./preview-list";
 /** Stands in for a value that only the Plus plan shows, at the end of a PreviewRow. */
 export function PlusOnly() {
   return (
-    <span className="ml-auto inline-flex items-center gap-1.5 text-[14px] whitespace-nowrap text-muted">
+    <span className="ml-auto inline-flex items-center gap-1.5 text-sm whitespace-nowrap text-muted">
       <Icon name="security" className="size-4 text-copper" />
       Avec Plus
     </span>

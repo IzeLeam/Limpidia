@@ -1,4 +1,4 @@
-import { Paragraph, ProseSection } from "@/features/legal/components/prose";
+import { Paragraph, ProseSection } from "@/components/ui/prose";
 import { CURRENT_RULES } from "@/features/methodology/tax-years";
 import { formatEuros } from "@/lib/format";
 
@@ -9,7 +9,7 @@ const { pensions } = CURRENT_RULES;
 /** Shown until the finance act is published. */
 export function ProvisionalSection() {
   return (
-    <ProseSection id="a-confirmer" title="Ce qui peut encore changer">
+    <ProseSection id="provisional" title="Ce qui peut encore changer">
       <Paragraph>
         À la date de cette page, la loi de finances pour 2027 est votée, mais nous n’avons pas
         encore pu vérifier sa publication au Journal officiel. Le Conseil constitutionnel l’examine

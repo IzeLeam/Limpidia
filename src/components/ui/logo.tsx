@@ -30,12 +30,12 @@ export function Monogram({ className }: { className?: string }) {
 }
 
 /** The wordmark as a link to the home page. */
-export function Logo({ className = "h-[30px]" }: { className?: string }) {
+export function Logo({ className = "h-8" }: { className?: string }) {
   return (
     <Link
       href="/"
       aria-label={`${siteConfig.name}, accueil`}
-      className="inline-flex shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage"
+      className="inline-flex shrink-0 rounded"
     >
       <Wordmark className={className} />
     </Link>

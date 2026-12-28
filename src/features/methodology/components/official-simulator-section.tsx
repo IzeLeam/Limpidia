@@ -1,8 +1,7 @@
-import { Paragraph, ProseSection } from "@/features/legal/components/prose";
+import { Paragraph, ProseSection } from "@/components/ui/prose";
 import { EXAMPLES, netTax } from "@/features/methodology/examples";
-import { formatRate } from "@/features/methodology/format-rate";
 import { CURRENT_RULES, CURRENT_YEAR, PREVIOUS_YEAR } from "@/features/methodology/tax-years";
-import { formatEuros } from "@/lib/format";
+import { formatRate, formatEuros } from "@/lib/format";
 
 import { ComparisonTable } from "./comparison-table";
 import { LearnMore } from "./learn-more";
@@ -19,7 +18,7 @@ const ROWS = EXAMPLES.map(({ label, answers }) => ({
 export function OfficialSimulatorSection() {
   return (
     <ProseSection
-      id="simulateur-officiel"
+      id="official-simulator"
       title="Pourquoi le simulateur des impôts affiche un autre montant"
     >
       <Paragraph>

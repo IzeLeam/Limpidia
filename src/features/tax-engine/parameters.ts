@@ -17,8 +17,8 @@ export type TaxParameters = {
   incomeYear: number;
   /** The law is not published yet. */
   provisional: boolean;
-  /** The official simulator still uses the previous year's rules. */
-  officialSiteBehind?: boolean;
+  /** The tax year whose rules the official simulator still applies, when it is not this one. */
+  officialSiteTaxYear?: string;
 
   brackets: readonly Bracket[];
   halfShareCap: number;
@@ -242,7 +242,7 @@ export const TAX_PARAMETERS = {
     // Not enacted yet on 22.12.2026: set to false after the decision of the Conseil constitutionnel and the publication in the JO.
     provisional: true,
     // The official simulator 2027 still computes with the 2026 parameters (seen on 26.12.2026): remove once it is updated.
-    officialSiteBehind: true,
+    officialSiteTaxYear: "2026",
     brackets: [
       [0, 11855, 0],
       [11855, 30230, 0.11],

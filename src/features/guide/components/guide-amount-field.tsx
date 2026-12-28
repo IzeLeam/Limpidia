@@ -10,10 +10,10 @@ import { FieldName } from "./field-name";
 const SLIDER_MAX = 120_000;
 const SLIDER_STEP = 500;
 
-const FONT_SIZES = { normal: "text-[2rem]", large: "text-[clamp(2.75rem,5vw,3.75rem)]" };
+const FONT_SIZES = { normal: "text-3xl", large: "text-5xl lg:text-6xl" };
 
 /** A large amount on a copper line. With a slider, the line is the slider's rail. */
-export function AmountField({
+export function GuideAmountField({
   field,
   value,
   error,
@@ -33,12 +33,12 @@ export function AmountField({
   const lineColor = error ? "border-danger" : "border-copper";
   return (
     <div>
-      <label htmlFor={id} className="block text-[15px] leading-[1.35] text-muted">
+      <label htmlFor={id} className="block text-base leading-snug text-muted">
         <FieldName field={field} />
       </label>
       <div
         className={cn(
-          "relative mt-2.5 flex items-baseline gap-2.5 border-b-2 transition-[background-color] duration-150 has-[input[inputmode]:focus-visible]:rounded-[2px] has-[input[inputmode]:focus-visible]:outline-2 has-[input[inputmode]:focus-visible]:outline-offset-4 has-[input[inputmode]:focus-visible]:outline-sage",
+          "relative mt-2.5 flex items-baseline gap-2.5 border-b-2 transition-colors duration-150 has-[input[inputmode]:focus-visible]:rounded has-[input[inputmode]:focus-visible]:outline-2 has-[input[inputmode]:focus-visible]:outline-offset-4 has-[input[inputmode]:focus-visible]:outline-focus",
           FONT_SIZES[size],
           hasSlider ? "border-transparent" : [lineColor, "focus-within:bg-accent-wash"],
         )}
@@ -50,7 +50,7 @@ export function AmountField({
           describedBy={error ? errorId : undefined}
           onChange={onChange}
         />
-        <span className="pr-[0.1em] numeral text-muted" aria-hidden>
+        <span className="numeral text-muted" aria-hidden>
           €
         </span>
         {hasSlider && (

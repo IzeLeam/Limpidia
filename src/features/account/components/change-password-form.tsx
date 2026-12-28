@@ -4,8 +4,8 @@ import { type SubmitEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormError, FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { NewPasswordField } from "@/components/ui/new-password-field";
 import { changePassword } from "@/features/account/change-password";
-import { NewPasswordField } from "@/features/auth/components/password-field";
 
 export function ChangePasswordForm() {
   const [pending, setPending] = useState(false);

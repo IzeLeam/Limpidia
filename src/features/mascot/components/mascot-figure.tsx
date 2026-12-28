@@ -13,21 +13,19 @@ export function MascotFigure({ ref, roaming }: { ref: Ref<HTMLSpanElement>; roam
       ref={ref}
       data-mascot
       className={cn(
-        "group/mascot pointer-events-none inline-block size-[30px] flex-none",
-        roaming
-          ? "absolute top-0 left-0 z-5 -mt-[15px] -ml-[15px] -translate-x-[100vw]"
-          : "relative z-3",
+        "group/mascot pointer-events-none inline-block size-8 flex-none",
+        roaming ? "absolute top-0 left-0 z-5 -mt-4 -ml-4 -translate-x-[100vw]" : "relative z-3",
       )}
       aria-hidden
     >
       {/* The disc breathes alone: the eyes, on whole pixels, stay identical */}
       <span
         data-mascot-part="body"
-        className="absolute inset-0 rounded-full before:absolute before:inset-0 before:animate-breathe before:rounded-full before:border-[1.5px] before:border-foreground/55 before:bg-foreground/16 group-data-on-ink/mascot:before:border-[#2e6b4a] group-data-on-ink/mascot:before:bg-sage/88"
+        className="absolute inset-0 rounded-full before:absolute before:inset-0 before:animate-breathe before:rounded-full before:border-2 before:border-foreground/55 before:bg-foreground/16 group-data-on-ink/mascot:before:border-[#2e6b4a] group-data-on-ink/mascot:before:bg-sage/88"
       >
         <span
           data-mascot-part="eyes"
-          className="absolute inset-0 flex animate-blink items-center justify-center gap-1.5 rounded-full transition-[translate] duration-300 ease-[cubic-bezier(0.3,0.7,0.3,1)]"
+          className="absolute inset-0 flex animate-blink items-center justify-center gap-1.5 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.3,1)]"
         >
           <Eye />
           <Eye />

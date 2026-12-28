@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { PanelNote } from "@/components/ui/panel-text";
 import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { officialFields } from "@/features/tax-form/declaration-lines";
 import { validateAnswers } from "@/features/tax-form/validation";
-import { PanelNote } from "@/features/tax-statement/components/panel-text";
 import { formatEuros } from "@/lib/format";
 
 /**
@@ -46,7 +46,9 @@ export function OfficialSimulatorForm({ answers }: { answers: Answers }) {
         <p className="mt-2">
           Chez nous : impôt {formatEuros(result.netTax)}, {describeBalance(result)}.
         </p>
-        {taxParameters.officialSiteBehind && <ExpectedOfficialTax answers={answers} />}
+        {taxParameters.officialSiteTaxYear && (
+          <ExpectedOfficialTax answers={answers} taxYear={taxParameters.officialSiteTaxYear} />
+        )}
         <div className="mt-4 flex flex-wrap gap-3">
           <Button name="simplifie" value="1">
             Modèle simplifié
@@ -64,7 +66,7 @@ export function OfficialSimulatorForm({ answers }: { answers: Answers }) {
 function Frame({ children }: { children: ReactNode }) {
   return (
     <section className="mt-12 border-t border-line pt-6">
-      <h2 className="heading text-[22px]">Comparer au simulateur officiel</h2>
+      <h2 className="heading text-2xl">Comparer au simulateur officiel</h2>
       {children}
     </section>
   );
@@ -73,13 +75,13 @@ function Frame({ children }: { children: ReactNode }) {
 const describeBalance = ({ balance }: TaxResult) =>
   balance >= 0 ? `reste à payer ${formatEuros(balance)}` : `remboursement ${formatEuros(-balance)}`;
 
-/** What the official site should show with last year's rules. It takes off the flat-rate instalment already paid (2CK). */
-function ExpectedOfficialTax({ answers }: { answers: Answers }) {
-  const { result } = validateAnswers({ ...answers, taxYear: "2026" });
+/** What the official site should show with the rules of the year it still applies. It takes off the flat-rate instalment already paid (2CK). */
+function ExpectedOfficialTax({ answers, taxYear }: { answers: Answers; taxYear: string }) {
+  const { result } = validateAnswers({ ...answers, taxYear });
   if (!result) return null;
   return (
     <p className="mt-2">
-      Le site officiel applique encore les règles de 2026. Il devrait donc afficher un impôt de{" "}
+      Le site officiel applique encore les règles de {taxYear}. Il devrait donc afficher un impôt de{" "}
       <strong>{formatEuros(result.netTax - parseAmount(answers["2CK"]))}</strong>.
     </p>
   );

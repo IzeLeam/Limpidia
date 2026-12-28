@@ -19,7 +19,7 @@ export function FreePlan({
 }) {
   return (
     <section className="flex flex-col border-t border-rule pt-7" aria-label="Gratuit">
-      <Heading className="heading text-[1.75rem]">Gratuit</Heading>
+      <Heading className="heading text-3xl">Gratuit</Heading>
       <PlanPrice amount="0 €">chaque saison</PlanPrice>
       <FeatureList list={FEATURES} />
       <div className="mt-8">{children}</div>

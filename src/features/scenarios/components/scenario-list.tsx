@@ -27,7 +27,7 @@ export function ScenarioList({
   return (
     <>
       {!hasTaxFile && (
-        <p className="mb-6 text-[17px]">
+        <p className="mb-6 text-lg">
           Votre dossier est encore vide :{" "}
           <TextLink href="/dossier">remplissez-le d&apos;abord</TextLink>.
         </p>

@@ -5,7 +5,7 @@ export function FieldName({ field }: { field: Field }) {
   return (
     <>
       {field.label}{" "}
-      <span className="ml-1 font-sans text-[12px] font-semibold tracking-[0.02em] whitespace-nowrap text-accent">
+      <span className="ml-1 font-sans text-xs font-semibold tracking-wide whitespace-nowrap text-accent">
         case {field.code}
       </span>
     </>

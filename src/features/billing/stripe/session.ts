@@ -28,7 +28,7 @@ export type Payment =
   /** Not paid, or refunded. */
   | { state: "none" };
 
-/** Written on every session, and read back below. Sessions already open at Stripe carry these keys: do not rename them. */
+/** Written on every session, and read back below. A rename would lose the payments of the sessions still open. */
 export const toMetadata = ({ userId, season, earlySupporter }: Order) => ({
   userId,
   season,

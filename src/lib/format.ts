@@ -19,6 +19,9 @@ export const formatNumber = (value: number) => number.format(value);
 /** One decimal, from a value already in percent: 12,3 %. A non-breaking space keeps the sign with its figure. */
 export const formatPercent = (value: number) => `${percent.format(value)}\u00a0%`;
 
+/** A share of one as a percentage, with the decimals it needs: 0.4525 gives 45,25 %. */
+export const formatRate = (share: number) => `${formatNumber(share * 100)}\u00a0%`;
+
 const PARIS = { timeZone: "Europe/Paris" } as const;
 
 /** 27 décembre 2026, in Paris time whatever the server's clock. */

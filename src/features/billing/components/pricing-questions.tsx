@@ -16,15 +16,15 @@ const QUESTIONS = [
 
 export function PricingQuestions() {
   return (
-    <section className="mt-[clamp(3rem,8vh,5rem)]" aria-labelledby="questions">
-      <h2 id="questions" className="heading text-[1.75rem]">
+    <section className="mt-16" aria-labelledby="questions">
+      <h2 id="questions" className="heading text-3xl">
         Questions
       </h2>
-      <dl className="mt-5 grid gap-x-[clamp(1.5rem,4vw,4rem)] min-[900px]:grid-cols-2">
+      <dl className="mt-5 grid gap-x-12 lg:grid-cols-2">
         {QUESTIONS.map(([question, answer]) => (
           <div key={question} className="border-t border-rule py-5">
             <dt className="font-semibold">{question}</dt>
-            <dd className="mt-1 max-w-[58ch] text-muted">{answer}</dd>
+            <dd className="mt-1 max-w-prose text-muted">{answer}</dd>
           </div>
         ))}
       </dl>

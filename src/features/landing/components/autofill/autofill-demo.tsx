@@ -40,13 +40,13 @@ export function AutofillDemo() {
   return (
     <RevealBlock
       ref={zone}
-      className="overflow-clip rounded-[12px] border border-field-border bg-surface text-[0.9375rem] [--browser-chrome:color-mix(in_srgb,var(--foreground)_9%,var(--background))]"
+      className="overflow-clip rounded-lg border border-field-border bg-surface text-base [--browser-chrome:color-mix(in_srgb,var(--foreground)_9%,var(--background))] [--site-blue:#46607f]"
     >
       <BrowserChrome
         isPanelOpen={isPanelOpen}
         onTogglePanel={() => setPanelOpen((isOpen) => !isOpen)}
       />
-      <div className="relative max-[900px]:flex max-[900px]:flex-col-reverse">
+      <div className="relative max-lg:flex max-lg:flex-col-reverse">
         <TaxSitePage filledCount={filledCount} isFilling={isRunning} />
         <ExtensionPanel
           isOpen={isPanelOpen}

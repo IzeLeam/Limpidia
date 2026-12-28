@@ -2,12 +2,13 @@ import { useState } from "react";
 
 import { ResultPanel, WorkspaceColumns } from "@/components/layout/workspace";
 import { ButtonLink } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { HeadlineFigure } from "@/components/ui/headline-figure";
 import { InlineButton } from "@/components/ui/inline-button";
+import { PanelNote } from "@/components/ui/panel-text";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { BoxCode } from "@/features/tax-form/components/fields/labels";
 import { type DeclarationLine } from "@/features/tax-form/declaration-lines";
-import { PanelNote } from "@/features/tax-statement/components/panel-text";
 import { cn } from "@/lib/cn";
 
 /** Answers the official form has no box for. */
@@ -35,9 +36,7 @@ export function DeclarationChecklist({
         {lines.map((line, index) => (
           <div key={line.code}>
             {line.heading !== lines[index - 1]?.heading && (
-              <h2 className={cn("mb-2 heading text-[22px]", index > 0 && "mt-8")}>
-                {line.heading}
-              </h2>
+              <h2 className={cn("mb-2 heading text-2xl", index > 0 && "mt-8")}>{line.heading}</h2>
             )}
             <ChecklistLine
               line={line}
@@ -83,14 +82,9 @@ function ChecklistLine({
 }) {
   return (
     <label className="flex min-h-11 items-center gap-3 border-b border-line py-2">
-      <input
-        type="checkbox"
-        className="size-[17px] accent-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
-        checked={isCopied}
-        onChange={(event) => onToggle(event.target.checked)}
-      />
+      <Checkbox checked={isCopied} onChange={(event) => onToggle(event.target.checked)} />
       <BoxCode code={code} />
-      <span className="ml-auto numeral text-[18px]">{value}</span>
+      <span className="ml-auto numeral text-lg">{value}</span>
       {value !== "cochée" && (
         <InlineButton
           aria-label={`Copier le montant de la case ${code}`}

@@ -6,7 +6,7 @@ import {
   type Answers,
   type AnswerValue,
 } from "./answers";
-import { BIRTH_YEAR_BOXES, CHECKBOXES, NUMERIC_BOXES } from "./boxes";
+import { BIRTH_YEAR_BOXES, CHECKBOXES, NUMERIC_BOXES, isOneOf } from "./boxes";
 
 const MAX_VALUE_LENGTH = 32;
 
@@ -22,11 +22,11 @@ const FORMER_KEYS: Record<string, string> = {
 
 // The tax year is refused on purpose: a file always belongs to the current season
 function isAllowedValue(key: string, value: unknown): value is AnswerValue {
-  if (CHECKBOXES.includes(key)) return typeof value === "boolean";
+  if (isOneOf(CHECKBOXES, key)) return typeof value === "boolean";
   if (typeof value !== "string") return false;
   if (key === "familyStatus") return value in FAMILY_STATUSES;
   if (key === "residence") return value in RESIDENCES;
-  const isTextBox = NUMERIC_BOXES.includes(key) || BIRTH_YEAR_BOXES.includes(key);
+  const isTextBox = isOneOf(NUMERIC_BOXES, key) || isOneOf(BIRTH_YEAR_BOXES, key);
   return isTextBox && value.length <= MAX_VALUE_LENGTH;
 }
 
@@ -37,7 +37,7 @@ export function sanitizePartialAnswers(input: unknown): Answers {
   for (const [storedKey, value] of Object.entries(input)) {
     const key = FORMER_KEYS[storedKey] ?? storedKey;
     if (!isAllowedValue(key, value)) continue;
-    answers[key] = NUMERIC_BOXES.includes(key) ? emptyIfZero(String(value)) : value;
+    answers[key] = isOneOf(NUMERIC_BOXES, key) ? emptyIfZero(String(value)) : value;
   }
   return answers;
 }

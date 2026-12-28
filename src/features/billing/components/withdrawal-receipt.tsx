@@ -12,7 +12,7 @@ const formatDateTime = (date: string) =>
 
 export function WithdrawalReceipt({ withdrawal }: { withdrawal: Withdrawal }) {
   return (
-    <div role="status" className="max-w-[60ch] text-[17px]">
+    <div role="status" className="max-w-prose text-lg">
       <p>
         Votre rétractation est enregistrée, le {formatDateTime(withdrawal.withdrawnAt)}.
         {withdrawal.refunded

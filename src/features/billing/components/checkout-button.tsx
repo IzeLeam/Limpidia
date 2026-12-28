@@ -40,13 +40,14 @@ export function CheckoutButton({ discount }: { discount?: number }) {
       <Button
         type="button"
         variant="primary"
-        className="h-12 w-full px-7 text-[1rem]"
+        size="lg"
+        className="w-full"
         disabled={isPending}
         onClick={openPaymentPage}
       >
         <UpgradeLabel discount={discount} />
       </Button>
-      <FormError className="mt-3 text-[0.875rem] text-inherit">{error}</FormError>
+      <FormError className="mt-3 text-sm text-inherit">{error}</FormError>
     </>
   );
 }

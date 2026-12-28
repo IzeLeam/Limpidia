@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 import { Input } from "@/components/ui/input";
-import type { PasswordCheck, checkPassword } from "@/features/auth/password";
 import { cn } from "@/lib/cn";
+import type { PasswordCheck, checkPassword } from "@/lib/password";
 
 const METER_BARS = [0, 1, 2, 3];
 
@@ -28,7 +28,7 @@ export function NewPasswordField({
 
   // the dictionaries are large: load them only once this field is on screen
   useEffect(() => {
-    import("@/features/auth/password").then((module) => setChecker(() => module.checkPassword));
+    import("@/lib/password").then((module) => setChecker(() => module.checkPassword));
   }, []);
 
   const check = value && checker ? checker(value, userInputs) : null;
@@ -56,7 +56,7 @@ export function NewPasswordField({
         />
         <button
           type="button"
-          className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[3px] text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sage"
+          className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r text-muted transition-colors hover:text-foreground focus-visible:-outline-offset-2"
           onClick={() => setVisible(!visible)}
           aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           aria-pressed={visible}
@@ -87,7 +87,7 @@ function EyeIcon({ crossed }: { crossed: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-[18px]"
+      className="size-5"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.75}

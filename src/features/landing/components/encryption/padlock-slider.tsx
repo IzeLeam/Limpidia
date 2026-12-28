@@ -25,7 +25,7 @@ export function PadlockSlider({
       >
         <Icon
           name="security"
-          className="absolute top-1/2 left-1/2 size-12 -translate-1/2 rounded-full bg-bronze p-[11px] text-white outline-offset-4 outline-sage transition-[scale] duration-150 ease-[ease] group-has-[input:active]/slider:scale-110 group-has-[input:focus-visible]/slider:outline-2"
+          className="absolute top-1/2 left-1/2 size-12 -translate-1/2 rounded-full bg-bronze p-3 text-white outline-offset-4 outline-focus transition-transform duration-150 group-has-[input:active]/slider:scale-110 group-has-[input:focus-visible]/slider:outline-2"
         />
       </span>
       <input

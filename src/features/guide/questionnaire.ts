@@ -4,7 +4,7 @@ import {
   type Answers,
   type AnswerValue,
 } from "@/features/tax-form/answers";
-import { INTEGER_BOXES } from "@/features/tax-form/boxes";
+import { INTEGER_BOXES, isOneOf } from "@/features/tax-form/boxes";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { formatEuros } from "@/lib/format";
 
@@ -112,6 +112,6 @@ export function answerInWords(answers: Answers, question: Question, choices: Cho
   const total = codes
     .filter((code) => !code.startsWith("6P"))
     .reduce((sum, code) => sum + amountOf(answers, code), 0);
-  if (!codes.every((code) => INTEGER_BOXES.includes(code))) return formatEuros(total);
+  if (!codes.every((code) => isOneOf(INTEGER_BOXES, code))) return formatEuros(total);
   return `${total} ${question.unit}${total > 1 ? "s" : ""}`;
 }

@@ -60,7 +60,7 @@ function CodeBox({ digit, active }: { digit?: string; active: boolean }) {
   return (
     <div
       className={cn(
-        "flex h-14 flex-1 items-center justify-center rounded-[3px] border bg-field numeral text-[28px] transition-colors",
+        "flex h-14 flex-1 items-center justify-center rounded border bg-field numeral text-3xl transition-colors",
         active ? "border-foreground" : "border-field-border",
       )}
     >

@@ -1,13 +1,12 @@
 import { assert, test, expect } from "vitest";
 
 import { FAMILY_STATUSES, blankAnswers } from "@/features/tax-form/answers";
-import { CHECKBOXES, INTEGER_BOXES, NUMERIC_BOXES } from "@/features/tax-form/boxes";
+import { INTEGER_BOXES, isOneOf } from "@/features/tax-form/boxes";
 import { validateAnswers } from "@/features/tax-form/validation";
 
 import {
   activeFields,
   clearInvalidAnswers,
-  questionCodes,
   questionEffects,
   checklistItems,
   activeQuestions,
@@ -24,13 +23,7 @@ function question(id: string) {
   return found;
 }
 
-test("every box the guide writes exists in the form, only once", () => {
-  const codes = QUESTIONS.flatMap(questionCodes);
-  for (const code of codes)
-    expect(
-      code === "familyStatus" || CHECKBOXES.includes(code) || NUMERIC_BOXES.includes(code),
-      code,
-    ).toBeTruthy();
+test("the guide writes each box only once, with a known family status", () => {
   for (const o of question("familyStatus").options ?? [])
     expect(String(o.answers.familyStatus) in FAMILY_STATUSES).toBeTruthy();
   const fields = QUESTIONS.flatMap((q) => (q.fields ?? []).map((c) => c.code));
@@ -40,7 +33,7 @@ test("every box the guide writes exists in the form, only once", () => {
 test("a question has its own id, and a unit when it counts things", () => {
   expect(new Set(QUESTIONS.map(({ id }) => id)).size).toBe(QUESTIONS.length);
   for (const { id, fields, unit } of QUESTIONS)
-    if (fields?.some(({ code }) => INTEGER_BOXES.includes(code))) assert(unit, id);
+    if (fields?.some(({ code }) => isOneOf(INTEGER_BOXES, code))) assert(unit, id);
 });
 
 test("questions follow the answers", () => {

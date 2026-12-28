@@ -1,12 +1,13 @@
 import { Input } from "@/components/ui/input";
 import { emptyIfZero } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 
 import { errorId } from "./messages";
 
 /** Shared by the inputs and selects of the form, denser than elsewhere on the site. */
-export const COMPACT_CONTROL = "h-10 px-[11px] hover:border-muted";
+export const COMPACT_CONTROL = "h-10 px-3 hover:border-muted";
 /** A scenario's answer that differs from the tax file, whatever state the control is in. */
 export const CHANGED_CONTROL =
   "border-copper bg-accent-wash hover:border-copper focus:border-copper disabled:bg-accent-wash aria-invalid:border-copper";
@@ -26,7 +27,7 @@ export function BoxInput({
   label,
   className,
 }: {
-  code: string;
+  code: AnswerCode;
   kind: InputKind;
   /** Only when no `<label>` names it. */
   label?: string;
@@ -55,7 +56,7 @@ export function BoxInput({
       aria-describedby={error ? errorId(code) : undefined}
       className={cn(
         COMPACT_CONTROL,
-        "lining-nums tabular-nums placeholder:text-current/50 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-muted",
+        "lining-nums tabular-nums disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-muted",
         isChanged && CHANGED_CONTROL,
         className,
       )}
@@ -63,11 +64,11 @@ export function BoxInput({
   );
 }
 
-export function EuroInput({ code }: { code: string }) {
+export function EuroInput({ code }: { code: AnswerCode }) {
   return (
     <div className="relative">
-      <BoxInput code={code} kind="amount" className="pr-[30px] text-right" />
-      <span className="pointer-events-none absolute top-1/2 right-[11px] -translate-y-1/2 text-muted">
+      <BoxInput code={code} kind="amount" className="pr-8 text-right" />
+      <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted">
         €
       </span>
     </div>

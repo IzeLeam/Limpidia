@@ -20,5 +20,12 @@ export function DecryptedScenario({
     baseAnswers: await decryptTaxFile(taxFile, key, userId),
   }));
   if (!opened) return null;
-  return <ScenarioEditor id={id} initial={opened.scenario} baseAnswers={opened.baseAnswers} />;
+  return (
+    <ScenarioEditor
+      id={id}
+      initial={opened.scenario}
+      savedCiphertext={ciphertext}
+      baseAnswers={opened.baseAnswers}
+    />
+  );
 }

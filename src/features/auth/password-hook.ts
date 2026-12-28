@@ -1,6 +1,6 @@
 import { APIError, createAuthMiddleware } from "better-auth/api";
 
-import { checkPassword } from "./password";
+import { checkPassword } from "@/lib/password";
 
 const SIGN_UP_PATH = "/sign-up/email";
 const MAX_NAME_LENGTH = 100;

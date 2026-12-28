@@ -1,15 +1,17 @@
 @import "tailwindcss";
 @import "./animations.css";
 
-/* Tokens and base rules only. Components are styled with utilities; animations are in animations.css.
+/* Tokens and base rules only. Sizes, spacing, corners and breakpoints are the standard Tailwind scale. Components are styled with utilities; animations are in animations.css.
 
    `dark:` utilities follow the resolved theme set by the inline script (lib/theme.ts).
    Prefer the tokens below over `dark:`: they give both themes for free. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Brand palette (docs/charte-graphique.webp): ink #0B3026, ivory #FCF7ED, sage #A6C6AA, copper #B57142,
-   night #081F1A. The other shades derive from them to meet AA contrast. */
-:root {
+   night #081F1A. The other shades derive from them to meet AA contrast.
+   `data-theme="light"` on an element keeps the light colours inside it, whatever the theme of the page. */
+:root,
+[data-theme="light"] {
   color-scheme: light;
   --background: #fcf7ed;
   --surface: #fffcf6;
@@ -26,10 +28,15 @@
   --on-primary: #fcf7ed;
   --primary-hover: #154a3b;
   --field: #fffdf8;
-  --field-border: #cbbda7;
+  --field-border: #9a8b74;
   --favorable: #2e6b4a;
   --danger: #b42318;
+  --focus: #2e6b4a;
   --watermark-opacity: 0.9;
+}
+
+:root {
+  --page-gutter: clamp(1.25rem, 4vw, 4.5rem);
 }
 
 /* Keep both dark blocks in sync. The media query covers the no-JS case
@@ -52,9 +59,10 @@
     --on-primary: #081f1a;
     --primary-hover: #bfd8c2;
     --field: #0a2620;
-    --field-border: #2f5248;
+    --field-border: #4f7568;
     --favorable: #a6c6aa;
     --danger: #f0907f;
+    --focus: #a6c6aa;
     --watermark-opacity: 0.4;
   }
 }
@@ -76,9 +84,10 @@
   --on-primary: #081f1a;
   --primary-hover: #bfd8c2;
   --field: #0a2620;
-  --field-border: #2f5248;
+  --field-border: #4f7568;
   --favorable: #a6c6aa;
   --danger: #f0907f;
+  --focus: #a6c6aa;
   --watermark-opacity: 0.4;
 }
 
@@ -101,12 +110,13 @@
   --color-primary-hover: var(--primary-hover);
   --color-favorable: var(--favorable);
   --color-danger: var(--danger);
+  --color-focus: var(--focus);
   --font-sans: var(--font-source), system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-mono: ui-monospace, monospace;
 }
 
-/* Brand colours that stay the same in both themes, for the ink panels (`bg-ink text-ivory`), and the site's easing */
+/* Brand colours that stay the same in both themes, and the site's easing */
 @theme static {
   --color-ink: #0b3026;
   --color-ivory: #fcf7ed;
@@ -141,6 +151,11 @@
     color: var(--foreground);
   }
 
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
   a {
     text-decoration-color: var(--rule);
     text-underline-offset: 0.22em;
@@ -153,7 +168,14 @@
   width: 100%;
   max-width: 1680px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+  padding-inline: var(--page-gutter);
+}
+
+/* The ink background, the same in both themes */
+@utility ink-panel {
+  --focus: var(--color-sage);
+  background: var(--color-ink);
+  color: var(--color-ivory);
 }
 
 /* Headings, and amounts with lining figures of equal width */
@@ -170,8 +192,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  ::before,
+  ::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

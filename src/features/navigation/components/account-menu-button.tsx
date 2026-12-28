@@ -38,7 +38,7 @@ export function AccountMenuButton({
       onClick={onClick}
     >
       <span
-        className="hidden size-8 place-items-center rounded-full border border-copper heading text-[17px] leading-none sm:grid"
+        className="hidden size-8 place-items-center rounded-full border border-copper heading text-lg leading-none sm:grid"
         aria-hidden
       >
         {initial}

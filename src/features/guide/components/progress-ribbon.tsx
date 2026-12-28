@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 export function ProgressRibbon({ progress }: { progress: number }) {
   return (
     <div
-      className="pointer-events-none absolute -bottom-22 left-[calc(50%-50vw)] -z-1 h-[clamp(200px,36vh,340px)] w-screen overflow-hidden opacity-50 transition-[--progress] duration-1200 ease-out-expo min-[921px]:opacity-100"
+      className="pointer-events-none absolute -bottom-22 left-[calc(50%-50vw)] -z-1 h-72 w-screen overflow-hidden opacity-50 transition-[--progress] duration-1200 ease-out-expo lg:opacity-100"
       style={{ "--progress": progress } as CSSProperties}
       aria-hidden
     >

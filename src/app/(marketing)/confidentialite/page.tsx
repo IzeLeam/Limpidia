@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { Heading, Paragraph } from "@/components/ui/prose";
+import { TextLink } from "@/components/ui/text-link";
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/config/site";
 import { turnstileSiteKey } from "@/features/auth/auth";
@@ -7,7 +9,6 @@ import { enabledProviders } from "@/features/auth/social-providers";
 import { billingEnabled } from "@/features/billing/config";
 import { feedbackEnabled } from "@/features/feedback/emails";
 import { LegalPage } from "@/features/legal/components/legal-page";
-import { Heading, Paragraph, ProseLink } from "@/features/legal/components/prose";
 
 export const metadata: Metadata = { title: "Confidentialité" };
 
@@ -34,7 +35,7 @@ export default function PrivacyPage() {
       {seller.legalName && (
         <Paragraph>
           Le responsable de vos données est l’éditeur du site, nommé dans les{" "}
-          <ProseLink href="/mentions-legales">mentions légales</ProseLink>.
+          <TextLink href="/mentions-legales">mentions légales</TextLink>.
         </Paragraph>
       )}
       <Heading>Vos données fiscales</Heading>
@@ -69,9 +70,9 @@ export default function PrivacyPage() {
           société américaine, vérifie que vous n’êtes pas un robot. Il reçoit pour cela votre
           adresse IP et les caractéristiques techniques de votre navigateur, et s’en sert aussi pour
           améliorer sa détection. Votre mot de passe et votre dossier ne lui sont pas envoyés.{" "}
-          <ProseLink href="https://www.cloudflare.com/turnstile-privacy-policy/">
+          <TextLink href="https://www.cloudflare.com/turnstile-privacy-policy/">
             Sa politique de confidentialité
-          </ProseLink>{" "}
+          </TextLink>{" "}
           le détaille.
         </Paragraph>
       )}
@@ -96,7 +97,7 @@ export default function PrivacyPage() {
       <Heading>Durée</Heading>
       <Paragraph>
         Vos données restent tant que votre compte existe. Le supprimer, depuis la page{" "}
-        <ProseLink href="/compte">Compte</ProseLink>, efface aussitôt le compte, le dossier et les
+        <TextLink href="/compte">Compte</TextLink>, efface aussitôt le compte, le dossier et les
         comparaisons. Un compte dont l’adresse n’est jamais confirmée est effacé après sept jours.
         Le journal technique du serveur (adresse IP, page demandée, navigateur) est gardé une
         quinzaine de jours, pour repérer les attaques.
@@ -128,13 +129,13 @@ export default function PrivacyPage() {
         usage.{" "}
         {contact ? (
           <>
-            Écrivez à <ProseLink href={`mailto:${contact}`}>{contact}</ProseLink>.
+            Écrivez à <TextLink href={`mailto:${contact}`}>{contact}</TextLink>.
           </>
         ) : (
           "Votre dossier se corrige à tout moment, et supprimer votre compte efface tout."
         )}{" "}
         En cas de désaccord, vous pouvez saisir la{" "}
-        <ProseLink href="https://www.cnil.fr/fr/plaintes">CNIL</ProseLink>.
+        <TextLink href="https://www.cnil.fr/fr/plaintes">CNIL</TextLink>.
       </Paragraph>
     </LegalPage>
   );

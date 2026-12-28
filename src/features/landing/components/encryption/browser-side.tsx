@@ -6,7 +6,7 @@ import { TAX_FILE_LINES, type TaxFileLine } from "./tax-file-lines";
 import type { LastSave } from "./use-demo-tax-file";
 import { ValueAdjuster } from "./value-adjuster";
 
-/** Laid over the server's side and cut at the padlock. A sheet of paper in both themes, hence the fixed colours. */
+/** Laid over the server's side and cut at the padlock. A sheet of paper, light in both themes. */
 export function BrowserSide({
   values,
   lastSave,
@@ -23,7 +23,8 @@ export function BrowserSide({
 }) {
   return (
     <div
-      className="absolute inset-0 bg-[#fffcf6] px-(--side-padding) pb-3 text-ink [clip-path:inset(0_calc(100%_-_var(--share)*100%)_0_0)]"
+      data-theme="light"
+      className="absolute inset-0 bg-surface px-(--side-padding) pb-3 text-foreground [clip-path:inset(0_calc(100%_-_var(--share)*100%)_0_0)]"
       onFocus={({ target }) => {
         if (target.matches(":focus-visible")) onKeyboardFocus();
       }}
@@ -64,27 +65,27 @@ function Line({
   return (
     <div
       data-demo={line.id}
-      className="relative isolate grid h-(--row-height) grid-cols-[auto_1fr] content-center items-center gap-x-3 border-t border-[#e6dccc] md:grid-cols-[10rem_auto_1fr] md:content-normal md:gap-6"
+      className="relative isolate grid h-(--row-height) grid-cols-[auto_1fr] content-center items-center gap-x-3 border-t border-line md:grid-cols-[10rem_auto_1fr] md:content-normal md:gap-6"
       role="group"
       aria-label={line.label}
     >
       {isSaved && (
         <i
           key={`flash-${saveCount}`}
-          className="absolute -inset-x-(--side-padding) inset-y-0 -z-1 origin-left animate-flash bg-[#cfe3cd] motion-reduce:hidden"
+          className="absolute -inset-x-(--side-padding) inset-y-0 -z-1 origin-left animate-flash bg-sage-wash motion-reduce:hidden"
         />
       )}
       <span
         key={`label-${saveCount}`}
         className={cn(
-          "text-[#55675f] max-md:col-start-1 max-md:row-start-1",
+          "text-muted max-md:col-start-1 max-md:row-start-1",
           isSaved && "max-md:animate-give-way",
         )}
       >
         {line.label}
       </span>
       <ValueAdjuster
-        className="max-md:col-span-full max-md:row-start-2 max-md:mt-[0.35rem]"
+        className="max-md:col-span-full max-md:row-start-2 max-md:mt-1.5"
         onChange={onChange}
       >
         {line.format(value)}

@@ -41,7 +41,7 @@ features/scenarios/
 
 ## Les dépendances vont dans un seul sens
 
-`app` → `features` → `components`, `lib`, `db`, `config`. ESLint refuse l'inverse, ainsi que les imports en boucle. Un domaine peut en utiliser un autre (`scenarios` se sert de `tax-form`), jamais dans les deux sens. On importe un fichier directement, sans `index.ts` de regroupement.
+`app` → `features` → `components`, `lib`, `db`, `config`. ESLint refuse l'inverse, ainsi que les imports en boucle. Un domaine peut en utiliser un autre (`scenarios` se sert de `tax-form`), jamais dans les deux sens : ce qui sert à deux domaines qui s'ignorent va dans `components` ou `lib`. On importe un fichier directement, sans `index.ts` de regroupement.
 
 ## Du navigateur à la base
 
@@ -49,6 +49,8 @@ features/scenarios/
 2. `vault` chiffre les réponses avec la clé du membre. Le serveur ne reçoit jamais que le texte chiffré.
 3. Une route de `app/api` vérifie la session, l'origine et le corps (`readMemberRequest`), puis appelle le `queries.ts` du domaine.
 4. `queries.ts` filtre toujours par l'utilisateur de la session.
+
+Un enregistrement automatique nomme les blocs qu'il remplace (`use-autosave.ts`). Si le dossier a changé dans un autre onglet, le serveur répond 409 et n'écrase rien.
 
 Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`errorResponse`, `emptyResponse`). Côté navigateur, `callApi` est le seul endroit qui appelle `fetch` vers nos routes.
 
@@ -65,12 +67,14 @@ Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`e
 
 ## Le style
 
-- `app/globals.css` ne contient que les couleurs, les polices, les règles de base et trois utilitaires (`page-container`, `heading`, `numeral`). Aucune classe de composant.
+- `app/globals.css` ne contient que les couleurs, les polices, les règles de base et quatre utilitaires (`page-container`, `heading`, `numeral`, `ink-panel`). Aucune classe de composant.
 - Un composant se met en forme avec Tailwind, et seulement avec Tailwind : ni module CSS, ni feuille de style par domaine. ESLint refuse d'importer un fichier `.css` ailleurs que dans la mise en page racine.
 - Les animations sont déclarées dans `app/animations.css`, dans le thème de Tailwind. `--animate-trace` y donne la classe `animate-trace`.
+- Les tailles, espacements, angles et points de rupture sont ceux de Tailwind. Une valeur entre crochets se réserve aux grilles et aux positions calculées.
+- L'anneau de focus vient d'une seule règle, dans `globals.css`. Un composant n'en écrit pas.
 - Une même suite de classes répétée indique un composant à extraire.
 - Les couleurs viennent des variables de la charte (`text-muted`, `bg-surface`, `border-line`…), qui donnent les deux thèmes. `dark:` est réservé aux exceptions.
-- Les blocs toujours sombres (offre Plus, pied de page) prennent les couleurs fixes de la charte : `bg-ink`, `text-ivory`, `border-bronze`.
+- Les blocs toujours sombres (offre Plus, pied de page) prennent `ink-panel`, puis les couleurs fixes de la charte (`text-sage`, `border-bronze`).
 - Avant d'écrire un bouton, un champ ou un lien, regarder `components/ui`.
 
 ## Conventions

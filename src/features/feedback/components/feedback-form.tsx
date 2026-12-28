@@ -30,18 +30,18 @@ export function FeedbackForm() {
 
   if (status === "sent") {
     return (
-      <p role="status" className="text-[17px]">
+      <p role="status" className="text-lg">
         Merci, votre avis est envoyé. <TextLink href="/dossier">Revenir à mon dossier</TextLink>
       </p>
     );
   }
   return (
     <form onSubmit={send} className="max-w-2xl">
-      <label htmlFor="avis" className="text-sm font-medium">
+      <label htmlFor="feedback" className="text-sm font-medium">
         Votre avis
       </label>
       <Textarea
-        id="avis"
+        id="feedback"
         required
         maxLength={FEEDBACK_MAX_LENGTH}
         rows={8}

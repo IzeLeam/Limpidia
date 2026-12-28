@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
+import { Paragraph, ProseSection } from "@/components/ui/prose";
 import { EARLY_PRICE_ID } from "@/features/billing/config";
 import { CURRENT_SEASON } from "@/features/billing/season";
 import { termsOfSale } from "@/features/billing/terms-of-sale";
 import { LegalPage } from "@/features/legal/components/legal-page";
 import { LinkedText } from "@/features/legal/components/linked-text";
-import { Paragraph, ProseSection } from "@/features/legal/components/prose";
 
 export const metadata: Metadata = { title: "Conditions de vente" };
 

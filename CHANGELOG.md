@@ -38,6 +38,11 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Modifié
 
+- Tailles, espacements, angles et points de rupture ramenés à l'échelle de Tailwind. Boutons, cases à cocher, totaux, barre du bas et
+  liens partagés au lieu d'être refaits. Anneau de focus et bordures de champ assez contrastés en thème clair.
+- Enregistrement automatique : changer de page aussitôt après une saisie ne la perd plus, et un second onglet ne peut plus écraser
+  le premier.
+- Rétractation : un achat récent reste remboursable après le changement de saison.
 - Code réorganisé et passé en anglais : `src/`, un dossier par domaine, moteur de calcul en TypeScript avec une fonction par étape,
   mise en forme avec Tailwind seulement. Prettier, ESLint et les tests tournent sur GitHub à chaque envoi. Voir `docs/architecture.md`.
 - API et base renommées en anglais ; la migration `0007` renomme les tables et colonnes sur place, sans perte. **À faire en mettant à

@@ -2,7 +2,10 @@ import type { ComponentProps } from "react";
 
 import { ButtonLink } from "@/components/ui/button";
 
-type Props = Pick<ComponentProps<typeof ButtonLink>, "variant" | "className" | "children"> & {
+type Props = Pick<
+  ComponentProps<typeof ButtonLink>,
+  "variant" | "size" | "className" | "children"
+> & {
   /** Whether anyone can sign up. */
   isOpen: boolean;
 };

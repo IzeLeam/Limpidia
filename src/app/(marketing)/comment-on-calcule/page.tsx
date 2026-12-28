@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
+import { Paragraph } from "@/components/ui/prose";
 import { LegalPage } from "@/features/legal/components/legal-page";
-import { Paragraph } from "@/features/legal/components/prose";
 import { AmountsSection } from "@/features/methodology/components/amounts-section";
 import { CalculationSteps } from "@/features/methodology/components/calculation-steps";
 import { EstimateSection } from "@/features/methodology/components/estimate-section";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const LAST_UPDATED = "27 décembre 2026";
 
-const { incomeYear, officialSiteBehind, provisional } = CURRENT_RULES;
+const { incomeYear, officialSiteTaxYear, provisional } = CURRENT_RULES;
 
 export default function MethodologyPage() {
   return (
@@ -32,7 +32,7 @@ export default function MethodologyPage() {
       </Paragraph>
       <Paragraph className="text-base/[1.6] text-muted">Mise à jour le {LAST_UPDATED}</Paragraph>
       <EstimateSection />
-      {officialSiteBehind && <OfficialSimulatorSection />}
+      {officialSiteTaxYear && <OfficialSimulatorSection />}
       <CalculationSteps />
       <AmountsSection />
       {provisional && <ProvisionalSection />}

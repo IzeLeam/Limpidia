@@ -1,4 +1,4 @@
-import { Paragraph, ProseSection } from "@/features/legal/components/prose";
+import { Paragraph, ProseSection } from "@/components/ui/prose";
 import { AMOUNTS } from "@/features/methodology/amounts";
 import { CURRENT_YEAR, PREVIOUS_YEAR } from "@/features/methodology/tax-years";
 
@@ -18,7 +18,7 @@ const ROWS = AMOUNTS.map(({ label, previous, current, source, isDeduced }) => ({
 
 export function AmountsSection() {
   return (
-    <ProseSection id="montants" title="Les montants utilisés">
+    <ProseSection id="amounts" title="Les montants utilisés">
       <Paragraph>
         Ce tableau est rempli par le calcul lui-même. Il montre donc toujours les chiffres
         réellement appliqués.

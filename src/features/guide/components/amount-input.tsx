@@ -33,7 +33,7 @@ export function AmountInput({
       id={id}
       inputMode="decimal"
       maxLength={14}
-      className="w-full min-w-0 flex-1 rounded-[2px] bg-transparent pt-[0.12em] pb-[0.14em] pl-[0.1em] text-right numeral leading-[1.1] font-medium tracking-[-0.015em] text-foreground outline-none"
+      className="w-full min-w-0 flex-1 rounded bg-transparent py-1 text-right numeral leading-tight font-medium text-foreground outline-none"
       value={groupDigits(stripAmount(value))}
       aria-invalid={isInvalid}
       aria-describedby={describedBy}

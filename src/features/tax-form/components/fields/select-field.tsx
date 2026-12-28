@@ -1,4 +1,5 @@
 import { Select } from "@/components/ui/input";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { useBox } from "@/features/tax-form/components/tax-form-context";
 import { cn } from "@/lib/cn";
 
@@ -10,7 +11,7 @@ export function SelectField({
   label,
   options,
 }: {
-  code: string;
+  code: AnswerCode;
   label: string;
   /** Text of each choice, by value. */
   options: Record<string, string>;
@@ -25,7 +26,7 @@ export function SelectField({
         onChange={(event) => setValue(event.target.value)}
         className={cn(
           COMPACT_CONTROL,
-          "bg-size-[12px] bg-position-[right_12px_center] pr-[34px]",
+          "bg-position-[right_12px_center] pr-9",
           isChanged && CHANGED_CONTROL,
         )}
       >

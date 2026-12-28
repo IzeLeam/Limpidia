@@ -65,7 +65,7 @@ export function AdminUserActions({
       {ACTIONS.map(({ label, confirmation, run }) => (
         <Button
           key={label}
-          className="h-8 px-3"
+          size="xs"
           disabled={disabled}
           onClick={() => {
             if (confirm(confirmation)) send(() => run(userId));

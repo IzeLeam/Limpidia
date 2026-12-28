@@ -9,6 +9,12 @@ export const EARLY_PRICE_ID = process.env.STRIPE_EARLY_PRICE_ID ?? "";
 
 const isTestKey = STRIPE_SECRET_KEY.includes("_test_");
 
+const isLiveSaleBlocked = !!STRIPE_SECRET_KEY && !isTestKey && !seller.complete;
+if (isLiveSaleBlocked)
+  console.error(
+    "Stripe: live key set, but SELLER_ADDRESS or SELLER_PHONE is missing. Nothing is for sale and Plus is open to all.",
+  );
+
 /**
  * Without the three Stripe values nothing is for sale and everything stays open.
  * A live key also requires every legal mention of the seller (config/seller.ts).

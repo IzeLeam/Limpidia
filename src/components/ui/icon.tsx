@@ -1,5 +1,5 @@
-// Pictogrammes de la charte : Dossier, Calcul, Variantes, Sécurité. Trait unique, dans la couleur du texte.
-const traces = {
+// Icons of the brand guidelines, drawn in one stroke, in the colour of the text
+const DRAWINGS = {
   taxFile: (
     <>
       <path d="M4 9.5c0-1.1.9-2 2-2h6.2c.6 0 1.1.3 1.5.8l1.6 2.2H26c1.1 0 2 .9 2 2v11c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2z" />
@@ -33,7 +33,7 @@ const traces = {
   ),
 };
 
-export type Icon = keyof typeof traces;
+export type Icon = keyof typeof DRAWINGS;
 
 export function Icon({ name, className = "size-8" }: { name: Icon; className?: string }) {
   return (
@@ -47,7 +47,7 @@ export function Icon({ name, className = "size-8" }: { name: Icon; className?: s
       strokeLinejoin="round"
       aria-hidden
     >
-      {traces[name]}
+      {DRAWINGS[name]}
     </svg>
   );
 }

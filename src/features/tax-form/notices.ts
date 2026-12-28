@@ -1,7 +1,7 @@
 import { type TaxParameters } from "@/features/tax-engine/parameters";
 import { formatEuros } from "@/lib/format";
 
-import { ANNUITY_CREDIT_BOXES } from "./boxes";
+import { type AnswerCode, ANNUITY_CREDIT_BOXES } from "./boxes";
 import { type FormState } from "./form-state";
 import { MEMBER_BOXES, type MemberRow } from "./grid-rows";
 
@@ -16,7 +16,11 @@ const WAGE_ROWS_WITH_EXPENSES: MemberRow[] = [
 ];
 
 /** A message for each filled box of the list, when the condition holds. */
-type NoticeRule = { codes: string[]; when: (form: FormState) => boolean; message: string };
+type NoticeRule = {
+  codes: readonly AnswerCode[];
+  when: (form: FormState) => boolean;
+  message: string;
+};
 
 const HOME_HELP_RULES: NoticeRule[] = [
   {

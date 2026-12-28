@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
-import type { AutosaveStatus } from "@/lib/use-autosave";
+
+export type AutosaveStatus = "saved" | "saving" | "error";
 
 const DOTS: Record<AutosaveStatus, string> = {
   saved: "bg-sage",
@@ -7,7 +8,16 @@ const DOTS: Record<AutosaveStatus, string> = {
   error: "bg-danger",
 };
 
-export function AutosaveIndicator({ status, error }: { status: AutosaveStatus; error: string }) {
+/** `isCompact`: only the dot on a phone, where a word that changes length would move its neighbours. An error is written. */
+export function AutosaveIndicator({
+  status,
+  error,
+  isCompact = false,
+}: {
+  status: AutosaveStatus;
+  error: string;
+  isCompact?: boolean;
+}) {
   const messages: Record<AutosaveStatus, string> = {
     saved: "Enregistré",
     saving: "Enregistrement…",
@@ -22,7 +32,9 @@ export function AutosaveIndicator({ status, error }: { status: AutosaveStatus; e
       )}
     >
       <span className={cn("size-2 shrink-0 rounded-full", DOTS[status])} aria-hidden />
-      {messages[status]}
+      <span className={cn(isCompact && status !== "error" && "max-sm:sr-only")}>
+        {messages[status]}
+      </span>
     </span>
   );
 }

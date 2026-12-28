@@ -12,19 +12,20 @@ import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { Statement } from "@/features/tax-statement/components/statement";
+import { useAutosave } from "@/features/vault/use-autosave";
 import { useVault } from "@/features/vault/vault-context";
 import { formatEuros } from "@/lib/format";
-import { useAutosave } from "@/lib/use-autosave";
 
 import { NextSteps } from "./next-steps";
 
 /** The member's answers, through the guide or on the whole form, with their result beside. */
 export function TaxFileEditor({
   initialAnswers,
-  isNew,
+  savedCiphertext,
 }: {
   initialAnswers: Answers;
-  isNew: boolean;
+  /** Null: a tax file never filled in. */
+  savedCiphertext: string | null;
 }) {
   const { dek: key, userId } = useVault();
   const [answers, setAnswers] = useState(initialAnswers);
@@ -33,12 +34,18 @@ export function TaxFileEditor({
     (code: string, value: AnswerValue) => setAnswers((current) => ({ ...current, [code]: value })),
     [],
   );
-  const autosave = useAutosave("/api/tax-file", "PUT", answers, async (content) => ({
-    ciphertext: await encryptTaxFile(content, key, userId),
-  }));
+  const autosave = useAutosave({
+    path: "/api/tax-file",
+    method: "PUT",
+    content: answers,
+    savedCiphertext,
+    encrypt: (content) => encryptTaxFile(content, key, userId),
+  });
 
   // Opens by itself on a tax file never filled in, and comes back where it was unless the member closed it
-  const [isGuideOpen, setIsGuideOpen] = useState(() => readGuideProgress(userId)?.isOpen ?? isNew);
+  const [isGuideOpen, setIsGuideOpen] = useState(
+    () => readGuideProgress(userId)?.isOpen ?? !savedCiphertext,
+  );
   function showGuide(isOpen: boolean) {
     saveGuideProgress(userId, isOpen);
     setIsGuideOpen(isOpen);
@@ -52,7 +59,7 @@ export function TaxFileEditor({
         onAnswersChange={setAnswers}
         validation={validation}
         userId={userId}
-        statusIndicator={<AutosaveIndicator {...autosave} />}
+        statusIndicator={<AutosaveIndicator {...autosave} isCompact />}
         onClose={() => showGuide(false)}
       />
     );
@@ -69,9 +76,9 @@ export function TaxFileEditor({
       </PageHeader>
 
       <WorkspaceColumns>
-        <aside>
+        <div>
           <TaxForm answers={answers} onChange={changeAnswer} validation={validation} />
-        </aside>
+        </div>
         <ResultPanel label="Résultat">
           {result ? (
             <Statement result={result} answers={answers} />

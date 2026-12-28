@@ -16,10 +16,10 @@ const LINKS = [
 export function SiteFooter() {
   const links = LINKS.filter((link) => billingEnabled || !link.isAboutSales);
   return (
-    <footer className="border-t border-bronze/55 bg-ink text-[0.9375rem] text-sage">
+    <footer className="border-t border-bronze/55 ink-panel text-sage">
       <div className="page-container flex flex-wrap items-center gap-x-10 gap-y-4 py-8">
-        <Wordmark className="h-[26px] text-ivory" label="Limpidia" />
-        <p className="shrink grow-0 basis-[60ch] text-sm/normal">
+        <Wordmark className="h-7 text-ivory" label="Limpidia" />
+        <p className="shrink grow-0 basis-xl text-sm">
           Simulation indicative, sans valeur d’avis d’imposition. Limpidia n’est pas
           l’administration fiscale, et ses résultats peuvent différer du simulateur officiel.
         </p>
@@ -31,7 +31,7 @@ export function SiteFooter() {
             <Link
               key={href}
               href={href}
-              className="rounded-[2px] py-[0.4rem] text-ivory underline decoration-bronze/90 decoration-auto underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+              className="rounded py-1.5 text-ivory underline decoration-bronze/90 decoration-auto underline-offset-4 hover:decoration-current"
             >
               {label}
             </Link>

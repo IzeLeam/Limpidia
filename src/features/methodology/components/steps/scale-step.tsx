@@ -1,9 +1,8 @@
-import { List, ListItem, Paragraph, Subheading } from "@/features/legal/components/prose";
+import { List, ListItem, Paragraph, Subheading } from "@/components/ui/prose";
 import { LearnMore } from "@/features/methodology/components/learn-more";
 import { TaxCodeReference } from "@/features/methodology/components/tax-code-reference";
-import { formatRate } from "@/features/methodology/format-rate";
 import { CURRENT_RULES } from "@/features/methodology/tax-years";
-import { formatEuros } from "@/lib/format";
+import { formatRate, formatEuros } from "@/lib/format";
 
 const { lowIncomeDiscount, overseas } = CURRENT_RULES;
 

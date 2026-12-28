@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { TextLink } from "@/components/ui/text-link";
 import { EARLY_SUPPORTER_SEATS, MAX_SCENARIOS, WITHDRAWAL_DAYS } from "@/config/limits";
 import type { Offer } from "@/features/billing/offer";
 import { CURRENT_SEASON } from "@/features/billing/season";
@@ -17,7 +17,7 @@ const FEATURES = [
 
 // Always on ink, in both themes: the card redefines the tokens, and everything inside follows
 const CARD =
-  "flex flex-col rounded-[3px] border border-bronze/55 bg-ink px-[clamp(1.25rem,2.5vw,2.5rem)] pt-7 pb-8 text-foreground [--accent:#d4936a] [--foreground:#fcf7ed] [--muted:#a6c6aa] [--on-primary:#0b3026] [--primary-hover:#a6c6aa] [--primary:#fcf7ed]";
+  "flex flex-col rounded border border-bronze/55 ink-panel px-5 lg:px-8 pt-7 pb-8 text-foreground [--accent:var(--color-bronze)] [--foreground:var(--color-ivory)] [--muted:var(--color-sage)] [--on-primary:var(--color-ink)] [--primary-hover:var(--color-sage)] [--primary:var(--color-ivory)]";
 
 /**
  * The paid plan, the same everywhere: pricing page, home page, and in place of a reserved feature.
@@ -37,9 +37,9 @@ export function PlusPlan({
   return (
     <section className={CARD} aria-label={title}>
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-        <Heading className="heading text-[1.75rem]">{title}</Heading>
+        <Heading className="heading text-3xl">{title}</Heading>
         {earlySupporter && (
-          <span className="rounded-[3px] bg-sage/18 px-2.5 py-[0.1875rem] text-[0.875rem] font-semibold text-[#d9e6d8]">
+          <span className="rounded bg-sage/18 px-2.5 py-1 text-sm font-semibold text-sage">
             Offre des {EARLY_SUPPORTER_SEATS} premiers
           </span>
         )}
@@ -66,11 +66,11 @@ export function PlusPlan({
       <Note className="mt-4">
         Un seul paiement, sans abonnement. Remboursé pendant {WITHDRAWAL_DAYS} jours, depuis votre
         compte. En payant, vous acceptez les{" "}
-        <NoteLink href="/conditions-de-vente">conditions de vente</NoteLink>.
+        <TextLink href="/conditions-de-vente">conditions de vente</TextLink>.
       </Note>
       <Note className="mt-2">
         * Du 1er janvier au 31 décembre {CURRENT_SEASON}, ouvert dès l’achat.{" "}
-        <NoteLink href="/conditions-de-vente#saison">Dates de la saison</NoteLink>
+        <TextLink href="/conditions-de-vente#saison">Dates de la saison</TextLink>
       </Note>
     </section>
   );
@@ -78,24 +78,8 @@ export function PlusPlan({
 
 function Note({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <p
-      className={cn(
-        "max-w-[60ch] text-[0.875rem] leading-[1.45] text-pretty text-muted",
-        className,
-      )}
-    >
+    <p className={cn("max-w-prose text-sm leading-normal text-pretty text-muted", className)}>
       {children}
     </p>
-  );
-}
-
-function NoteLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="rounded-[2px] text-foreground underline decoration-current decoration-auto"
-    >
-      {children}
-    </Link>
   );
 }

@@ -2,9 +2,7 @@ import { BlurredRows, PlusOnly } from "@/features/billing/components/plus-only";
 import { PreviewAmount, PreviewList, PreviewRow } from "@/features/billing/components/preview-list";
 import { previewIdeas } from "@/features/scenarios/ideas";
 import { type Answers } from "@/features/tax-form/answers";
-import { formatDifference } from "@/features/tax-statement/signed-amount";
-
-import { differenceColor } from "./difference-color";
+import { differenceColor, formatDifference } from "@/lib/signed-amount";
 
 /** Other changes a scenario can hold, blurred below the ideas with a figure. */
 const MORE_IDEAS = [
@@ -19,8 +17,8 @@ const MORE_IDEAS = [
 /** Without Plus: one idea worked out on the member's own tax file, the others kept for Plus. */
 export function IdeasPreview({ baseAnswers }: { baseAnswers: Answers }) {
   return (
-    <section aria-labelledby="et-si">
-      <h2 id="et-si" className="mb-3 heading text-[22px]">
+    <section aria-labelledby="ideas-title">
+      <h2 id="ideas-title" className="mb-3 heading text-2xl">
         Et si, sur votre dossier…
       </h2>
       <PreviewList>

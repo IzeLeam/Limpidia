@@ -1,7 +1,9 @@
 import { amountOf, type Answers } from "@/features/tax-form/answers";
+import { type AnswerCode } from "@/features/tax-form/boxes";
 import { validateAnswers } from "@/features/tax-form/validation";
+import { totalDue } from "@/features/tax-statement/total-due";
 
-const IDEAS: { label: string; code: string; amount: number }[] = [
+const IDEAS: { label: string; code: AnswerCode; amount: number }[] = [
   { label: "Donner 500 € à une association", code: "7UF", amount: 500 },
   { label: "Verser 1 000 € sur un plan d’épargne retraite", code: "6NS", amount: 1000 },
   { label: "Payer 1 000 € d’aide à domicile", code: "7DB", amount: 1000 },
@@ -11,7 +13,7 @@ const IDEAS: { label: string; code: string; amount: number }[] = [
 /** Tax and social levies, or null when the tax file has an error. */
 function totalTax(answers: Answers) {
   const { result } = validateAnswers(answers);
-  return result && result.netTax + result.socialLevies;
+  return result && totalDue(result);
 }
 
 /** What a comparison would teach the member. Only the first idea that changes something is priced. */

@@ -71,7 +71,7 @@ function CaptchaWidget({
   container: RefObject<HTMLDivElement | null>;
   blocked: boolean;
 }) {
-  if (!blocked) return <div ref={container} className="min-h-[65px]" />;
+  if (!blocked) return <div ref={container} className="min-h-16" />;
   return (
     <FormError>
       Le contrôle anti-robot ne se charge pas. Autorisez challenges.cloudflare.com dans votre

@@ -5,7 +5,7 @@ import { formatEuros } from "@/lib/format";
 
 /** Under the result: the levies on high incomes, and why the official simulator may show another amount. */
 export function EstimateNotes({ result, className }: { result: TaxResult; className: string }) {
-  const { officialSiteBehind } = getTaxParameters(result.taxYear);
+  const { officialSiteTaxYear } = getTaxParameters(result.taxYear);
   const highIncomeLevies = result.cehr + result.cdhr;
   return (
     <>
@@ -18,8 +18,8 @@ export function EstimateNotes({ result, className }: { result: TaxResult; classN
       )}
       <p className={className}>
         Estimation avec les règles de {result.taxYear}.{" "}
-        {officialSiteBehind &&
-          "Le simulateur des impôts utilise encore celles de 2026 et peut afficher un autre montant. "}
+        {officialSiteTaxYear &&
+          `Le simulateur des impôts utilise encore celles de ${officialSiteTaxYear} et peut afficher un autre montant. `}
         <TextLink href="/comment-on-calcule">Comment on calcule</TextLink>
       </p>
     </>

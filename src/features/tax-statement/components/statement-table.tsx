@@ -9,7 +9,7 @@ const CELLS: Record<RowKind, { label: string; amount: string }> = {
   plain: { label: "", amount: "" },
   detail: { label: "pl-4 text-muted", amount: "" },
   subtotal: { label: SUBTOTAL, amount: SUBTOTAL },
-  total: { label: TOTAL, amount: cn(TOTAL, "text-[19px]") },
+  total: { label: TOTAL, amount: cn(TOTAL, "text-lg") },
 };
 
 export function StatementTable({ rows }: { rows: StatementRow[] }) {

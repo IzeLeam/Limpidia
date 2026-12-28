@@ -13,7 +13,7 @@ import { readForm } from "./form-state";
 import { formTexts } from "./form-texts";
 import { findNotices } from "./notices";
 
-const yearHeaders = (codes: string[], firstYear: number) =>
+const yearHeaders = (codes: readonly string[], firstYear: number) =>
   codes.map((_, index) => String(firstYear + index));
 
 /** Columns of the amounts carried forward, one per year. */

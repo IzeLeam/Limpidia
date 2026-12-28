@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 
 import { AnimatedAmount } from "@/components/ui/animated-amount";
 import { RevealBlock } from "@/features/landing/components/reveal";
-import { describeDifference, differenceColor } from "@/features/landing/tax-difference";
+import { describeDifference } from "@/features/landing/tax-difference";
 import { cn } from "@/lib/cn";
 import { formatEuros } from "@/lib/format";
+import { differenceColor } from "@/lib/signed-amount";
 
 /** The tax of the file and the tax with the ideas, one under the other. `highestTax` fills the whole width. */
 export function TaxBars({
@@ -43,10 +44,7 @@ export function TaxBars({
           />
         </Track>
       </div>
-      <p
-        className="heading text-[clamp(1.5rem,2.2vw,2rem)]"
-        aria-live={isAnnounced ? "polite" : "off"}
-      >
+      <p className="heading text-2xl lg:text-3xl" aria-live={isAnnounced ? "polite" : "off"}>
         {difference === 0 ? (
           "Aucun écart"
         ) : (
@@ -60,9 +58,7 @@ export function TaxBars({
 const BarTitle = ({ label, children }: { label: string; children: ReactNode }) => (
   <p className="mb-2 flex items-baseline justify-between gap-4">
     <span>{label}</span>
-    <span className="numeral text-[clamp(1.75rem,2.8vw,2.5rem)] leading-none font-medium">
-      {children}
-    </span>
+    <span className="numeral text-3xl leading-none font-medium lg:text-4xl">{children}</span>
   </p>
 );
 

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
+import { Heading, Paragraph } from "@/components/ui/prose";
+import { TextLink } from "@/components/ui/text-link";
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/features/legal/components/legal-page";
-import { Heading, Paragraph, ProseLink } from "@/features/legal/components/prose";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
@@ -26,7 +27,7 @@ export default function LegalNoticePage() {
       )}
       {contact && (
         <Paragraph>
-          Contact : <ProseLink href={`mailto:${contact}`}>{contact}</ProseLink>
+          Contact : <TextLink href={`mailto:${contact}`}>{contact}</TextLink>
           {phone && <>, {phone}</>}
         </Paragraph>
       )}
@@ -34,7 +35,7 @@ export default function LegalNoticePage() {
       <Heading>Hébergeur</Heading>
       <Paragraph>
         OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Téléphone : 1007, ou +33 9 72 10 10 07
-        depuis l’étranger. <ProseLink href="https://www.ovhcloud.com/fr/">ovhcloud.com</ProseLink>
+        depuis l’étranger. <TextLink href="https://www.ovhcloud.com/fr/">ovhcloud.com</TextLink>
       </Paragraph>
 
       <Heading>Valeur des calculs</Heading>
@@ -45,13 +46,13 @@ export default function LegalNoticePage() {
       </Paragraph>
       <Paragraph>
         Les règles suivies, leurs sources et les cas non couverts sont dans la page{" "}
-        <ProseLink href="/comment-on-calcule">Comment on calcule</ProseLink>.
+        <TextLink href="/comment-on-calcule">Comment on calcule</TextLink>.
       </Paragraph>
 
       <Heading>Données personnelles</Heading>
       <Paragraph>
         Ce que le site garde, et pourquoi, est décrit dans la page{" "}
-        <ProseLink href="/confidentialite">Confidentialité</ProseLink>.
+        <TextLink href="/confidentialite">Confidentialité</TextLink>.
       </Paragraph>
     </LegalPage>
   );

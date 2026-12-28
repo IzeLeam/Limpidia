@@ -8,7 +8,7 @@ export function InlineButton({ className, ...props }: ComponentProps<"button">) 
     <button
       type="button"
       className={cn(
-        "cursor-pointer text-[13px] font-semibold text-foreground underline decoration-rule underline-offset-[3px] hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage",
+        "cursor-pointer text-sm font-semibold text-foreground underline decoration-rule underline-offset-4 hover:decoration-foreground",
         className,
       )}
       {...props}
