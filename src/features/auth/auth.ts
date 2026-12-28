@@ -64,6 +64,13 @@ async function refuseUninvited({ email }: { email: string }) {
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  // The code only confirms an address: signing in or resetting a password with it is not offered
+  disabledPaths: [
+    "/sign-in/email-otp",
+    "/email-otp/request-password-reset",
+    "/forget-password/email-otp",
+    "/email-otp/reset-password",
+  ],
 
   emailAndPassword: {
     enabled: true,

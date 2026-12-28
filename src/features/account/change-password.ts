@@ -28,6 +28,8 @@ export async function changePassword(currentPassword: string, newPassword: strin
     });
     return null;
   } catch (error) {
+    // With a code, the refusal comes from Better Auth; without, from our API, already worded for the member
+    if (error instanceof ApiError && !error.code) return error.message;
     return authErrorMessage(error instanceof ApiError ? error : {});
   }
 }

@@ -36,8 +36,13 @@ test("a wrong current password is refused before anything is sent", async () => 
 });
 
 test("says why the change was refused, or that the server cannot be reached", async () => {
-  stubApi(storedKey(), Response.json({ error: "Trop facile.", code: "WEAK" }, { status: 400 }));
+  stubApi(
+    storedKey(),
+    Response.json({ error: "Trop facile.", code: "WEAK_PASSWORD" }, { status: 400 }),
+  );
   expect(await changePassword(CURRENT, NEW)).toBe("Trop facile.");
+  stubApi(storedKey(), Response.json({ error: "Session expirée." }, { status: 401 }));
+  expect(await changePassword(CURRENT, NEW)).toBe("Session expirée.");
   stubApi(Response.json({}, { status: 500 }));
   expect(String(await changePassword(CURRENT, NEW))).toMatch(/Connexion perdue/);
 });
