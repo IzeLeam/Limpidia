@@ -1,5 +1,5 @@
 import { requireSession } from "@/features/auth/session";
-import { EncryptedTaxFile } from "@/features/tax-file/components/tax-file-editor";
+import { DecryptedTaxFile } from "@/features/tax-file/components/decrypted-tax-file";
 import { getTaxFile } from "@/features/tax-file/queries";
 import { VaultGate } from "@/features/vault/components/vault-gate";
 import { hasPasswordAccount, getVaultKey } from "@/features/vault/queries";
@@ -15,7 +15,7 @@ export default async function TaxFilePage() {
   ]);
   return (
     <VaultGate userId={user.id} vaultKey={vaultKey} hasPassword={hasPassword}>
-      <EncryptedTaxFile ciphertext={taxFile} />
+      <DecryptedTaxFile ciphertext={taxFile} />
     </VaultGate>
   );
 }

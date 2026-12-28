@@ -1,5 +1,5 @@
-// Un effectif arrondi vers le bas, affiché suivi d'un « + » : 158 → 150, 12 → 10. Sous 10, 0 : on ne l'affiche pas.
-export function roundDownForDisplay(n: number): number {
-  const pas = n < 50 ? 10 : 50;
-  return Math.floor(n / pas) * pas;
+/** A headcount shown followed by "+": 158 becomes 150, 12 becomes 10. Below 10, 0: not worth showing. */
+export function roundDownForDisplay(count: number): number {
+  const step = count < 50 ? 10 : 50;
+  return Math.floor(count / step) * step;
 }

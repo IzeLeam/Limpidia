@@ -1,0 +1,142 @@
+/* The animations of the site, and nothing else: each becomes a utility (--animate-trace → `animate-trace`).
+   Any other styling is written with utilities in the component. */
+@theme {
+  --animate-trace: trace 2.4s var(--ease-out-expo) both;
+  @keyframes trace {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* A line of text that writes itself */
+  --animate-write: write 400ms var(--ease-out-expo) both;
+  @keyframes write {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* A step that comes from the side; set --enter-from, negative for the left */
+  --animate-enter-step: enter-step 520ms var(--ease-out-expo) both;
+  @keyframes enter-step {
+    from {
+      opacity: 0;
+      transform: translateX(var(--enter-from));
+      filter: blur(3px);
+    }
+  }
+
+  /* A flex item that makes room for itself */
+  --animate-grow-in: grow-in 400ms var(--ease-out-expo) both;
+  @keyframes grow-in {
+    from {
+      flex-grow: 0.001;
+    }
+  }
+
+  --animate-fade-in: fade-in 300ms ease-out both;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A step of a calculation */
+  --animate-rise-in: rise-in 500ms var(--ease-out-expo) both;
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 0.35rem;
+    }
+  }
+
+  /* The mascot: it breathes, blinks, and its speech bubble opens */
+  --animate-breathe: breathe 3.4s ease-in-out infinite;
+  @keyframes breathe {
+    50% {
+      scale: 1.07;
+    }
+  }
+  --animate-blink: blink 4.7s infinite;
+  @keyframes blink {
+    0%,
+    93%,
+    100% {
+      scale: 1 1;
+    }
+    96% {
+      scale: 1 0.1;
+    }
+  }
+  --animate-speak: speak 320ms var(--ease-out-expo) both;
+  @keyframes speak {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  /* A value saved in the encryption demo: its line turns green, a confirmation passes, its ciphertext is written again */
+  --animate-flash: flash 1.8s ease-out both;
+  @keyframes flash {
+    from {
+      transform: scaleX(0);
+    }
+    25% {
+      transform: none;
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  --animate-confirm: confirm 2.2s var(--ease-out-expo) both;
+  @keyframes confirm {
+    from {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+    18%,
+    75% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  --animate-give-way: give-way 2.2s both;
+  @keyframes give-way {
+    0%,
+    80% {
+      opacity: 0;
+    }
+  }
+  --animate-draw-check: draw-check 450ms ease-out 120ms both;
+  @keyframes draw-check {
+    from {
+      stroke-dashoffset: 14;
+    }
+  }
+  --animate-rewrite: rewrite 700ms ease-out;
+  @keyframes rewrite {
+    from {
+      color: var(--color-ivory);
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+}
+
+/* Registered as a number, so that `transition-[--progress]` can animate it */
+@property --progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}

@@ -18,8 +18,8 @@ export default defineConfig([
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
       "max-lines-per-function": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
       "import/no-cycle": "error",
-      // "./x" in the same folder or below, "@/x" everywhere else
-      "no-restricted-imports": ["error", { patterns: ["../*"] }],
+      // "./x" in the same folder or below, "@/x" everywhere else. Styles are Tailwind classes, never a CSS import
+      "no-restricted-imports": ["error", { patterns: ["../*", "*.css"] }],
       "import/no-duplicates": ["error", { "prefer-inline": true }],
       "import/order": [
         "error",
@@ -43,6 +43,11 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    // The only file that loads the global stylesheet
+    files: ["src/app/layout.tsx"],
+    rules: { "no-restricted-imports": ["error", { patterns: ["../*"] }] },
   },
   {
     files: ["**/*.test.{js,ts,tsx}"],

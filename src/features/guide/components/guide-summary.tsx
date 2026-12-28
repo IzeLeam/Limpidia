@@ -95,7 +95,7 @@ function Result({
         </p>
       )}
       {provisionalNote && <p className={CAUTION}>{provisionalNote}</p>}
-      <EstimateNotes r={result} className={CAUTION} />
+      <EstimateNotes result={result} className={CAUTION} />
     </div>
   );
 }

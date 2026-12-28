@@ -1,38 +1,52 @@
 "use client";
 import { useState } from "react";
 
-import { UpgradeLabel } from "./plus-plan";
+import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-field";
+import { callApi, messageOf } from "@/lib/api-client";
 
-// Mène à la page de paiement Stripe ; aucune donnée bancaire ne passe par le site
-// remise : celle du prix de lancement qui vient d'être affiché, s'il en reste
+import { UpgradeLabel } from "./upgrade-label";
+
+const FALLBACK = "Le paiement ne répond pas. Réessayez dans un instant.";
+
+/**
+ * Leads to the Stripe payment page: no bank details go through the site. Belongs inside a PlusPlan.
+ * `discount` is the one of the launch price just shown, if seats are left.
+ */
 export function CheckoutButton({ discount }: { discount?: number }) {
-  const [pending, setPending] = useState(false);
-  const [error, setErreur] = useState("");
+  const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState("");
 
-  async function pay() {
-    setPending(true);
-    setErreur("");
-    const rep = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ earlySupporter: !!discount }),
-    }).catch(() => null);
-    const body = await rep?.json().catch(() => null);
-    if (rep?.ok && body?.url) return location.assign(body.url);
-    setPending(false);
-    setErreur(body?.error ?? "Le paiement ne répond pas. Réessayez dans un instant.");
+  async function openPaymentPage() {
+    setIsPending(true);
+    setError("");
+    try {
+      const { url } = await callApi<{ url: string | null }>("/api/checkout", {
+        method: "POST",
+        body: { earlySupporter: !!discount },
+        fallback: FALLBACK,
+      });
+      if (!url) throw new Error("Stripe gave no payment page");
+      // Still pending: the button stays disabled until the browser leaves the page
+      location.assign(url);
+    } catch (caught) {
+      setIsPending(false);
+      setError(messageOf(caught, FALLBACK));
+    }
   }
 
   return (
     <>
-      <button type="button" className="btn" disabled={pending} onClick={pay}>
+      <Button
+        type="button"
+        variant="primary"
+        className="h-12 w-full px-7 text-[1rem]"
+        disabled={isPending}
+        onClick={openPaymentPage}
+      >
         <UpgradeLabel discount={discount} />
-      </button>
-      {error && (
-        <p role="alert" className="erreur">
-          {error}
-        </p>
-      )}
+      </Button>
+      <FormError className="mt-3 text-[0.875rem] text-inherit">{error}</FormError>
     </>
   );
 }

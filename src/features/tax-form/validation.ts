@@ -38,7 +38,7 @@ export function validateAnswers(answers: Answers) {
     residence: answers.residence,
   };
   return {
-    p: taxParameters,
+    taxParameters,
     disabledBoxes: form.disabledBoxes,
     errors,
     notices: findNotices(form),

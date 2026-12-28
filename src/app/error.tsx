@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
+import { Button, ButtonLink } from "@/components/ui/button";
 
-// Shown when a page throws at runtime; the error itself is logged by Next on the server
+/** Shown when a page throws at runtime; the error itself is logged by Next.js on the server. */
 export default function Error({ retry }: { error: unknown; retry: () => void }) {
   return (
     <main className="page-container flex flex-1 flex-col items-start justify-center py-24">
@@ -10,12 +10,10 @@ export default function Error({ retry }: { error: unknown; retry: () => void }) 
         Cette page n’a pas pu s’afficher. Vos données enregistrées ne sont pas touchées.
       </p>
       <div className="mt-8 flex gap-2">
-        <button type="button" className="btn btn-primary" onClick={() => retry()}>
+        <Button type="button" variant="primary" onClick={() => retry()}>
           Réessayer
-        </button>
-        <Link href="/" className="btn">
-          Accueil
-        </Link>
+        </Button>
+        <ButtonLink href="/">Accueil</ButtonLink>
       </div>
     </main>
   );

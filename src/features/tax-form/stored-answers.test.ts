@@ -1,12 +1,10 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { blankAnswers, changedAnswers } from "./answers";
 import { sanitizePartialAnswers, sanitizeAnswers } from "./stored-answers";
 
 test("an empty box is a zero, and a zero is stored empty, even in files saved before", () => {
-  assert.equal(blankAnswers()["1AJ"], "");
+  expect(blankAnswers()["1AJ"]).toBe("");
   const answers = sanitizeAnswers({
     "1AJ": "30000",
     "1BJ": "0",
@@ -14,14 +12,16 @@ test("an empty box is a zero, and a zero is stored empty, even in files saved be
     "0CF": "0",
     "4BE": " ",
   });
-  assert.deepEqual(
-    [answers["1AJ"], answers["1BJ"], answers["7UF"], answers["0CF"], answers["4BE"]],
-    ["30000", "", "", "", ""],
-  );
-  assert.deepEqual(
+  expect([
+    answers["1AJ"],
+    answers["1BJ"],
+    answers["7UF"],
+    answers["0CF"],
+    answers["4BE"],
+  ]).toStrictEqual(["30000", "", "", "", ""]);
+  expect(
     changedAnswers(answers, { ...answers, ...sanitizePartialAnswers({ "1AJ": "0", "7UF": "0" }) }),
-    { "1AJ": "" },
-  );
+  ).toStrictEqual({ "1AJ": "" });
 });
 
 test("sanitising drops unknown keys and unexpected types", () => {
@@ -34,15 +34,15 @@ test("sanitising drops unknown keys and unexpected types", () => {
     familyStatus: "M",
     "8HV": "9".repeat(33),
   });
-  assert.equal(answers["1AJ"], "1000");
-  assert.equal(answers["2OP"], false);
-  assert.equal(answers["1BJ"], "");
-  assert.equal(answers.taxYear, blankAnswers().taxYear);
-  assert.equal(answers.familyStatus, "M");
-  assert.equal(answers["8HV"], "");
-  assert.equal("unknown" in answers, false);
-  assert.deepEqual(sanitizePartialAnswers(["1AJ"]), {});
-  assert.deepEqual(sanitizePartialAnswers({ __proto__: { "1AJ": "1" }, "1AK": "2" }), {
+  expect(answers["1AJ"]).toBe("1000");
+  expect(answers["2OP"]).toBe(false);
+  expect(answers["1BJ"]).toBe("");
+  expect(answers.taxYear).toBe(blankAnswers().taxYear);
+  expect(answers.familyStatus).toBe("M");
+  expect(answers["8HV"]).toBe("");
+  expect("unknown" in answers).toBe(false);
+  expect(sanitizePartialAnswers(["1AJ"])).toStrictEqual({});
+  expect(sanitizePartialAnswers({ __proto__: { "1AJ": "1" }, "1AK": "2" })).toStrictEqual({
     "1AK": "2",
   });
 });
@@ -56,9 +56,9 @@ test("reads a tax file saved with the former keys", () => {
     autresCredits: "20",
     nonImposable2025: true,
   });
-  assert.equal(answers.familyStatus, "V");
-  assert.equal(answers.otherIncome, "1200");
-  assert.equal(answers.otherReductions, "10");
-  assert.equal(answers.otherCredits, "20");
-  assert.equal(answers.notTaxable2025, true);
+  expect(answers.familyStatus).toBe("V");
+  expect(answers.otherIncome).toBe("1200");
+  expect(answers.otherReductions).toBe("10");
+  expect(answers.otherCredits).toBe("20");
+  expect(answers.notTaxable2025).toBe(true);
 });

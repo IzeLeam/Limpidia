@@ -1,23 +1,21 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { checkPassword } from "./password";
 
 test("rejects short, common and personal passwords", () => {
-  assert.equal(checkPassword("Sh0rt!pass").ok, false); // < 12 characters
-  assert.equal(checkPassword("Password123!").ok, false); // common pattern
-  assert.equal(checkPassword("azertyuiop123").ok, false); // keyboard walk
-  assert.equal(checkPassword("camilledurand2024", ["camille.durand@acme.com"]).ok, false); // from the email
+  expect(checkPassword("Sh0rt!pass").ok).toBe(false); // < 12 characters
+  expect(checkPassword("Password123!").ok).toBe(false); // common pattern
+  expect(checkPassword("azertyuiop123").ok).toBe(false); // keyboard walk
+  expect(checkPassword("camilledurand2024", ["camille.durand@acme.com"]).ok).toBe(false); // from the email
 });
 
 test("accepts long unrelated passphrases", () => {
   const check = checkPassword("velvet orbit cactus lantern");
-  assert.equal(check.ok, true, check.message);
-  assert.ok(check.score >= 3);
+  expect(check.ok, check.message).toBe(true);
+  expect(check.score).toBeGreaterThanOrEqual(3);
 });
 
 test("explains why a password is refused", () => {
-  assert.match(checkPassword("short").message, /12 caractères/);
-  assert.notEqual(checkPassword("Password123!").message, "");
+  expect(checkPassword("short").message).toMatch(/12 caractères/);
+  expect(checkPassword("Password123!").message).not.toBe("");
 });

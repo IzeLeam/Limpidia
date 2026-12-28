@@ -1,18 +1,22 @@
 import { Icon } from "@/components/ui/icon";
 
-// À la place d'une valeur que seule la formule Plus montre
-export const PlusOnly = () => (
-  <span className="reserve">
-    <Icon name="security" className="size-4 text-(--accent)" />
-    Avec Plus
-  </span>
-);
+import { PreviewRow } from "./preview-list";
 
-// Blurred labels with the lock in clear: decorative, so hidden from screen readers
-export const BlurredRows = ({ labels }: { labels: string[] }) =>
-  labels.map((l) => (
-    <li key={l} className="blurred" aria-hidden>
-      <span>{l}</span>
+/** Stands in for a value that only the Plus plan shows, at the end of a PreviewRow. */
+export function PlusOnly() {
+  return (
+    <span className="ml-auto inline-flex items-center gap-1.5 text-[14px] whitespace-nowrap text-muted">
+      <Icon name="security" className="size-4 text-copper" />
+      Avec Plus
+    </span>
+  );
+}
+
+/** The last rows of a PreviewList: labels blurred, lock in clear. Decorative, so hidden from screen readers. */
+export function BlurredRows({ labels }: { labels: string[] }) {
+  return labels.map((label) => (
+    <PreviewRow key={label} label={label} isBlurred>
       <PlusOnly />
-    </li>
+    </PreviewRow>
   ));
+}

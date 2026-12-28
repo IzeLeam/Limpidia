@@ -6,17 +6,17 @@ import { forgetKeys } from "@/features/vault/browser-key-store";
 
 export function SignOutButton({ className }: { className: string }) {
   const router = useRouter();
+
+  async function signOut() {
+    // First the data key opened in this browser: nobody must find it after the member has left
+    await forgetKeys();
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={async () => {
-        await forgetKeys(); // la clé des données ouverte dans ce navigateur
-        await authClient.signOut();
-        router.push("/");
-        router.refresh();
-      }}
-    >
+    <button type="button" className={className} onClick={signOut}>
       Se déconnecter
     </button>
   );

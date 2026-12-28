@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "./animations.css";
 
-/* Tokens and base rules only. A component is styled with utilities, or with a CSS Module beside it.
+/* Tokens and base rules only. Components are styled with utilities; animations are in animations.css.
 
    `dark:` utilities follow the resolved theme set by the inline script (lib/theme.ts).
    Prefer the tokens below over `dark:`: they give both themes for free. */
@@ -103,6 +104,14 @@
   --font-sans: var(--font-source), system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-mono: ui-monospace, monospace;
+}
+
+/* Brand colours that stay the same in both themes, for the ink panels (`bg-ink text-ivory`), and the site's easing */
+@theme static {
+  --color-ink: #0b3026;
+  --color-ivory: #fcf7ed;
+  --color-bronze: #b57142;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {

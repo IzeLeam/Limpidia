@@ -1,28 +1,31 @@
 import { readMemberRequest } from "@/features/auth/member-request";
-import { saveVaultKey, getVaultKey, vaultKeySchema, deleteVault } from "@/features/vault/queries";
+import { deleteVault, getVaultKey, saveVaultKey, vaultKeySchema } from "@/features/vault/queries";
 import { emptyResponse, errorResponse } from "@/lib/api-response";
 
-// L'enveloppe de la clé du membre (null s'il n'en a pas encore) ; userId : sous quel nom la garder dans le navigateur
-export async function GET(req: Request) {
-  const r = await readMemberRequest(req);
-  if (r instanceof Response) return r;
-  return Response.json({ userId: r.userId, vaultKey: await getVaultKey(r.userId) });
+/** The member's wrapped key (null before the first visit); `userId`: the name under which the browser keeps it. */
+export async function GET(request: Request) {
+  const member = await readMemberRequest(request);
+  if (member instanceof Response) return member;
+  return Response.json({
+    userId: member.userId,
+    vaultKey: await getVaultKey(member.userId),
+  });
 }
 
-// Création, ou nouvelle enveloppe après une ouverture par le kit de secours
-export async function PUT(req: Request) {
-  const r = await readMemberRequest(req);
-  if (r instanceof Response) return r;
-  const c = vaultKeySchema.safeParse(r.body);
-  if (!c.success) return errorResponse(400, "Requête invalide.");
-  await saveVaultKey(r.userId, c.data);
+/** A new key, or the same one wrapped again after it was opened with the recovery kit. */
+export async function PUT(request: Request) {
+  const member = await readMemberRequest(request);
+  if (member instanceof Response) return member;
+  const vaultKey = vaultKeySchema.safeParse(member.body);
+  if (!vaultKey.success) return errorResponse(400, "Requête invalide.");
+  await saveVaultKey(member.userId, vaultKey.data);
   return emptyResponse(204);
 }
 
-// Repartir de zéro : supprime la clé, le dossier et les comparaisons
-export async function DELETE(req: Request) {
-  const r = await readMemberRequest(req);
-  if (r instanceof Response) return r;
-  await deleteVault(r.userId);
+/** Starting over: deletes the key, the tax file and the scenarios. */
+export async function DELETE(request: Request) {
+  const member = await readMemberRequest(request);
+  if (member instanceof Response) return member;
+  await deleteVault(member.userId);
   return emptyResponse(204);
 }

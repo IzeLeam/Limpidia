@@ -1,23 +1,21 @@
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 
-import { test } from "vitest";
+import { play, travelDuration, wait } from "./motion";
 
-import { wait, travelDuration, play } from "./motion";
-
-test("l'allure est la durée d'un trajet de 400 px, bornée aux extrêmes", () => {
-  assert.equal(Math.round(travelDuration(400, 900) / 10), 90);
-  assert.equal(Math.round(travelDuration(400, 1200) / 10), 120);
-  assert.equal(travelDuration(0, 1000), 850);
-  assert.equal(travelDuration(5000, 1000), 1700);
+test("the pace is the duration of a 400 px trip, bounded at both ends", () => {
+  expect(Math.round(travelDuration(400, 900) / 10)).toBe(90);
+  expect(Math.round(travelDuration(400, 1200) / 10)).toBe(120);
+  expect(travelDuration(0, 1000)).toBe(850);
+  expect(travelDuration(5000, 1000)).toBe(1700);
 });
 
-test("arrêter une suite l'interrompt en pleine pause", async () => {
-  let fini = false;
-  const suite = play(async (signal) => {
+test("aborting a sequence interrupts it in the middle of a pause", async () => {
+  let finished = false;
+  const sequence = play(async (signal) => {
     await wait(20, signal);
-    fini = true;
+    finished = true;
   });
-  suite.abort();
-  await new Promise((ok) => setTimeout(ok, 40));
-  assert.equal(fini, false);
+  sequence.abort();
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  expect(finished).toBe(false);
 });

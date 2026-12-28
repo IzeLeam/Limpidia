@@ -1,16 +1,17 @@
-import Link from "next/link";
+import type { ComponentProps } from "react";
 
-// Mène à la création du compte. Inscriptions fermées : une simple connexion, pour ne rien promettre.
-export const GetStartedLink = ({
-  isOpen,
-  className = "",
-  children,
-}: {
+import { ButtonLink } from "@/components/ui/button";
+
+type Props = Pick<ComponentProps<typeof ButtonLink>, "variant" | "className" | "children"> & {
+  /** Whether anyone can sign up. */
   isOpen: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) => (
-  <Link href={isOpen ? "/login?signup=1" : "/login"} className={`btn ${className}`}>
-    {isOpen ? children : "Se connecter"}
-  </Link>
-);
+};
+
+/** Leads to the creation of the account. Sign-ups closed: a plain sign-in, so as to promise nothing. */
+export function GetStartedLink({ isOpen, children, ...props }: Props) {
+  return (
+    <ButtonLink href={isOpen ? "/login?signup=1" : "/login"} {...props}>
+      {isOpen ? children : "Se connecter"}
+    </ButtonLink>
+  );
+}

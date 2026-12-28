@@ -1,11 +1,9 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { roundDownForDisplay } from "./round-down";
 
-test("l'effectif affiché ne dépasse jamais le vrai", () => {
-  const attendus = [
+test("the headcount shown never exceeds the real one", () => {
+  const expectations = [
     [0, 0],
     [9, 0],
     [10, 10],
@@ -15,5 +13,5 @@ test("l'effectif affiché ne dépasse jamais le vrai", () => {
     [158, 150],
     [1249, 1200],
   ];
-  for (const [n, displayed] of attendus) assert.equal(roundDownForDisplay(n), displayed);
+  for (const [count, shown] of expectations) expect(roundDownForDisplay(count)).toBe(shown);
 });

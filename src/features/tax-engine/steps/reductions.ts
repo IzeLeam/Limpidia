@@ -20,8 +20,8 @@ export type ReductionAmounts = {
   survivorAnnuity: number;
   schooling: number;
   donations66: number;
-  /** Credit equal to the French tax on foreign income. The key is read by the statement. */
-  revenusEtrangers: number;
+  /** Credit equal to the French tax on foreign income. */
+  foreignIncome: number;
   others: number;
 };
 
@@ -99,7 +99,7 @@ export function computeReductions({
     survivorAnnuity: survivorAnnuity(answers, rules.survivorAnnuity),
     schooling: schooling(answers, rules.schooling),
     donations66: donations.at66,
-    revenusEtrangers: foreignIncomeCredit,
+    foreignIncome: foreignIncomeCredit,
     others: answers.otherReductions,
   };
   const { used, remaining } = offsetInOrder(taxAfterDiscount, amounts);

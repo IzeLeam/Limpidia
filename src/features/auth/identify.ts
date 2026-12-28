@@ -2,18 +2,19 @@ import type { BetterAuthPlugin } from "better-auth";
 import { createAuthEndpoint } from "better-auth/api";
 import * as z from "zod";
 
-// Identifier-first sign-in: the login page asks for the email, then shows the password
-// step or the sign-up form. This reveals whether an email has an account (the trade-off
-// Google, Microsoft or Atlassian make), so the answer is minimal and heavily rate limited;
-// the optional captcha (lib/auth.ts) covers distributed attempts.
-export const identifyPath = "/identify";
+export const IDENTIFY_PATH = "/identify";
 
+/**
+ * Identifier-first sign-in: the login page asks for the email, then shows the password step or the sign-up form.
+ * This reveals whether an email has an account (the trade-off Google, Microsoft or Atlassian make), so the answer
+ * is minimal and heavily rate limited; the optional captcha (features/auth/auth.ts) covers distributed attempts.
+ */
 export const identify = () =>
   ({
     id: "identify",
     endpoints: {
       identify: createAuthEndpoint(
-        identifyPath,
+        IDENTIFY_PATH,
         {
           method: "POST",
           body: z.object({ email: z.email().max(254) }),
@@ -30,5 +31,5 @@ export const identify = () =>
       ),
     },
     // per client IP; Better Auth's limiter answers 429 past this
-    rateLimit: [{ pathMatcher: (path) => path === identifyPath, window: 60, max: 5 }],
+    rateLimit: [{ pathMatcher: (path) => path === IDENTIFY_PATH, window: 60, max: 5 }],
   }) satisfies BetterAuthPlugin;

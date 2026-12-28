@@ -1,25 +1,5 @@
 import { amountOf, type Answers } from "@/features/tax-form/answers";
 
-export type QuestionId =
-  | "familyStatus"
-  | "wages"
-  | "partnerWages"
-  | "children"
-  | "singleParent"
-  | "checklist"
-  | "pensions"
-  | "untaxedIn2025"
-  | "rents"
-  | "investments"
-  | "donations"
-  | "homeHelp"
-  | "childcare"
-  | "schooling"
-  | "retirementPlan"
-  | "alimony"
-  | "unionDues"
-  | "withheldTax";
-
 /** One amount to type, written in the box `code` of the form. */
 export type Field = { code: string; label: string; when?: (answers: Answers) => boolean };
 
@@ -30,7 +10,8 @@ export type Option = { id: string; label: string; note?: string; answers: Answer
 export type Choices = Record<string, string>;
 
 export type Question = {
-  id: QuestionId;
+  /** Unique. Kept on the device to resume the guide: once renamed, the guide starts again from the first question. */
+  id: string;
   /** On the statement. */
   name: string;
   title: (incomeYear: number) => string;

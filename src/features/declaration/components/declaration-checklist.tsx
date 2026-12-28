@@ -1,181 +1,107 @@
-"use client";
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import type { Offer } from "@/features/billing/billing";
-import { CheckoutButton } from "@/features/billing/components/checkout-button";
-import { BlurredRows, PlusOnly } from "@/features/billing/components/plus-only";
-import { PlusPlan } from "@/features/billing/components/plus-plan";
+import { ResultPanel, WorkspaceColumns } from "@/components/layout/workspace";
+import { ButtonLink } from "@/components/ui/button";
+import { HeadlineFigure } from "@/components/ui/headline-figure";
+import { InlineButton } from "@/components/ui/inline-button";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
-import { declarationLines, type DeclarationLine } from "@/features/tax-form/declaration-lines";
-import { sanitizeAnswers } from "@/features/tax-form/stored-answers";
-import { validateAnswers } from "@/features/tax-form/validation";
-import { useDecrypted } from "@/features/vault/components/vault-gate";
-import { taxFileContext, decrypt } from "@/features/vault/crypto";
+import { BoxCode } from "@/features/tax-form/components/fields/labels";
+import { type DeclarationLine } from "@/features/tax-form/declaration-lines";
+import { PanelNote } from "@/features/tax-statement/components/panel-text";
+import { cn } from "@/lib/cn";
 
-import { OfficialSimulatorForm } from "./official-simulator-form";
+/** Answers the official form has no box for. */
+const UNOFFICIAL_BOXES = ["otherIncome", "otherReductions", "otherCredits"];
 
-// Le dossier chiffré passé par la page serveur, ouvert dans le navigateur
-export function EncryptedDeclaration({
-  ciphertext,
-  offer,
-  admin,
+/** The boxes to copy on impots.gouv.fr, ticked one by one. */
+export function DeclarationChecklist({
+  lines,
+  answers,
 }: {
-  ciphertext: string | null;
-  offer: Offer;
-  admin: boolean;
+  lines: DeclarationLine[];
+  answers: Answers;
 }) {
-  const isOpen = useDecrypted(ciphertext, async (dek, userId) => ({
-    s: ciphertext ? sanitizeAnswers(await decrypt(dek, ciphertext, taxFileContext(userId))) : null,
-  }));
-  return isOpen ? (
-    <>
-      <DeclarationChecklist s={isOpen.s} offer={offer} />
-      {admin && isOpen.s && <OfficialSimulatorForm s={isOpen.s} />}
-    </>
-  ) : null;
-}
+  const [copiedCodes, setCopiedCodes] = useState<string[]>([]);
+  const hasUnofficialAmounts = UNOFFICIAL_BOXES.some((code) => parseAmount(answers[code]) > 0);
 
-const PREVIEW = 3;
-// The locked list always has this many rows, as tall as the offer beside it
-const PREVIEW_ROWS = 10;
-const FILLER = [
-  "Salaires et pensions",
-  "Heures supplémentaires",
-  "Intérêts et dividendes",
-  "Loyers reçus",
-  "Épargne retraite",
-  "Dons aux associations",
-  "Emploi à domicile",
-  "Garde d’enfants",
-  "Prélèvement à la source",
-];
-
-function DeclarationChecklist({ s, offer }: { s: Answers | null; offer: Offer }) {
-  const rows = useMemo(() => (s ? declarationLines(s, validateAnswers(s).disabledBoxes) : []), [s]);
-  const [doneCodes, setFaites] = useState<string[]>([]);
-  const withoutBox =
-    !!s && ["otherIncome", "otherReductions", "otherCredits"].some((k) => parseAmount(s[k]) > 0);
-  const empty = (
-    <p className="vide">
-      Aucune case remplie pour l’instant.{" "}
-      <Link href="/dossier" className="text-link">
-        Remplir mon dossier
-      </Link>
-    </p>
-  );
-
-  if (!offer.hasAccess) {
-    const shown = rows.slice(0, PREVIEW);
-    const reste = rows.length - shown.length;
-    return (
-      <div className="mise-en-page">
-        <div>
-          {rows.length === 0 && empty}
-          <ul className="lignes-apercu">
-            {shown.map((l) => (
-              <li key={l.code}>
-                <span>
-                  <span className="code">{l.code}</span>
-                  {l.heading}
-                </span>
-                <span className="numeral">{l.value}</span>
-              </li>
-            ))}
-            <li>
-              <span>
-                {reste > 1
-                  ? `Et ${reste} autres cases`
-                  : reste
-                    ? "Et une autre case"
-                    : "Les prochaines cases que vous remplirez"}
-              </span>
-              <PlusOnly />
-            </li>
-            <BlurredRows labels={FILLER.slice(0, PREVIEW_ROWS - shown.length - 1)} />
-          </ul>
-        </div>
-        <PlusPlan title="Déclarez avec Plus" offer={offer}>
-          <CheckoutButton discount={offer.earlySupporter?.discount} />
-        </PlusPlan>
-      </div>
+  const setCopied = (code: string, isCopied: boolean) =>
+    setCopiedCodes((codes) =>
+      isCopied ? [...codes, code] : codes.filter((copiedCode) => copiedCode !== code),
     );
-  }
 
-  if (rows.length === 0) return empty;
   return (
-    <div className="mise-en-page">
+    <WorkspaceColumns>
       <div>
-        {rows.map((l, i) => (
-          <div key={l.code}>
-            {l.heading !== rows[i - 1]?.heading && (
-              <h2 className={`mb-2 heading text-[22px] ${i ? "mt-8" : ""}`}>{l.heading}</h2>
+        {lines.map((line, index) => (
+          <div key={line.code}>
+            {line.heading !== lines[index - 1]?.heading && (
+              <h2 className={cn("mb-2 heading text-[22px]", index > 0 && "mt-8")}>
+                {line.heading}
+              </h2>
             )}
-            <BoxRow
-              l={l}
-              faite={doneCodes.includes(l.code)}
-              toggleItem={(oui) =>
-                setFaites((f) => (oui ? [...f, l.code] : f.filter((c) => c !== l.code)))
-              }
+            <ChecklistLine
+              line={line}
+              isCopied={copiedCodes.includes(line.code)}
+              onToggle={(isCopied) => setCopied(line.code, isCopied)}
             />
           </div>
         ))}
-        {withoutBox && (
-          <p className="mention">
+        {hasUnofficialAmounts && (
+          <PanelNote>
             Les montants saisis hors formulaire (autres revenus, réductions ou crédits) n’ont pas de
             case ici : reportez-les dans celles qui leur correspondent.
-          </p>
+          </PanelNote>
         )}
       </div>
-      <section className="releve" aria-label="Avancement">
-        <div className="chapeau" aria-live="polite">
-          <div className="net">
-            {doneCodes.length} / {rows.length}
-          </div>
-          <div className="etiquette">
-            {doneCodes.length > 1 ? "cases reportées" : "case reportée"}
-          </div>
-        </div>
+      <ResultPanel label="Avancement">
+        <HeadlineFigure
+          figure={`${copiedCodes.length} / ${lines.length}`}
+          caption={copiedCodes.length > 1 ? "cases reportées" : "case reportée"}
+        />
         <p className="mt-5">Vérifiez les montants déjà pré-remplis, saisissez les autres.</p>
-        <a href="https://www.impots.gouv.fr/" target="_blank" rel="noreferrer" className="btn mt-5">
+        <ButtonLink
+          href="https://www.impots.gouv.fr/"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-5"
+        >
           Ouvrir impots.gouv.fr
-        </a>
-      </section>
-    </div>
+        </ButtonLink>
+      </ResultPanel>
+    </WorkspaceColumns>
   );
 }
 
-function BoxRow({
-  l,
-  faite,
-  toggleItem,
+function ChecklistLine({
+  line: { code, value },
+  isCopied,
+  onToggle,
 }: {
-  l: DeclarationLine;
-  faite: boolean;
-  toggleItem: (oui: boolean) => void;
+  line: DeclarationLine;
+  isCopied: boolean;
+  onToggle: (isCopied: boolean) => void;
 }) {
   return (
     <label className="flex min-h-11 items-center gap-3 border-b border-line py-2">
       <input
         type="checkbox"
-        className="size-[17px] accent-primary"
-        checked={faite}
-        onChange={(e) => toggleItem(e.target.checked)}
+        className="size-[17px] accent-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+        checked={isCopied}
+        onChange={(event) => onToggle(event.target.checked)}
       />
-      <span className="code">{l.code}</span>
-      <span className="ml-auto numeral text-[18px]">{l.value}</span>
-      {l.value !== "cochée" && (
-        <button
-          type="button"
-          className="retablir"
-          aria-label={`Copier le montant de la case ${l.code}`}
-          onClick={(e) => {
-            e.preventDefault();
-            navigator.clipboard?.writeText(l.value);
+      <BoxCode code={code} />
+      <span className="ml-auto numeral text-[18px]">{value}</span>
+      {value !== "cochée" && (
+        <InlineButton
+          aria-label={`Copier le montant de la case ${code}`}
+          onClick={(event) => {
+            // Inside the label: copying must not tick the line
+            event.preventDefault();
+            void navigator.clipboard?.writeText(value);
           }}
         >
           Copier
-        </button>
+        </InlineButton>
       )}
     </label>
   );

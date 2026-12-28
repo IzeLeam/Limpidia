@@ -2,7 +2,7 @@ import type { BetterAuthClientPlugin } from "better-auth/client";
 
 import type { identify } from "./identify";
 
-// exposes authClient.identify({ email }) with the server endpoint's types
+/** Exposes `authClient.identify({ email })` with the types of the server endpoint. */
 export const identifyClient = () =>
   ({
     id: "identify",

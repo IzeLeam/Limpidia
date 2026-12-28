@@ -66,8 +66,11 @@ Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`e
 ## Le style
 
 - `app/globals.css` ne contient que les couleurs, les polices, les règles de base et trois utilitaires (`page-container`, `heading`, `numeral`). Aucune classe de composant.
-- Un composant se met en forme avec Tailwind. Quand les classes ne suffisent pas (animations, pseudo-éléments, états imbriqués), un module CSS porte le même nom, à côté de lui : `stepper.tsx` et `stepper.module.css`.
+- Un composant se met en forme avec Tailwind, et seulement avec Tailwind : ni module CSS, ni feuille de style par domaine. ESLint refuse d'importer un fichier `.css` ailleurs que dans la mise en page racine.
+- Les animations sont déclarées dans `app/animations.css`, dans le thème de Tailwind. `--animate-trace` y donne la classe `animate-trace`.
+- Une même suite de classes répétée indique un composant à extraire.
 - Les couleurs viennent des variables de la charte (`text-muted`, `bg-surface`, `border-line`…), qui donnent les deux thèmes. `dark:` est réservé aux exceptions.
+- Les blocs toujours sombres (offre Plus, pied de page) prennent les couleurs fixes de la charte : `bg-ink`, `text-ivory`, `border-bronze`.
 - Avant d'écrire un bouton, un champ ou un lien, regarder `components/ui`.
 
 ## Conventions

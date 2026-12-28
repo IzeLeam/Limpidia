@@ -3,40 +3,31 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "./features/auth/auth";
 import { safeNext } from "./features/auth/safe-next";
 
-// path prefix -> required role (undefined = any signed-in user)
-const protectedRoutes: Record<string, string | undefined> = {
-  "/dossier": undefined,
-  "/comparaisons": undefined,
-  "/compte": undefined,
-  "/avis": undefined,
-  "/retractation": undefined,
-  "/declaration": undefined,
-  "/admin": "admin",
-};
+// A new page here also goes in `config.matcher` below: Next.js reads that list without running this file.
+const MEMBER_PAGES = [
+  "/dossier",
+  "/comparaisons",
+  "/compte",
+  "/avis",
+  "/retractation",
+  "/declaration",
+];
+const ADMIN_PAGES = ["/admin"];
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const entry = Object.entries(protectedRoutes).find(
-    ([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"),
-  );
+  const { pathname, searchParams } = request.nextUrl;
+  const redirectTo = (path: string) => NextResponse.redirect(new URL(path, request.url));
+  const isIn = (pages: string[]) =>
+    pages.some((page) => pathname === page || pathname.startsWith(`${page}/`));
+
   const session = await auth.api.getSession({ headers: request.headers });
+  const isAdminPage = isIn(ADMIN_PAGES);
 
-  if (entry) {
-    if (!session) {
-      const url = new URL("/login", request.url);
-      url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
-    }
-    if (entry[1] && session.user.role !== entry[1]) {
-      return NextResponse.redirect(new URL("/dossier", request.url));
-    }
-  }
-
-  // signed-in users skip the login page (also lands users after the email verification link)
-  if (pathname === "/login" && session) {
-    const next = safeNext(request.nextUrl.searchParams.get("next"));
-    return NextResponse.redirect(new URL(next, request.url));
-  }
+  if (!session && (isAdminPage || isIn(MEMBER_PAGES)))
+    return redirectTo(`/login?${new URLSearchParams({ next: pathname })}`);
+  if (session && isAdminPage && session.user.role !== "admin") return redirectTo("/dossier");
+  // Signed-in users skip the login page
+  if (session && pathname === "/login") return redirectTo(safeNext(searchParams.get("next")));
   return NextResponse.next();
 }
 

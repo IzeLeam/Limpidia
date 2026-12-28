@@ -82,7 +82,7 @@ impôt après décote × (revenus nets dans le champ du PAS ÷ total des revenus
 
 ## Parts et plafonnement du quotient familial (lot 1)
 
-Transcription littérale du code M 2025 (chap-6 règles 601000 à 601120, chap-51 règles 511350 à 511370) dans `partsEtPlafond()`.
+Transcription littérale du code M 2025 (chap-6 règles 601000 à 601120, chap-51 règles 511350 à 511370) dans `computeShares()` (`steps/household-shares.ts`).
 
 | Situation | Parts | Plafond de l'avantage (2026) |
 |---|---|---|
@@ -135,9 +135,9 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 | Réduction pour frais de scolarité | 61 / 153 / 183 | supprimée | Art. 3, I-2° |
 | Dons à 75 % ; Chambord | 1 000 (2 000 avec 7UQ) ; — | 2 000 ; 1 000 | LF 2026 art. 28 et 30, non modifiés par la LF 2027 |
 
-**Retraités non imposables en 2025** (LF 2027 art. 7, II) : pour les revenus 2026 seulement, l'abattement reste celui des revenus 2025, sans sous-plafond de 1 000 €, pour les foyers qui ont perçu une retraite en 2025 et dont l'impôt 2025 était inférieur à 61 €. L'application ne connaît pas cet impôt : case `nonImposable2025`, sans code officiel. On garde alors le minimum et le plafond indexés (464 / 4 537) ; une lecture littérale donnerait 454 / 4 439, à confirmer.
+**Retraités non imposables en 2025** (LF 2027 art. 7, II) : pour les revenus 2026 seulement, l'abattement reste celui des revenus 2025, sans sous-plafond de 1 000 €, pour les foyers qui ont perçu une retraite en 2025 et dont l'impôt 2025 était inférieur à 61 €. L'application ne connaît pas cet impôt : case `notTaxable2025`, sans code officiel. On garde alors le minimum et le plafond indexés (464 / 4 537) ; une lecture littérale donnerait 454 / 4 439, à confirmer.
 
-**À faire à la promulgation** : vérifier la décision du Conseil constitutionnel et le texte du Journal officiel, renuméroter les articles si besoin, puis passer `provisoire` à `false` (textes à adapter : `textes.annee` dans `formulaire.ts`, README, ce fichier).
+**À faire à la promulgation** : vérifier la décision du Conseil constitutionnel et le texte du Journal officiel, renuméroter les articles si besoin, puis passer `provisional` à `false` dans `parameters.ts` (textes à adapter : `taxYear` dans `src/features/tax-form/form-texts.ts`, README, ce fichier).
 
 ## Simplifications connues
 
@@ -156,7 +156,7 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 - Taux effectif : les revenus exonérés sont ajoutés au revenu imposable, alors que le code M recalcule tout le revenu ; l'écart n'apparaît que si un abattement dépend du revenu (personnes âgées). La case 8TI n'est pas appliquée par le code M lui-même (traitement administratif) : on applique la règle légale.
 - Taux de PAS : l'impôt dû sur les revenus exceptionnels n'en est pas encore retiré (lot 7).
 - « Autres revenus » traités comme hors champ du PAS.
-- Crédit égal à l'impôt français : l'administration exige en 8TK le total exact de 1AF…, 1AL…, 4BK et 4BL. Laissée vide, elle est reportée pour l'utilisateur (`aReporter`) ; le calcul accorde toujours le crédit. Pour les loyers, sa base ignore les déficits antérieurs (`REGCIAUTO`). Les rentes 1AR n'y entrent pas, comme dans le code M 2025.
+- Crédit égal à l'impôt français : l'administration exige en 8TK le total exact de 1AF…, 1AL…, 4BK et 4BL. Laissée vide, elle est reportée pour l'utilisateur (`foreignIncomeWithCredit`) ; le calcul accorde toujours le crédit. Pour les loyers, sa base ignore les déficits antérieurs (`REGCIAUTO`). Les rentes 1AR n'y entrent pas, comme dans le code M 2025.
 - Épargne retraite : le plafond affiché pour l'an prochain est celui qu'ouvrent les revenus de l'année (moins 6OS…, 6QS…) ; le simulateur officiel y ajoute la part non utilisée de 6PS…, sans tenir compte de son expiration. Sans plafond saisi en 6PS…, aucune déduction, comme dans le simulateur officiel.
 - Pensions alimentaires : plafond doublé pour un enfant majeur marié ou chargé de famille non géré (cases absentes du modèle simplifié).
 - Cases saisies et reportées, sans effet sur l'impôt affiché (vérifié sur le simulateur officiel) : naissances des personnes à charge (0F0…), 1HK à 1HQ, 4BN, 2UU, 2TU à 2TY, 2VQ à 2VU, 3VH, 8UT.
@@ -165,4 +165,4 @@ Les cases réservées aux couples (0AF, 0AS, 0DB) ou aux personnes seules (0BT, 
 ## Comparaison avec le simulateur officiel (26 et 27 décembre 2026)
 
 224 foyers inventés, envoyés un par un au simulateur officiel : 109 choisis pour couvrir les règles, 115 tirés au hasard (cases et montants) en trois séries. Écart restant connu : les prélèvements sociaux sur les placements quand 2BH, 2CG, 2DF et 2DG sont vides (nous supposons que la banque les a retenus). Les dossiers que le site refuse donnent un avertissement sous la case (`notices`, dans `src/features/tax-form`). Les réponses 2026 sont gardées dans `src/features/tax-form/official-2026.json` et vérifiées à chaque passage des tests.
-Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là, puis retirer `officielEnRetard` de `config.js` et mettre à jour la page « Comment on calcule ».
+Le simulateur officiel « 2027 » répond encore avec les paramètres de 2026 (barème, abattement des pensions) : ses montants ne peuvent pas valider le millésime 2027 avant sa mise à jour. À refaire à ce moment-là, puis retirer `officialSiteBehind` de `parameters.ts` et mettre à jour la page « Comment on calcule ».

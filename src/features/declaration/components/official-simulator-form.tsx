@@ -1,60 +1,86 @@
+import type { ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { type TaxResult } from "@/features/tax-engine/compute-tax";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { officialFields } from "@/features/tax-form/declaration-lines";
 import { validateAnswers } from "@/features/tax-form/validation";
+import { PanelNote } from "@/features/tax-statement/components/panel-text";
 import { formatEuros } from "@/lib/format";
 
-// Essai réservé à l'administrateur : le navigateur envoie les cases au simulateur officiel, qui répond dans un nouvel
-// onglet. Rien ne passe par notre serveur, et le site officiel n'est appelé que sur un clic.
-export function OfficialSimulatorForm({ s }: { s: Answers }) {
-  const { disabledBoxes, result: r, p } = validateAnswers(s);
-  const r2026 =
-    r && "officialSiteBehind" in p && p.officialSiteBehind
-      ? validateAnswers({ ...s, taxYear: "2026" }).result
-      : null;
-  const birthYears = ["0DA", "0DB"].every((k) => disabledBoxes.has(k) || parseAmount(s[k]) > 0);
-  return (
-    <section className="mt-12 border-t border-line pt-6">
-      <h2 className="heading text-[22px]">Comparer au simulateur officiel</h2>
-      {!r ? (
+/**
+ * For the administrator only. The browser posts the boxes to the official simulator, which answers in a new tab:
+ * nothing goes through our server, and the official site is only called on a click.
+ */
+export function OfficialSimulatorForm({ answers }: { answers: Answers }) {
+  const { disabledBoxes, result, taxParameters } = validateAnswers(answers);
+  const hasBirthYears = ["0DA", "0DB"].every(
+    (code) => disabledBoxes.has(code) || parseAmount(answers[code]) > 0,
+  );
+  if (!result)
+    return (
+      <Frame>
         <p className="mt-2 text-muted">Corrigez d’abord les cases en erreur dans le dossier.</p>
-      ) : !birthYears ? (
+      </Frame>
+    );
+  if (!hasBirthYears)
+    return (
+      <Frame>
         <p className="mt-2 text-muted">
           Le site officiel exige l’année de naissance de chaque déclarant (0DA, 0DB). Ajoutez-la au
           dossier.
         </p>
-      ) : (
-        <form
-          method="post"
-          target="_blank"
-          action={`https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-${r.taxYear}.cgi`}
-        >
-          {officialFields(s, disabledBoxes).map(([name, value]) => (
-            <input key={name} type="hidden" name={name} value={value} />
-          ))}
-          <p className="mt-2">
-            Chez nous : impôt {formatEuros(r.netTax)},{" "}
-            {r.balance >= 0
-              ? `reste à payer ${formatEuros(r.balance)}`
-              : `remboursement ${formatEuros(-r.balance)}`}
-            .
-          </p>
-          {r2026 && (
-            <p className="mt-2">
-              Le site officiel applique encore les règles de 2026. Il devrait donc afficher un impôt
-              de <strong>{formatEuros(r2026.netTax - parseAmount(s["2CK"]))}</strong>.
-            </p>
-          )}
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button name="simplifie" value="1" className="btn">
-              Modèle simplifié
-            </button>
-            <button className="btn">Modèle complet</button>
-          </div>
-          <p className="mention">
-            Vos montants partent sur le site des impôts, sans votre nom ni votre e-mail.
-          </p>
-        </form>
-      )}
+      </Frame>
+    );
+
+  return (
+    <Frame>
+      <form
+        method="post"
+        target="_blank"
+        action={`https://simulateur-ir-ifi.impots.gouv.fr/cgi-bin/calc-${result.taxYear}.cgi`}
+      >
+        {officialFields(answers, disabledBoxes).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <p className="mt-2">
+          Chez nous : impôt {formatEuros(result.netTax)}, {describeBalance(result)}.
+        </p>
+        {taxParameters.officialSiteBehind && <ExpectedOfficialTax answers={answers} />}
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button name="simplifie" value="1">
+            Modèle simplifié
+          </Button>
+          <Button>Modèle complet</Button>
+        </div>
+        <PanelNote>
+          Vos montants partent sur le site des impôts, sans votre nom ni votre e-mail.
+        </PanelNote>
+      </form>
+    </Frame>
+  );
+}
+
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <section className="mt-12 border-t border-line pt-6">
+      <h2 className="heading text-[22px]">Comparer au simulateur officiel</h2>
+      {children}
     </section>
+  );
+}
+
+const describeBalance = ({ balance }: TaxResult) =>
+  balance >= 0 ? `reste à payer ${formatEuros(balance)}` : `remboursement ${formatEuros(-balance)}`;
+
+/** What the official site should show with last year's rules. It takes off the flat-rate instalment already paid (2CK). */
+function ExpectedOfficialTax({ answers }: { answers: Answers }) {
+  const { result } = validateAnswers({ ...answers, taxYear: "2026" });
+  if (!result) return null;
+  return (
+    <p className="mt-2">
+      Le site officiel applique encore les règles de 2026. Il devrait donc afficher un impôt de{" "}
+      <strong>{formatEuros(result.netTax - parseAmount(answers["2CK"]))}</strong>.
+    </p>
   );
 }

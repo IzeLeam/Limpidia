@@ -1,9 +1,11 @@
-// Inscriptions réservées : seules les adresses listées dans SIGNUP_ALLOWED_EMAILS peuvent créer un compte,
-// par e-mail comme par Google ou GitHub. Liste vide : aucune inscription possible. « * » : ouvertes à tous.
+/**
+ * Private sign-up: only the addresses listed in SIGNUP_ALLOWED_EMAILS can create an account, by email as well as with
+ * Google or GitHub. An empty list lets nobody in; "*" lets everyone in.
+ */
 export function isSignUpAllowed(email: string, list = process.env.SIGNUP_ALLOWED_EMAILS ?? "") {
   const allowed = list
     .split(/[\s,;]+/)
-    .map((e) => e.trim().toLowerCase())
+    .map((entry) => entry.toLowerCase())
     .filter(Boolean);
   return allowed.includes("*") || allowed.includes(email.trim().toLowerCase());
 }

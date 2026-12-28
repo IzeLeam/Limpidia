@@ -1,15 +1,13 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { isSignUpAllowed } from "./sign-up-access";
 
-test("seules les adresses listées peuvent s'inscrire ; liste vide = fermé", () => {
-  const list = " Alice@Exemple.fr, bob@exemple.fr;carole@exemple.fr\n";
-  assert.equal(isSignUpAllowed("alice@exemple.fr", list), true);
-  assert.equal(isSignUpAllowed(" CAROLE@exemple.fr", list), true);
-  assert.equal(isSignUpAllowed("eve@exemple.fr", list), false);
-  assert.equal(isSignUpAllowed("alice@exemple.fr", ""), false);
-  assert.equal(isSignUpAllowed("", list), false);
-  assert.equal(isSignUpAllowed("eve@exemple.fr", "*"), true);
+test("only the listed addresses can sign up; an empty list means closed", () => {
+  const list = " Alice@Example.com, bob@example.com;carole@example.com\n";
+  expect(isSignUpAllowed("alice@example.com", list)).toBe(true);
+  expect(isSignUpAllowed(" CAROLE@example.com", list)).toBe(true);
+  expect(isSignUpAllowed("eve@example.com", list)).toBe(false);
+  expect(isSignUpAllowed("alice@example.com", "")).toBe(false);
+  expect(isSignUpAllowed("", list)).toBe(false);
+  expect(isSignUpAllowed("eve@example.com", "*")).toBe(true);
 });

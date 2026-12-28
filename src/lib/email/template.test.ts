@@ -1,6 +1,4 @@
-import assert from "node:assert/strict";
-
-import { test } from "vitest";
+import { test, expect } from "vitest";
 
 import { type Email, type Site, renderHtml, renderText, splitLinks } from "./template";
 
@@ -10,40 +8,42 @@ const site: Site = {
   identity: "Vendeur",
   links: [["Confidentialité", "/confidentialite"]],
 };
-const piege = `"><img src=x onerror=alert(1)><script>'&`;
+const injection = `"><img src=x onerror=alert(1)><script>'&`;
 const message: Email = {
-  preview: piege,
-  title: piege,
-  reason: piege,
+  preview: injection,
+  title: injection,
+  reason: injection,
   body: [
-    piege,
-    { code: piege },
-    { button: piege, url: `https://exemple.fr/${piege}` },
-    { link: piege, url: `https://exemple.fr/${piege}` },
-    { rows: [[piege, piege]], total: [piege, piege] },
+    injection,
+    { code: injection },
+    { button: injection, url: `https://exemple.fr/${injection}` },
+    { link: injection, url: `https://exemple.fr/${injection}` },
+    { rows: [[injection, injection]], total: [injection, injection] },
   ],
   conditions: [
-    { title: piege, texts: [piege, "Voir [la page](/tarifs) et [ici](https://exemple.org/a)."] },
+    {
+      title: injection,
+      texts: [injection, "Voir [la page](/tarifs) et [ici](https://exemple.org/a)."],
+    },
   ],
 };
 
-test("aucune valeur ne peut ajouter de balise ou sortir d'un attribut", () => {
+test("no value can add a tag or escape from an attribute", () => {
   const html = renderHtml(message, site);
-  assert.doesNotMatch(html, /<img|<script|"><img/);
-  assert.equal(
+  expect(html).not.toMatch(/<img|<script|"><img/);
+  expect(
     html.split("&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&lt;script&gt;&#39;&amp;").length - 1,
-    16,
-  );
+  ).toBe(16);
 });
 
-test("seules les adresses https, mailto ou du site deviennent des liens", () => {
-  assert.deepEqual(splitLinks("a [b](/c)"), [{ text: "a " }, { text: "b", url: "/c" }]);
-  assert.deepEqual(splitLinks("[b](javascript:alert)"), [{ text: "[b](javascript:alert)" }]);
-  assert.match(renderHtml(message, site), /href="https:\/\/exemple\.fr\/tarifs"/);
+test("only https, mailto and on-site addresses become links", () => {
+  expect(splitLinks("a [b](/c)")).toStrictEqual([{ text: "a " }, { text: "b", url: "/c" }]);
+  expect(splitLinks("[b](javascript:alert)")).toStrictEqual([{ text: "[b](javascript:alert)" }]);
+  expect(renderHtml(message, site)).toMatch(/href="https:\/\/exemple\.fr\/tarifs"/);
 });
 
-test("le texte brut dit la même chose que le HTML", () => {
+test("the plain text says the same as the HTML", () => {
   const text = renderText(message, site);
-  assert.match(text, /la page \(https:\/\/exemple\.fr\/tarifs\)/);
-  assert.match(text, /Confidentialité : https:\/\/exemple\.fr\/confidentialite/);
+  expect(text).toMatch(/la page \(https:\/\/exemple\.fr\/tarifs\)/);
+  expect(text).toMatch(/Confidentialité : https:\/\/exemple\.fr\/confidentialite/);
 });

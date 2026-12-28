@@ -1,7 +1,8 @@
 import { PageHeader } from "@/components/layout/page-header";
+import { Workspace } from "@/components/layout/workspace";
 import { requireSession } from "@/features/auth/session";
-import { getOffer } from "@/features/billing/billing";
-import { EncryptedDeclaration } from "@/features/declaration/components/declaration-checklist";
+import { getOffer } from "@/features/billing/offer";
+import { DecryptedDeclaration } from "@/features/declaration/components/decrypted-declaration";
 import { getTaxFile } from "@/features/tax-file/queries";
 import { VaultGate } from "@/features/vault/components/vault-gate";
 import { hasPasswordAccount, getVaultKey } from "@/features/vault/queries";
@@ -17,14 +18,14 @@ export default async function DeclarationPage() {
     getOffer(user.id),
   ]);
   return (
-    <div className="simu">
+    <Workspace>
       <PageHeader
         title="Déclaration"
         text="Les cases de votre dossier, à recopier sur impots.gouv.fr."
       />
       <VaultGate userId={user.id} vaultKey={vaultKey} hasPassword={hasPassword}>
-        <EncryptedDeclaration ciphertext={taxFile} offer={offer} admin={user.role === "admin"} />
+        <DecryptedDeclaration ciphertext={taxFile} offer={offer} isAdmin={user.role === "admin"} />
       </VaultGate>
-    </div>
+    </Workspace>
   );
 }
