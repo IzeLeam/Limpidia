@@ -1,6 +1,6 @@
 import { storeKey } from "./browser-key-store";
 import { createVaultKey, unlockKey } from "./crypto";
-import { fetchVaultKey, sendVaultKey } from "./vault-key-api";
+import { fetchVaultKey, sendNewKey } from "./vault-key-api";
 
 /**
  * Right after a sign-in with a password: opens the data key with it, or creates the key on the first visit.
@@ -14,7 +14,8 @@ export async function unlockAfterSignIn(password: string): Promise<string | null
     return null;
   }
   const created = await createVaultKey(password);
-  await sendVaultKey(created.vaultKey);
-  await storeKey(userId, created.dek);
+  await sendNewKey(created.vaultKey);
+  // Without IndexedDB (private browsing) the key is not kept, but the kit must be shown: it exists only here
+  await storeKey(userId, created.dek).catch(() => undefined);
   return created.kit;
 }

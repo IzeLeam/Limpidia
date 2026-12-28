@@ -3,7 +3,7 @@ import { FormError, FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { TextButton } from "@/components/ui/text-button";
 import { isRecoveryKit, rewrapKey, unlockWithKit, type VaultKey } from "@/features/vault/crypto";
-import { deleteVaultData, sendVaultKey } from "@/features/vault/vault-key-api";
+import { deleteVaultData, sendRewrappedKey } from "@/features/vault/vault-key-api";
 
 import { ProtectingSecretFields, readProtectingSecret } from "./secret-fields";
 import { useVaultForm } from "./use-vault-form";
@@ -35,7 +35,7 @@ export function RecoverForm({
     });
     const secret = await readProtectingSecret(form, hasPassword);
     const rewrappedKey = await rewrapKey(vaultKey, { kit }, secret);
-    await sendVaultKey(rewrappedKey);
+    await sendRewrappedKey(rewrappedKey);
     await onRecovered(dek, rewrappedKey);
   });
 

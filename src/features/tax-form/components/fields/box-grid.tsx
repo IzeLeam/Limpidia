@@ -1,5 +1,4 @@
 import { useBox } from "@/features/tax-form/components/tax-form-context";
-import { describeAnswer } from "@/features/tax-form/describe-answer";
 import { cn } from "@/lib/cn";
 
 import { BoxInput, type InputKind } from "./box-input";
@@ -78,7 +77,7 @@ function GridBox({
   return (
     <div
       data-changed={box.isChanged || undefined}
-      title={box.isChanged ? `Dossier : ${describeAnswer(box.baseValue)}` : undefined}
+      title={box.isChanged ? `Dossier : ${box.baseText}` : undefined}
     >
       {kind === "checkbox" ? (
         <label className={cn(CHECKBOX_LABEL, "mt-0.5")}>

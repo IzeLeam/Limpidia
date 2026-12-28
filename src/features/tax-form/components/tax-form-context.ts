@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 
 import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
+import { describeAnswer } from "@/features/tax-form/describe-answer";
 import { type Explanation } from "@/features/tax-form/explanations/explanation";
 import { type Validation } from "@/features/tax-form/validation";
 
@@ -39,7 +40,8 @@ export function useBox(code: string) {
     error: isDisabled ? undefined : validation.errors[code],
     notice: isDisabled ? undefined : validation.notices[code],
     isChanged: baseAnswers !== undefined && baseAnswers[code] !== answers[code],
-    baseValue: baseAnswers?.[code],
+    /** The answer of the tax file, in words. */
+    baseText: describeAnswer(code, baseAnswers?.[code]),
   };
 }
 

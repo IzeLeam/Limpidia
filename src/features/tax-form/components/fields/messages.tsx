@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { InlineButton } from "@/components/ui/inline-button";
 import type { Box } from "@/features/tax-form/components/tax-form-context";
-import { describeAnswer } from "@/features/tax-form/describe-answer";
 import { cn } from "@/lib/cn";
 
 /** What a member must know about their answers without asking. Renders nothing when there is nothing to say. */
@@ -40,7 +39,7 @@ export function BaseAnswer({ box }: { box: Box }) {
   if (!box.isChanged) return null;
   return (
     <p className="mt-[5px] flex items-baseline gap-2.5 text-[13px] text-muted">
-      Dossier : {describeAnswer(box.baseValue)}
+      Dossier : {box.baseText}
       <InlineButton onClick={box.restore}>Rétablir</InlineButton>
     </p>
   );

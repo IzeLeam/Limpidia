@@ -56,7 +56,7 @@ Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`e
 | --- | --- |
 | `PUT /api/tax-file` | enregistrer le dossier |
 | `POST /api/scenarios`, `PATCH` et `DELETE /api/scenarios/[id]` | comparaisons |
-| `GET`, `PUT`, `DELETE /api/vault-key`, `POST /api/vault-key/password` | clé de chiffrement |
+| `GET`, `POST`, `PUT`, `DELETE /api/vault-key`, `POST /api/vault-key/password` | clé de chiffrement |
 | `POST` et `GET /api/checkout` | aller payer, revenir du paiement |
 | `POST /api/webhooks/stripe` | messages de Stripe |
 | `POST /api/withdrawal` | rétractation |
@@ -100,7 +100,7 @@ Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`e
 | décote | `lowIncomeDiscount` |
 | prélèvements sociaux | `socialLevies` |
 | prélèvement à la source, solde | `withheldTax`, `balance` |
-| clé de chiffrement, kit de secours | `vaultKey`, `recoveryKit` |
+| clé de chiffrement, kit de secours | `vaultKey`, `kit` |
 | achat, commande, saison | `purchase`, `order`, `season` |
 | rétractation | `withdrawal` |
 

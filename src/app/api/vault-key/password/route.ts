@@ -3,7 +3,7 @@ import * as z from "zod";
 
 import { auth } from "@/features/auth/auth";
 import { readMemberRequest } from "@/features/auth/member-request";
-import { saveVaultKey, vaultKeySchema } from "@/features/vault/queries";
+import { replaceVaultKey, vaultKeySchema } from "@/features/vault/queries";
 import { emptyResponse, errorResponse } from "@/lib/api-response";
 
 const bodySchema = z.object({
@@ -38,6 +38,6 @@ export async function POST(request: Request) {
     );
   }
 
-  if (vaultKey) await saveVaultKey(member.userId, vaultKey);
+  if (vaultKey) await replaceVaultKey(member.userId, vaultKey);
   return emptyResponse(204);
 }
