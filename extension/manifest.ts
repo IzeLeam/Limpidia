@@ -10,10 +10,10 @@ const PUBLIC_KEY =
 export const manifest = {
   manifest_version: 3,
   name: "Limpidia",
-  version: "1.0.0",
+  version: "1.0.1",
   key: PUBLIC_KEY,
   description:
-    "Remplit le simulateur officiel de l'impôt avec votre dossier Limpidia. Extension indépendante, sans lien avec l'administration.",
+    "Remplissez automatiquement les formulaires officiels impots.gouv.fr avec votre dossier Limpidia. Indépendant de l'administration.",
   icons: { 48: "icon-48.png", 128: "icon-128.png" },
   action: { default_title: "Limpidia" },
   background: { service_worker: "background.js", type: "module" },
