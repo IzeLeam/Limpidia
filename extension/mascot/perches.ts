@@ -10,7 +10,16 @@ const SMALLEST_BLANK = 160;
 
 const between = (start: number, end: number, share: number) => start + (end - start) * share;
 
-/** Hanging under the card, in its middle: where it holds the card to bring it down. */
+/** From the edge of the card to the centre of the mascot that pulls it, without touching it. */
+export const PULL_DISTANCE = 36;
+
+/** Below the card, in its middle, at the distance it pulls it from. */
+export const belowCard: Perch = ({ card }) => [
+  card.left + card.width / 2,
+  card.top + card.height + PULL_DISTANCE,
+];
+
+/** Hanging under the card, in its middle. */
 export const underCard: Perch = ({ card }) => [card.left + card.width / 2, card.top + card.height];
 
 /** On the edges of the card, and in the blank to the right of the form when the window is wide enough. */

@@ -36,5 +36,5 @@ export type MascotCommand =
   | { type: "carry"; to: Point; durationMs: number }
   | { type: "finish" }
   | { type: "pointer"; at: Point };
-/** From the mascot to the page: how far down the card is, from 0 to 1. */
+/** From the mascot to the page: how far down the card is, from 0 to 1, or a little more when it rebounds. */
 export type MascotMessage = { type: "ready" } | { type: "pull"; progress: number };

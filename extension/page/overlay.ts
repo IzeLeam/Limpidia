@@ -16,6 +16,7 @@ export function createOverlay({ isSimplified, taxYear }: SimulatorPage) {
   let isMascotReady = false;
   let isOpen = true;
   let hasEntered = false;
+  let pullProgress = 0;
 
   const parameters = new URLSearchParams({ taxYear, ...(isSimplified && { simplified: "" }) });
   const card = addExtensionFrame<CardMessage>(
@@ -34,6 +35,7 @@ export function createOverlay({ isSimplified, taxYear }: SimulatorPage) {
       if (message.type === "close") return close();
       cardHeight = message.height;
       card.frame.style.height = `${cardHeight}px`;
+      if (hasEntered) lowerCard(pullProgress); // it may grow while it waits above the window
       if (hasEntered) tellMascot({ type: "surroundings", surroundings: surroundings() });
       else enter();
     },
@@ -65,8 +67,9 @@ export function createOverlay({ isSimplified, taxYear }: SimulatorPage) {
 
   /** From 0, just above the window, to 1, in place. */
   function lowerCard(progress: number) {
+    pullProgress = progress;
     const offset = (progress - 1) * (cardHeight + CARD_MARGIN);
-    card.frame.style.transform = progress < 1 ? `translateY(${offset}px)` : "";
+    card.frame.style.transform = progress === 1 ? "" : `translateY(${offset}px)`;
   }
 
   function enter() {

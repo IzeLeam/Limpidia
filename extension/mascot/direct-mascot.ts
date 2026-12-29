@@ -4,12 +4,16 @@ import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
 import { type MascotCommand, type Surroundings } from "@extension/messages";
 import { sendToPage } from "@extension/send-to-page";
 
-import { findPerches, underCard } from "./perches";
+import { belowCard, findPerches, PULL_DISTANCE, underCard } from "./perches";
+import { pullProgress } from "./pull";
 
 const PACE = 800;
-const PULL_MS = 650;
-/** Just under the top of the window, where the edge of the card waits. */
-const GRIP_Y = 12;
+const PULL_MS = 1100;
+/** Above the window, out of sight. */
+const ABOVE_Y = -40;
+/** It first comes down to there, then goes back up a little to take the card. */
+const ARRIVAL_Y = 100;
+const AT_ONCE = 1;
 
 const restDuration = () => 3000 + Math.random() * 3000;
 
@@ -49,17 +53,22 @@ export function directMascot(element: HTMLElement) {
   }
 
   async function bringCard(signal: AbortSignal) {
-    perch = underCard;
+    perch = belowCard;
     if (prefersReducedMotion()) {
       sendToPage({ type: "pull", progress: 1 });
       return goToPerch(signal);
     }
-    await mascot.goTo(() => [place()[0], GRIP_Y], signal);
-    mascot.press();
-    const pull = (progress: number): Point => {
+    // It always enters by a side: that trip is made out of sight, for it to come down from the top, like the icons
+    await mascot.goTo(() => [innerWidth - ABOVE_Y, ABOVE_Y], signal, AT_ONCE);
+    mascot.snapTo([place()[0], ABOVE_Y]);
+    await mascot.goTo(() => [place()[0], ARRIVAL_Y], signal);
+    // It keeps its eyes up, where it has just gone, while it pulls
+    await mascot.goTo(() => [place()[0], PULL_DISTANCE], signal);
+    const pull = (time: number): Point => {
+      const progress = pullProgress(time);
       sendToPage({ type: "pull", progress });
       const [x, y] = place();
-      return [x, GRIP_Y + (y - GRIP_Y) * progress];
+      return [x, PULL_DISTANCE + (y - PULL_DISTANCE) * progress];
     };
     await mascot.follow(PULL_MS, pull, signal);
     await wander(signal);
