@@ -64,10 +64,15 @@ export async function readTaxFile({
       if (tabId === limpidiaTabId) finish(null);
     };
     // Only the answer of the tab opened above counts
-    const onMessage = (message: unknown, sender: chrome.runtime.MessageSender) => {
+    const onMessage = (
+      message: unknown,
+      sender: chrome.runtime.MessageSender,
+      acknowledge: (isReceived: boolean) => void,
+    ) => {
       if (sender.origin !== LIMPIDIA_URL || sender.tab?.id !== limpidiaTabId) return;
       const { data } = taxFileMessage.safeParse(message);
       if (!data) return;
+      acknowledge(true);
       finish(data);
       if (simulatorTab) void focusTab(simulatorTab);
       // The member's own tab stays open
