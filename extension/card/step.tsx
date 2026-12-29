@@ -12,9 +12,11 @@ export function Step({
 }) {
   return (
     <div className="mt-5 text-center" aria-live="polite">
-      <p className="heading text-2xl">{title}</p>
-      {detail && <p className="mt-2 text-muted">{detail}</p>}
-      {children && <div className="mt-5">{children}</div>}
+      <p key={title} className="animate-fade-in heading text-2xl">
+        {title}
+      </p>
+      {detail && <p className="mt-2 animate-fade-in text-muted">{detail}</p>}
+      {children && <div className="mt-5 animate-fade-in">{children}</div>}
     </div>
   );
 }

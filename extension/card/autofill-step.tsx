@@ -61,7 +61,7 @@ export function AutofillStep({
         <Step title={missingBoxes.length > 0 ? "Il reste des cases à saisir." : "Tout est rempli."}>
           <Progress filledCount={filledCount} boxCount={filledCount + missingBoxes.length} />
           <Report page={page} missingBoxes={missingBoxes} taxFile={state.taxFile} />
-          <Button className="mt-5 w-full" onClick={startSignedIn}>
+          <Button className="mt-5 w-full animate-fade-in" onClick={startSignedIn}>
             Remplir à nouveau
           </Button>
         </Step>
@@ -95,7 +95,7 @@ function Report({
   taxFile: TaxFileMessage;
 }) {
   return (
-    <div className="mt-4 grid gap-2">
+    <div className="mt-4 grid animate-fade-in gap-2">
       <p>Relisez, puis cliquez sur « Valider » en bas de la page.</p>
       {missingBoxes.length > 0 && (
         <p className="text-accent">Absentes de cette page : {missingBoxes.join(", ")}.</p>
