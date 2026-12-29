@@ -49,7 +49,7 @@ SaaS dont Limpidia est issu (en anglais).
   aucune erreur en anglais.
 - Sécurité : le code à 6 chiffres ne sert qu'à confirmer l'adresse, « Repartir de zéro » déconnecte les autres appareils, et les pages
   ne chargent rien et n'envoient rien ailleurs que sur le site et l'anti-robot : scripts, images, cadres, formulaires et
-  requêtes (`Content-Security-Policy`).
+  requêtes (`Content-Security-Policy`). Un lien vers la page de connexion ne peut plus mener à un autre site.
 - Code réorganisé et passé en anglais : `src/`, un dossier par domaine, moteur de calcul en TypeScript avec une fonction par étape,
   mise en forme avec Tailwind seulement. Prettier, ESLint et les tests tournent sur GitHub à chaque envoi. Voir `docs/architecture.md`.
 - API et base renommées en anglais ; la migration `0007` renomme les tables et colonnes sur place, sans perte. **À faire en mettant à
