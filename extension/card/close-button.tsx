@@ -1,4 +1,4 @@
-import { sendToPage } from "./send-to-page";
+import { sendToPage } from "@extension/send-to-page";
 
 export const CloseButton = () => (
   <button

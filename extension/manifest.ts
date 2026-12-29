@@ -10,7 +10,7 @@ const PUBLIC_KEY =
 export const manifest = {
   manifest_version: 3,
   name: "Limpidia",
-  version: "0.4.0",
+  version: "0.6.0",
   key: PUBLIC_KEY,
   description:
     "Remplit le simulateur officiel de l'impôt avec votre dossier Limpidia. Extension indépendante, sans lien avec l'administration.",
@@ -21,5 +21,7 @@ export const manifest = {
   // To know whether the member is signed in, and to find a tab of Limpidia already open
   host_permissions: [`${LIMPIDIA_URL}/*`],
   externally_connectable: { matches: [`${LIMPIDIA_URL}/*`] },
-  web_accessible_resources: [{ resources: ["card.html"], matches: [`${SIMULATOR_ORIGIN}/*`] }],
+  web_accessible_resources: [
+    { resources: ["card.html", "mascot.html"], matches: [`${SIMULATOR_ORIGIN}/*`] },
+  ],
 } satisfies chrome.runtime.ManifestV3;
