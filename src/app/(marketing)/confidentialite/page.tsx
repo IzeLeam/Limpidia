@@ -49,6 +49,20 @@ export default function PrivacyPage() {
         La démonstration de l’accueil calcule dans votre navigateur et n’envoie rien.
       </Paragraph>
 
+      <Heading>L’extension Chrome</Heading>
+      <Paragraph>
+        L’extension n’agit que sur {siteConfig.name} et sur le simulateur officiel. Quand vous
+        ouvrez le simulateur, elle demande à {siteConfig.name} si vous êtes connecté et si vous avez
+        la formule Plus. Quand vous lancez le remplissage, votre dossier est déchiffré dans votre
+        navigateur et l’extension reçoit les cases à remplir, jamais votre mot de passe ni votre
+        clé. Elle ne les enregistre pas et ne nous envoie aucun montant.
+      </Paragraph>
+      <Paragraph>
+        Les cases remplies arrivent sur le site de l’administration, comme si vous les aviez tapées
+        vous-même. L’extension ne valide aucune page à votre place, et ne sert ni à la publicité, ni
+        à la mesure d’audience, ni à la revente de données.
+      </Paragraph>
+
       <Heading>Votre compte</Heading>
       <Paragraph>
         Pour vous reconnaître, nous gardons votre nom, votre adresse e-mail et une empreinte de
