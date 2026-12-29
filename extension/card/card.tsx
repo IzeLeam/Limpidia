@@ -1,14 +1,15 @@
-import type { ReactNode } from "react";
-
-import { Button, buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/logo";
-import { SIGN_IN_URL } from "@extension/config";
+import { LIMPIDIA_PAGES } from "@extension/config";
 import { type SimulatorPage } from "@extension/simulator/simulator-page";
 
+import { AutofillStep } from "./autofill-step";
 import { CloseButton } from "./close-button";
+import { showLimpidia } from "./limpidia-tab";
 import { PageWarnings } from "./page-warnings";
+import { Step } from "./step";
+import { useAccess } from "./use-access";
 import { useFrameHeight } from "./use-frame-height";
-import { useSession } from "./use-session";
 
 export function Card({ page }: { page: SimulatorPage }) {
   const content = useFrameHeight();
@@ -21,7 +22,7 @@ export function Card({ page }: { page: SimulatorPage }) {
         <Wordmark label="Limpidia" className="h-6" />
         <CloseButton />
       </div>
-      <SessionStep />
+      <AccessStep />
       <PageWarnings page={page} />
       <p className="mt-4 text-center text-sm text-muted">
         Extension indépendante, sans lien avec l’administration.
@@ -30,17 +31,22 @@ export function Card({ page }: { page: SimulatorPage }) {
   );
 }
 
-function SessionStep() {
-  const { status, refresh } = useSession();
-  switch (status) {
+function AccessStep() {
+  const { access, refresh } = useAccess();
+  switch (access) {
     case "checking":
       return <Step title="Recherche de votre dossier…" />;
-    case "signed-in":
+    case "ready":
+      return <AutofillStep />;
+    case "without-plus":
       return (
         <Step title="Votre dossier est prêt à reporter.">
-          {/* Filling in the page comes with the next step of the extension */}
-          <Button variant="primary" className="w-full" disabled>
-            Remplir la page
+          <Button
+            variant="primary"
+            className="w-full"
+            onClick={() => showLimpidia(LIMPIDIA_PAGES.plus)}
+          >
+            Obtenir Plus
           </Button>
         </Step>
       );
@@ -48,16 +54,15 @@ function SessionStep() {
       return (
         <Step
           title="Connectez-vous pour retrouver votre dossier."
-          detail="Limpidia s’ouvre dans un nouvel onglet. Revenez ensuite ici."
+          detail="Limpidia s’ouvre dans un autre onglet. Revenez ensuite ici."
         >
-          <a
-            href={SIGN_IN_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonClass({ variant: "primary" }, "w-full")}
+          <Button
+            variant="primary"
+            className="w-full"
+            onClick={() => showLimpidia(LIMPIDIA_PAGES.signIn)}
           >
             Se connecter
-          </a>
+          </Button>
         </Step>
       );
     case "unreachable":
@@ -69,22 +74,4 @@ function SessionStep() {
         </Step>
       );
   }
-}
-
-function Step({
-  title,
-  detail,
-  children,
-}: {
-  title: string;
-  detail?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="mt-5 text-center" aria-live="polite">
-      <p className="heading text-2xl">{title}</p>
-      {detail && <p className="mt-2 text-muted">{detail}</p>}
-      {children && <div className="mt-5">{children}</div>}
-    </div>
-  );
 }

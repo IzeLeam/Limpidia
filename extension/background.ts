@@ -1,26 +1,31 @@
+import { z } from "zod";
+
 import { TAX_YEARS } from "@/features/tax-engine/tax-years";
 
 import { LIMPIDIA_URL } from "./config";
-import { READ_SESSION, type SessionStatus, TOGGLE_CARD } from "./messages";
+import { type Access, READ_ACCESS, TOGGLE_CARD } from "./messages";
 import { simplifiedFormUrl } from "./simulator/simulator-page";
 
+const plusAccess = z.object({ hasAccess: z.boolean() });
+
 // Asked from here and not from the card: framed in another site, the card would not send Limpidia's cookies
-async function readSession(): Promise<SessionStatus> {
+async function readAccess(): Promise<Access> {
   try {
-    const response = await fetch(`${LIMPIDIA_URL}/api/auth/get-session`, {
+    const response = await fetch(`${LIMPIDIA_URL}/api/plus-access`, {
       credentials: "include",
       cache: "no-store",
     });
+    if (response.status === 401) return "signed-out";
     if (!response.ok) return "unreachable";
-    return (await response.json()) ? "signed-in" : "signed-out";
+    return plusAccess.parse(await response.json()).hasAccess ? "ready" : "without-plus";
   } catch {
     return "unreachable";
   }
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message !== READ_SESSION) return false;
-  void readSession().then(sendResponse);
+  if (message !== READ_ACCESS) return false;
+  void readAccess().then(sendResponse);
   return true; // the answer comes later
 });
 
