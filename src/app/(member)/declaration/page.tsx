@@ -15,7 +15,7 @@ export default async function DeclarationPage() {
     <Workspace>
       <PageHeader
         title="Déclaration"
-        text="Les cases de votre dossier, à recopier sur impots.gouv.fr."
+        text="Les cases de votre dossier, à reporter sur le site officiel."
       />
       <MemberVault userId={user.id}>
         <DecryptedDeclaration ciphertext={taxFile} offer={offer} />

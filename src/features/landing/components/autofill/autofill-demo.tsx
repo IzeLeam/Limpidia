@@ -9,7 +9,7 @@ import { ExtensionPanel } from "./extension-panel";
 import { TaxSitePage } from "./tax-site-page";
 import { AUTOFILL_MS, useAutofill } from "./use-autofill";
 
-/** The extension to come, in a drawn browser: the member clicks, the boxes fill in by themselves. */
+/** The extension, in a drawn browser: the member clicks, the boxes fill in by themselves. */
 export function AutofillDemo() {
   const zone = useRef<HTMLDivElement>(null);
   const [isPanelOpen, setPanelOpen] = useState(true);

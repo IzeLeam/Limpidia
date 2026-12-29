@@ -79,7 +79,7 @@ async function PlanSection({ userId }: { userId: string }) {
       <p className="text-base text-muted">
         {hasPlus
           ? `Ouverte pour la saison ${CURRENT_SEASON}. Rien n’est reconduit.`
-          : "Votre dossier et son calcul. Plus ajoute les comparaisons et la déclaration case par case."}
+          : "Votre dossier et son calcul. Plus ajoute les comparaisons, la déclaration case par case et l’extension."}
       </p>
       {withdrawable && (
         <ButtonLink href="/retractation" className="mt-5">
