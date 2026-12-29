@@ -9,6 +9,9 @@ test("safeNext keeps same-origin paths only", () => {
   for (const bad of [
     "//evil.com",
     "/\\evil.com",
+    "/\t/evil.com",
+    "/\n/evil.com",
+    "/.//evil.com",
     "https://evil.com",
     "evil",
     "",
