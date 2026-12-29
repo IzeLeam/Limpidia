@@ -48,7 +48,8 @@ SaaS dont Limpidia est issu (en anglais).
 - Coupure réseau : la connexion, le mot de passe et la suppression du compte affichent un message au lieu de rester figés. Plus
   aucune erreur en anglais.
 - Sécurité : le code à 6 chiffres ne sert qu'à confirmer l'adresse, « Repartir de zéro » déconnecte les autres appareils, et les pages
-  ne peuvent envoyer des données qu'au site et à l'anti-robot (`Content-Security-Policy`).
+  ne chargent rien et n'envoient rien ailleurs que sur le site et l'anti-robot : scripts, images, cadres, formulaires et
+  requêtes (`Content-Security-Policy`).
 - Code réorganisé et passé en anglais : `src/`, un dossier par domaine, moteur de calcul en TypeScript avec une fonction par étape,
   mise en forme avec Tailwind seulement. Prettier, ESLint et les tests tournent sur GitHub à chaque envoi. Voir `docs/architecture.md`.
 - API et base renommées en anglais ; la migration `0007` renomme les tables et colonnes sur place, sans perte. **À faire en mettant à
