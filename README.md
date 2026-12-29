@@ -99,6 +99,7 @@ src/components/   briques d'interface communes
 src/lib/          outils partagés
 src/config/       réglages du site
 src/db/, drizzle/ schéma Drizzle et migrations SQL
+extension/        extension Chrome qui remplit le simulateur officiel
 docs/             architecture, règles de calcul, exploitation, charte graphique
 ```
 

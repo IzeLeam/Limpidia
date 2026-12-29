@@ -29,12 +29,14 @@ export default defineConfig([
           alphabetize: { order: "asc" },
         },
       ],
-      // One-way dependencies: app → features → shared code
+      // One-way dependencies: extension → features → shared code, and app → features → shared code
       "import/no-restricted-paths": [
         "error",
         {
           zones: [
             { target: "./src/features", from: "./src/app" },
+            { target: "./src", from: "./extension" },
+            { target: "./extension", from: ["./src/app", "./src/db"] },
             {
               target: ["./src/components", "./src/lib", "./src/db", "./src/config"],
               from: ["./src/app", "./src/features"],
@@ -53,5 +55,12 @@ export default defineConfig([
     files: ["**/*.test.{js,ts,tsx}"],
     rules: { "max-lines": "off", "max-lines-per-function": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".claude/**"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "extension/dist/**",
+    "next-env.d.ts",
+    ".claude/**",
+  ]),
 ]);

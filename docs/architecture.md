@@ -13,6 +13,7 @@ src/
   config/         réglages : site, vendeur, limites
   db/             schéma Drizzle et connexion
 drizzle/          migrations SQL
+extension/        extension Chrome qui remplit le simulateur officiel
 ```
 
 Un domaine contient ce dont il a besoin, et rien d'autre :
@@ -42,6 +43,21 @@ features/scenarios/
 ## Les dépendances vont dans un seul sens
 
 `app` → `features` → `components`, `lib`, `db`, `config`. ESLint refuse l'inverse, ainsi que les imports en boucle. Un domaine peut en utiliser un autre (`scenarios` se sert de `tax-form`), jamais dans les deux sens : ce qui sert à deux domaines qui s'ignorent va dans `components` ou `lib`. On importe un fichier directement, sans `index.ts` de regroupement.
+
+## L'extension Chrome
+
+Elle réutilise le code de `src/features`, `src/components` et `src/lib`. `src` n'importe jamais rien d'elle (ESLint le refuse) et elle n'entre pas dans l'image Docker du site.
+
+| Fichier | Rôle |
+| --- | --- |
+| `manifest.ts` | ce que Chrome lit en premier : fichiers et sites autorisés |
+| `content-script.ts` | sur le simulateur : reconnaît la page et y pose le cadre de la carte |
+| `card.html`, `card/` | la carte, une page de l'extension affichée dans ce cadre |
+| `background.ts` | en arrière-plan : lit l'état de connexion à Limpidia, répond au clic sur l'icône |
+| `simulator/` | tout ce qui dépend du simulateur officiel, et rien ailleurs |
+| `config.ts` | l'adresse de Limpidia |
+
+`npm run build:extension` la construit dans `extension/dist`, le dossier à charger dans Chrome.
 
 ## Du navigateur à la base
 

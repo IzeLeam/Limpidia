@@ -4,4 +4,5 @@ package-lock.json
 next-env.d.ts
 drizzle/meta
 public
+extension/dist
 *.md
