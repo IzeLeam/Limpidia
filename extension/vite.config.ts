@@ -47,7 +47,11 @@ export default defineConfig(({ mode }) => {
         }
       : {
           rolldownOptions: {
-            input: { card: pathTo("./card.html"), background: pathTo("./background.ts") },
+            input: {
+              card: pathTo("./card.html"),
+              mascot: pathTo("./mascot.html"),
+              background: pathTo("./background.ts"),
+            },
             output: { entryFileNames: "[name].js" },
           },
         },

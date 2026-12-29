@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { sendToPage } from "./send-to-page";
+import { sendToPage } from "@extension/send-to-page";
 
 /** The frame takes the height of its content, which changes with the messages. */
 export function useFrameHeight() {

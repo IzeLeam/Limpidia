@@ -52,8 +52,9 @@ Elle réutilise le code de `src/features`, `src/components` et `src/lib`. `src` 
 | Fichier | Rôle |
 | --- | --- |
 | `manifest.ts` | ce que Chrome lit en premier : fichiers et sites autorisés |
-| `content-script.ts` | sur le simulateur : reconnaît la page et y pose le cadre de la carte |
-| `card.html`, `card/` | la carte, une page de l'extension affichée dans ce cadre |
+| `content-script.ts`, `page/` | sur le simulateur : reconnaît la page, y pose la carte et la mascotte |
+| `card.html`, `card/` | la carte, une page de l'extension affichée dans un cadre |
+| `mascot.html`, `mascot/` | la mascotte de `src/features/mascot`, sur un calque qui laisse passer les clics |
 | `background.ts` | en arrière-plan : demande à Limpidia la connexion et l'accès à Plus, répond au clic sur l'icône |
 | `simulator/` | tout ce qui dépend du simulateur officiel, et rien ailleurs |
 | `config.ts` | l'adresse de Limpidia |
