@@ -12,7 +12,7 @@ import { PlanPrice } from "./plan-price";
 const FEATURES = [
   "Tout ce qui est gratuit",
   `Jusqu’à ${MAX_SCENARIOS} comparaisons, avec l’écart ligne par ligne`,
-  "Votre déclaration remplie automatiquement sur impots.gouv.fr avec notre extension",
+  "Remplissez les formulaires officiels impots.gouv.fr automatiquement grâce à notre extension",
 ];
 
 // Always on ink, in both themes: the card redefines the tokens, and everything inside follows

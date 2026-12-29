@@ -26,7 +26,7 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 - Données chiffrées dans le navigateur (de bout en bout), illisibles pour le serveur ; jamais partagées.
 - Le moteur de calcul tourne aussi dans le navigateur : la landing peut faire un calcul de démonstration en direct, sans compte et sans rien envoyer (validé par l'auteur).
 - Simulation indicative, sans valeur d'avis d'imposition.
-- Dossier et calcul gratuits. Un paiement unique par saison, sans abonnement, ouvre la formule Plus : les comparaisons et la page « Déclaration » ; éteint tant que Stripe n'est pas configuré.
+- Dossier et calcul gratuits. Un paiement unique par saison, sans abonnement, ouvre la formule Plus : les comparaisons, la page « Déclaration » et l'extension Chrome ; éteint tant que Stripe n'est pas configuré.
 
 ## Brand Commitments
 
@@ -37,7 +37,7 @@ Saisie depuis les documents fiscaux (déclaration pré-remplie, imprimés fiscau
 
 ## Evidence on Hand
 
-L'accueil annonce l'extension de remplissage du site des impôts comme « bientôt disponible » : elle n'existe pas encore. Les nombres d'inscrits et de clients de la saison sont lus en base, arrondis vers le bas et masqués sous 10 ; une note des membres viendra quand il y aura de vrais avis.
+L'extension Chrome remplit les formulaires officiels de impots.gouv.fr : le simulateur toute l'année, la déclaration en ligne après son ouverture au printemps, le temps de l'adapter. La vente n'ouvre qu'une fois l'extension publiée sur le Chrome Web Store. Les nombres d'inscrits et de clients de la saison sont lus en base, arrondis vers le bas et masqués sous 10 ; une note des membres viendra quand il y aura de vrais avis.
 
 Aucun témoignage, chiffre d'usage ni presse : n'en inventer aucun. Preuves disponibles : le moteur de calcul lui-même (testé, règles sourcées dans `docs/regles-de-calcul.md`), le relevé détaillé, les comparaisons.
 

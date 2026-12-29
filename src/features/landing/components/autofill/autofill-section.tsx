@@ -8,7 +8,7 @@ export function AutofillSection() {
       id="autofill"
       title="Le site des impôts,"
       emphasis="rempli pour vous."
-      lead="Un clic sur l’extension, et votre dossier se reporte tout seul. Bientôt disponible."
+      lead="Un clic sur l’extension, et votre dossier se reporte tout seul."
       className="pt-2" // the ribbon above already gives the room
     >
       <AutofillDemo />
