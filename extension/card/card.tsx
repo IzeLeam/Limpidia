@@ -9,6 +9,7 @@ import { showLimpidia } from "./limpidia-tab";
 import { PageWarnings } from "./page-warnings";
 import { Step } from "./step";
 import { useAccess } from "./use-access";
+import { useAutofill } from "./use-autofill";
 import { useFrameHeight } from "./use-frame-height";
 
 export function Card({ page }: { page: SimulatorPage }) {
@@ -24,27 +25,32 @@ export function Card({ page }: { page: SimulatorPage }) {
       </div>
       <AccessStep page={page} />
       <PageWarnings page={page} />
-      <p className="mt-4 text-center text-sm text-muted">
-        Extension indépendante, sans lien avec l’administration.
-      </p>
     </main>
   );
 }
 
 function AccessStep({ page }: { page: SimulatorPage }) {
   const { access, refresh } = useAccess();
+  const autofill = useAutofill();
+  // Under way since the sign-in: the access read on arrival no longer matters
+  const isUnderWay = autofill.state.step !== "idle" && access !== "without-plus";
+  if (isUnderWay) return <AutofillStep page={page} autofill={autofill} />;
+
   switch (access) {
     case "checking":
       return <Step title="Recherche de votre dossier…" />;
     case "ready":
-      return <AutofillStep page={page} />;
+      return <AutofillStep page={page} autofill={autofill} />;
     case "without-plus":
       return (
         <Step title="Votre dossier est prêt à reporter.">
           <Button
             variant="primary"
             className="w-full"
-            onClick={() => showLimpidia(LIMPIDIA_PAGES.plus)}
+            onClick={() => {
+              autofill.cancel();
+              void showLimpidia(LIMPIDIA_PAGES.plus);
+            }}
           >
             Obtenir Plus
           </Button>
@@ -54,12 +60,12 @@ function AccessStep({ page }: { page: SimulatorPage }) {
       return (
         <Step
           title="Connectez-vous pour retrouver votre dossier."
-          detail="Limpidia s’ouvre dans un autre onglet. Revenez ensuite ici."
+          detail="La page se remplira ensuite toute seule."
         >
           <Button
             variant="primary"
             className="w-full"
-            onClick={() => showLimpidia(LIMPIDIA_PAGES.signIn)}
+            onClick={() => autofill.start({ isSignedIn: false })}
           >
             Se connecter
           </Button>
