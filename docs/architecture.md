@@ -34,7 +34,7 @@ features/scenarios/
 | `tax-file` | dossier du membre |
 | `scenarios` | comparaisons |
 | `declaration` | cases à recopier sur impots.gouv.fr |
-| `autofill` | remise des cases du dossier à l'extension |
+| `autofill` | extension : installation et remise des cases du dossier |
 | `guide` | questionnaire de première saisie |
 | `vault` | chiffrement dans le navigateur, clés, kit de secours |
 | `auth`, `account`, `admin` | connexion, compte, administration |
@@ -69,6 +69,8 @@ L'extension n'a ni la clé ni le mot de passe. Au clic sur « Remplir la page »
 `/extension/lecture` est la seule page du site qui se charge dans un cadre, et seule notre extension peut le faire (`next.config.ts`). Elle n'affiche rien. Le script posé sur le simulateur ne peut pas demander le dossier : il ne reçoit que les cases à écrire.
 
 S'il manque quelque chose (connexion, coffre fermé, case à corriger), l'extension montre `/extension/connexion`. Le bouton « Revenir au simulateur » n'envoie aucun montant : l'extension relit alors le dossier, et l'onglet de Limpidia passe sur le dossier.
+
+La page « Déclaration » propose de l'installer, avec ou sans Plus. Elle sait si l'extension est là en lui envoyant un message vide : Chrome le refuse quand elle manque, et l'extension l'ignore. La vidéo est dans `public/extension`, filmée avec un foyer inventé.
 
 `npm run build:extension` la construit dans `extension/dist`, le dossier à charger dans Chrome. La publication est décrite dans [chrome-web-store.md](chrome-web-store.md).
 

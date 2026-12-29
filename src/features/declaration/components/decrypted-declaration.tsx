@@ -1,4 +1,5 @@
 "use client";
+import { ExtensionOffer } from "@/features/autofill/components/extension-offer";
 import type { Offer } from "@/features/billing/offer";
 import { decryptTaxFile } from "@/features/tax-file/tax-file-cipher";
 import { declarationLines } from "@/features/tax-form/declaration-lines";
@@ -24,6 +25,11 @@ export function DecryptedDeclaration({
   const lines = ciphertext ? declarationLines(answers, validateAnswers(answers).disabledBoxes) : [];
   return (
     <>
+      <ExtensionOffer
+        boxCount={lines.length}
+        taxYear={String(answers.taxYear)}
+        hasPlus={offer.hasAccess}
+      />
       {!offer.hasAccess && <DeclarationPreview lines={lines} offer={offer} />}
       {offer.hasAccess && lines.length === 0 && <EmptyDeclaration />}
       {offer.hasAccess && lines.length > 0 && (
