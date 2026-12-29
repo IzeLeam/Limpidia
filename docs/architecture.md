@@ -34,6 +34,7 @@ features/scenarios/
 | `tax-file` | dossier du membre |
 | `scenarios` | comparaisons |
 | `declaration` | cases à recopier sur impots.gouv.fr |
+| `autofill` | remise des cases du dossier à l'extension |
 | `guide` | questionnaire de première saisie |
 | `vault` | chiffrement dans le navigateur, clés, kit de secours |
 | `auth`, `account`, `admin` | connexion, compte, administration |
@@ -53,9 +54,17 @@ Elle réutilise le code de `src/features`, `src/components` et `src/lib`. `src` 
 | `manifest.ts` | ce que Chrome lit en premier : fichiers et sites autorisés |
 | `content-script.ts` | sur le simulateur : reconnaît la page et y pose le cadre de la carte |
 | `card.html`, `card/` | la carte, une page de l'extension affichée dans ce cadre |
-| `background.ts` | en arrière-plan : lit l'état de connexion à Limpidia, répond au clic sur l'icône |
+| `background.ts` | en arrière-plan : demande à Limpidia la connexion et l'accès à Plus, répond au clic sur l'icône |
 | `simulator/` | tout ce qui dépend du simulateur officiel, et rien ailleurs |
 | `config.ts` | l'adresse de Limpidia |
+
+L'extension n'a ni la clé ni le mot de passe. Au clic sur « Remplir la page » :
+
+1. la carte ouvre `/remplissage` dans un onglet en arrière-plan ;
+2. cette page vérifie la session et l'offre Plus, déchiffre le dossier avec la clé gardée par le navigateur, puis envoie les cases à l'extension, désignée par son identifiant (`src/config/extension.ts`) ;
+3. la carte n'accepte que la réponse de l'onglet qu'elle a ouvert, sur le domaine de Limpidia, puis le ferme. Elle ne garde les cases qu'en mémoire, le temps de remplir la page.
+
+Sans réponse au bout de quelques secondes, l'onglet passe devant : le coffre est fermé, ou une case est à corriger.
 
 `npm run build:extension` la construit dans `extension/dist`, le dossier à charger dans Chrome.
 
@@ -79,6 +88,7 @@ Une route d'API ne fait que lire la demande, appeler le domaine et répondre (`e
 | `POST /api/webhooks/stripe` | messages de Stripe |
 | `POST /api/withdrawal` | rétractation |
 | `POST /api/feedback` | avis |
+| `GET /api/plus-access` | accès à Plus, demandé par l'extension |
 | `/api/auth/*` | Better Auth |
 
 ## Le style
