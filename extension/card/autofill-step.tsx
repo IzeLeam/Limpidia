@@ -4,23 +4,37 @@ import { type AutofillReport } from "@extension/messages";
 import { type SimulatorPage } from "@extension/simulator/simulator-page";
 
 import { Step } from "./step";
-import { useAutofill } from "./use-autofill";
+import { type Autofill } from "./use-autofill";
 
 const countBoxes = (count: number) => (count > 1 ? `${count} cases` : `${count} case`);
 
-export function AutofillStep({ page }: { page: SimulatorPage }) {
-  const { state, start, replace, cancel } = useAutofill();
+export function AutofillStep({
+  page,
+  autofill: { state, start, replace, cancel },
+}: {
+  page: SimulatorPage;
+  autofill: Autofill;
+}) {
+  const startSignedIn = () => start({ isSignedIn: true });
   switch (state.step) {
     case "idle":
       return (
         <Step title="Votre dossier est prêt à reporter.">
-          <Button variant="primary" className="w-full" onClick={start}>
+          <Button variant="primary" className="w-full" onClick={startSignedIn}>
             Remplir la page
           </Button>
         </Step>
       );
     case "reading":
       return <Step title="Lecture de votre dossier…" />;
+    case "waiting":
+      return (
+        <Step title="Continuez sur Limpidia." detail="La page se remplira ensuite toute seule.">
+          <Button className="w-full" onClick={cancel}>
+            Annuler
+          </Button>
+        </Step>
+      );
     case "already-typed":
       return (
         <Step
@@ -41,17 +55,18 @@ export function AutofillStep({ page }: { page: SimulatorPage }) {
           <Progress {...state} />
         </Step>
       );
-    case "done":
+    case "done": {
+      const { filledCount, missingBoxes } = state.report;
       return (
-        <Step
-          title={`${countBoxes(state.report.filledCount)} ${state.report.filledCount > 1 ? "remplies" : "remplie"}.`}
-          detail={<Report page={page} report={state.report} taxFile={state.taxFile} />}
-        >
-          <Button className="w-full" onClick={start}>
+        <Step title={missingBoxes.length > 0 ? "Il reste des cases à saisir." : "Tout est rempli."}>
+          <Progress filledCount={filledCount} boxCount={filledCount + missingBoxes.length} />
+          <Report page={page} missingBoxes={missingBoxes} taxFile={state.taxFile} />
+          <Button className="mt-5 w-full" onClick={startSignedIn}>
             Remplir à nouveau
           </Button>
         </Step>
       );
+    }
   }
 }
 
@@ -72,27 +87,25 @@ const Progress = ({ filledCount, boxCount }: { filledCount: number; boxCount: nu
 /** What the member must know before they start the official calculation. */
 function Report({
   page,
-  report: { missingBoxes },
+  missingBoxes,
   taxFile: { taxYear, officialSiteTaxYear },
 }: {
   page: SimulatorPage;
-  report: AutofillReport;
+  missingBoxes: AutofillReport["missingBoxes"];
   taxFile: TaxFileMessage;
 }) {
   return (
-    <>
-      Relisez, puis cliquez sur « Valider » en bas de la page.
+    <div className="mt-4 grid gap-2">
+      <p>Relisez, puis cliquez sur « Valider » en bas de la page.</p>
       {missingBoxes.length > 0 && (
-        <span className="mt-2 block text-accent">
-          Absentes de cette page : {missingBoxes.join(", ")}.
-        </span>
+        <p className="text-accent">Absentes de cette page : {missingBoxes.join(", ")}.</p>
       )}
       {officialSiteTaxYear && page.taxYear === taxYear && (
-        <span className="mt-2 block text-accent">
+        <p className="text-accent">
           Le simulateur applique encore les règles de {officialSiteTaxYear} : son montant peut
           différer du nôtre.
-        </span>
+        </p>
       )}
-    </>
+    </div>
   );
 }
