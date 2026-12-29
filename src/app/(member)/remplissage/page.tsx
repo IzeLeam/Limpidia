@@ -12,7 +12,7 @@ export const metadata = { title: "Remplissage" };
 
 /**
  * Opened by the extension, which has no key of its own to read the tax file: in the background for a member already
- * signed in, or with `?connexion` at the end of a sign-in, where the member chooses when to go back.
+ * signed in, or with `?connexion` at the end of a sign-in, where the member sees that it worked before going back.
  */
 export default async function AutofillPage({ searchParams }: PageProps<"/remplissage">) {
   const { user } = await requireSession();
@@ -21,11 +21,13 @@ export default async function AutofillPage({ searchParams }: PageProps<"/remplis
   const isAfterSignIn = (await searchParams).connexion !== undefined;
   return (
     <>
-      <PageHeader
-        title={isAfterSignIn ? "Vous êtes connecté" : "Remplissage"}
-        text="Votre dossier passe de cette page à l’extension, sans sortir de votre navigateur."
-      />
-      <MemberVault userId={user.id}>
+      {!isAfterSignIn && (
+        <PageHeader
+          title="Remplissage"
+          text="Votre dossier passe de cette page à l’extension, sans sortir de votre navigateur."
+        />
+      )}
+      <MemberVault userId={user.id} title={isAfterSignIn ? "Vous êtes connecté" : undefined}>
         {taxFile ? (
           <TaxFileHandover ciphertext={taxFile} isAutomatic={!isAfterSignIn} />
         ) : (
