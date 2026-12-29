@@ -5,7 +5,7 @@ import { type SimulatorPage } from "@extension/simulator/simulator-page";
 
 import { AutofillStep } from "./autofill-step";
 import { CloseButton } from "./close-button";
-import { showLimpidia } from "./limpidia-tab";
+import { openLimpidia, showLimpidia } from "./limpidia-tab";
 import { PageWarnings } from "./page-warnings";
 import { Step } from "./step";
 import { useAccess } from "./use-access";
@@ -21,7 +21,14 @@ export function Card({ page }: { page: SimulatorPage }) {
     >
       <div ref={content} className="px-5 pt-4 pb-5">
         <div className="flex items-center justify-between">
-          <Wordmark label="Limpidia" className="h-6" />
+          <button
+            type="button"
+            aria-label="Ouvrir Limpidia"
+            className="inline-flex cursor-pointer rounded transition-opacity hover:opacity-70"
+            onClick={openLimpidia}
+          >
+            <Wordmark className="h-6" />
+          </button>
           <CloseButton />
         </div>
         <AccessStep page={page} />

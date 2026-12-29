@@ -19,15 +19,22 @@ export const belowCard: Perch = ({ card }) => [
   card.top + card.height + PULL_DISTANCE,
 ];
 
-/** Hanging under the card, in its middle. */
-export const underCard: Perch = ({ card }) => [card.left + card.width / 2, card.top + card.height];
+/** From the edge of the card to the centre of the mascot at rest: just below, clear of the card. */
+const REST_DISTANCE = 24;
 
-/** On the edges of the card, and in the blank to the right of the form when the window is wide enough. */
+const restingAt =
+  (across: (card: Surroundings["card"]) => number): Perch =>
+  ({ card }) => [card.left + across(card), card.top + card.height + REST_DISTANCE];
+
+/** Just under the card, in its middle. */
+export const underCard = restingAt(({ width }) => width / 2);
+
+/** Along the bottom of the card, and in the blank to the right of the form when the window is wide enough. */
 export function findPerches({ card, formRight }: Surroundings): Perch[] {
   const perches: Perch[] = [
     underCard,
-    ({ card }) => [card.left + CARD_INSET, card.top + card.height],
-    ({ card }) => [card.left + card.width - CARD_INSET, card.top + card.height],
+    restingAt(() => CARD_INSET),
+    restingAt(({ width }) => width - CARD_INSET),
   ];
   const blankTop = card.top + card.height + MARGIN;
   if (innerWidth - formRight < SMALLEST_BLANK || innerHeight - blankTop < MARGIN) return perches;

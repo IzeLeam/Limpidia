@@ -10,9 +10,10 @@ export const taxFileMessage = z.object({
   /** The tax year whose rules the simulator still applies, when it is not this one. */
   officialSiteTaxYear: z.string().optional(),
   fields: z.array(z.tuple([z.string(), z.string()])),
-  /** After a sign-in: the member wants to find the tab of Limpidia again. */
-  keepsTabOpen: z.boolean().optional(),
 });
+
+/** Sent by the page seen after a sign-in: the extension may show the simulator again. */
+export const RETURN_TO_SIMULATOR = "return-to-simulator";
 
 export type TaxFileMessage = z.infer<typeof taxFileMessage>;
 

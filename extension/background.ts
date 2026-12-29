@@ -4,7 +4,8 @@ import { simplifiedFormUrl } from "@/config/official-simulator";
 import { TAX_YEARS } from "@/features/tax-engine/tax-years";
 
 import { LIMPIDIA_URL } from "./config";
-import { type Access, READ_ACCESS, TOGGLE_CARD } from "./messages";
+import { readTaxFile, receiveTaxFile } from "./hidden-page/read-tax-file";
+import { type Access, READ_ACCESS, READ_TAX_FILE, TOGGLE_CARD } from "./messages";
 
 const plusAccess = z.object({ hasAccess: z.boolean() });
 
@@ -23,11 +24,16 @@ async function readAccess(): Promise<Access> {
   }
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message !== READ_ACCESS) return false;
-  void readAccess().then(sendResponse);
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  // The script that lives in the simulator can write here too, and has no business reading a tax file
+  if (sender.origin !== location.origin) return false;
+  if (message === READ_ACCESS) void readAccess().then(sendResponse);
+  else if (message === READ_TAX_FILE) void readTaxFile().then(sendResponse);
+  else return false;
   return true; // the answer comes later
 });
+
+chrome.runtime.onMessageExternal.addListener(receiveTaxFile);
 
 chrome.action.onClicked.addListener(async ({ id }) => {
   try {

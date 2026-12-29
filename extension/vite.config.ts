@@ -50,6 +50,7 @@ export default defineConfig(({ mode }) => {
             input: {
               card: pathTo("./card.html"),
               mascot: pathTo("./mascot.html"),
+              "hidden-page": pathTo("./hidden-page.html"),
               background: pathTo("./background.ts"),
             },
             output: { entryFileNames: "[name].js" },

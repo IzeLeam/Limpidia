@@ -1,6 +1,7 @@
 import { type Point } from "@/features/mascot/motion";
 
 export const READ_ACCESS = "read-access";
+export const READ_TAX_FILE = "read-tax-file";
 export const TOGGLE_CARD = "toggle-card";
 
 /** What the member may do, according to Limpidia. */
