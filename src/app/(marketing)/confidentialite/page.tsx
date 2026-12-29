@@ -16,10 +16,6 @@ const RECIPIENTS = [
   { text: "à Backblaze pour la sauvegarde chiffrée", isUsed: true },
   { text: "à Stripe pour un paiement", isUsed: billingEnabled },
   { text: "à Cloudflare pour le contrôle anti-robot", isUsed: !!turnstileSiteKey },
-  {
-    text: "à Google, qui héberge notre messagerie : elle reçoit vos avis et une copie de vos confirmations d’achat",
-    isUsed: feedbackEnabled,
-  },
 ];
 
 /** The services that receive data in this configuration, as one sentence. */
@@ -102,8 +98,9 @@ export default function PrivacyPage() {
       {billingEnabled && (
         <Paragraph>
           Si vous passez à Plus, Stripe encaisse le paiement et reçoit votre adresse e-mail et vos
-          données bancaires. Nous gardons seulement la saison, la date et la référence du paiement.
-          Stripe et nous conservons les pièces comptables le temps exigé par la loi, même après la
+          données bancaires. Nous gardons seulement la saison, la date et la référence du paiement,
+          et une copie de votre confirmation d’achat dans notre messagerie, hébergée par OVH. Stripe
+          et nous conservons les pièces comptables le temps exigé par la loi, même après la
           suppression du compte.
         </Paragraph>
       )}
@@ -111,8 +108,7 @@ export default function PrivacyPage() {
       {feedbackEnabled && (
         <Paragraph>
           Si vous donnez votre avis, votre message et votre adresse arrivent dans notre messagerie,
-          hébergée par Google. Le site n’en garde pas de copie, et nous l’y effaçons au bout d’un
-          an.
+          hébergée par OVH. Le site n’en garde pas de copie, et nous l’y effaçons au bout d’un an.
         </Paragraph>
       )}
 
