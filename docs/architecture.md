@@ -65,7 +65,7 @@ L'extension n'a ni la clé ni le mot de passe. Au clic sur « Remplir la page »
 2. cette page vérifie la session et l'offre Plus, déchiffre le dossier avec la clé gardée par le navigateur, puis envoie les cases à l'extension, désignée par son identifiant (`src/config/extension.ts`) ;
 3. la carte n'accepte que la réponse de l'onglet qu'elle a ouvert, sur le domaine de Limpidia, puis le ferme. Elle ne garde les cases qu'en mémoire, le temps de remplir la page.
 
-Un membre déconnecté passe d'abord par la page de connexion, qui mène directement à `/remplissage` : la suite est la même, dans le même onglet. Sans réponse au bout de quelques secondes, l'onglet passe devant : le coffre est fermé, ou une case est à corriger.
+Un membre déconnecté passe d'abord par la page de connexion, qui mène à `/remplissage?connexion` dans le même onglet : les cases partent quand il clique sur « Retourner au simulateur ». Sans réponse au bout de quelques secondes, l'onglet passe devant : le coffre est fermé, ou une case est à corriger.
 
 `npm run build:extension` la construit dans `extension/dist`, le dossier à charger dans Chrome.
 
