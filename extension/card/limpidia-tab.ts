@@ -76,7 +76,7 @@ export async function readTaxFile({
       finish(data);
       if (simulatorTab) void focusTab(simulatorTab);
       // The member's own tab stays open
-      if (isNew) void chrome.tabs.remove(limpidiaTabId);
+      if (isNew && !data.keepsTabOpen) void chrome.tabs.remove(limpidiaTabId);
     };
     chrome.runtime.onMessageExternal.addListener(onMessage);
     chrome.tabs.onRemoved.addListener(onRemoved);
