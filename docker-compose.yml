@@ -23,11 +23,19 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${APP_DOMAIN}`) || Host(`www.${APP_DOMAIN}`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.middlewares=default-private@file"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=letsencrypt-http"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.middlewares=default-private@file,redirect-www-to-apex@file"
       - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=3000"
+      # The address before limpidia.fr
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-former.rule=Host(`impots.lucaprc.fr`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-former.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-former.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-former.middlewares=${COMPOSE_PROJECT_NAME}-former"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-former.redirectregex.regex=^https://[^/]+/(.*)"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-former.redirectregex.replacement=https://${APP_DOMAIN}/$${1}"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-former.redirectregex.permanent=true"
 
   # One-shot job applying SQL migrations before the app starts
   migrate:

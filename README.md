@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://impots.lucaprc.fr">impots.lucaprc.fr</a> · accès sur invitation
+  <a href="https://limpidia.fr">limpidia.fr</a> · accès sur invitation
 </p>
 
 <p align="center">
