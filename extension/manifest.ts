@@ -1,5 +1,6 @@
+import { SIMULATOR_ORIGIN } from "@/config/official-simulator";
+
 import { LIMPIDIA_URL } from "./config";
-import { SIMULATOR_ORIGIN } from "./simulator/simulator-page";
 
 /** It sets the id of the extension, the same on every computer: the site only sends a tax file to that id. */
 const PUBLIC_KEY =
@@ -9,7 +10,7 @@ const PUBLIC_KEY =
 export const manifest = {
   manifest_version: 3,
   name: "Limpidia",
-  version: "0.2.0",
+  version: "0.3.0",
   key: PUBLIC_KEY,
   description:
     "Remplit le simulateur officiel de l'impôt avec votre dossier Limpidia. Extension indépendante, sans lien avec l'administration.",

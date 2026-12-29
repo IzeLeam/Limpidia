@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { HeadlineFigure } from "@/components/ui/headline-figure";
 import { InlineButton } from "@/components/ui/inline-button";
 import { PanelNote } from "@/components/ui/panel-text";
+import { simplifiedFormUrl } from "@/config/official-simulator";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { BoxCode } from "@/features/tax-form/components/fields/labels";
 import { type DeclarationLine } from "@/features/tax-form/declaration-lines";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/cn";
 /** Answers the official form has no box for. */
 const UNOFFICIAL_BOXES = ["otherIncome", "otherReductions", "otherCredits"] as const;
 
-/** The boxes to copy on impots.gouv.fr, ticked one by one. */
+/** The boxes to copy on the official simulator, ticked one by one. */
 export function DeclarationChecklist({
   lines,
   answers,
@@ -57,14 +58,14 @@ export function DeclarationChecklist({
           figure={`${copiedCodes.length} / ${lines.length}`}
           caption={copiedCodes.length > 1 ? "cases reportées" : "case reportée"}
         />
-        <p className="mt-5">Vérifiez les montants déjà pré-remplis, saisissez les autres.</p>
+        <p className="mt-5">Reportez chaque case sur le simulateur officiel, puis cochez-la ici.</p>
         <ButtonLink
-          href="https://www.impots.gouv.fr/"
+          href={simplifiedFormUrl(String(answers.taxYear))}
           target="_blank"
           rel="noreferrer"
           className="mt-5"
         >
-          Ouvrir impots.gouv.fr
+          Ouvrir le simulateur officiel
         </ButtonLink>
       </ResultPanel>
     </WorkspaceColumns>

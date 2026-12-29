@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 
-import { recognizePage, simplifiedFormUrl } from "./simulator-page";
+import { simplifiedFormUrl } from "@/config/official-simulator";
+
+import { recognizePage } from "./simulator-page";
 
 test("the two forms are recognized, with their tax year", () => {
   expect(recognizePage(new URL(simplifiedFormUrl("2027")).pathname)).toStrictEqual({

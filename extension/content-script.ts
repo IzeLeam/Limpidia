@@ -1,4 +1,5 @@
-import { type CardMessage, TOGGLE_CARD } from "./messages";
+import { type AutofillRequest, type CardMessage, TOGGLE_CARD } from "./messages";
+import { fillForm } from "./simulator/simulator-form";
 import { recognizePage, type SimulatorPage } from "./simulator/simulator-page";
 
 /** The card is a page of the extension in a frame: neither its styles nor its content mix with the simulator's. */
@@ -36,5 +37,11 @@ if (page) {
   chrome.runtime.onMessage.addListener((message) => {
     if (message !== TOGGLE_CARD) return;
     frame.style.display = frame.style.display === "none" ? "" : "none";
+  });
+
+  chrome.runtime.onConnect.addListener((port) => {
+    port.onMessage.addListener((request: AutofillRequest) =>
+      fillForm(request, (update) => port.postMessage(update)),
+    );
   });
 }
