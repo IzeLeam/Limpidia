@@ -21,8 +21,8 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  // Address of the sharing image (app/opengraph-image.png). In production BETTER_AUTH_URL is https://APP_DOMAIN
-  metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
+  // Address of the sharing image (app/opengraph-image.png)
+  metadataBase: new URL(siteConfig.url),
   // pages set `export const metadata = { title: "Mon dossier" }` -> "Mon dossier · Limpidia"
   title: {
     default: `${siteConfig.name} · Chaque euro s’explique`,

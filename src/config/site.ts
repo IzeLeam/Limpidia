@@ -1,6 +1,8 @@
 /** The site's identity: metadata, legal pages and emails. */
 export const siteConfig = {
   name: "Limpidia",
+  /** Written in the extension and in the pages made at build time, where APP_DOMAIN (.env) is unknown. */
+  url: "https://limpidia.fr",
   description: "Votre dossier d'impôt sur le revenu, calculé à chaque saisie, et ses comparaisons.",
   // Legal pages. Empty: the publisher stays anonymous and no address is published.
   // Required to sell, with SELLER_ADDRESS and SELLER_PHONE in .env (config/seller.ts).
