@@ -18,7 +18,8 @@ const staticFiles: Plugin = {
     });
     const files = {
       "manifest.json": JSON.stringify(module.manifest, null, 2),
-      "icon.png": readFileSync(pathTo("../src/app/apple-icon.png")),
+      "icon-48.png": readFileSync(pathTo("./icon-48.png")),
+      "icon-128.png": readFileSync(pathTo("./icon-128.png")),
       "wordmark.svg": readFileSync(pathTo("../public/wordmark.svg")),
     };
     for (const [fileName, source] of Object.entries(files))
