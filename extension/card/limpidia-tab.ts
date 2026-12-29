@@ -16,6 +16,13 @@ export async function showLimpidia(page: string): Promise<LimpidiaTab> {
   return { id: open.id, isNew: false };
 }
 
+/** Shows the tab of Limpidia as the member left it, or opens the site. */
+export async function openLimpidia() {
+  const [open] = await chrome.tabs.query({ url: `${LIMPIDIA_URL}/*` });
+  if (open) await focusTab(open);
+  else await chrome.tabs.create({ url: LIMPIDIA_URL });
+}
+
 async function openInBackground(page: string): Promise<LimpidiaTab> {
   const { id } = await chrome.tabs.create({ url: `${LIMPIDIA_URL}${page}`, active: false });
   return { id, isNew: true };
