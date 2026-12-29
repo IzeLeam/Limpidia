@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- The simulator only has a light theme: the card keeps it too -->
+<html
+  lang="fr"
+  data-theme="light"
+  style="
+    --font-newsreader: &quot;Newsreader Variable&quot;;
+    --font-source: &quot;Source Sans 3 Variable&quot;;
+  "
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Limpidia</title>
+    <link rel="stylesheet" href="../node_modules/@fontsource-variable/newsreader/opsz.css" />
+    <link rel="stylesheet" href="../node_modules/@fontsource-variable/source-sans-3/wght.css" />
+    <link rel="stylesheet" href="../src/app/globals.css" />
+  </head>
+  <body class="bg-transparent antialiased">
+    <!-- Chrome sets its own font on the body of extension pages -->
+    <div id="card" class="font-sans text-base"></div>
+    <script type="module" src="./card/main.tsx"></script>
+  </body>
+</html>
