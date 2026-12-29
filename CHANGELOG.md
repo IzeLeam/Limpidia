@@ -8,6 +8,8 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Ajouté
 
+- Extension Chrome : sur le simulateur officiel, une carte s'ouvre seule et remplit la page avec les cases du dossier (formule
+  Plus). Les cases passent d'un onglet Limpidia à l'extension, sans sortir du navigateur.
 - Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
   à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se
   reprend à tout moment (« Remplir avec le guide »). Il écrit dans les cases du dossier.

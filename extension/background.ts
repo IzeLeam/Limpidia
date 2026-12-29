@@ -1,10 +1,10 @@
 import { z } from "zod";
 
+import { simplifiedFormUrl } from "@/config/official-simulator";
 import { TAX_YEARS } from "@/features/tax-engine/tax-years";
 
 import { LIMPIDIA_URL } from "./config";
 import { type Access, READ_ACCESS, TOGGLE_CARD } from "./messages";
-import { simplifiedFormUrl } from "./simulator/simulator-page";
 
 const plusAccess = z.object({ hasAccess: z.boolean() });
 

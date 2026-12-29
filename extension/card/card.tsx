@@ -22,7 +22,7 @@ export function Card({ page }: { page: SimulatorPage }) {
         <Wordmark label="Limpidia" className="h-6" />
         <CloseButton />
       </div>
-      <AccessStep />
+      <AccessStep page={page} />
       <PageWarnings page={page} />
       <p className="mt-4 text-center text-sm text-muted">
         Extension indépendante, sans lien avec l’administration.
@@ -31,13 +31,13 @@ export function Card({ page }: { page: SimulatorPage }) {
   );
 }
 
-function AccessStep() {
+function AccessStep({ page }: { page: SimulatorPage }) {
   const { access, refresh } = useAccess();
   switch (access) {
     case "checking":
       return <Step title="Recherche de votre dossier…" />;
     case "ready":
-      return <AutofillStep />;
+      return <AutofillStep page={page} />;
     case "without-plus":
       return (
         <Step title="Votre dossier est prêt à reporter.">

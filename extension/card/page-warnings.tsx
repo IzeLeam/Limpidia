@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
+import { simplifiedFormUrl } from "@/config/official-simulator";
 import { TAX_YEARS } from "@/features/tax-engine/tax-years";
-import { simplifiedFormUrl, type SimulatorPage } from "@extension/simulator/simulator-page";
+import { type SimulatorPage } from "@extension/simulator/simulator-page";
 
 const [TAX_FILE_YEAR] = TAX_YEARS;
 

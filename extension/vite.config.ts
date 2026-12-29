@@ -1,18 +1,23 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, type Plugin, runnerImport } from "vite";
 
-import { manifest } from "./manifest";
+import type * as Manifest from "./manifest";
 
 const pathTo = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /** The manifest, and the images shared with the site. */
 const staticFiles: Plugin = {
   name: "extension-static-files",
-  generateBundle() {
+  async generateBundle() {
+    // Loaded by Vite, which knows the "@/" paths; an import at the top of this file does not
+    const { module } = await runnerImport<typeof Manifest>(pathTo("./manifest.ts"), {
+      configFile: false,
+      resolve: { tsconfigPaths: true },
+    });
     const files = {
-      "manifest.json": JSON.stringify(manifest, null, 2),
+      "manifest.json": JSON.stringify(module.manifest, null, 2),
       "icon.png": readFileSync(pathTo("../src/app/apple-icon.png")),
       "wordmark.svg": readFileSync(pathTo("../public/wordmark.svg")),
     };
