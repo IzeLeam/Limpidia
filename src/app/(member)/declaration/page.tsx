@@ -18,7 +18,7 @@ export default async function DeclarationPage() {
         text="Les cases de votre dossier, à recopier sur impots.gouv.fr."
       />
       <MemberVault userId={user.id}>
-        <DecryptedDeclaration ciphertext={taxFile} offer={offer} isAdmin={user.role === "admin"} />
+        <DecryptedDeclaration ciphertext={taxFile} offer={offer} />
       </MemberVault>
     </Workspace>
   );
