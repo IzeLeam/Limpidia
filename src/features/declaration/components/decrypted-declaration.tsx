@@ -8,17 +8,14 @@ import { useDecrypted } from "@/features/vault/vault-context";
 import { DeclarationChecklist } from "./declaration-checklist";
 import { DeclarationPreview } from "./declaration-preview";
 import { EmptyDeclaration } from "./empty-declaration";
-import { OfficialSimulatorForm } from "./official-simulator-form";
 
 /** Opens in the browser the tax file sent encrypted by the page, then lists its boxes to copy. */
 export function DecryptedDeclaration({
   ciphertext,
   offer,
-  isAdmin,
 }: {
   ciphertext: string | null;
   offer: Offer;
-  isAdmin: boolean;
 }) {
   const answers = useDecrypted(ciphertext, (key, userId) =>
     decryptTaxFile(ciphertext, key, userId),
@@ -32,7 +29,6 @@ export function DecryptedDeclaration({
       {offer.hasAccess && lines.length > 0 && (
         <DeclarationChecklist lines={lines} answers={answers} />
       )}
-      {isAdmin && ciphertext && <OfficialSimulatorForm answers={answers} />}
     </>
   );
 }
