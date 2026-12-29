@@ -56,16 +56,19 @@ Elle réutilise le code de `src/features`, `src/components` et `src/lib`. `src` 
 | `card.html`, `card/` | la carte, une page de l'extension affichée dans un cadre |
 | `mascot.html`, `mascot/` | la mascotte de `src/features/mascot`, sur un calque qui laisse passer les clics |
 | `background.ts` | en arrière-plan : demande à Limpidia la connexion et l'accès à Plus, répond au clic sur l'icône |
+| `hidden-page.html`, `hidden-page/` | la lecture du dossier dans un document invisible |
 | `simulator/` | tout ce qui dépend du simulateur officiel, et rien ailleurs |
 | `config.ts` | l'adresse de Limpidia |
 
 L'extension n'a ni la clé ni le mot de passe. Au clic sur « Remplir la page » :
 
-1. la carte ouvre `/remplissage` dans un onglet en arrière-plan ;
+1. `background.ts` charge `/extension/lecture` dans un document invisible (`hidden-page/`, API `offscreen` de Chrome) : ni onglet, ni fenêtre ;
 2. cette page vérifie la session et l'offre Plus, déchiffre le dossier avec la clé gardée par le navigateur, puis envoie les cases à l'extension, désignée par son identifiant (`src/config/extension.ts`) ;
-3. la carte n'accepte que la réponse de l'onglet qu'elle a ouvert, sur le domaine de Limpidia, puis le ferme. Elle ne garde les cases qu'en mémoire, le temps de remplir la page.
+3. l'extension n'accepte que la réponse de cette page, hors de tout onglet, et ferme le document. Elle ne garde les cases qu'en mémoire, le temps de remplir la page.
 
-Un membre déconnecté passe d'abord par la page de connexion, qui mène à `/remplissage?connexion` dans le même onglet : les cases partent au bout de trois secondes, ou quand il clique sur « Retourner au simulateur ». L'onglet se ferme ensuite, sauf s'il était déjà ouvert ou si le membre a choisi de le garder. Sans réponse au bout de quelques secondes, l'onglet passe devant : le coffre est fermé, ou une case est à corriger.
+`/extension/lecture` est la seule page du site qui se charge dans un cadre, et seule notre extension peut le faire (`next.config.ts`). Elle n'affiche rien. Le script posé sur le simulateur ne peut pas demander le dossier : il ne reçoit que les cases à écrire.
+
+S'il manque quelque chose (connexion, coffre fermé, case à corriger), l'extension montre `/extension/connexion`. Le bouton « Revenir au simulateur » n'envoie aucun montant : l'extension relit alors le dossier, et l'onglet de Limpidia passe sur le dossier.
 
 `npm run build:extension` la construit dans `extension/dist`, le dossier à charger dans Chrome.
 

@@ -11,7 +11,7 @@ const MEMBER_PAGES = [
   "/avis",
   "/retractation",
   "/declaration",
-  "/remplissage",
+  "/extension/connexion",
 ];
 const ADMIN_PAGES = ["/admin"];
 
@@ -38,7 +38,7 @@ export const config = {
     "/comparaisons/:path*",
     "/compte/:path*",
     "/declaration",
-    "/remplissage",
+    "/extension/connexion",
     "/avis",
     "/retractation",
     "/admin/:path*",

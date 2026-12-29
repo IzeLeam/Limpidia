@@ -18,9 +18,14 @@ export const manifest = {
   action: { default_title: "Limpidia" },
   background: { service_worker: "background.js", type: "module" },
   content_scripts: [{ matches: [`${SIMULATOR_ORIGIN}/calcul_impot/*`], js: ["content-script.js"] }],
-  // To know whether the member is signed in, and to find a tab of Limpidia already open
+  // To load Limpidia in a document that nobody sees
+  permissions: ["offscreen"],
+  // To know whether the member is signed in, to read their tax file, and to find a tab of Limpidia already open
   host_permissions: [`${LIMPIDIA_URL}/*`],
   externally_connectable: { matches: [`${LIMPIDIA_URL}/*`] },
+  content_security_policy: {
+    extension_pages: `default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ${LIMPIDIA_URL}; frame-src ${LIMPIDIA_URL}; object-src 'none'; base-uri 'none'; form-action 'none'`,
+  },
   web_accessible_resources: [
     { resources: ["card.html", "mascot.html"], matches: [`${SIMULATOR_ORIGIN}/*`] },
   ],
