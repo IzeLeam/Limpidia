@@ -34,7 +34,7 @@ export function createOverlay({ isSimplified, taxYear }: SimulatorPage) {
     (message) => {
       if (message.type === "close") return close();
       cardHeight = message.height;
-      card.frame.style.height = `${cardHeight}px`;
+      card.frame.style.height = `${message.frameHeight}px`;
       if (hasEntered) lowerCard(pullProgress); // it may grow while it waits above the window
       if (hasEntered) tellMascot({ type: "surroundings", surroundings: surroundings() });
       else enter();

@@ -10,21 +10,23 @@ import { PageWarnings } from "./page-warnings";
 import { Step } from "./step";
 import { useAccess } from "./use-access";
 import { useAutofill } from "./use-autofill";
-import { useFrameHeight } from "./use-frame-height";
+import { useSmoothHeight } from "./use-smooth-height";
 
 export function Card({ page }: { page: SimulatorPage }) {
-  const content = useFrameHeight();
+  const { card, content } = useSmoothHeight();
   return (
     <main
-      ref={content}
-      className="rounded-lg border border-field-border bg-background px-5 pt-4 pb-5"
+      ref={card}
+      className="overflow-clip rounded-lg border border-field-border bg-background transition-[height] duration-500 ease-out-expo"
     >
-      <div className="flex items-center justify-between">
-        <Wordmark label="Limpidia" className="h-6" />
-        <CloseButton />
+      <div ref={content} className="px-5 pt-4 pb-5">
+        <div className="flex items-center justify-between">
+          <Wordmark label="Limpidia" className="h-6" />
+          <CloseButton />
+        </div>
+        <AccessStep page={page} />
+        <PageWarnings page={page} />
       </div>
-      <AccessStep page={page} />
-      <PageWarnings page={page} />
     </main>
   );
 }

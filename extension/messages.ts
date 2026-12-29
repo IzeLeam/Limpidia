@@ -7,7 +7,9 @@ export const TOGGLE_CARD = "toggle-card";
 export type Access = "ready" | "without-plus" | "signed-out" | "unreachable";
 
 /** From the card to the page that frames it. */
-export type CardMessage = { type: "resize"; height: number } | { type: "close" };
+/** `height`: of the card, at each step while it stretches. `frameHeight`: the room it needs until it is done. */
+export type CardMessage =
+  { type: "resize"; height: number; frameHeight: number } | { type: "close" };
 
 // Filling in the page, between the card and the content script. Not through `window`, where the page could listen
 export type AutofillRequest = {
