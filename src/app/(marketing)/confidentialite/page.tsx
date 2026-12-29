@@ -63,6 +63,14 @@ export default function PrivacyPage() {
         à la mesure d’audience, ni à la revente de données.
       </Paragraph>
 
+      <Paragraph>
+        L’usage des données reçues par l’extension respecte les{" "}
+        <TextLink href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">
+          règles du Chrome Web Store sur les données des utilisateurs
+        </TextLink>
+        , y compris les exigences d’usage limité (« Limited Use »).
+      </Paragraph>
+
       <Heading>Votre compte</Heading>
       <Paragraph>
         Pour vous reconnaître, nous gardons votre nom, votre adresse e-mail et une empreinte de
