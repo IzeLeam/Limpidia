@@ -70,7 +70,7 @@ L'extension n'a ni la clé ni le mot de passe. Au clic sur « Remplir la page »
 
 S'il manque quelque chose (connexion, coffre fermé, case à corriger), l'extension montre `/extension/connexion`. Le bouton « Revenir au simulateur » n'envoie aucun montant : l'extension relit alors le dossier, et l'onglet de Limpidia passe sur le dossier.
 
-La page « Déclaration » propose de l'installer, avec ou sans Plus. Elle sait si l'extension est là en lui envoyant un message vide : Chrome le refuse quand elle manque, et l'extension l'ignore. La vidéo est dans `public/extension`, filmée avec un foyer inventé.
+La page « Déclaration » propose de l'installer, avec ou sans Plus. Elle sait si l'extension est là en lui envoyant un message vide : Chrome le refuse quand elle manque, et l'extension l'ignore. La démonstration est celle de l'accueil.
 
 `npm run build:extension` la construit dans `extension/dist`, le dossier à charger dans Chrome. La publication est décrite dans [chrome-web-store.md](chrome-web-store.md).
 

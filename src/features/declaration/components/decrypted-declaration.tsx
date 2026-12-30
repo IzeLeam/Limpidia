@@ -1,14 +1,13 @@
 "use client";
-import { ExtensionOffer } from "@/features/autofill/components/extension-offer";
+import { WorkspaceColumns } from "@/components/layout/workspace";
+import { AutofillCard } from "@/features/autofill/components/autofill-card";
 import type { Offer } from "@/features/billing/offer";
 import { decryptTaxFile } from "@/features/tax-file/tax-file-cipher";
 import { declarationLines } from "@/features/tax-form/declaration-lines";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { useDecrypted } from "@/features/vault/vault-context";
 
-import { DeclarationChecklist } from "./declaration-checklist";
-import { DeclarationPreview } from "./declaration-preview";
-import { EmptyDeclaration } from "./empty-declaration";
+import { DeclarationList } from "./declaration-list";
 
 /** Opens in the browser the tax file sent encrypted by the page, then lists its boxes to copy. */
 export function DecryptedDeclaration({
@@ -24,17 +23,9 @@ export function DecryptedDeclaration({
   if (!answers) return null;
   const lines = ciphertext ? declarationLines(answers, validateAnswers(answers).disabledBoxes) : [];
   return (
-    <>
-      <ExtensionOffer
-        boxCount={lines.length}
-        taxYear={String(answers.taxYear)}
-        hasPlus={offer.hasAccess}
-      />
-      {!offer.hasAccess && <DeclarationPreview lines={lines} offer={offer} />}
-      {offer.hasAccess && lines.length === 0 && <EmptyDeclaration />}
-      {offer.hasAccess && lines.length > 0 && (
-        <DeclarationChecklist lines={lines} answers={answers} />
-      )}
-    </>
+    <WorkspaceColumns>
+      <DeclarationList lines={lines} answers={answers} hasPlus={offer.hasAccess} />
+      <AutofillCard taxYear={String(answers.taxYear)} hasPlus={offer.hasAccess} />
+    </WorkspaceColumns>
   );
 }

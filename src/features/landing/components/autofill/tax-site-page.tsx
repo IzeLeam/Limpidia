@@ -19,15 +19,20 @@ export function TaxSitePage({
     return isFilling && index === filledCount ? "next" : "empty";
   };
   return (
-    <div className="grid gap-5 px-5 pt-6 pb-8 md:px-12 lg:pr-88">
+    <div className="grid gap-5 px-5 pt-6 pb-8 group-data-compact/demo:py-4 @2xl:px-12 @4xl:pr-88">
       <Progress />
-      <p className="text-xl font-semibold">Vos revenus et vos charges</p>
+      <p className="text-xl font-semibold group-data-compact/demo:hidden">
+        Vos revenus et vos charges
+      </p>
       <dl>
         {FORM_FIELDS.map((field, index) => (
           <OfficialField key={field.id} field={field} state={stateOf(index)} />
         ))}
       </dl>
-      <p className="mt-1 flex justify-between font-semibold" aria-hidden>
+      <p
+        className="mt-1 flex justify-between font-semibold group-data-compact/demo:hidden"
+        aria-hidden
+      >
         <span className="rounded border border-field-border px-5 py-2">Précédent</span>
         <span
           data-demo="next-page"
@@ -41,7 +46,7 @@ export function TaxSitePage({
 }
 
 const Progress = () => (
-  <ol className="flex gap-2 text-sm text-muted" aria-hidden>
+  <ol className="flex gap-2 text-sm text-muted group-data-compact/demo:hidden" aria-hidden>
     {PAGES.map((page, index) => (
       <li
         key={page}
@@ -51,7 +56,7 @@ const Progress = () => (
           index === CURRENT_PAGE && "font-semibold text-foreground",
         )}
       >
-        <span className={cn(index !== CURRENT_PAGE && "max-lg:hidden")}>{page}</span>
+        <span className={cn(index !== CURRENT_PAGE && "@max-4xl:hidden")}>{page}</span>
       </li>
     ))}
   </ol>

@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 import { FORM_FIELDS } from "./form-fields";
 
-/** The panel of the extension: over the page on a wide screen, above it on a narrow one. */
+/** The panel of the extension: over the page when there is room, above it otherwise. */
 export function ExtensionPanel({
   isOpen,
   filledCount,
@@ -24,12 +24,12 @@ export function ExtensionPanel({
       data-demo="extension-panel"
       inert={!isOpen}
       className={cn(
-        "border-field-border bg-background px-5 pt-5 pb-5 [transition:opacity_200ms,translate_350ms_var(--ease-out-expo)] max-lg:border-b lg:absolute lg:top-1.5 lg:right-11 lg:w-68 lg:rounded-lg lg:border",
+        "border-field-border bg-background px-5 pt-5 pb-5 [transition:opacity_200ms,translate_350ms_var(--ease-out-expo)] group-data-compact/demo:py-4 @max-4xl:border-b @4xl:absolute @4xl:top-1.5 @4xl:right-11 @4xl:w-68 @4xl:rounded-lg @4xl:border",
         !isOpen && "-translate-y-2.5 opacity-0",
       )}
     >
       <Wordmark label="Limpidia" className="h-6" />
-      <p className="mt-3 lg:min-h-12">{describeProgress(isDone, isFilling)}</p>
+      <p className="mt-3 @4xl:min-h-12">{describeProgress(isDone, isFilling)}</p>
       <div className="mt-2 mb-4 h-1 bg-line" aria-hidden>
         <i
           className="block h-full origin-left bg-favorable transition-transform duration-400 ease-out-expo"

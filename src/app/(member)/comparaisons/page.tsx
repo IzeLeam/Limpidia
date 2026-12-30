@@ -31,10 +31,7 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/compar
           <TextLink href="/declaration">déclaration</TextLink>.
         </p>
       )}
-      <PageHeader
-        title="Comparaisons"
-        text="Changez une case et voyez l’écart. Votre dossier, lui, ne bouge pas."
-      />
+      <PageHeader title="Comparaisons" />
       <MemberVault userId={user.id}>
         <DecryptedScenarioList taxFile={taxFile} scenarios={scenarios} offer={offer} />
       </MemberVault>
