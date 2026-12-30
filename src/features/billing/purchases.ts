@@ -6,7 +6,7 @@ import { purchase } from "@/db/app-schema";
 import { user } from "@/db/auth-schema";
 
 import { billingEnabled, EARLY_PRICE_ID } from "./config";
-import { sendPurchaseConfirmation } from "./emails";
+import { sendFreeAccessConfirmation, sendPurchaseConfirmation } from "./emails";
 import { cancelOrder, holdOrder } from "./orders";
 import { formatPrice } from "./price";
 import { CURRENT_SEASON } from "./season";
@@ -42,7 +42,10 @@ export async function recordPurchase(sessionId: string) {
     return false;
   }
   const [added] = await db.insert(purchase).values(paid).onConflictDoNothing().returning();
-  if (!paid.paymentId) return true;
+  if (!paid.paymentId) {
+    if (added) sendFreeAccessConfirmation(member.email, added.season);
+    return true;
+  }
   if (!added) {
     await refundDuplicate(paid.userId, paid.season, paid.paymentId);
   } else if (total) {

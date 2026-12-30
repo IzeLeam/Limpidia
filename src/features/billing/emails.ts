@@ -48,6 +48,21 @@ export function sendPurchaseConfirmation(
   );
 }
 
+/** Given by a 100% promotion code: nothing was paid, so no contract and nothing to withdraw from. */
+export function sendFreeAccessConfirmation(to: string, season: string) {
+  sendCustomerEmail(to, `Votre accès Plus est ouvert · ${name}`, {
+    preview: `La formule Plus vous est offerte pour la saison ${season}.`,
+    title: "La formule Plus vous est offerte",
+    body: [
+      `Votre code a bien été pris en compte. La formule Plus est ouverte sur votre compte jusqu’au 31 décembre ${season} inclus.`,
+      "Vous n’avez rien payé, et rien ne sera prélevé ensuite.",
+      { button: "Ouvrir mes comparaisons", url: `${siteUrl}/comparaisons` },
+      ...contactLine,
+    ],
+    reason: `Vous recevez cet e-mail parce que vous avez utilisé un code promotionnel sur ${name}.`,
+  });
+}
+
 /** `failedRefund`: the Stripe payment to refund by hand when the automatic refund failed. */
 export function sendWithdrawalReceipt(
   to: string,
