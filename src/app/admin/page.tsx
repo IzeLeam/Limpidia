@@ -9,7 +9,7 @@ import { SiteHeader } from "@/features/navigation/components/site-header";
 
 const PAGE_SIZE = 50;
 
-export const metadata = { title: "Utilisateurs" };
+export const metadata = { title: "Utilisateurs", robots: { index: false } };
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const { user } = await requireSession("admin");

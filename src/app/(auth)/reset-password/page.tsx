@@ -5,7 +5,7 @@ import { ExpiredResetLink } from "@/features/auth/components/expired-reset-link"
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
 import { mailEnabled } from "@/lib/email/mailer";
 
-export const metadata = { title: "Nouveau mot de passe" };
+export const metadata = { title: "Nouveau mot de passe", robots: { index: false } };
 
 /**
  * The emailed link goes through /api/auth/reset-password/:token, which redirects here with ?token=... (valid) or

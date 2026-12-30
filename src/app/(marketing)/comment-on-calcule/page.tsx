@@ -10,10 +10,10 @@ import { OfficialSimulatorSection } from "@/features/methodology/components/offi
 import { ProvisionalSection } from "@/features/methodology/components/provisional-section";
 import { SourcesSection } from "@/features/methodology/components/sources-section";
 import { VerificationSection } from "@/features/methodology/components/verification-section";
-import { CURRENT_RULES } from "@/features/methodology/tax-years";
+import { CURRENT_RULES, CURRENT_YEAR } from "@/features/methodology/tax-years";
 
 export const metadata: Metadata = {
-  title: "Comment on calcule",
+  title: `Calcul de l’impôt ${CURRENT_YEAR} : étapes, barème et sources`,
   description:
     "Les règles suivies par Limpidia, leurs sources officielles, et pourquoi le simulateur des impôts peut afficher un autre montant.",
 };

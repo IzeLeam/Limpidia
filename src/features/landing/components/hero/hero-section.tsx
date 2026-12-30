@@ -29,7 +29,7 @@ export function HeroSection({
             Chaque euro s’explique.
           </h1>
           <p className="max-w-sm pb-2.5 text-lg leading-normal text-muted lg:justify-self-end lg:text-xl">
-            Limpidia estime votre impôt sur le revenu et vous montre d’où vient chaque euro.
+            Le simulateur d’impôt sur le revenu qui vous montre d’où vient chaque euro.
           </p>
         </div>
         <LiveCalculation isSignUpOpen={isSignUpOpen} />

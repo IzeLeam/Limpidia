@@ -3,7 +3,9 @@ export const siteConfig = {
   name: "Limpidia",
   /** Written in the extension and in the pages made at build time, where APP_DOMAIN (.env) is unknown. */
   url: "https://limpidia.fr",
-  description: "Votre dossier d'impôt sur le revenu, calculé à chaque saisie, et ses comparaisons.",
+  /** Under the title in search results, for the pages without their own. */
+  description:
+    "Calculez gratuitement votre impôt sur le revenu et voyez d’où vient chaque euro. Testez ensuite un don, un enfant ou des frais réels. Dossier chiffré.",
   // Legal pages. Empty: the publisher stays anonymous and no address is published.
   // Required to sell, with SELLER_ADDRESS and SELLER_PHONE in .env (config/seller.ts).
   publisher:

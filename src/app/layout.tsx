@@ -23,9 +23,12 @@ const sourceSans = Source_Sans_3({
 export const metadata: Metadata = {
   // Address of the sharing image (app/opengraph-image.png)
   metadataBase: new URL(siteConfig.url),
+  // Relative to the page: each one names its own address, without what follows "?"
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: siteConfig.name, locale: "fr_FR", url: "./" },
   // pages set `export const metadata = { title: "Mon dossier" }` -> "Mon dossier · Limpidia"
   title: {
-    default: `${siteConfig.name} · Chaque euro s’explique`,
+    default: `${siteConfig.name} · Simulateur d’impôt sur le revenu expliqué`,
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
