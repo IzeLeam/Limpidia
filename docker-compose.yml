@@ -26,7 +26,7 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${APP_DOMAIN}`) || Host(`www.${APP_DOMAIN}`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=letsencrypt-http"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.middlewares=default-private@file,redirect-www-to-apex@file"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.middlewares=default-public@file"
       - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=3000"
       # The address before limpidia.fr
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-former.rule=Host(`impots.lucaprc.fr`)"
