@@ -13,10 +13,7 @@ export default async function DeclarationPage() {
   const [taxFile, offer] = await Promise.all([getTaxFile(user.id), getOffer(user.id)]);
   return (
     <Workspace>
-      <PageHeader
-        title="Déclaration"
-        text="Les cases de votre dossier, à reporter sur le site officiel."
-      />
+      <PageHeader title="Déclaration" />
       <MemberVault userId={user.id}>
         <DecryptedDeclaration ciphertext={taxFile} offer={offer} />
       </MemberVault>

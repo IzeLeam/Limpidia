@@ -45,7 +45,10 @@ export function BrowserChrome({
 }
 
 const TabStrip = () => (
-  <div className="flex items-center gap-3 bg-(--browser-chrome) px-3.5 pt-2 text-muted" aria-hidden>
+  <div
+    className="flex items-center gap-3 bg-(--browser-chrome) px-3.5 pt-2 text-muted group-data-compact/demo:hidden"
+    aria-hidden
+  >
     <span className="flex min-w-0 items-center gap-2.5 rounded-t-lg bg-surface py-2 pr-3 pl-3.5 text-sm whitespace-nowrap text-foreground">
       <i className="grid size-3.5 flex-none place-items-center rounded bg-(--site-blue)">
         <i className="h-0.5 w-2 bg-surface" />

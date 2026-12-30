@@ -9,8 +9,11 @@ import { ExtensionPanel } from "./extension-panel";
 import { TaxSitePage } from "./tax-site-page";
 import { AUTOFILL_MS, useAutofill } from "./use-autofill";
 
-/** The extension, in a drawn browser: the member clicks, the boxes fill in by themselves. */
-export function AutofillDemo() {
+/**
+ * The extension, in a drawn browser: the member clicks, the boxes fill in by themselves. It adapts to the room it is given.
+ * `isCompact`: only the boxes and the panel, side by side as soon as they fit.
+ */
+export function AutofillDemo({ isCompact }: { isCompact?: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
   const [isPanelOpen, setPanelOpen] = useState(true);
   const { filledCount, isRunning, start, clear } = useAutofill();
@@ -30,6 +33,10 @@ export function AutofillDemo() {
     // It has done its part: it watches the page fill in
     actor.stroll('[data-demo="children"]');
     await actor.wait(AUTOFILL_MS + 600);
+    if (isCompact) {
+      actor.hop();
+      return actor.wait(4000);
+    }
     await actor.goTo('[data-demo="next-page"]');
     actor.press();
     await actor.wait(500);
@@ -40,13 +47,14 @@ export function AutofillDemo() {
   return (
     <RevealBlock
       ref={zone}
-      className="overflow-clip rounded-lg border border-field-border bg-surface text-base [--browser-chrome:color-mix(in_srgb,var(--foreground)_9%,var(--background))] [--site-blue:#46607f]"
+      data-compact={isCompact || undefined}
+      className="group/demo @container overflow-clip rounded-lg border border-field-border bg-surface text-base [--browser-chrome:color-mix(in_srgb,var(--foreground)_9%,var(--background))] [--site-blue:#46607f]"
     >
       <BrowserChrome
         isPanelOpen={isPanelOpen}
         onTogglePanel={() => setPanelOpen((isOpen) => !isOpen)}
       />
-      <div className="relative max-lg:flex max-lg:flex-col-reverse">
+      <div className="relative @max-4xl:flex @max-4xl:flex-col-reverse group-data-compact/demo:@xl:block">
         <TaxSitePage filledCount={filledCount} isFilling={isRunning} />
         <ExtensionPanel
           isOpen={isPanelOpen}
