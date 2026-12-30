@@ -49,6 +49,7 @@ export const termsOfSale = (season: string, earlyPrice: boolean): Section[] => [
     ],
   },
   {
+    id: "retractation",
     title: "Rétractation",
     texts: [
       `Vous pouvez changer d’avis pendant ${WITHDRAWAL_DAYS} jours après l’achat, sans donner de raison, même si vous avez utilisé le service. Ouvrez [Renoncer au contrat ici](/retractation), aussi accessible depuis votre compte, et confirmez : un e-mail en garde la preuve.${email && ` Vous pouvez aussi écrire à ${email}, avec le formulaire ci-dessous ou vos propres mots.`} Vous êtes remboursé en totalité, sur le même moyen de paiement, sous 14 jours au plus, et l’accès se referme.`,
