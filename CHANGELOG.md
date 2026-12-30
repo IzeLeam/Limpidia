@@ -8,6 +8,8 @@ SaaS dont Limpidia est issu (en anglais).
 
 ### Ajouté
 
+- Page « Simulateur » (`/simulateur-impot`), publique et sans compte : l'impôt de l'année calculé sur quelques questions du guide,
+  avec son relevé, le barème et des exemples.
 - Extension Chrome : sur le simulateur officiel, une carte s'ouvre seule et remplit la page avec les cases du dossier (formule
   Plus). Les cases passent de Limpidia à l'extension sans ouvrir d'onglet et sans sortir du navigateur.
 - Page « Déclaration » : une ligne se copie d'un clic, et l'extension s'installe depuis la page, avec ou sans Plus. La mascotte y

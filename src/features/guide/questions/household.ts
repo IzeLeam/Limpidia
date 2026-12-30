@@ -16,7 +16,7 @@ export const HOUSEHOLD_QUESTIONS: Question[] = [
         id: "unmarriedCouple",
         label: "En couple, sans mariage ni pacs",
         answers: { familyStatus: "C", "0BT": false },
-        note: "Pour les impôts, chacun fait sa propre déclaration. Ce dossier ne parle donc que de vous : votre salaire, vos enfants à charge, vos dépenses.",
+        note: "Pour les impôts, chacun fait sa propre déclaration. Le calcul ne porte donc que sur vous : votre salaire, vos enfants à charge, vos dépenses.",
       },
       { id: "divorced", label: "Divorcé(e) ou séparé(e)", answers: { familyStatus: "D" } },
       { id: "widowed", label: "Veuf ou veuve", answers: { familyStatus: "V" } },

@@ -9,6 +9,14 @@ export function VisitorActions() {
   const isOpen = isSignUpOpen();
   return (
     <>
+      <ButtonLink
+        href="/simulateur-impot"
+        variant="quiet"
+        size="sm"
+        className="hidden font-medium sm:inline-flex"
+      >
+        Simulateur
+      </ButtonLink>
       {billingEnabled && (
         <ButtonLink
           href="/tarifs"

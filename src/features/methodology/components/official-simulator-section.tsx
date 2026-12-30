@@ -1,18 +1,12 @@
 import { Paragraph, ProseSection } from "@/components/ui/prose";
-import { EXAMPLES, netTax } from "@/features/methodology/examples";
-import { CURRENT_RULES, CURRENT_YEAR, PREVIOUS_YEAR } from "@/features/methodology/tax-years";
-import { formatRate, formatEuros } from "@/lib/format";
+import { CURRENT_RULES } from "@/features/methodology/tax-years";
+import { formatRate } from "@/lib/format";
 
-import { ComparisonTable } from "./comparison-table";
+import { ExamplesTable } from "./examples-table";
 import { LearnMore } from "./learn-more";
 import { SourceLink } from "./source-link";
 
 const { socialLevies } = CURRENT_RULES;
-
-const ROWS = EXAMPLES.map(({ label, answers }) => ({
-  label,
-  values: [PREVIOUS_YEAR, CURRENT_YEAR].map((year) => formatEuros(netTax(answers, year))),
-}));
 
 /** Shown while the official simulator still applies the previous rules. */
 export function OfficialSimulatorSection() {
@@ -27,11 +21,7 @@ export function OfficialSimulatorSection() {
         les très hauts revenus, et annonce qu’il pourra changer après le vote de la loi de finances.
         Limpidia applique déjà la loi votée le 18 décembre 2026.
       </Paragraph>
-      <ComparisonTable
-        caption="Impôt sur le revenu, pour les mêmes réponses"
-        columns={["Situation", `Règles de ${PREVIOUS_YEAR}`, `Règles de ${CURRENT_YEAR}`]}
-        rows={ROWS}
-      />
+      <ExamplesTable />
       <Paragraph>
         Les salariés paient souvent un peu moins, car les tranches montent. Beaucoup de retraités
         paient plus, car leur abattement de 10 % baisse.
