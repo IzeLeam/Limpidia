@@ -24,7 +24,7 @@ export function ExtensionPanel({
       data-demo="extension-panel"
       inert={!isOpen}
       className={cn(
-        "border-field-border bg-background px-5 pt-5 pb-5 [transition:opacity_200ms,translate_350ms_var(--ease-out-expo)] group-data-compact/demo:py-4 @max-4xl:border-b @4xl:absolute @4xl:top-1.5 @4xl:right-11 @4xl:w-68 @4xl:rounded-lg @4xl:border",
+        "border-field-border bg-background px-5 pt-5 pb-5 [transition:opacity_200ms,translate_350ms_var(--ease-out-expo)] group-data-compact/demo:py-4 @max-4xl:border-b group-data-compact/demo:@xl:absolute group-data-compact/demo:@xl:top-1.5 group-data-compact/demo:@xl:right-3 group-data-compact/demo:@xl:w-68 group-data-compact/demo:@xl:rounded-lg group-data-compact/demo:@xl:border @4xl:absolute @4xl:top-1.5 @4xl:right-11 @4xl:w-68 @4xl:rounded-lg @4xl:border",
         !isOpen && "-translate-y-2.5 opacity-0",
       )}
     >

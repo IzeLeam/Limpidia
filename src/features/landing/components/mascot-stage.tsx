@@ -5,7 +5,7 @@ import { directMascot } from "@/features/landing/director";
 import { MascotFigure } from "@/features/mascot/components/mascot-figure";
 import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
 
-/** One demonstration of the home page, played elsewhere by the mascot. In light colours, like the page it draws. */
+/** One demonstration of the home page, played elsewhere by the mascot. */
 export function MascotStage({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const mascot = useRef<HTMLSpanElement>(null);
@@ -16,7 +16,7 @@ export function MascotStage({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={stage} data-theme="light" className="relative text-foreground">
+    <div ref={stage} className="relative">
       <MascotFigure ref={mascot} roaming />
       {children}
     </div>

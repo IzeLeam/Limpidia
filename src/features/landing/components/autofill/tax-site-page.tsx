@@ -19,7 +19,7 @@ export function TaxSitePage({
     return isFilling && index === filledCount ? "next" : "empty";
   };
   return (
-    <div className="grid gap-5 px-5 pt-6 pb-8 group-data-compact/demo:py-4 @2xl:px-12 @4xl:pr-88">
+    <div className="grid gap-5 px-5 pt-6 pb-8 group-data-compact/demo:py-4 group-data-compact/demo:@xl:pr-80 group-data-compact/demo:@xl:pl-5 @2xl:px-12 @4xl:pr-88">
       <Progress />
       <p className="text-xl font-semibold group-data-compact/demo:hidden">
         Vos revenus et vos charges

@@ -10,7 +10,7 @@ SaaS dont Limpidia est issu (en anglais).
 
 - Extension Chrome : sur le simulateur officiel, une carte s'ouvre seule et remplit la page avec les cases du dossier (formule
   Plus). Les cases passent de Limpidia à l'extension sans ouvrir d'onglet et sans sortir du navigateur.
-- Page « Déclaration » : une ligne se copie d'un clic, et une carte propose d'installer l'extension, avec ou sans Plus. La mascotte y
+- Page « Déclaration » : une ligne se copie d'un clic, et l'extension s'installe depuis la page, avec ou sans Plus. La mascotte y
   joue la démonstration de l'accueil.
 - Guide de remplissage : une question par écran, l'impôt et l'effet de chaque réponse calculés en direct, une liste
   à cocher pour ne demander que les montants utiles. Il s'ouvre seul sur un dossier jamais rempli, se quitte et se

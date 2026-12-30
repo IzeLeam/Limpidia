@@ -1,5 +1,4 @@
 import { ButtonLink } from "@/components/ui/button";
-import { InkCard } from "@/components/ui/ink-card";
 import { EXTENSION_STORE_PAGE } from "@/config/extension";
 import { simplifiedFormUrl } from "@/config/official-simulator";
 import { useExtensionPresence } from "@/features/autofill/use-extension-presence";
@@ -8,51 +7,41 @@ import { MascotStage } from "@/features/landing/components/mascot-stage";
 
 import { BrowserLogo } from "./browser-logo";
 
-const TITLE = "Remplissage automatique";
-
 /** The extension, with or without Plus: installed beforehand, it shows on the simulator that the tax file is ready. */
-export function AutofillCard({ taxYear, hasPlus }: { taxYear: string; hasPlus: boolean }) {
+export function AutofillSection({ taxYear }: { taxYear: string }) {
   return (
-    <InkCard label={TITLE}>
-      <h2 className="mb-5 heading text-3xl">{TITLE}</h2>
+    <section aria-labelledby="autofill-title" className="mb-10">
+      <div className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h2 id="autofill-title" className="heading text-2xl">
+          Remplissage automatique
+        </h2>
+        <NextStep taxYear={taxYear} />
+      </div>
       <MascotStage>
         <AutofillDemo isCompact />
       </MascotStage>
-      <div className="mt-5 grid gap-3">
-        <NextStep taxYear={taxYear} hasPlus={hasPlus} />
-      </div>
-    </InkCard>
+    </section>
   );
 }
 
-function NextStep({ taxYear, hasPlus }: { taxYear: string; hasPlus: boolean }) {
+function NextStep({ taxYear }: { taxYear: string }) {
   const presence = useExtensionPresence();
   switch (presence) {
     case "checking":
-      return <div className="h-12" />;
+      return null;
     case "unsupported":
-      return <p>Sur Chrome et Edge, depuis un ordinateur.</p>;
+      return <p className="text-muted">Sur Chrome et Edge, depuis un ordinateur</p>;
     case "missing":
-      return (
-        <>
-          <InstallButton />
-          {!hasPlus && <p className="text-center text-sm text-muted">Compris dans Plus</p>}
-        </>
-      );
+      return <InstallButton />;
     case "installed":
-      return hasPlus ? (
+      return (
         <ButtonLink
           href={simplifiedFormUrl(taxYear)}
           target="_blank"
           rel="noreferrer"
           variant="primary"
-          size="lg"
         >
           Ouvrir le simulateur
-        </ButtonLink>
-      ) : (
-        <ButtonLink href="/tarifs" variant="primary" size="lg">
-          Débloquer avec Plus
         </ButtonLink>
       );
   }
@@ -62,13 +51,7 @@ function NextStep({ taxYear, hasPlus }: { taxYear: string; hasPlus: boolean }) {
 function InstallButton() {
   const isEdge = navigator.userAgent.includes("Edg/");
   return (
-    <ButtonLink
-      href={EXTENSION_STORE_PAGE}
-      target="_blank"
-      rel="noreferrer"
-      variant="primary"
-      size="lg"
-    >
+    <ButtonLink href={EXTENSION_STORE_PAGE} target="_blank" rel="noreferrer" variant="primary">
       <BrowserLogo browser={isEdge ? "edge" : "chrome"} />
       Ajouter à {isEdge ? "Edge" : "Chrome"}
     </ButtonLink>

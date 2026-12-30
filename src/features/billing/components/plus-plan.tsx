@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { InkCard } from "@/components/ui/ink-card";
 import { TextLink } from "@/components/ui/text-link";
 import { EARLY_SUPPORTER_SEATS, MAX_SCENARIOS, WITHDRAWAL_DAYS } from "@/config/limits";
 import type { Offer } from "@/features/billing/offer";
@@ -15,6 +14,10 @@ const FEATURES = [
   `Jusqu’à ${MAX_SCENARIOS} comparaisons, avec l’écart ligne par ligne`,
   "Remplissez les formulaires officiels impots.gouv.fr automatiquement grâce à notre extension",
 ];
+
+// Always on ink, in both themes: the card redefines the tokens, and everything inside follows
+const CARD =
+  "flex flex-col rounded border border-bronze/55 ink-panel px-5 lg:px-8 pt-7 pb-8 text-foreground [--accent:var(--color-bronze)] [--foreground:var(--color-ivory)] [--muted:var(--color-sage)] [--on-primary:var(--color-ink)] [--primary-hover:var(--color-sage)] [--primary:var(--color-ivory)]";
 
 /**
  * The paid plan, the same everywhere: pricing page, home page, and in place of a reserved feature.
@@ -32,7 +35,7 @@ export function PlusPlan({
   children: ReactNode;
 }) {
   return (
-    <InkCard label={title}>
+    <section className={CARD} aria-label={title}>
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
         <Heading className="heading text-3xl">{title}</Heading>
         {launchOffer && (
@@ -69,7 +72,7 @@ export function PlusPlan({
         * Du 1er janvier au 31 décembre {CURRENT_SEASON}, ouvert dès l’achat.{" "}
         <TextLink href="/conditions-de-vente#saison">Dates de la saison</TextLink>
       </Note>
-    </InkCard>
+    </section>
   );
 }
 

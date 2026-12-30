@@ -1,17 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { Icon } from "@/components/ui/icon";
 import { PanelNote } from "@/components/ui/panel-text";
 import { ExternalLink, TextLink } from "@/components/ui/text-link";
 import { simplifiedFormUrl } from "@/config/official-simulator";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { BoxCode } from "@/features/tax-form/components/fields/labels";
 import { type DeclarationLine } from "@/features/tax-form/declaration-lines";
+import { cn } from "@/lib/cn";
 
 import { EmptyDeclaration } from "./empty-declaration";
 
 /** Answers the official form has no box for. */
 const UNOFFICIAL_BOXES = ["otherIncome", "otherReductions", "otherCredits"] as const;
 const LINES_WITHOUT_PLUS = 3;
+const COPIED_MS = 2000;
+const LINE = "flex min-h-14 w-full items-center gap-3 px-2 py-2.5 text-left";
 
 /** The boxes to copy on the official simulator. Without Plus: the first ones, and how many are left. */
 export function DeclarationList({
@@ -35,22 +39,25 @@ export function DeclarationList({
             <Line line={line} />
           </li>
         ))}
-      </ul>
-      <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 py-4">
         {hiddenCount > 0 && (
-          <>
-            <span className="text-muted">
-              Et {hiddenCount} autre{hiddenCount > 1 ? "s cases" : " case"}
+          <li className={`${LINE} border-b border-line`}>
+            <span className="min-w-8">
+              <Icon name="security" className="size-5 text-copper" />
             </span>
-            <TextLink href="/tarifs">Débloquer avec Plus</TextLink>
-          </>
+            Et {hiddenCount} autre{hiddenCount > 1 ? "s cases" : " case"}
+            <TextLink href="/tarifs" className="ml-auto">
+              Débloquer avec Plus
+            </TextLink>
+          </li>
         )}
-        {hasPlus && (
+      </ul>
+      {hasPlus && (
+        <p className="px-2 py-4">
           <ExternalLink href={simplifiedFormUrl(String(answers.taxYear))}>
             Ouvrir le simulateur officiel
           </ExternalLink>
-        )}
-      </p>
+        </p>
+      )}
       {hasPlus && hasUnofficialAmounts && (
         <PanelNote>
           Les montants saisis hors formulaire (autres revenus, réductions ou crédits) n’ont pas de
@@ -61,11 +68,14 @@ export function DeclarationList({
   );
 }
 
-const LINE = "flex min-h-14 w-full items-center gap-3 px-2 py-2.5 text-left";
-
-/** The whole line copies its amount, and keeps a tick once copied. */
+/** The whole line copies its amount. */
 function Line({ line: { code, value, heading } }: { line: DeclarationLine }) {
   const [isCopied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!isCopied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [isCopied]);
   const content = (
     <>
       <BoxCode code={code} className="mr-0" />
@@ -95,20 +105,20 @@ function Line({ line: { code, value, heading } }: { line: DeclarationLine }) {
   );
 }
 
+const COPY =
+  "M6 5.5h6.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1M11 5.5V3a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1H5";
+const TICK = "m3 8.5 3.2 3.2L13 4.8";
+
+/** One drawing fades into the other. */
 const CopyIcon = ({ isCopied }: { isCopied: boolean }) => (
   <svg
     viewBox="0 0 16 16"
-    className={`size-5 flex-none fill-none stroke-[1.4] ${isCopied ? "stroke-favorable" : "stroke-muted"}`}
+    className="size-5 flex-none fill-none stroke-[1.4] *:transition-opacity *:duration-300"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden
   >
-    <path
-      d={
-        isCopied
-          ? "m3 8.5 3.2 3.2L13 4.8"
-          : "M6 5.5h6.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1M11 5.5V3a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1H5"
-      }
-    />
+    <path d={COPY} className={cn("stroke-muted", isCopied && "opacity-0")} />
+    <path d={TICK} className={cn("stroke-favorable", !isCopied && "opacity-0")} />
   </svg>
 );

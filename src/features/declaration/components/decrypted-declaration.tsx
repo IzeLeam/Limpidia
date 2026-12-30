@@ -1,6 +1,8 @@
 "use client";
 import { WorkspaceColumns } from "@/components/layout/workspace";
-import { AutofillCard } from "@/features/autofill/components/autofill-card";
+import { AutofillSection } from "@/features/autofill/components/autofill-section";
+import { CheckoutButton } from "@/features/billing/components/checkout-button";
+import { PlusPlan } from "@/features/billing/components/plus-plan";
 import type { Offer } from "@/features/billing/offer";
 import { decryptTaxFile } from "@/features/tax-file/tax-file-cipher";
 import { declarationLines } from "@/features/tax-form/declaration-lines";
@@ -22,10 +24,20 @@ export function DecryptedDeclaration({
   );
   if (!answers) return null;
   const lines = ciphertext ? declarationLines(answers, validateAnswers(answers).disabledBoxes) : [];
+  const content = (
+    <div>
+      <AutofillSection taxYear={String(answers.taxYear)} />
+      <DeclarationList lines={lines} answers={answers} hasPlus={offer.hasAccess} />
+    </div>
+  );
+  // Beyond, the amounts are too far from their boxes
+  if (offer.hasAccess) return <div className="max-w-5xl">{content}</div>;
   return (
     <WorkspaceColumns>
-      <DeclarationList lines={lines} answers={answers} hasPlus={offer.hasAccess} />
-      <AutofillCard taxYear={String(answers.taxYear)} hasPlus={offer.hasAccess} />
+      {content}
+      <PlusPlan title="Déclarez avec Plus" offer={offer}>
+        <CheckoutButton discount={offer.launchOffer?.discount} />
+      </PlusPlan>
     </WorkspaceColumns>
   );
 }

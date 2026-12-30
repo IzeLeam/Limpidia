@@ -11,7 +11,7 @@ import { AUTOFILL_MS, useAutofill } from "./use-autofill";
 
 /**
  * The extension, in a drawn browser: the member clicks, the boxes fill in by themselves. It adapts to the room it is given.
- * `isCompact`: only the boxes and the panel, for a card.
+ * `isCompact`: only the boxes and the panel, side by side as soon as they fit.
  */
 export function AutofillDemo({ isCompact }: { isCompact?: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
@@ -54,7 +54,7 @@ export function AutofillDemo({ isCompact }: { isCompact?: boolean }) {
         isPanelOpen={isPanelOpen}
         onTogglePanel={() => setPanelOpen((isOpen) => !isOpen)}
       />
-      <div className="relative @max-4xl:flex @max-4xl:flex-col-reverse">
+      <div className="relative @max-4xl:flex @max-4xl:flex-col-reverse group-data-compact/demo:@xl:block">
         <TaxSitePage filledCount={filledCount} isFilling={isRunning} />
         <ExtensionPanel
           isOpen={isPanelOpen}
