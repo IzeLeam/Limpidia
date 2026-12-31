@@ -24,7 +24,7 @@ export const termsOfSale = (season: string, earlyPrice: boolean): Section[] => [
       `La formule Plus : l’accès, pour la saison ${season}, aux comparaisons, à la liste des cases à reporter sur la déclaration en ligne et à l’extension Chrome, qui remplit les formulaires officiels de impots.gouv.fr avec votre dossier.`,
       "L’extension remplit le formulaire simplifié du simulateur officiel. Le remplissage de la déclaration en ligne arrive chaque année après son ouverture par l’administration, le temps du développement : il n’est donc pas disponible dès le premier jour. En attendant, la liste des cases permet de la remplir à la main.",
       "L’extension s’utilise avec Chrome, sur ordinateur. Elle ne valide et n’envoie rien à votre place. Si l’administration modifie ses formulaires, le remplissage peut s’interrompre le temps de l’adapter.",
-      "Le dossier et son calcul sont gratuits, avec ou sans achat. Il suffit d’un navigateur à jour et d’une connexion à internet.",
+      "Le dossier, son calcul et une première comparaison sont gratuits, avec ou sans achat. Il suffit d’un navigateur à jour et d’une connexion à internet.",
     ],
   },
   {
@@ -33,7 +33,7 @@ export const termsOfSale = (season: string, earlyPrice: boolean): Section[] => [
     texts: [
       `La saison ${season} va du 1er janvier au 31 décembre ${season} inclus. Elle porte sur la déclaration faite en ${season}, celle des revenus de ${+season - 1}, et couvre toute la campagne : la déclaration au printemps, l’avis d’impôt en été, puis la correction en ligne sur impots.gouv.fr. L’administration fixe ces dates chaque année ; en 2026, la correction en ligne a fermé le 30 novembre.`,
       `Votre accès s’ouvre dès le paiement, même avant le 1er janvier, et dure jusqu’au 31 décembre ${season} inclus.`,
-      `Ensuite, les comparaisons déjà créées restent lisibles, mais vous ne pouvez plus en créer et la liste des cases se referme, comme l’extension. Une erreur peut encore être signalée à l’administration par une réclamation, en principe jusqu’au 31 décembre ${+season + 2} : Plus ne couvre pas cette période.`,
+      `Ensuite, les comparaisons déjà créées restent lisibles, mais vous ne pouvez plus en créer au-delà de la comparaison gratuite, et la liste des cases se referme, comme l’extension. Une erreur peut encore être signalée à l’administration par une réclamation, en principe jusqu’au 31 décembre ${+season + 2} : Plus ne couvre pas cette période.`,
     ],
   },
   {

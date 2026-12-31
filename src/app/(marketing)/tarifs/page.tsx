@@ -11,7 +11,7 @@ import { getOffer } from "@/features/billing/offer";
 export const metadata = {
   title: "Tarifs",
   description:
-    "Le dossier et le calcul de l’impôt sont gratuits. Plus ouvre les comparaisons, la déclaration case par case et l’extension, en un seul paiement par saison.",
+    "Le dossier et le calcul de l’impôt sont gratuits. Plus ouvre jusqu’à 50 comparaisons, la déclaration case par case et l’extension, en un seul paiement par saison.",
 };
 
 export default async function PricingPage({ searchParams }: PageProps<"/tarifs">) {

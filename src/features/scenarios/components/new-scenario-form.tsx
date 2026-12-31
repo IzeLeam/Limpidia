@@ -13,7 +13,13 @@ import { callApi, messageOf } from "@/lib/api-client";
 const SUGGESTIONS = ["Rattacher un enfant", "Opter pour le barème", "Faire un don", "Frais réels"];
 const CREATION_FAILED = "Création impossible. Réessayez.";
 
-export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean }) {
+export function NewScenarioForm({
+  title,
+  withSuggestions,
+}: {
+  title: string;
+  withSuggestions?: boolean;
+}) {
   const router = useRouter();
   const { dek, userId } = useVault();
   const [isPending, setIsPending] = useState(false);
@@ -49,9 +55,9 @@ export function NewScenarioForm({ withSuggestions }: { withSuggestions?: boolean
   }
 
   return (
-    <form onSubmit={createScenario} className="space-y-3">
+    <form onSubmit={createScenario} className="space-y-3" data-tour="comparison">
       <label htmlFor="scenario-name" className="block heading text-2xl">
-        Nouvelle comparaison
+        {title}
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <Input
