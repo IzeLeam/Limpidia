@@ -125,6 +125,21 @@
       stroke-dashoffset: 14;
     }
   }
+  /* A mission just done: its number becomes a tick, and a ring spreads from it */
+  --animate-stamp: stamp 700ms var(--ease-out-expo) both;
+  @keyframes stamp {
+    from {
+      scale: 0.5;
+      box-shadow: 0 0 0 0 var(--color-favorable);
+    }
+    40% {
+      scale: 1.25;
+    }
+    to {
+      box-shadow: 0 0 0 0.75rem transparent;
+    }
+  }
+
   /* Thanks after a purchase */
   --animate-confetti: confetti 2.6s ease-in both;
   @keyframes confetti {

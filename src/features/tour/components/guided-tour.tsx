@@ -125,21 +125,25 @@ function LeaveQuestion({ onStay, onLeave }: { onStay: () => void; onLeave: () =>
 
 function TourEnd({ tour, onClose }: { tour: TourId; onClose: () => void }) {
   return (
-    <div className="animate-rise-in border-t border-line pt-3 pb-2">
-      <p className="text-pretty">
-        {tour === "free"
-          ? "Vous connaissez l’essentiel. Avec Plus, l’extension remplit le simulateur officiel pour vous."
-          : "Tout est prêt. Relisez toujours les cases avant de valider."}
-      </p>
-      <div className="mt-3 flex gap-2">
-        <Button type="button" variant="primary" size="sm" onClick={onClose}>
-          Terminer
-        </Button>
-        {tour === "free" && (
-          <ButtonLink href="/tarifs" variant="quiet" size="sm">
-            Voir Plus
-          </ButtonLink>
-        )}
+    <div className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] delay-300 duration-500 ease-out starting:grid-rows-[0fr] starting:opacity-0">
+      <div className="-mx-1 overflow-hidden px-1">
+        <div className="border-t border-line pt-3 pb-2">
+          <p className="text-pretty">
+            {tour === "free"
+              ? "Vous connaissez l’essentiel. Avec Plus, l’extension remplit le simulateur officiel pour vous."
+              : "Tout est prêt. Relisez toujours les cases avant de valider."}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Button type="button" variant="primary" size="sm" onClick={onClose}>
+              Terminer
+            </Button>
+            {tour === "free" && (
+              <ButtonLink href="/tarifs" variant="quiet" size="sm">
+                Voir Plus
+              </ButtonLink>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
