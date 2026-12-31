@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { TextLink } from "@/components/ui/text-link";
-import { EARLY_SUPPORTER_SEATS, MAX_SCENARIOS, WITHDRAWAL_DAYS } from "@/config/limits";
+import { EARLY_SUPPORTER_SEATS, MAX_SCENARIOS } from "@/config/limits";
 import type { Offer } from "@/features/billing/offer";
 import { CURRENT_SEASON } from "@/features/billing/season";
 import { cn } from "@/lib/cn";
@@ -64,9 +64,9 @@ export function PlusPlan({
         )}
       </div>
       <Note className="mt-4">
-        Un seul paiement, sans abonnement. Remboursé pendant {WITHDRAWAL_DAYS} jours, depuis votre
-        compte. En payant, vous acceptez les{" "}
-        <TextLink href="/conditions-de-vente">conditions de vente</TextLink>.
+        Un seul paiement, sans abonnement. En payant, vous acceptez les{" "}
+        <TextLink href="/conditions-de-vente">conditions de vente</TextLink>, dont le{" "}
+        <TextLink href="/conditions-de-vente#retractation">droit de rétractation</TextLink>.
       </Note>
       <Note className="mt-2">
         * Du 1er janvier au 31 décembre {CURRENT_SEASON}, ouvert dès l’achat.{" "}
