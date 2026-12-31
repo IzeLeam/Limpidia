@@ -10,7 +10,11 @@ import { billingEnabled } from "@/features/billing/config";
 import { feedbackEnabled } from "@/features/feedback/emails";
 import { LegalPage } from "@/features/legal/components/legal-page";
 
-export const metadata: Metadata = { title: "Confidentialité" };
+export const metadata: Metadata = {
+  title: "Confidentialité",
+  description:
+    "Votre dossier d’impôt est chiffré dans votre navigateur. Ce que Limpidia garde, pourquoi, combien de temps, et vos droits.",
+};
 
 const RECIPIENTS = [
   { text: "à Backblaze pour la sauvegarde chiffrée", isUsed: true },

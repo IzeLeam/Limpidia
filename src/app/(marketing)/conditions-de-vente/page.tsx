@@ -7,7 +7,10 @@ import { termsOfSale } from "@/features/billing/terms-of-sale";
 import { LegalPage } from "@/features/legal/components/legal-page";
 import { LinkedText } from "@/features/legal/components/linked-text";
 
-export const metadata: Metadata = { title: "Conditions de vente" };
+export const metadata: Metadata = {
+  title: "Conditions de vente",
+  description: "Prix, durée d’une saison, remboursement et droits de l’acheteur de Limpidia Plus.",
+};
 
 export default function TermsOfSalePage() {
   return (

@@ -6,7 +6,10 @@ import { seller } from "@/config/seller";
 import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/features/legal/components/legal-page";
 
-export const metadata: Metadata = { title: "Mentions légales" };
+export const metadata: Metadata = {
+  title: "Mentions légales",
+  description: "Qui édite et héberge Limpidia, et comment nous écrire.",
+};
 
 export default function LegalNoticePage() {
   const { legalName, contact, address, phone } = seller;

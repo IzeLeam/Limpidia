@@ -7,7 +7,10 @@ import { isSignUpOpen } from "@/features/auth/sign-up-access";
 import { enabledProviders } from "@/features/auth/social-providers";
 import { mailEnabled } from "@/lib/email/mailer";
 
-export const metadata = { title: "Connexion" };
+export const metadata = {
+  title: "Connexion",
+  description: "Connectez-vous à Limpidia ou créez un compte gratuit pour calculer votre impôt.",
+};
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, reset, email, error, signup } = await searchParams;

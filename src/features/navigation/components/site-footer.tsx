@@ -2,19 +2,14 @@ import Link from "next/link";
 
 import { Wordmark } from "@/components/ui/logo";
 import { billingEnabled } from "@/features/billing/config";
+import { listPublicPages } from "@/features/navigation/public-pages";
 
-const LINKS = [
-  { href: "/tarifs", label: "Tarifs", isAboutSales: true },
-  { href: "/comment-on-calcule", label: "Comment on calcule" },
-  { href: "/mentions-legales", label: "Mentions légales" },
-  { href: "/confidentialite", label: "Confidentialité" },
-  { href: "/conditions-de-vente", label: "Conditions de vente", isAboutSales: true },
-  { href: "/retractation", label: "Renoncer à un achat", isAboutSales: true },
-];
+// Not a public page: it asks to sign in first
+const WITHDRAWAL_LINK = { href: "/retractation", label: "Renoncer à un achat" };
 
 /** Footer of the public pages, on ink in both themes. */
 export function SiteFooter() {
-  const links = LINKS.filter((link) => billingEnabled || !link.isAboutSales);
+  const links = [...listPublicPages(), ...(billingEnabled ? [WITHDRAWAL_LINK] : [])];
   return (
     <footer className="border-t border-bronze/55 ink-panel text-sage">
       <div className="page-container flex flex-wrap items-center gap-x-10 gap-y-4 py-8">
