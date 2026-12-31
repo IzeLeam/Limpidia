@@ -36,6 +36,7 @@ features/scenarios/
 | `declaration` | cases à recopier sur impots.gouv.fr |
 | `autofill` | extension : installation et remise des cases du dossier |
 | `guide` | questionnaire de première saisie |
+| `tour` | visite guidée : missions, progression gardée dans le navigateur, mascotte par-dessus la page |
 | `vault` | chiffrement dans le navigateur, clés, kit de secours |
 | `auth`, `account`, `admin` | connexion, compte, administration |
 | `billing` | offre Plus, commandes, Stripe, rétractation |

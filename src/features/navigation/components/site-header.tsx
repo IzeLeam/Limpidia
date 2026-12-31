@@ -29,6 +29,7 @@ export async function SiteHeader({ user }: { user?: User | null }) {
           {user ? (
             <MemberActions
               account={{
+                id: user.id,
                 name: user.name,
                 email: user.email,
                 isAdmin: user.role === "admin",

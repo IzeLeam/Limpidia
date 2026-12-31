@@ -4,6 +4,7 @@ import { requireSession } from "@/features/auth/session";
 import { getOffer } from "@/features/billing/offer";
 import { DecryptedDeclaration } from "@/features/declaration/components/decrypted-declaration";
 import { getTaxFile } from "@/features/tax-file/queries";
+import { MemberTour } from "@/features/tour/components/member-tour";
 import { MemberVault } from "@/features/vault/components/member-vault";
 
 export const metadata = { title: "Déclaration" };
@@ -16,6 +17,7 @@ export default async function DeclarationPage() {
       <PageHeader title="Déclaration" />
       <MemberVault userId={user.id}>
         <DecryptedDeclaration ciphertext={taxFile} offer={offer} />
+        <MemberTour userId={user.id} />
       </MemberVault>
     </Workspace>
   );

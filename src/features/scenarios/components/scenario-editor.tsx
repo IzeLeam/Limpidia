@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ResultBar, Workspace, WorkspaceColumns } from "@/components/layout/workspace";
 import { NAME_MAX_LENGTH } from "@/config/limits";
@@ -8,6 +8,7 @@ import { type Answers } from "@/features/tax-form/answers";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { totalDue } from "@/features/tax-statement/total-due";
+import { completeMission } from "@/features/tour/tour-progress";
 import { useAutosave } from "@/features/vault/use-autosave";
 import { useVault } from "@/features/vault/vault-context";
 import { formatEuros } from "@/lib/format";
@@ -49,6 +50,9 @@ export function ScenarioEditor({
 
   const { result } = validation;
   const hasChanges = Object.keys(changes).length > 0;
+  useEffect(() => {
+    if (hasChanges) completeMission(userId, "comparison");
+  }, [hasChanges, userId]);
   const difference = baseResult && result ? Math.round(totalDue(result) - totalDue(baseResult)) : 0;
   const differenceText = difference === 0 ? formatEuros(0) : formatDifference(difference);
 

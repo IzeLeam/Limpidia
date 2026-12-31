@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { ResultBar, ResultPanel, Workspace, WorkspaceColumns } from "@/components/layout/workspace";
@@ -11,8 +11,10 @@ import { encryptTaxFile } from "@/features/tax-file/tax-file-cipher";
 import { type Answers, type AnswerValue } from "@/features/tax-form/answers";
 import { type AnswerCode } from "@/features/tax-form/boxes";
 import { TaxForm } from "@/features/tax-form/components/tax-form";
+import { declarationLines } from "@/features/tax-form/declaration-lines";
 import { validateAnswers } from "@/features/tax-form/validation";
 import { Statement } from "@/features/tax-statement/components/statement";
+import { completeMission } from "@/features/tour/tour-progress";
 import { useAutosave } from "@/features/vault/use-autosave";
 import { useVault } from "@/features/vault/vault-context";
 import { formatEuros } from "@/lib/format";
@@ -53,6 +55,11 @@ export function TaxFileEditor({
     setIsGuideOpen(isOpen);
     scrollTo({ top: 0 });
   }
+
+  const isFilled = declarationLines(answers, validation.disabledBoxes).length > 0;
+  useEffect(() => {
+    if (isFilled && !isGuideOpen) completeMission(userId, "taxFile");
+  }, [isFilled, isGuideOpen, userId]);
 
   if (isGuideOpen) {
     return (
