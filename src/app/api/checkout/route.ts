@@ -25,5 +25,5 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Stripe: returning session not readable", error);
   }
-  redirect(isPaid ? "/comparaisons?thanks=1" : "/tarifs?pending=1");
+  redirect(isPaid ? "/merci" : "/tarifs?pending=1");
 }

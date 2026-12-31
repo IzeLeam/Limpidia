@@ -6,6 +6,7 @@ import { PlanPrice } from "./plan-price";
 const FEATURES = [
   "Votre dossier, rempli question par question",
   "Votre impôt recalculé à chaque saisie, ligne par ligne",
+  "Une comparaison offerte, pour tester une idée",
   "Vos données chiffrées dans votre navigateur",
 ];
 

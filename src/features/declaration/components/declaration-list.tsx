@@ -7,6 +7,8 @@ import { simplifiedFormUrl } from "@/config/official-simulator";
 import { parseAmount, type Answers } from "@/features/tax-form/answers";
 import { BoxCode } from "@/features/tax-form/components/fields/labels";
 import { type DeclarationLine } from "@/features/tax-form/declaration-lines";
+import { completeMission } from "@/features/tour/tour-progress";
+import { useVault } from "@/features/vault/vault-context";
 import { cn } from "@/lib/cn";
 
 import { EmptyDeclaration } from "./empty-declaration";
@@ -34,8 +36,12 @@ export function DeclarationList({
   return (
     <div>
       <ul className="border-t border-rule">
-        {shownLines.map((line) => (
-          <li key={line.code} className="border-b border-line">
+        {shownLines.map((line, index) => (
+          <li
+            key={line.code}
+            className="border-b border-line"
+            data-tour={index === 0 ? "declaration" : undefined}
+          >
             <Line line={line} />
           </li>
         ))}
@@ -70,6 +76,7 @@ export function DeclarationList({
 
 /** The whole line copies its amount. */
 function Line({ line: { code, value, heading } }: { line: DeclarationLine }) {
+  const { userId } = useVault();
   const [isCopied, setCopied] = useState(false);
   useEffect(() => {
     if (!isCopied) return;
@@ -91,7 +98,10 @@ function Line({ line: { code, value, heading } }: { line: DeclarationLine }) {
       className={`${LINE} cursor-pointer transition-colors duration-150 hover:bg-accent-wash`}
       onClick={() =>
         void navigator.clipboard?.writeText(value).then(
-          () => setCopied(true),
+          () => {
+            setCopied(true);
+            completeMission(userId, "declaration");
+          },
           () => setCopied(false),
         )
       }

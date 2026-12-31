@@ -1,4 +1,4 @@
-import { MAX_SCENARIOS } from "@/config/limits";
+import { FREE_SCENARIOS, MAX_SCENARIOS } from "@/config/limits";
 import { readMemberRequest } from "@/features/auth/member-request";
 import { hasPlusAccess } from "@/features/billing/purchases";
 import { createScenario } from "@/features/scenarios/queries";
@@ -13,9 +13,11 @@ export async function POST(request: Request) {
   const { id, ciphertext } = member.body;
   if (typeof id !== "string" || !UUID.test(id) || !isCiphertext(ciphertext))
     return errorResponse(400, "Requête invalide.");
-  if (!(await hasPlusAccess(member.userId)))
-    return errorResponse(402, "Passez à Plus pour créer une comparaison.");
-  const result = await createScenario(member.userId, id, ciphertext);
+  const hasPlus = await hasPlusAccess(member.userId);
+  const limit = hasPlus ? MAX_SCENARIOS : FREE_SCENARIOS;
+  const result = await createScenario(member.userId, id, ciphertext, limit);
+  if (result === "limit-reached" && !hasPlus)
+    return errorResponse(402, "Passez à Plus pour créer une autre comparaison.");
   if (result === "limit-reached")
     return errorResponse(
       409,

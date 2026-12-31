@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { ButtonLink } from "@/components/ui/button";
 import { EXTENSION_STORE_PAGE } from "@/config/extension";
@@ -9,6 +9,8 @@ import {
 } from "@/features/autofill/use-extension-presence";
 import { AutofillDemo } from "@/features/landing/components/autofill/autofill-demo";
 import { MascotStage } from "@/features/landing/components/mascot-stage";
+import { completeMission } from "@/features/tour/tour-progress";
+import { useVault } from "@/features/vault/vault-context";
 
 import { BrowserLogo } from "./browser-logo";
 
@@ -17,7 +19,11 @@ const NEW_TAB = { target: "_blank", rel: "noreferrer" };
 /** The extension, with or without Plus: installed beforehand, it shows on the simulator that the tax file is ready. */
 export function AutofillSection({ taxYear }: { taxYear: string }) {
   const presence = useExtensionPresence();
+  const { userId } = useVault();
   const nextStep = findNextStep(presence, taxYear);
+  useEffect(() => {
+    if (presence === "installed") completeMission(userId, "extension");
+  }, [presence, userId]);
   return (
     <section aria-labelledby="autofill-title" className="mb-10">
       <div className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -25,7 +31,7 @@ export function AutofillSection({ taxYear }: { taxYear: string }) {
           Remplissage automatique
         </h2>
         {nextStep && (
-          <ButtonLink href={nextStep.href} variant="primary" {...NEW_TAB}>
+          <ButtonLink href={nextStep.href} variant="primary" data-tour="autofill" {...NEW_TAB}>
             {nextStep.label}
           </ButtonLink>
         )}

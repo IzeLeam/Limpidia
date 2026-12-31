@@ -24,6 +24,9 @@ SaaS dont Limpidia est issu (en anglais).
 - Formules « Gratuit » et « Plus » : page Tarifs publique, section sur l'accueil, formule visible dans le menu du compte. Une
   fonction réservée montre un aperçu tiré du dossier du membre à côté de la formule.
 - Navigation par sections (Mon dossier, Comparaisons, Déclaration) et menu du compte : formule, compte, utilisateurs, thème, déconnexion.
+- Visite guidée : des missions dans une fenêtre par-dessus la page, une visite sans Plus et une autre après l'achat. La mascotte
+  montre où agir. Elle se réduit, se ferme et se relance depuis le menu du compte.
+- Une comparaison offerte sans Plus, et une page de remerciement après l'achat.
 - Un e-mail confirme l'accès à Plus ouvert par un code à 100 %.
 - Prix de lancement pour les 50 premiers achats (`STRIPE_EARLY_PRICE_ID`), places réservées pendant le paiement.
 - Boutons d'appel réécrits : chacun dit ce qu'on obtient.

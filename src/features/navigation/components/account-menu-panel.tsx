@@ -4,8 +4,10 @@ import { ThemePicker } from "@/components/layout/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { useSections } from "@/features/navigation/use-sections";
+import { restartTour } from "@/features/tour/tour-progress";
 
 export type Account = {
+  id: string;
   name: string;
   email: string;
   isAdmin: boolean;
@@ -21,7 +23,7 @@ const ROW =
 export function AccountMenuPanel({
   id,
   isOpen,
-  account: { name, email, isAdmin, plan, canSendFeedback },
+  account: { id: userId, name, email, isAdmin, plan, canSendFeedback },
   onClose,
 }: {
   id: string;
@@ -52,6 +54,16 @@ export function AccountMenuPanel({
             {label}
           </Link>
         ))}
+        <Link
+          href="/dossier"
+          className={ROW}
+          onClick={() => {
+            restartTour(userId);
+            onClose();
+          }}
+        >
+          Refaire la visite
+        </Link>
       </div>
       <div className="flex items-center justify-between border-t border-line px-3 py-2 text-base">
         Thème

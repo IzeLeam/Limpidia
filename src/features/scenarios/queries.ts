@@ -1,6 +1,5 @@
 import { and, asc, count, eq } from "drizzle-orm";
 
-import { MAX_SCENARIOS } from "@/config/limits";
 import { db } from "@/db";
 import { scenario } from "@/db/app-schema";
 import { isRevision } from "@/db/saved-revision";
@@ -28,12 +27,13 @@ export async function createScenario(
   userId: string,
   id: string,
   ciphertext: string,
+  limit: number,
 ): Promise<"created" | "limit-reached" | "id-taken"> {
   const [{ total }] = await db
     .select({ total: count() })
     .from(scenario)
     .where(eq(scenario.userId, userId));
-  if (total >= MAX_SCENARIOS) return "limit-reached";
+  if (total >= limit) return "limit-reached";
   const created = await db
     .insert(scenario)
     .values({ id, userId, ciphertext })

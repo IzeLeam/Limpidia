@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { toExtensionMessage } from "@/features/autofill/extension-message";
 import { sendToExtension } from "@/features/autofill/send-to-extension";
 import { decryptTaxFile } from "@/features/tax-file/tax-file-cipher";
+import { completeMission } from "@/features/tour/tour-progress";
 import { loadKey } from "@/features/vault/browser-key-store";
 
 /** Null when the member has something to do first: sign in, unlock the tax file, fill it in or correct it. */
@@ -26,7 +27,10 @@ export function TaxFileReading({
   ciphertext: string | null;
 }) {
   useEffect(() => {
-    void readBoxes(userId, ciphertext).then(sendToExtension);
+    void readBoxes(userId, ciphertext).then((boxes) => {
+      if (userId && boxes) completeMission(userId, "simulator");
+      return sendToExtension(boxes);
+    });
   }, [userId, ciphertext]);
 
   return null;

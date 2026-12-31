@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 
 import { EXTENSION_ID } from "@/config/extension";
+import { takesExtensions } from "@/lib/takes-extensions";
 
 export type ExtensionPresence = "checking" | "installed" | "missing" | "unsupported";
-
-/** Only the browsers built on Chrome have it. On a phone they take no extension. */
-type ChromiumNavigator = Navigator & { userAgentData?: { mobile: boolean } };
 
 async function findExtension(): Promise<ExtensionPresence> {
   try {
@@ -17,8 +15,7 @@ async function findExtension(): Promise<ExtensionPresence> {
   } catch {
     // Another extension answers to this site, not ours
   }
-  const { userAgentData } = navigator as ChromiumNavigator;
-  return userAgentData?.mobile === false ? "missing" : "unsupported";
+  return takesExtensions() ? "missing" : "unsupported";
 }
 
 /** Whether our extension is in this browser, asked again when the member comes back from the Chrome Web Store. */
